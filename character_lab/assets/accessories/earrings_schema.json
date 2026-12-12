@@ -1,0 +1,192 @@
+[
+  {
+    "id": "earring_type",
+    "label": "Construction",
+    "section": "Structure",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Stud",
+      "Hoop",
+      "Huggie",
+      "Drop",
+      "Cuff",
+      "Tunnel",
+      "Industrial"
+    ],
+    "default": "Hoop"
+  },
+  {
+    "id": "profile",
+    "label": "Cross-section",
+    "section": "Structure",
+    "component": "Frame",
+    "type": "enum",
+    "options": [
+      "Round",
+      "Flat",
+      "Squared"
+    ],
+    "default": "Round"
+  },
+  {
+    "id": "diameter",
+    "label": "Diameter (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 3,
+    "max": 70,
+    "default": 20,
+    "step": 0.1
+  },
+  {
+    "id": "width",
+    "label": "Width proportion",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 0.3,
+    "max": 2,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "thickness",
+    "label": "Metal thickness (mm)",
+    "section": "Structure",
+    "component": "Frame",
+    "type": "float",
+    "min": 0.4,
+    "max": 8,
+    "default": 1.6,
+    "step": 0.1
+  },
+  {
+    "id": "curvature",
+    "label": "Opening / curvature",
+    "section": "Structure",
+    "component": "Frame",
+    "type": "float",
+    "min": 0.2,
+    "max": 1,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "ear_height",
+    "label": "Ear placement (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": -10,
+    "max": 50,
+    "default": 0,
+    "step": 0.1
+  },
+  {
+    "id": "orientation",
+    "label": "Hoop rotation (degrees)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": -80,
+    "max": 80,
+    "default": 0,
+    "step": 1
+  },
+  {
+    "id": "drop_length",
+    "label": "Drop length (mm)",
+    "section": "Ornaments",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 120,
+    "default": 25,
+    "step": 0.1
+  },
+  {
+    "id": "link_count",
+    "label": "Link count",
+    "section": "Ornaments",
+    "component": "Links",
+    "type": "float",
+    "min": 1,
+    "max": 18,
+    "default": 5,
+    "step": 1
+  },
+  {
+    "id": "link_width",
+    "label": "Link width (mm)",
+    "section": "Ornaments",
+    "component": "Links",
+    "type": "float",
+    "min": 1,
+    "max": 9,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "ornament_size",
+    "label": "Ornament size (mm)",
+    "section": "Ornaments",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 1,
+    "max": 30,
+    "default": 7,
+    "step": 0.1
+  },
+  {
+    "id": "ornament_count",
+    "label": "Ornament count",
+    "section": "Ornaments",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 1,
+    "max": 8,
+    "default": 1,
+    "step": 1
+  },
+  {
+    "id": "ornament_shape",
+    "label": "Ornament shape",
+    "section": "Ornaments",
+    "component": "Ornaments",
+    "type": "enum",
+    "options": [
+      "Pearl",
+      "Drop",
+      "Faceted",
+      "Disc",
+      "Bar"
+    ],
+    "default": "Drop"
+  },
+  {
+    "id": "ornaments",
+    "label": "Ornaments",
+    "section": "Components",
+    "component": "Ornaments",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "links",
+    "label": "Linked drop",
+    "section": "Components",
+    "component": "Links",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "backing",
+    "label": "Post and backing",
+    "section": "Components",
+    "component": "Backing",
+    "type": "bool",
+    "default": true
+  }
+]

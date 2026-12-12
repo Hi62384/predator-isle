@@ -1,0 +1,11 @@
+{
+  "sources": [
+    "oral_teeth.png",
+    "oral_tongue.png"
+  ],
+  "license": "Derived from existing licensed CC0 MakeHuman oral atlases; original response-map processing",
+  "processing": "Existing pigment regions select bounded enamel/gingiva response; high-pass source detail only, island-edge erosion; no baked large shadows used as displacement",
+  "resolution": 1024,
+  "normal_tangent_limit": 0.045,
+  "limits": "Artistic PBR approximation, not measured material scans, new tooth geometry, or clinical model"
+}

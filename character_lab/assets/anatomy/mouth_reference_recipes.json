@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "notice": "Source-authored editable parameter combinations. Not rendered reference matches or accepted preset likenesses. Reset mouth controls before applying a recipe.",
+  "recipes": [
+    {
+      "name": "Thin",
+      "values": {
+        "sculpt.upper_lip": -0.65,
+        "sculpt.lower_lip": -0.65
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Full",
+      "values": {
+        "sculpt.upper_lip": 0.7,
+        "sculpt.lower_lip": 0.7
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Heart",
+      "values": {
+        "sculpt.cupids_bow": 0.65,
+        "morphs.lip_shape_upper_peak_spacing": -0.35,
+        "sculpt.lower_lip_profile": 0.45,
+        "morphs.lip_shape_corner_taper": 0.5
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Wide",
+      "values": {
+        "sculpt.mouth_width": 0.65
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Narrow",
+      "values": {
+        "sculpt.mouth_width": -0.65
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Round",
+      "values": {
+        "sculpt.mouth_width": -0.3,
+        "sculpt.mouth_size_height": 0.25,
+        "sculpt.upper_lip": 0.35,
+        "sculpt.lower_lip": 0.4,
+        "morphs.lip_shape_corner_taper": -0.35
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Square",
+      "values": {
+        "morphs.lip_shape_lower_squareness": 0.75,
+        "morphs.lip_shape_upper_width": 0.25,
+        "sculpt.cupids_bow": -0.5
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Rectangular",
+      "values": {
+        "sculpt.mouth_width": 0.5,
+        "sculpt.mouth_size_height": -0.25,
+        "morphs.lip_shape_lower_squareness": 0.6,
+        "sculpt.cupids_bow": -0.65
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "M-shaped",
+      "values": {
+        "sculpt.cupids_bow": 0.8,
+        "morphs.lip_shape_upper_peak_spacing": 0.35,
+        "morphs.lip_shape_upper_tubercle": 0.35
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Flat upper",
+      "values": {
+        "sculpt.upper_lip_profile": -0.6,
+        "sculpt.upper_lip": -0.3,
+        "sculpt.cupids_bow": -0.65
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Full lower",
+      "values": {
+        "sculpt.lower_lip": 0.75,
+        "sculpt.upper_lip": -0.1
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Full upper",
+      "values": {
+        "sculpt.upper_lip": 0.75,
+        "sculpt.lower_lip": -0.1
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Asymmetrical",
+      "values": {},
+      "side_overrides": {
+        "sculpt.upper_lip": {
+          "left": 0.45,
+          "right": -0.25
+        },
+        "sculpt.mouth_corners": {
+          "left": 0.3,
+          "right": -0.15
+        }
+      }
+    },
+    {
+      "name": "Downturned",
+      "values": {
+        "sculpt.mouth_corners": -0.55
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Upturned",
+      "values": {
+        "sculpt.mouth_corners": 0.55
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Round pout",
+      "values": {
+        "sculpt.upper_lip": 0.5,
+        "sculpt.lower_lip": 0.5,
+        "sculpt.mouth_width": -0.35,
+        "sculpt.mouth_profile": 0.3,
+        "morphs.lip_shape_upper_section": 0.5,
+        "morphs.lip_shape_lower_section": 0.5
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Tapered",
+      "values": {
+        "morphs.lip_shape_corner_taper": 0.8,
+        "sculpt.lower_lip_profile": 0.3
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Wide upper",
+      "values": {
+        "morphs.lip_shape_upper_width": 0.7
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Wide lower",
+      "values": {
+        "morphs.lip_shape_lower_width": 0.7
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Central lobe",
+      "values": {
+        "morphs.lip_shape_upper_tubercle": 0.8
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Deep bow",
+      "values": {
+        "sculpt.cupids_bow": 0.8
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Subtle bow",
+      "values": {
+        "sculpt.cupids_bow": -0.35
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Straight",
+      "values": {
+        "sculpt.mouth_corners": 0,
+        "sculpt.cupids_bow": -0.55,
+        "sculpt.upper_lip_profile": -0.25
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Uneven peaks",
+      "values": {},
+      "side_overrides": {
+        "morphs.lip_shape_upper_peak_spacing": {
+          "left": -0.35,
+          "right": 0.45
+        },
+        "sculpt.cupids_bow": {
+          "left": 0.65,
+          "right": 0.05
+        }
+      }
+    },
+    {
+      "name": "Protruding",
+      "values": {
+        "sculpt.mouth_profile": 0.6
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Retruded",
+      "values": {
+        "sculpt.mouth_profile": -0.6
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Top heavy",
+      "values": {
+        "sculpt.upper_lip": 0.7,
+        "sculpt.lower_lip": -0.4
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Bottom heavy",
+      "values": {
+        "sculpt.upper_lip": -0.4,
+        "sculpt.lower_lip": 0.7
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Bow",
+      "values": {
+        "sculpt.cupids_bow": 0.6,
+        "sculpt.upper_lip_profile": 0.2,
+        "morphs.lip_shape_upper_peak_spacing": 0.2
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Flat",
+      "values": {
+        "sculpt.upper_lip": -0.5,
+        "sculpt.lower_lip": -0.5,
+        "morphs.lip_shape_upper_section": -0.4,
+        "morphs.lip_shape_lower_section": -0.4
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Droopy lower",
+      "values": {
+        "sculpt.lower_lip_profile": 0.75,
+        "sculpt.lower_lip": 0.35
+      },
+      "side_overrides": {}
+    },
+    {
+      "name": "Pointed",
+      "values": {
+        "morphs.lip_shape_upper_tubercle": 0.6,
+        "morphs.lip_shape_corner_taper": 0.8,
+        "sculpt.lower_lip_profile": 0.5
+      },
+      "side_overrides": {}
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "license": "CC0 MakeHuman system assets",
+  "sources": [
+    "teeth/teeth_base/teeth.png",
+    "tongue/tongue01/tongue01_diffuse.png"
+  ],
+  "derivation": "Original color-value correction retaining authored tooth/gingiva detail. Artistic oral cavity approximation, not measured scan data."
+}

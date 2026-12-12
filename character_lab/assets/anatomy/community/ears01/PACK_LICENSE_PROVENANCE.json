@@ -1,0 +1,32 @@
+{
+  "license_page": "https://static.makehumancommunity.org/assets/assetpacks/ears01.html",
+  "download": "https://files2.makehumancommunity.org/asset_packs/ears01/ears01_cc0.zip",
+  "assets": {
+    "mindfront_ear_details": {
+      "author": "Mindfront",
+      "category": "",
+      "changed": "2018-08-31",
+      "created": "2018-08-31",
+      "description": "A more detailed ear. This was a real challenge limited by the original geometry. As I had to move many vertices way off their original position some ear assets like earrings will certainly be twisted. Problems on the earlobe have been noticed on african male characters. Tested and look better with subsurf.",
+      "license": "CC0",
+      "original_author": "",
+      "original_source": "",
+      "source": "http://www.makehumancommunity.org/node/1588",
+      "thumbnail": "mindfront_ear_details.png",
+      "type": "target"
+    },
+    "jujube_ear_canal": {
+      "author": "jujube",
+      "category": "",
+      "changed": "2017-02-04",
+      "created": "2017-02-04",
+      "description": "Gives your character a probably not anatomically correct ear canal.",
+      "license": "CC0",
+      "original_author": "",
+      "original_source": "",
+      "source": "http://www.makehumancommunity.org/node/612",
+      "thumbnail": "jujube_ear_canal.png",
+      "type": "target"
+    }
+  }
+}

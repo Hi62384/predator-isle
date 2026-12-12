@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "asset": "elvs_jowls_1",
+      "author": "Elvaerwyn",
+      "license": "CC0",
+      "gain": 0.55,
+      "sha256": "1b95b23d42f1aef09bcce29763295789da0c14d8367d2256d834c8822851a7c1"
+    },
+    {
+      "asset": "elvs_sunken_cheeks_1",
+      "author": "Elvaerwyn",
+      "license": "CC0",
+      "gain": 0.35,
+      "sha256": "16cf4cf139b8639d12b7bfe2105796a85e73891d5ed8c8c094e9aa04d41776ba"
+    }
+  ],
+  "conversion": "Decimeters to meters; face-only support with protected lip rim. Driven by existing facial age, cheek loss attenuated on fuller faces."
+}

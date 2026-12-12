@@ -1,0 +1,1166 @@
+{
+  "l-biceps-fullness": {
+    "changed_source_vertices": 743,
+    "max_displacement_at_1_m": 0.02546710963180463,
+    "changed_bounds_min": [
+      0.030250000002980233,
+      1.0724000001624228,
+      -0.0688100002875924
+    ],
+    "changed_bounds_max": [
+      0.40912000140070914,
+      1.4111600010445713,
+      0.16569999997094273
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-biceps-muscle": {
+    "changed_source_vertices": 524,
+    "max_displacement_at_1_m": 0.02961399787160282,
+    "changed_bounds_min": [
+      0.12126000017136336,
+      1.0870300020816923,
+      -0.05680999984875321
+    ],
+    "changed_bounds_max": [
+      0.4043600009849667,
+      1.3939899998763203,
+      0.12816999994188547
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-biceps-fullness": {
+    "changed_source_vertices": 743,
+    "max_displacement_at_1_m": 0.02546710963180463,
+    "changed_bounds_min": [
+      -0.40912000140070914,
+      1.0724000001624228,
+      -0.0688100002875924
+    ],
+    "changed_bounds_max": [
+      -0.030250000002980233,
+      1.4111600010445713,
+      0.16569999997094273
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-biceps-muscle": {
+    "changed_source_vertices": 524,
+    "max_displacement_at_1_m": 0.02961399787160282,
+    "changed_bounds_min": [
+      -0.4043600009849667,
+      1.0870300020816923,
+      -0.05680999984875321
+    ],
+    "changed_bounds_max": [
+      -0.12126000017136336,
+      1.3939899998763203,
+      0.12816999994188547
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-triceps-fullness": {
+    "changed_source_vertices": 751,
+    "max_displacement_at_1_m": 0.02770378251214836,
+    "changed_bounds_min": [
+      0.056789999871850017,
+      1.0595300014081597,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.4098099993324279,
+      1.4880700006392598,
+      0.10390000010877846
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-triceps-muscle": {
+    "changed_source_vertices": 564,
+    "max_displacement_at_1_m": 0.03158931698559983,
+    "changed_bounds_min": [
+      0.08114999972879887,
+      1.099369999625981,
+      -0.077939999704957
+    ],
+    "changed_bounds_max": [
+      0.39300000084862113,
+      1.4009400022366643,
+      0.10311999995529653
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-triceps-fullness": {
+    "changed_source_vertices": 751,
+    "max_displacement_at_1_m": 0.02770378251214836,
+    "changed_bounds_min": [
+      -0.4098099993324279,
+      1.0595300014081597,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      -0.056789999871850017,
+      1.4880700006392598,
+      0.10390000010877846
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-triceps-muscle": {
+    "changed_source_vertices": 564,
+    "max_displacement_at_1_m": 0.03158931698559983,
+    "changed_bounds_min": [
+      -0.39300000084862113,
+      1.099369999625981,
+      -0.077939999704957
+    ],
+    "changed_bounds_max": [
+      -0.08114999972879887,
+      1.4009400022366643,
+      0.10311999995529653
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-forearm-fullness": {
+    "changed_source_vertices": 627,
+    "max_displacement_at_1_m": 0.019000513592769955,
+    "changed_bounds_min": [
+      0.23381000020861625,
+      0.9738000007525087,
+      -0.029510000066310167
+    ],
+    "changed_bounds_max": [
+      0.4972900012025237,
+      1.263000001128018,
+      0.25425999962449075
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-forearm-muscle": {
+    "changed_source_vertices": 555,
+    "max_displacement_at_1_m": 0.02064048325022797,
+    "changed_bounds_min": [
+      0.21550999973773957,
+      0.9901600008657575,
+      -0.030979999953806403
+    ],
+    "changed_bounds_max": [
+      0.49027999945163725,
+      1.2802200015929341,
+      0.22793999915063382
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-forearm-fullness": {
+    "changed_source_vertices": 627,
+    "max_displacement_at_1_m": 0.019000513592769955,
+    "changed_bounds_min": [
+      -0.4972900012025237,
+      0.9738000007525087,
+      -0.029510000066310167
+    ],
+    "changed_bounds_max": [
+      -0.23381000020861625,
+      1.263000001128018,
+      0.25425999962449075
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-forearm-muscle": {
+    "changed_source_vertices": 555,
+    "max_displacement_at_1_m": 0.02064048325022797,
+    "changed_bounds_min": [
+      -0.49027999945163725,
+      0.9901600008657575,
+      -0.030979999953806403
+    ],
+    "changed_bounds_max": [
+      -0.21550999973773957,
+      1.2802200015929341,
+      0.22793999915063382
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-deltoid-fullness": {
+    "changed_source_vertices": 938,
+    "max_displacement_at_1_m": 0.03161363940484403,
+    "changed_bounds_min": [
+      -0.03374999981820583,
+      1.0589100015094877,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.3247499996913597,
+      1.5261599977067113,
+      0.17157000020265578
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-deltoid-muscle": {
+    "changed_source_vertices": 849,
+    "max_displacement_at_1_m": 0.03282359351713202,
+    "changed_bounds_min": [
+      -0.03182999977499247,
+      1.0589100015094877,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.3117699996908009,
+      1.5682499988988043,
+      0.17135000011771917
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-deltoid-fullness": {
+    "changed_source_vertices": 938,
+    "max_displacement_at_1_m": 0.03161363940484403,
+    "changed_bounds_min": [
+      -0.3247499996913597,
+      1.0589100015094877,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.03374999981820583,
+      1.5261599977067113,
+      0.17157000020265578
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-deltoid-muscle": {
+    "changed_source_vertices": 849,
+    "max_displacement_at_1_m": 0.03282359351713202,
+    "changed_bounds_min": [
+      -0.3117699996908009,
+      1.0589100015094877,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.03182999977499247,
+      1.5682499988988043,
+      0.17135000011771917
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-quadriceps-fullness": {
+    "changed_source_vertices": 1389,
+    "max_displacement_at_1_m": 0.047107204874788165,
+    "changed_bounds_min": [
+      -0.16505000017285348,
+      0.25975999977499253,
+      -0.0978399999076128
+    ],
+    "changed_bounds_max": [
+      0.2513099996140599,
+      1.0304700004127623,
+      0.1526900001740642
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-quadriceps-muscle": {
+    "changed_source_vertices": 1298,
+    "max_displacement_at_1_m": 0.055832332701504325,
+    "changed_bounds_min": [
+      -0.1525399994546175,
+      0.3239899986544252,
+      -0.0978399999076128
+    ],
+    "changed_bounds_max": [
+      0.24543000022649766,
+      1.0304700004127623,
+      0.1526900001740642
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-quadriceps-fullness": {
+    "changed_source_vertices": 1389,
+    "max_displacement_at_1_m": 0.047107204874788165,
+    "changed_bounds_min": [
+      -0.2513099996140599,
+      0.25975999977499253,
+      -0.0978399999076128
+    ],
+    "changed_bounds_max": [
+      0.16505000017285348,
+      1.0304700004127623,
+      0.1526900001740642
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-quadriceps-muscle": {
+    "changed_source_vertices": 1298,
+    "max_displacement_at_1_m": 0.055832332701504325,
+    "changed_bounds_min": [
+      -0.24543000022649766,
+      0.3239899986544252,
+      -0.0978399999076128
+    ],
+    "changed_bounds_max": [
+      0.1525399994546175,
+      1.0304700004127623,
+      0.1526900001740642
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-hamstrings-fullness": {
+    "changed_source_vertices": 1162,
+    "max_displacement_at_1_m": 0.04582200389743371,
+    "changed_bounds_min": [
+      -0.15643000066459178,
+      0.2597900001475215,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.24999000026095658,
+      1.0098300016883015,
+      0.13252000014007093
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-hamstrings-muscle": {
+    "changed_source_vertices": 1091,
+    "max_displacement_at_1_m": 0.05372052066687539,
+    "changed_bounds_min": [
+      -0.14493000004768372,
+      0.2597900001475215,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.24999000026095658,
+      1.0098300016883015,
+      0.13252000014007093
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-hamstrings-fullness": {
+    "changed_source_vertices": 1162,
+    "max_displacement_at_1_m": 0.04582200389743371,
+    "changed_bounds_min": [
+      -0.24999000026095658,
+      0.2597900001475215,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.15643000066459178,
+      1.0098300016883015,
+      0.13252000014007093
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-hamstrings-muscle": {
+    "changed_source_vertices": 1091,
+    "max_displacement_at_1_m": 0.05372052066687539,
+    "changed_bounds_min": [
+      -0.24999000026095658,
+      0.2597900001475215,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.14493000004768372,
+      1.0098300016883015,
+      0.13252000014007093
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-calf-fullness": {
+    "changed_source_vertices": 882,
+    "max_displacement_at_1_m": 0.029892095612979216,
+    "changed_bounds_min": [
+      -0.09213000079870223,
+      0.0028700001139938536,
+      -0.07640999977350235
+    ],
+    "changed_bounds_max": [
+      0.26501999953582883,
+      0.6768399998524786,
+      0.12633999997019768
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-calf-muscle": {
+    "changed_source_vertices": 798,
+    "max_displacement_at_1_m": 0.03579052476366624,
+    "changed_bounds_min": [
+      -0.0907899990105629,
+      0.03925999989345674,
+      -0.07640999977350235
+    ],
+    "changed_bounds_max": [
+      0.26501999953582883,
+      0.6768399998524786,
+      0.12507999984502793
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-calf-fullness": {
+    "changed_source_vertices": 882,
+    "max_displacement_at_1_m": 0.029892095612979216,
+    "changed_bounds_min": [
+      -0.26501999953582883,
+      0.0028700001139938536,
+      -0.07640999977350235
+    ],
+    "changed_bounds_max": [
+      0.09213000079870223,
+      0.6768399998524786,
+      0.12633999997019768
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-calf-muscle": {
+    "changed_source_vertices": 798,
+    "max_displacement_at_1_m": 0.03579052476366624,
+    "changed_bounds_min": [
+      -0.26501999953582883,
+      0.03925999989345674,
+      -0.07640999977350235
+    ],
+    "changed_bounds_max": [
+      0.0907899990105629,
+      0.6768399998524786,
+      0.12507999984502793
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-shin-fullness": {
+    "changed_source_vertices": 912,
+    "max_displacement_at_1_m": 0.019706650676983264,
+    "changed_bounds_min": [
+      -0.0896099989271164,
+      0.007199999991804318,
+      -0.06987999958872795
+    ],
+    "changed_bounds_max": [
+      0.26501999953582883,
+      0.6768699999716878,
+      0.17612999935030937
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-shin-muscle": {
+    "changed_source_vertices": 318,
+    "max_displacement_at_1_m": 0.03170786279411304,
+    "changed_bounds_min": [
+      0.08522999972879886,
+      0.08142000014677653,
+      0.01975000004172325
+    ],
+    "changed_bounds_max": [
+      0.26501999953582883,
+      0.506029999113381,
+      0.13493999974668025
+    ]
+  },
+  "r-shin-fullness": {
+    "changed_source_vertices": 912,
+    "max_displacement_at_1_m": 0.019706650676983264,
+    "changed_bounds_min": [
+      -0.26501999953582883,
+      0.007199999991804318,
+      -0.06987999958872795
+    ],
+    "changed_bounds_max": [
+      0.0896099989271164,
+      0.6768699999716878,
+      0.17612999935030937
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-shin-muscle": {
+    "changed_source_vertices": 318,
+    "max_displacement_at_1_m": 0.03170786279411304,
+    "changed_bounds_min": [
+      -0.26501999953582883,
+      0.08142000014677653,
+      0.01975000004172325
+    ],
+    "changed_bounds_max": [
+      -0.08522999972879886,
+      0.506029999113381,
+      0.13493999974668025
+    ]
+  },
+  "l-pectoral-fullness": {
+    "changed_source_vertices": 976,
+    "max_displacement_at_1_m": 0.03581811078529173,
+    "changed_bounds_min": [
+      -0.12126000017136336,
+      1.0215799986961485,
+      -0.0688100002875924
+    ],
+    "changed_bounds_max": [
+      0.2625400003648922,
+      1.5708100010564925,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-pectoral-muscle": {
+    "changed_source_vertices": 905,
+    "max_displacement_at_1_m": 0.04244592468988603,
+    "changed_bounds_min": [
+      -0.09743000020712614,
+      1.0597599991312623,
+      -0.07865999992251396
+    ],
+    "changed_bounds_max": [
+      0.2625400003648922,
+      1.5271300005081296,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-pectoral-fullness": {
+    "changed_source_vertices": 976,
+    "max_displacement_at_1_m": 0.03581811078529173,
+    "changed_bounds_min": [
+      -0.2625400003648922,
+      1.0215799986961485,
+      -0.0688100002875924
+    ],
+    "changed_bounds_max": [
+      0.12126000017136336,
+      1.5708100010564925,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-pectoral-muscle": {
+    "changed_source_vertices": 905,
+    "max_displacement_at_1_m": 0.04244592468988603,
+    "changed_bounds_min": [
+      -0.2625400003648922,
+      1.0597599991312623,
+      -0.07865999992251396
+    ],
+    "changed_bounds_max": [
+      0.09743000020712614,
+      1.5271300005081296,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-trapezius-fullness": {
+    "changed_source_vertices": 951,
+    "max_displacement_at_1_m": 0.02524580149600586,
+    "changed_bounds_min": [
+      -0.11166000001341106,
+      1.109329998910725,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.2675599998137355,
+      1.609529999590218,
+      0.17099999996349216
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-trapezius-muscle": {
+    "changed_source_vertices": 661,
+    "max_displacement_at_1_m": 0.020284820461577136,
+    "changed_bounds_min": [
+      -0.0875999998524785,
+      1.1114999988093972,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.25575999966472385,
+      1.6071799984696509,
+      0.16569999997094273
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-trapezius-fullness": {
+    "changed_source_vertices": 951,
+    "max_displacement_at_1_m": 0.02524580149600586,
+    "changed_bounds_min": [
+      -0.2675599998137355,
+      1.109329998910725,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.11166000001341106,
+      1.609529999590218,
+      0.17099999996349216
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-trapezius-muscle": {
+    "changed_source_vertices": 661,
+    "max_displacement_at_1_m": 0.020284820461577136,
+    "changed_bounds_min": [
+      -0.25575999966472385,
+      1.1114999988093972,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.0875999998524785,
+      1.6071799984696509,
+      0.16569999997094273
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-latissimus-fullness": {
+    "changed_source_vertices": 999,
+    "max_displacement_at_1_m": 0.03556893142437724,
+    "changed_bounds_min": [
+      -0.02235999990016222,
+      0.8461699999836088,
+      -0.09418000026524068
+    ],
+    "changed_bounds_max": [
+      0.28830999942556024,
+      1.5261599977067113,
+      0.15566999990104696
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-latissimus-muscle": {
+    "changed_source_vertices": 708,
+    "max_displacement_at_1_m": 0.02944831507421944,
+    "changed_bounds_min": [
+      0.0,
+      0.9026499997213483,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.2708600004284084,
+      1.4880700006392598,
+      0.14182999973475935
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-latissimus-fullness": {
+    "changed_source_vertices": 999,
+    "max_displacement_at_1_m": 0.03556893142437724,
+    "changed_bounds_min": [
+      -0.28830999942556024,
+      0.8461699999836088,
+      -0.09418000026524068
+    ],
+    "changed_bounds_max": [
+      0.02235999990016222,
+      1.5261599977067113,
+      0.15566999990104696
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-latissimus-muscle": {
+    "changed_source_vertices": 708,
+    "max_displacement_at_1_m": 0.02944831507421944,
+    "changed_bounds_min": [
+      -0.2708600004284084,
+      0.9026499997213483,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.0,
+      1.4880700006392598,
+      0.14182999973475935
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-midback-fullness": {
+    "changed_source_vertices": 766,
+    "max_displacement_at_1_m": 0.03851965937847423,
+    "changed_bounds_min": [
+      -0.11455999971315264,
+      0.9721300012591482,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.20737000021606683,
+      1.5743799988034368,
+      0.09012000012218953
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-midback-muscle": {
+    "changed_source_vertices": 603,
+    "max_displacement_at_1_m": 0.025153572408308185,
+    "changed_bounds_min": [
+      -0.09414999964535237,
+      0.9986299996855855,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.17818999969154597,
+      1.5313299999478458,
+      0.059299999678134915
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-midback-fullness": {
+    "changed_source_vertices": 766,
+    "max_displacement_at_1_m": 0.03851965937847423,
+    "changed_bounds_min": [
+      -0.20737000021606683,
+      0.9721300012591482,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.11455999971315264,
+      1.5743799988034368,
+      0.09012000012218953
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-midback-muscle": {
+    "changed_source_vertices": 603,
+    "max_displacement_at_1_m": 0.025153572408308185,
+    "changed_bounds_min": [
+      -0.17818999969154597,
+      0.9986299996855855,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.09414999964535237,
+      1.5313299999478458,
+      0.059299999678134915
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-lowerback-fullness": {
+    "changed_source_vertices": 640,
+    "max_displacement_at_1_m": 0.018707663630979178,
+    "changed_bounds_min": [
+      -0.07857000033620745,
+      0.7591599976828695,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.16771000043511392,
+      1.352210001616776,
+      0.09029999998025597
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-lowerback-muscle": {
+    "changed_source_vertices": 151,
+    "max_displacement_at_1_m": 0.020352603452325632,
+    "changed_bounds_min": [
+      0.0,
+      0.9350899983623624,
+      -0.08000999991804361
+    ],
+    "changed_bounds_max": [
+      0.1081999997843057,
+      1.1493600005796551,
+      -0.019040000062584876
+    ]
+  },
+  "r-lowerback-fullness": {
+    "changed_source_vertices": 640,
+    "max_displacement_at_1_m": 0.018707663630979178,
+    "changed_bounds_min": [
+      -0.16771000043511392,
+      0.7591599976828695,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.07857000033620745,
+      1.352210001616776,
+      0.09029999998025597
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-lowerback-muscle": {
+    "changed_source_vertices": 151,
+    "max_displacement_at_1_m": 0.020352603452325632,
+    "changed_bounds_min": [
+      -0.1081999997843057,
+      0.9350899983623624,
+      -0.08000999991804361
+    ],
+    "changed_bounds_max": [
+      0.0,
+      1.1493600005796551,
+      -0.019040000062584876
+    ]
+  },
+  "l-oblique-fullness": {
+    "changed_source_vertices": 634,
+    "max_displacement_at_1_m": 0.04247720737728014,
+    "changed_bounds_min": [
+      0.013849999894201756,
+      0.8010400004723668,
+      -0.09418000026524068
+    ],
+    "changed_bounds_max": [
+      0.18525999980926514,
+      1.4049500013187528,
+      0.1591600001296401
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-oblique-muscle": {
+    "changed_source_vertices": 468,
+    "max_displacement_at_1_m": 0.02844830157286394,
+    "changed_bounds_min": [
+      0.030729999973177907,
+      0.8033099998047948,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.18525999980926514,
+      1.3539200020578503,
+      0.15296999997615815
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-oblique-fullness": {
+    "changed_source_vertices": 634,
+    "max_displacement_at_1_m": 0.04247720737728014,
+    "changed_bounds_min": [
+      -0.18525999980926514,
+      0.8010400004723668,
+      -0.09418000026524068
+    ],
+    "changed_bounds_max": [
+      -0.013849999894201756,
+      1.4049500013187528,
+      0.1591600001296401
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-oblique-muscle": {
+    "changed_source_vertices": 468,
+    "max_displacement_at_1_m": 0.02844830157286394,
+    "changed_bounds_min": [
+      -0.18525999980926514,
+      0.8033099998047948,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      -0.030729999973177907,
+      1.3539200020578503,
+      0.15296999997615815
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-hip-fullness": {
+    "changed_source_vertices": 647,
+    "max_displacement_at_1_m": 0.04769553108957368,
+    "changed_bounds_min": [
+      0.0,
+      0.6251099991312623,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.19974999937117102,
+      1.1373899985471367,
+      0.1460199999947846
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-hip-muscle": {
+    "changed_source_vertices": 458,
+    "max_displacement_at_1_m": 0.028308325239579022,
+    "changed_bounds_min": [
+      0.03432999990463257,
+      0.6355399985292554,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.19974999937117102,
+      1.1182700002875925,
+      0.14270000010789372
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-hip-fullness": {
+    "changed_source_vertices": 647,
+    "max_displacement_at_1_m": 0.04769553108957368,
+    "changed_bounds_min": [
+      -0.19974999937117102,
+      0.6251099991312623,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.0,
+      1.1373899985471367,
+      0.1460199999947846
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-hip-muscle": {
+    "changed_source_vertices": 458,
+    "max_displacement_at_1_m": 0.028308325239579022,
+    "changed_bounds_min": [
+      -0.19974999937117102,
+      0.6355399985292554,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      -0.03432999990463257,
+      1.1182700002875925,
+      0.14270000010789372
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-glute-fullness": {
+    "changed_source_vertices": 748,
+    "max_displacement_at_1_m": 0.04916869957161857,
+    "changed_bounds_min": [
+      -0.10735999994467944,
+      0.5541399995663763,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.19629999984651803,
+      1.0907199994948507,
+      0.12210000002197921
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-glute-muscle": {
+    "changed_source_vertices": 569,
+    "max_displacement_at_1_m": 0.02635488382540543,
+    "changed_bounds_min": [
+      -0.07718999991282821,
+      0.5928300001624227,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.19629999984651803,
+      1.0586200012114644,
+      0.11656000010281801
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-glute-fullness": {
+    "changed_source_vertices": 748,
+    "max_displacement_at_1_m": 0.04916869957161857,
+    "changed_bounds_min": [
+      -0.19629999984651803,
+      0.5541399995663763,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.10735999994467944,
+      1.0907199994948507,
+      0.12210000002197921
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-glute-muscle": {
+    "changed_source_vertices": 569,
+    "max_displacement_at_1_m": 0.02635488382540543,
+    "changed_bounds_min": [
+      -0.19629999984651803,
+      0.5928300001624227,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.07718999991282821,
+      1.0586200012114644,
+      0.11656000010281801
+    ],
+    "topology_fairing_passes": 4
+  },
+  "neck-fullness": {
+    "changed_source_vertices": 2161,
+    "max_displacement_at_1_m": 0.013103929439206071,
+    "changed_bounds_min": [
+      -0.24022999969825148,
+      1.1108799988093971,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.24022999969825148,
+      1.6388599990180133,
+      0.17157000020265578
+    ],
+    "topology_fairing_passes": 4
+  },
+  "neck-muscle": {
+    "changed_source_vertices": 2156,
+    "max_displacement_at_1_m": 0.020017127690333748,
+    "changed_bounds_min": [
+      -0.24022999969825148,
+      1.1108799988093971,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.24022999969825148,
+      1.6388599990180133,
+      0.17157000020265578
+    ],
+    "topology_fairing_passes": 4
+  },
+  "belly-fullness": {
+    "changed_source_vertices": 1149,
+    "max_displacement_at_1_m": 0.07818997816672434,
+    "changed_bounds_min": [
+      -0.17532999989271164,
+      0.717670000204146,
+      -0.03887000000745058
+    ],
+    "changed_bounds_max": [
+      0.17532999989271164,
+      1.3608600017359853,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "belly-muscle": {
+    "changed_source_vertices": 509,
+    "max_displacement_at_1_m": 0.017703168277467762,
+    "changed_bounds_min": [
+      -0.12923000009238722,
+      0.939119999935925,
+      0.08660000014826655
+    ],
+    "changed_bounds_max": [
+      0.12923000009238722,
+      1.2805100006273389,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 1
+  },
+  "l-breast-fullness": {
+    "changed_source_vertices": 649,
+    "max_displacement_at_1_m": 0.04757369584667684,
+    "changed_bounds_min": [
+      -0.11761000002980233,
+      1.0215799986961485,
+      -0.03954000023692846
+    ],
+    "changed_bounds_max": [
+      0.23541000008828936,
+      1.4903899982669948,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "l-breast-muscle": {
+    "changed_source_vertices": 232,
+    "max_displacement_at_1_m": 0.027802135337533156,
+    "changed_bounds_min": [
+      0.012390000101327897,
+      1.1756400018551947,
+      0.07534000010579825
+    ],
+    "changed_bounds_max": [
+      0.1519499998062849,
+      1.3312099981358647,
+      0.17099999996349216
+    ]
+  },
+  "r-breast-fullness": {
+    "changed_source_vertices": 649,
+    "max_displacement_at_1_m": 0.04757369584667684,
+    "changed_bounds_min": [
+      -0.23541000008828936,
+      1.0215799986961485,
+      -0.03954000023692846
+    ],
+    "changed_bounds_max": [
+      0.11761000002980233,
+      1.4903899982669948,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "r-breast-muscle": {
+    "changed_source_vertices": 232,
+    "max_displacement_at_1_m": 0.027802135337533156,
+    "changed_bounds_min": [
+      -0.1519499998062849,
+      1.1756400018551947,
+      0.07534000010579825
+    ],
+    "changed_bounds_max": [
+      -0.012390000101327897,
+      1.3312099981358647,
+      0.17099999996349216
+    ]
+  },
+  "ribcage-width": {
+    "changed_source_vertices": 3026,
+    "max_displacement_at_1_m": 0.03549550623651497,
+    "changed_bounds_min": [
+      -0.2759399999158084,
+      0.9373700013664366,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.2759399999158084,
+      1.5716799996855855,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "ribcage-depth": {
+    "changed_source_vertices": 3109,
+    "max_displacement_at_1_m": 0.03740079995625281,
+    "changed_bounds_min": [
+      -0.2759399999158084,
+      0.9343700007584691,
+      -0.08995000003874301
+    ],
+    "changed_bounds_max": [
+      0.2759399999158084,
+      1.5716799996855855,
+      0.17440000013411044
+    ],
+    "topology_fairing_passes": 4
+  },
+  "waist-width": {
+    "changed_source_vertices": 1404,
+    "max_displacement_at_1_m": 0.03115334108454252,
+    "changed_bounds_min": [
+      -0.18036000010430814,
+      0.8032399999240041,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.18036000010430814,
+      1.3539200020578503,
+      0.15159999967217447
+    ],
+    "topology_fairing_passes": 4
+  },
+  "waist-depth": {
+    "changed_source_vertices": 1466,
+    "max_displacement_at_1_m": 0.030498188288235348,
+    "changed_bounds_min": [
+      -0.17532999989271164,
+      0.8032399999240041,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.17532999989271164,
+      1.3970199989584087,
+      0.15159999967217447
+    ],
+    "topology_fairing_passes": 4
+  },
+  "pelvis-width": {
+    "changed_source_vertices": 1940,
+    "max_displacement_at_1_m": 0.054246640763058955,
+    "changed_bounds_min": [
+      -0.19974999937117102,
+      0.6171999996855855,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.19974999937117102,
+      1.1432200007227062,
+      0.1503699997675419
+    ],
+    "topology_fairing_passes": 4
+  },
+  "pelvis-depth": {
+    "changed_source_vertices": 2039,
+    "max_displacement_at_1_m": 0.03278622857599722,
+    "changed_bounds_min": [
+      -0.19913000042766332,
+      0.6171999996855855,
+      -0.09953000011920929
+    ],
+    "changed_bounds_max": [
+      0.19913000042766332,
+      1.143250000961125,
+      0.1526900001740642
+    ],
+    "topology_fairing_passes": 4
+  }
+}

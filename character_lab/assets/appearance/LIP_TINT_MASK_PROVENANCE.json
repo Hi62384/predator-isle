@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "size": 2048,
+  "external_chart": 1,
+  "anchor_vertex": 1050,
+  "mask_pixels": 3251,
+  "upper_pixels": 1497,
+  "lower_pixels": 1754,
+  "encoding": "L8 linear vermilion coverage; 0 leaves source skin unchanged",
+  "scope": "External upper/lower vermilion only. Separate inner-oral UV chart excluded. Teeth/tongue use separate materials. No broad position Gaussian.",
+  "sources": {
+    "assets/anatomy/muscle_surface.json": "4b4e0fb374fd22d290b6af6bf20b7b48aefa907adeb0610f6ad9081edb2d7a15",
+    "assets/anatomy/regions/lip_profiles.json": "6a7addcecf3515f5c7fed0f3ced4314ddb1bdacdf6fdd20b078af05b789a1b8b",
+    "assets/appearance/skin_young.png": "e42bb0b697406e4e0cea950ca1d65408a0e51965a36d4a0ea225007e91d9ebf6"
+  },
+  "license": "Derived from existing CC0 character topology and color atlas; original mask authoring."
+}

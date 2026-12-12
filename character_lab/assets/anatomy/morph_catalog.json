@@ -1,0 +1,5694 @@
+[
+  {
+    "id": "l-foot-scale-decr",
+    "label": "L Foot Scale Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 0,
+    "count": 1612
+  },
+  {
+    "id": "l-foot-scale-depth-decr",
+    "label": "L Foot Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 25792,
+    "count": 1597
+  },
+  {
+    "id": "l-foot-scale-depth-incr",
+    "label": "L Foot Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 51344,
+    "count": 1596
+  },
+  {
+    "id": "l-foot-scale-horiz-decr",
+    "label": "L Foot Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 76880,
+    "count": 1596
+  },
+  {
+    "id": "l-foot-scale-horiz-incr",
+    "label": "L Foot Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 102416,
+    "count": 1597
+  },
+  {
+    "id": "l-foot-scale-incr",
+    "label": "L Foot Scale Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 127968,
+    "count": 1675
+  },
+  {
+    "id": "l-foot-scale-vert-decr",
+    "label": "L Foot Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 154768,
+    "count": 1490
+  },
+  {
+    "id": "l-foot-scale-vert-incr",
+    "label": "L Foot Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 178608,
+    "count": 1598
+  },
+  {
+    "id": "l-foot-trans-backward",
+    "label": "L Foot Trans Backward",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 204176,
+    "count": 2091
+  },
+  {
+    "id": "l-foot-trans-down",
+    "label": "L Foot Trans Down",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 237632,
+    "count": 1659
+  },
+  {
+    "id": "l-foot-trans-forward",
+    "label": "L Foot Trans Forward",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 264176,
+    "count": 2086
+  },
+  {
+    "id": "l-foot-trans-in",
+    "label": "L Foot Trans In",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 297552,
+    "count": 1695
+  },
+  {
+    "id": "l-foot-trans-out",
+    "label": "L Foot Trans Out",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 324672,
+    "count": 2038
+  },
+  {
+    "id": "l-foot-trans-up",
+    "label": "L Foot Trans Up",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 357280,
+    "count": 1678
+  },
+  {
+    "id": "l-hand-fingers-diameter-decr",
+    "label": "L Hand Fingers Diameter Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 384128,
+    "count": 1461
+  },
+  {
+    "id": "l-hand-fingers-diameter-incr",
+    "label": "L Hand Fingers Diameter Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 407504,
+    "count": 1474
+  },
+  {
+    "id": "l-hand-fingers-distance-decr",
+    "label": "L Hand Fingers Distance Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 431088,
+    "count": 1407
+  },
+  {
+    "id": "l-hand-fingers-distance-incr",
+    "label": "L Hand Fingers Distance Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 453600,
+    "count": 1394
+  },
+  {
+    "id": "l-hand-fingers-length-decr",
+    "label": "L Hand Fingers Length Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 475904,
+    "count": 1392
+  },
+  {
+    "id": "l-hand-fingers-length-incr",
+    "label": "L Hand Fingers Length Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 498176,
+    "count": 1378
+  },
+  {
+    "id": "l-hand-scale-decr",
+    "label": "L Hand Scale Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 520224,
+    "count": 1897
+  },
+  {
+    "id": "l-hand-scale-incr",
+    "label": "L Hand Scale Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 550576,
+    "count": 1897
+  },
+  {
+    "id": "l-hand-trans-in",
+    "label": "L Hand Trans In",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 580928,
+    "count": 1964
+  },
+  {
+    "id": "l-hand-trans-out",
+    "label": "L Hand Trans Out",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 612352,
+    "count": 1897
+  },
+  {
+    "id": "l-leg-valgus-decr",
+    "label": "L Leg Valgus Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 642704,
+    "count": 1223
+  },
+  {
+    "id": "l-leg-valgus-incr",
+    "label": "L Leg Valgus Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 662272,
+    "count": 840
+  },
+  {
+    "id": "l-lowerarm-fat-decr",
+    "label": "L Lowerarm Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 675712,
+    "count": 297
+  },
+  {
+    "id": "l-lowerarm-fat-incr",
+    "label": "L Lowerarm Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 680464,
+    "count": 585
+  },
+  {
+    "id": "l-lowerarm-muscle-decr",
+    "label": "L Lowerarm Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 689824,
+    "count": 226
+  },
+  {
+    "id": "l-lowerarm-muscle-incr",
+    "label": "L Lowerarm Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 693440,
+    "count": 237
+  },
+  {
+    "id": "l-lowerarm-scale-depth-decr",
+    "label": "L Lowerarm Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 697232,
+    "count": 413
+  },
+  {
+    "id": "l-lowerarm-scale-depth-incr",
+    "label": "L Lowerarm Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 703840,
+    "count": 407
+  },
+  {
+    "id": "l-lowerarm-scale-horiz-decr",
+    "label": "L Lowerarm Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 710352,
+    "count": 2061
+  },
+  {
+    "id": "l-lowerarm-scale-horiz-incr",
+    "label": "L Lowerarm Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 743328,
+    "count": 2063
+  },
+  {
+    "id": "l-lowerarm-scale-vert-decr",
+    "label": "L Lowerarm Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 776336,
+    "count": 429
+  },
+  {
+    "id": "l-lowerarm-scale-vert-incr",
+    "label": "L Lowerarm Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 783200,
+    "count": 429
+  },
+  {
+    "id": "l-lowerleg-fat-decr",
+    "label": "L Lowerleg Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 790064,
+    "count": 301
+  },
+  {
+    "id": "l-lowerleg-fat-incr",
+    "label": "L Lowerleg Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 794880,
+    "count": 379
+  },
+  {
+    "id": "l-lowerleg-muscle-decr",
+    "label": "L Lowerleg Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 800944,
+    "count": 270
+  },
+  {
+    "id": "l-lowerleg-muscle-incr",
+    "label": "L Lowerleg Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 805264,
+    "count": 292
+  },
+  {
+    "id": "l-lowerleg-scale-depth-decr",
+    "label": "L Lowerleg Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 809936,
+    "count": 628
+  },
+  {
+    "id": "l-lowerleg-scale-depth-incr",
+    "label": "L Lowerleg Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 819984,
+    "count": 800
+  },
+  {
+    "id": "l-lowerleg-scale-horiz-decr",
+    "label": "L Lowerleg Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 832784,
+    "count": 478
+  },
+  {
+    "id": "l-lowerleg-scale-horiz-incr",
+    "label": "L Lowerleg Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 840432,
+    "count": 626
+  },
+  {
+    "id": "l-lowerleg-scale-vert-decr",
+    "label": "L Lowerleg Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 850448,
+    "count": 2009
+  },
+  {
+    "id": "l-lowerleg-scale-vert-incr",
+    "label": "L Lowerleg Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 882592,
+    "count": 1936
+  },
+  {
+    "id": "l-upperarm-fat-decr",
+    "label": "L Upperarm Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 913568,
+    "count": 596
+  },
+  {
+    "id": "l-upperarm-fat-incr",
+    "label": "L Upperarm Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 923104,
+    "count": 614
+  },
+  {
+    "id": "l-upperarm-muscle-decr",
+    "label": "L Upperarm Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 932928,
+    "count": 321
+  },
+  {
+    "id": "l-upperarm-muscle-incr",
+    "label": "L Upperarm Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 938064,
+    "count": 319
+  },
+  {
+    "id": "l-upperarm-scale-depth-decr",
+    "label": "L Upperarm Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 943168,
+    "count": 391
+  },
+  {
+    "id": "l-upperarm-scale-depth-incr",
+    "label": "L Upperarm Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 949424,
+    "count": 391
+  },
+  {
+    "id": "l-upperarm-scale-horiz-decr",
+    "label": "L Upperarm Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 955680,
+    "count": 2367
+  },
+  {
+    "id": "l-upperarm-scale-horiz-incr",
+    "label": "L Upperarm Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 993552,
+    "count": 2353
+  },
+  {
+    "id": "l-upperarm-scale-vert-decr",
+    "label": "L Upperarm Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1031200,
+    "count": 302
+  },
+  {
+    "id": "l-upperarm-scale-vert-incr",
+    "label": "L Upperarm Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1036032,
+    "count": 301
+  },
+  {
+    "id": "l-upperarm-shoulder-muscle-decr",
+    "label": "L Upperarm Shoulder Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1040848,
+    "count": 62
+  },
+  {
+    "id": "l-upperarm-shoulder-muscle-incr",
+    "label": "L Upperarm Shoulder Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1041840,
+    "count": 237
+  },
+  {
+    "id": "l-upperleg-fat-decr",
+    "label": "L Upperleg Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1045632,
+    "count": 447
+  },
+  {
+    "id": "l-upperleg-fat-incr",
+    "label": "L Upperleg Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1052784,
+    "count": 1003
+  },
+  {
+    "id": "l-upperleg-muscle-decr",
+    "label": "L Upperleg Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1068832,
+    "count": 431
+  },
+  {
+    "id": "l-upperleg-muscle-incr",
+    "label": "L Upperleg Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1075728,
+    "count": 474
+  },
+  {
+    "id": "l-upperleg-scale-depth-decr",
+    "label": "L Upperleg Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1083312,
+    "count": 522
+  },
+  {
+    "id": "l-upperleg-scale-depth-incr",
+    "label": "L Upperleg Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1091664,
+    "count": 536
+  },
+  {
+    "id": "l-upperleg-scale-horiz-decr",
+    "label": "L Upperleg Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1100240,
+    "count": 504
+  },
+  {
+    "id": "l-upperleg-scale-horiz-incr",
+    "label": "L Upperleg Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1108304,
+    "count": 665
+  },
+  {
+    "id": "l-upperleg-scale-vert-decr",
+    "label": "L Upperleg Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1118944,
+    "count": 667
+  },
+  {
+    "id": "l-upperleg-scale-vert-incr",
+    "label": "L Upperleg Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1129616,
+    "count": 529
+  },
+  {
+    "id": "lowerlegs-height-decr",
+    "label": "Lowerlegs Height Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1138080,
+    "count": 4010
+  },
+  {
+    "id": "lowerlegs-height-incr",
+    "label": "Lowerlegs Height Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1202240,
+    "count": 3915
+  },
+  {
+    "id": "r-foot-scale-decr",
+    "label": "R Foot Scale Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1264880,
+    "count": 1612
+  },
+  {
+    "id": "r-foot-scale-depth-decr",
+    "label": "R Foot Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1290672,
+    "count": 1597
+  },
+  {
+    "id": "r-foot-scale-depth-incr",
+    "label": "R Foot Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1316224,
+    "count": 1596
+  },
+  {
+    "id": "r-foot-scale-horiz-decr",
+    "label": "R Foot Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1341760,
+    "count": 1596
+  },
+  {
+    "id": "r-foot-scale-horiz-incr",
+    "label": "R Foot Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1367296,
+    "count": 1597
+  },
+  {
+    "id": "r-foot-scale-incr",
+    "label": "R Foot Scale Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1392848,
+    "count": 1675
+  },
+  {
+    "id": "r-foot-scale-vert-decr",
+    "label": "R Foot Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1419648,
+    "count": 1490
+  },
+  {
+    "id": "r-foot-scale-vert-incr",
+    "label": "R Foot Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1443488,
+    "count": 1598
+  },
+  {
+    "id": "r-foot-trans-backward",
+    "label": "R Foot Trans Backward",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1469056,
+    "count": 2036
+  },
+  {
+    "id": "r-foot-trans-down",
+    "label": "R Foot Trans Down",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1501632,
+    "count": 1659
+  },
+  {
+    "id": "r-foot-trans-forward",
+    "label": "R Foot Trans Forward",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1528176,
+    "count": 2034
+  },
+  {
+    "id": "r-foot-trans-in",
+    "label": "R Foot Trans In",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1560720,
+    "count": 1695
+  },
+  {
+    "id": "r-foot-trans-out",
+    "label": "R Foot Trans Out",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1587840,
+    "count": 2038
+  },
+  {
+    "id": "r-foot-trans-up",
+    "label": "R Foot Trans Up",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1620448,
+    "count": 1678
+  },
+  {
+    "id": "r-hand-fingers-diameter-decr",
+    "label": "R Hand Fingers Diameter Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1647296,
+    "count": 1461
+  },
+  {
+    "id": "r-hand-fingers-diameter-incr",
+    "label": "R Hand Fingers Diameter Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1670672,
+    "count": 1474
+  },
+  {
+    "id": "r-hand-fingers-distance-decr",
+    "label": "R Hand Fingers Distance Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1694256,
+    "count": 1407
+  },
+  {
+    "id": "r-hand-fingers-distance-incr",
+    "label": "R Hand Fingers Distance Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1716768,
+    "count": 1394
+  },
+  {
+    "id": "r-hand-fingers-length-decr",
+    "label": "R Hand Fingers Length Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1739072,
+    "count": 1392
+  },
+  {
+    "id": "r-hand-fingers-length-incr",
+    "label": "R Hand Fingers Length Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1761344,
+    "count": 1378
+  },
+  {
+    "id": "r-hand-scale-decr",
+    "label": "R Hand Scale Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1783392,
+    "count": 1897
+  },
+  {
+    "id": "r-hand-scale-incr",
+    "label": "R Hand Scale Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1813744,
+    "count": 1897
+  },
+  {
+    "id": "r-hand-trans-in",
+    "label": "R Hand Trans In",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1844096,
+    "count": 1964
+  },
+  {
+    "id": "r-hand-trans-out",
+    "label": "R Hand Trans Out",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1875520,
+    "count": 1897
+  },
+  {
+    "id": "r-leg-valgus-decr",
+    "label": "R Leg Valgus Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1905872,
+    "count": 1223
+  },
+  {
+    "id": "r-leg-valgus-incr",
+    "label": "R Leg Valgus Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1925440,
+    "count": 840
+  },
+  {
+    "id": "r-lowerarm-fat-decr",
+    "label": "R Lowerarm Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1938880,
+    "count": 297
+  },
+  {
+    "id": "r-lowerarm-fat-incr",
+    "label": "R Lowerarm Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1943632,
+    "count": 585
+  },
+  {
+    "id": "r-lowerarm-muscle-decr",
+    "label": "R Lowerarm Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1952992,
+    "count": 226
+  },
+  {
+    "id": "r-lowerarm-muscle-incr",
+    "label": "R Lowerarm Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1956608,
+    "count": 237
+  },
+  {
+    "id": "r-lowerarm-scale-depth-decr",
+    "label": "R Lowerarm Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1960400,
+    "count": 413
+  },
+  {
+    "id": "r-lowerarm-scale-depth-incr",
+    "label": "R Lowerarm Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1967008,
+    "count": 407
+  },
+  {
+    "id": "r-lowerarm-scale-horiz-decr",
+    "label": "R Lowerarm Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 1973520,
+    "count": 2061
+  },
+  {
+    "id": "r-lowerarm-scale-horiz-incr",
+    "label": "R Lowerarm Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2006496,
+    "count": 2063
+  },
+  {
+    "id": "r-lowerarm-scale-vert-decr",
+    "label": "R Lowerarm Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2039504,
+    "count": 429
+  },
+  {
+    "id": "r-lowerarm-scale-vert-incr",
+    "label": "R Lowerarm Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2046368,
+    "count": 429
+  },
+  {
+    "id": "r-lowerleg-fat-decr",
+    "label": "R Lowerleg Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2053232,
+    "count": 301
+  },
+  {
+    "id": "r-lowerleg-fat-incr",
+    "label": "R Lowerleg Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2058048,
+    "count": 379
+  },
+  {
+    "id": "r-lowerleg-muscle-decr",
+    "label": "R Lowerleg Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2064112,
+    "count": 270
+  },
+  {
+    "id": "r-lowerleg-muscle-incr",
+    "label": "R Lowerleg Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2068432,
+    "count": 288
+  },
+  {
+    "id": "r-lowerleg-scale-depth-decr",
+    "label": "R Lowerleg Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2073040,
+    "count": 628
+  },
+  {
+    "id": "r-lowerleg-scale-depth-incr",
+    "label": "R Lowerleg Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2083088,
+    "count": 800
+  },
+  {
+    "id": "r-lowerleg-scale-horiz-decr",
+    "label": "R Lowerleg Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2095888,
+    "count": 478
+  },
+  {
+    "id": "r-lowerleg-scale-horiz-incr",
+    "label": "R Lowerleg Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2103536,
+    "count": 626
+  },
+  {
+    "id": "r-lowerleg-scale-vert-decr",
+    "label": "R Lowerleg Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2113552,
+    "count": 2009
+  },
+  {
+    "id": "r-lowerleg-scale-vert-incr",
+    "label": "R Lowerleg Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2145696,
+    "count": 1936
+  },
+  {
+    "id": "r-upperarm-fat-decr",
+    "label": "R Upperarm Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2176672,
+    "count": 596
+  },
+  {
+    "id": "r-upperarm-fat-incr",
+    "label": "R Upperarm Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2186208,
+    "count": 614
+  },
+  {
+    "id": "r-upperarm-muscle-decr",
+    "label": "R Upperarm Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2196032,
+    "count": 321
+  },
+  {
+    "id": "r-upperarm-muscle-incr",
+    "label": "R Upperarm Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2201168,
+    "count": 319
+  },
+  {
+    "id": "r-upperarm-scale-depth-decr",
+    "label": "R Upperarm Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2206272,
+    "count": 391
+  },
+  {
+    "id": "r-upperarm-scale-depth-incr",
+    "label": "R Upperarm Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2212528,
+    "count": 391
+  },
+  {
+    "id": "r-upperarm-scale-horiz-decr",
+    "label": "R Upperarm Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2218784,
+    "count": 2367
+  },
+  {
+    "id": "r-upperarm-scale-horiz-incr",
+    "label": "R Upperarm Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2256656,
+    "count": 2353
+  },
+  {
+    "id": "r-upperarm-scale-vert-decr",
+    "label": "R Upperarm Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2294304,
+    "count": 302
+  },
+  {
+    "id": "r-upperarm-scale-vert-incr",
+    "label": "R Upperarm Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2299136,
+    "count": 301
+  },
+  {
+    "id": "r-upperarm-shoulder-muscle-decr",
+    "label": "R Upperarm Shoulder Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2303952,
+    "count": 62
+  },
+  {
+    "id": "r-upperarm-shoulder-muscle-incr",
+    "label": "R Upperarm Shoulder Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2304944,
+    "count": 237
+  },
+  {
+    "id": "r-upperleg-fat-decr",
+    "label": "R Upperleg Fat Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2308736,
+    "count": 447
+  },
+  {
+    "id": "r-upperleg-fat-incr",
+    "label": "R Upperleg Fat Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2315888,
+    "count": 1003
+  },
+  {
+    "id": "r-upperleg-muscle-decr",
+    "label": "R Upperleg Muscle Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2331936,
+    "count": 431
+  },
+  {
+    "id": "r-upperleg-muscle-incr",
+    "label": "R Upperleg Muscle Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2338832,
+    "count": 474
+  },
+  {
+    "id": "r-upperleg-scale-depth-decr",
+    "label": "R Upperleg Scale Depth Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2346416,
+    "count": 522
+  },
+  {
+    "id": "r-upperleg-scale-depth-incr",
+    "label": "R Upperleg Scale Depth Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2354768,
+    "count": 536
+  },
+  {
+    "id": "r-upperleg-scale-horiz-decr",
+    "label": "R Upperleg Scale Horiz Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2363344,
+    "count": 504
+  },
+  {
+    "id": "r-upperleg-scale-horiz-incr",
+    "label": "R Upperleg Scale Horiz Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2371408,
+    "count": 665
+  },
+  {
+    "id": "r-upperleg-scale-vert-decr",
+    "label": "R Upperleg Scale Vert Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2382048,
+    "count": 667
+  },
+  {
+    "id": "r-upperleg-scale-vert-incr",
+    "label": "R Upperleg Scale Vert Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2392720,
+    "count": 529
+  },
+  {
+    "id": "upperlegs-height-decr",
+    "label": "Upperlegs Height Decr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2401184,
+    "count": 5480
+  },
+  {
+    "id": "upperlegs-height-incr",
+    "label": "Upperlegs Height Incr",
+    "category": "armslegs",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2488864,
+    "count": 5329
+  },
+  {
+    "id": "breast-dist-decr",
+    "label": "Breast Dist Decr",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2574128,
+    "count": 373
+  },
+  {
+    "id": "breast-dist-incr",
+    "label": "Breast Dist Incr",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2580096,
+    "count": 482
+  },
+  {
+    "id": "breast-point-decr",
+    "label": "Breast Point Decr",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2587808,
+    "count": 393
+  },
+  {
+    "id": "breast-point-incr",
+    "label": "Breast Point Incr",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2594096,
+    "count": 252
+  },
+  {
+    "id": "breast-trans-down",
+    "label": "Breast Trans Down",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2598128,
+    "count": 870
+  },
+  {
+    "id": "breast-trans-up",
+    "label": "Breast Trans Up",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2612048,
+    "count": 870
+  },
+  {
+    "id": "breast-volume-vert-down",
+    "label": "Breast Volume Vert Down",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2625968,
+    "count": 271
+  },
+  {
+    "id": "breast-volume-vert-up",
+    "label": "Breast Volume Vert Up",
+    "category": "breast",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2630304,
+    "count": 561
+  },
+  {
+    "id": "bulge-decr",
+    "label": "Bulge Decr",
+    "category": "pelvis",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2639280,
+    "count": 12
+  },
+  {
+    "id": "bulge-incr",
+    "label": "Bulge Incr",
+    "category": "pelvis",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2639472,
+    "count": 318
+  },
+  {
+    "id": "pelvis-tone-decr",
+    "label": "Pelvis Tone Decr",
+    "category": "pelvis",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2644560,
+    "count": 308
+  },
+  {
+    "id": "pelvis-tone-incr",
+    "label": "Pelvis Tone Incr",
+    "category": "pelvis",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2649488,
+    "count": 856
+  },
+  {
+    "id": "neck-back-scale-depth-decr",
+    "label": "Neck Back Scale Depth Decr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2663184,
+    "count": 242
+  },
+  {
+    "id": "neck-back-scale-depth-incr",
+    "label": "Neck Back Scale Depth Incr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2667056,
+    "count": 164
+  },
+  {
+    "id": "neck-double-decr",
+    "label": "Neck Double Decr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2669680,
+    "count": 150
+  },
+  {
+    "id": "neck-double-incr",
+    "label": "Neck Double Incr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2672080,
+    "count": 180
+  },
+  {
+    "id": "neck-scale-depth-decr",
+    "label": "Neck Scale Depth Decr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2674960,
+    "count": 845
+  },
+  {
+    "id": "neck-scale-depth-incr",
+    "label": "Neck Scale Depth Incr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2688480,
+    "count": 845
+  },
+  {
+    "id": "neck-scale-horiz-decr",
+    "label": "Neck Scale Horiz Decr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2702000,
+    "count": 544
+  },
+  {
+    "id": "neck-scale-horiz-incr",
+    "label": "Neck Scale Horiz Incr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2710704,
+    "count": 672
+  },
+  {
+    "id": "neck-scale-vert-decr",
+    "label": "Neck Scale Vert Decr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2721456,
+    "count": 6084
+  },
+  {
+    "id": "neck-scale-vert-incr",
+    "label": "Neck Scale Vert Incr",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2818800,
+    "count": 5744
+  },
+  {
+    "id": "neck-trans-backward",
+    "label": "Neck Trans Backward",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2910704,
+    "count": 993
+  },
+  {
+    "id": "neck-trans-down",
+    "label": "Neck Trans Down",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2926592,
+    "count": 628
+  },
+  {
+    "id": "neck-trans-forward",
+    "label": "Neck Trans Forward",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2936640,
+    "count": 774
+  },
+  {
+    "id": "neck-trans-in",
+    "label": "Neck Trans In",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2949024,
+    "count": 647
+  },
+  {
+    "id": "neck-trans-out",
+    "label": "Neck Trans Out",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2959376,
+    "count": 566
+  },
+  {
+    "id": "neck-trans-up",
+    "label": "Neck Trans Up",
+    "category": "neck",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2968432,
+    "count": 296
+  },
+  {
+    "id": "mouth-angles-down",
+    "label": "Mouth Angles Down",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2973168,
+    "count": 462
+  },
+  {
+    "id": "mouth-angles-up",
+    "label": "Mouth Angles Up",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2980560,
+    "count": 414
+  },
+  {
+    "id": "mouth-cupidsbow-decr",
+    "label": "Mouth Cupidsbow Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2987184,
+    "count": 36
+  },
+  {
+    "id": "mouth-cupidsbow-incr",
+    "label": "Mouth Cupidsbow Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2987760,
+    "count": 83
+  },
+  {
+    "id": "mouth-cupidsbow-width-decr",
+    "label": "Mouth Cupidsbow Width Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2989088,
+    "count": 97
+  },
+  {
+    "id": "mouth-cupidsbow-width-incr",
+    "label": "Mouth Cupidsbow Width Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2990640,
+    "count": 80
+  },
+  {
+    "id": "mouth-dimples-in",
+    "label": "Mouth Dimples In",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2991920,
+    "count": 24
+  },
+  {
+    "id": "mouth-dimples-out",
+    "label": "Mouth Dimples Out",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2992304,
+    "count": 40
+  },
+  {
+    "id": "mouth-laugh-lines-in",
+    "label": "Mouth Laugh Lines In",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2992944,
+    "count": 50
+  },
+  {
+    "id": "mouth-laugh-lines-out",
+    "label": "Mouth Laugh Lines Out",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2993744,
+    "count": 60
+  },
+  {
+    "id": "mouth-lowerlip-ext-down",
+    "label": "Mouth Lowerlip Ext Down",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2994704,
+    "count": 47
+  },
+  {
+    "id": "mouth-lowerlip-ext-up",
+    "label": "Mouth Lowerlip Ext Up",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2995456,
+    "count": 62
+  },
+  {
+    "id": "mouth-lowerlip-height-decr",
+    "label": "Mouth Lowerlip Height Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2996448,
+    "count": 121
+  },
+  {
+    "id": "mouth-lowerlip-height-incr",
+    "label": "Mouth Lowerlip Height Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2998384,
+    "count": 64
+  },
+  {
+    "id": "mouth-lowerlip-middle-down",
+    "label": "Mouth Lowerlip Middle Down",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 2999408,
+    "count": 41
+  },
+  {
+    "id": "mouth-lowerlip-middle-up",
+    "label": "Mouth Lowerlip Middle Up",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3000064,
+    "count": 53
+  },
+  {
+    "id": "mouth-lowerlip-volume-decr",
+    "label": "Mouth Lowerlip Volume Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3000912,
+    "count": 59
+  },
+  {
+    "id": "mouth-lowerlip-volume-incr",
+    "label": "Mouth Lowerlip Volume Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3001856,
+    "count": 130
+  },
+  {
+    "id": "mouth-lowerlip-width-decr",
+    "label": "Mouth Lowerlip Width Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3003936,
+    "count": 110
+  },
+  {
+    "id": "mouth-lowerlip-width-incr",
+    "label": "Mouth Lowerlip Width Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3005696,
+    "count": 154
+  },
+  {
+    "id": "mouth-philtrum-volume-decr",
+    "label": "Mouth Philtrum Volume Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3008160,
+    "count": 25
+  },
+  {
+    "id": "mouth-philtrum-volume-incr",
+    "label": "Mouth Philtrum Volume Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3008560,
+    "count": 15
+  },
+  {
+    "id": "mouth-scale-depth-decr",
+    "label": "Mouth Scale Depth Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3008800,
+    "count": 458
+  },
+  {
+    "id": "mouth-scale-depth-incr",
+    "label": "Mouth Scale Depth Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3016128,
+    "count": 450
+  },
+  {
+    "id": "mouth-scale-horiz-decr",
+    "label": "Mouth Scale Horiz Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3023328,
+    "count": 838
+  },
+  {
+    "id": "mouth-scale-horiz-incr",
+    "label": "Mouth Scale Horiz Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3036736,
+    "count": 962
+  },
+  {
+    "id": "mouth-scale-vert-decr",
+    "label": "Mouth Scale Vert Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3052128,
+    "count": 448
+  },
+  {
+    "id": "mouth-scale-vert-incr",
+    "label": "Mouth Scale Vert Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3059296,
+    "count": 891
+  },
+  {
+    "id": "mouth-trans-backward",
+    "label": "Mouth Trans Backward",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3073552,
+    "count": 1149
+  },
+  {
+    "id": "mouth-trans-down",
+    "label": "Mouth Trans Down",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3091936,
+    "count": 1060
+  },
+  {
+    "id": "mouth-trans-forward",
+    "label": "Mouth Trans Forward",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3108896,
+    "count": 1104
+  },
+  {
+    "id": "mouth-trans-in",
+    "label": "Mouth Trans In",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3126560,
+    "count": 1043
+  },
+  {
+    "id": "mouth-trans-out",
+    "label": "Mouth Trans Out",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3143248,
+    "count": 1150
+  },
+  {
+    "id": "mouth-trans-up",
+    "label": "Mouth Trans Up",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3161648,
+    "count": 972
+  },
+  {
+    "id": "mouth-upperlip-ext-down",
+    "label": "Mouth Upperlip Ext Down",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3177200,
+    "count": 120
+  },
+  {
+    "id": "mouth-upperlip-ext-up",
+    "label": "Mouth Upperlip Ext Up",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3179120,
+    "count": 82
+  },
+  {
+    "id": "mouth-upperlip-height-decr",
+    "label": "Mouth Upperlip Height Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3180432,
+    "count": 189
+  },
+  {
+    "id": "mouth-upperlip-height-incr",
+    "label": "Mouth Upperlip Height Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3183456,
+    "count": 197
+  },
+  {
+    "id": "mouth-upperlip-middle-down",
+    "label": "Mouth Upperlip Middle Down",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3186608,
+    "count": 91
+  },
+  {
+    "id": "mouth-upperlip-middle-up",
+    "label": "Mouth Upperlip Middle Up",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3188064,
+    "count": 116
+  },
+  {
+    "id": "mouth-upperlip-volume-decr",
+    "label": "Mouth Upperlip Volume Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3189920,
+    "count": 95
+  },
+  {
+    "id": "mouth-upperlip-volume-incr",
+    "label": "Mouth Upperlip Volume Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3191440,
+    "count": 141
+  },
+  {
+    "id": "mouth-upperlip-width-decr",
+    "label": "Mouth Upperlip Width Decr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3193696,
+    "count": 166
+  },
+  {
+    "id": "mouth-upperlip-width-incr",
+    "label": "Mouth Upperlip Width Incr",
+    "category": "mouth",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3196352,
+    "count": 644
+  },
+  {
+    "id": "nose-base-down",
+    "label": "Nose Base Down",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3206656,
+    "count": 309
+  },
+  {
+    "id": "nose-base-up",
+    "label": "Nose Base Up",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3211600,
+    "count": 294
+  },
+  {
+    "id": "nose-compression-compress",
+    "label": "Nose Compression Compress",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3216304,
+    "count": 81
+  },
+  {
+    "id": "nose-compression-uncompress",
+    "label": "Nose Compression Uncompress",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3217600,
+    "count": 26
+  },
+  {
+    "id": "nose-curve-concave",
+    "label": "Nose Curve Concave",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3218016,
+    "count": 70
+  },
+  {
+    "id": "nose-curve-convex",
+    "label": "Nose Curve Convex",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3219136,
+    "count": 52
+  },
+  {
+    "id": "nose-flaring-decr",
+    "label": "Nose Flaring Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3219968,
+    "count": 134
+  },
+  {
+    "id": "nose-flaring-incr",
+    "label": "Nose Flaring Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3222112,
+    "count": 130
+  },
+  {
+    "id": "nose-greek-decr",
+    "label": "Nose Greek Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3224192,
+    "count": 27
+  },
+  {
+    "id": "nose-greek-incr",
+    "label": "Nose Greek Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3224624,
+    "count": 45
+  },
+  {
+    "id": "nose-hump-decr",
+    "label": "Nose Hump Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3225344,
+    "count": 28
+  },
+  {
+    "id": "nose-hump-incr",
+    "label": "Nose Hump Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3225792,
+    "count": 406
+  },
+  {
+    "id": "nose-nostrils-angle-down",
+    "label": "Nose Nostrils Angle Down",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3232288,
+    "count": 164
+  },
+  {
+    "id": "nose-nostrils-angle-up",
+    "label": "Nose Nostrils Angle Up",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3234912,
+    "count": 196
+  },
+  {
+    "id": "nose-nostrils-width-decr",
+    "label": "Nose Nostrils Width Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3238048,
+    "count": 198
+  },
+  {
+    "id": "nose-nostrils-width-incr",
+    "label": "Nose Nostrils Width Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3241216,
+    "count": 252
+  },
+  {
+    "id": "nose-point-down",
+    "label": "Nose Point Down",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3245248,
+    "count": 100
+  },
+  {
+    "id": "nose-point-up",
+    "label": "Nose Point Up",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3246848,
+    "count": 77
+  },
+  {
+    "id": "nose-point-width-decr",
+    "label": "Nose Point Width Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3248080,
+    "count": 64
+  },
+  {
+    "id": "nose-point-width-incr",
+    "label": "Nose Point Width Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3249104,
+    "count": 42
+  },
+  {
+    "id": "nose-scale-depth-decr",
+    "label": "Nose Scale Depth Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3249776,
+    "count": 342
+  },
+  {
+    "id": "nose-scale-depth-incr",
+    "label": "Nose Scale Depth Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3255248,
+    "count": 366
+  },
+  {
+    "id": "nose-scale-horiz-decr",
+    "label": "Nose Scale Horiz Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3261104,
+    "count": 312
+  },
+  {
+    "id": "nose-scale-horiz-incr",
+    "label": "Nose Scale Horiz Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3266096,
+    "count": 448
+  },
+  {
+    "id": "nose-scale-vert-decr",
+    "label": "Nose Scale Vert Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3273264,
+    "count": 335
+  },
+  {
+    "id": "nose-scale-vert-incr",
+    "label": "Nose Scale Vert Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3278624,
+    "count": 395
+  },
+  {
+    "id": "nose-septumangle-decr",
+    "label": "Nose Septumangle Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3284944,
+    "count": 326
+  },
+  {
+    "id": "nose-septumangle-incr",
+    "label": "Nose Septumangle Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3290160,
+    "count": 291
+  },
+  {
+    "id": "nose-trans-backward",
+    "label": "Nose Trans Backward",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3294816,
+    "count": 593
+  },
+  {
+    "id": "nose-trans-down",
+    "label": "Nose Trans Down",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3304304,
+    "count": 406
+  },
+  {
+    "id": "nose-trans-forward",
+    "label": "Nose Trans Forward",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3310800,
+    "count": 445
+  },
+  {
+    "id": "nose-trans-in",
+    "label": "Nose Trans In",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3317920,
+    "count": 571
+  },
+  {
+    "id": "nose-trans-out",
+    "label": "Nose Trans Out",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3327056,
+    "count": 571
+  },
+  {
+    "id": "nose-trans-up",
+    "label": "Nose Trans Up",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3336192,
+    "count": 526
+  },
+  {
+    "id": "nose-volume-decr",
+    "label": "Nose Volume Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3344608,
+    "count": 48
+  },
+  {
+    "id": "nose-volume-incr",
+    "label": "Nose Volume Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3345376,
+    "count": 121
+  },
+  {
+    "id": "nose-width1-decr",
+    "label": "Nose Width1 Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3347312,
+    "count": 52
+  },
+  {
+    "id": "nose-width1-incr",
+    "label": "Nose Width1 Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3348144,
+    "count": 56
+  },
+  {
+    "id": "nose-width2-decr",
+    "label": "Nose Width2 Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3349040,
+    "count": 40
+  },
+  {
+    "id": "nose-width2-incr",
+    "label": "Nose Width2 Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3349680,
+    "count": 78
+  },
+  {
+    "id": "nose-width3-decr",
+    "label": "Nose Width3 Decr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3350928,
+    "count": 234
+  },
+  {
+    "id": "nose-width3-incr",
+    "label": "Nose Width3 Incr",
+    "category": "nose",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3354672,
+    "count": 378
+  },
+  {
+    "id": "l-ear-flap-decr",
+    "label": "L Ear Flap Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3360720,
+    "count": 263
+  },
+  {
+    "id": "l-ear-flap-incr",
+    "label": "L Ear Flap Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3364928,
+    "count": 283
+  },
+  {
+    "id": "l-ear-lobe-decr",
+    "label": "L Ear Lobe Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3369456,
+    "count": 39
+  },
+  {
+    "id": "l-ear-lobe-incr",
+    "label": "L Ear Lobe Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3370080,
+    "count": 26
+  },
+  {
+    "id": "l-ear-rot-backward",
+    "label": "L Ear Rot Backward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3370496,
+    "count": 421
+  },
+  {
+    "id": "l-ear-rot-forward",
+    "label": "L Ear Rot Forward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3377232,
+    "count": 441
+  },
+  {
+    "id": "l-ear-scale-decr",
+    "label": "L Ear Scale Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3384288,
+    "count": 505
+  },
+  {
+    "id": "l-ear-scale-depth-decr",
+    "label": "L Ear Scale Depth Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3392368,
+    "count": 400
+  },
+  {
+    "id": "l-ear-scale-depth-incr",
+    "label": "L Ear Scale Depth Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3398768,
+    "count": 399
+  },
+  {
+    "id": "l-ear-scale-incr",
+    "label": "L Ear Scale Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3405152,
+    "count": 508
+  },
+  {
+    "id": "l-ear-scale-vert-decr",
+    "label": "L Ear Scale Vert Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3413280,
+    "count": 402
+  },
+  {
+    "id": "l-ear-scale-vert-incr",
+    "label": "L Ear Scale Vert Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3419712,
+    "count": 402
+  },
+  {
+    "id": "l-ear-shape-pointed",
+    "label": "L Ear Shape Pointed",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3426144,
+    "count": 127
+  },
+  {
+    "id": "l-ear-shape-round",
+    "label": "L Ear Shape Round",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3428176,
+    "count": 381
+  },
+  {
+    "id": "l-ear-shape-square",
+    "label": "L Ear Shape Square",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3434272,
+    "count": 198
+  },
+  {
+    "id": "l-ear-shape-triangle",
+    "label": "L Ear Shape Triangle",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3437440,
+    "count": 270
+  },
+  {
+    "id": "l-ear-trans-backward",
+    "label": "L Ear Trans Backward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3441760,
+    "count": 500
+  },
+  {
+    "id": "l-ear-trans-down",
+    "label": "L Ear Trans Down",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3449760,
+    "count": 485
+  },
+  {
+    "id": "l-ear-trans-forward",
+    "label": "L Ear Trans Forward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3457520,
+    "count": 511
+  },
+  {
+    "id": "l-ear-trans-up",
+    "label": "L Ear Trans Up",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3465696,
+    "count": 485
+  },
+  {
+    "id": "l-ear-wing-decr",
+    "label": "L Ear Wing Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3473456,
+    "count": 362
+  },
+  {
+    "id": "l-ear-wing-incr",
+    "label": "L Ear Wing Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3479248,
+    "count": 331
+  },
+  {
+    "id": "r-ear-flap-decr",
+    "label": "R Ear Flap Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3484544,
+    "count": 263
+  },
+  {
+    "id": "r-ear-flap-incr",
+    "label": "R Ear Flap Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3488752,
+    "count": 283
+  },
+  {
+    "id": "r-ear-lobe-decr",
+    "label": "R Ear Lobe Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3493280,
+    "count": 39
+  },
+  {
+    "id": "r-ear-lobe-incr",
+    "label": "R Ear Lobe Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3493904,
+    "count": 26
+  },
+  {
+    "id": "r-ear-rot-backward",
+    "label": "R Ear Rot Backward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3494320,
+    "count": 421
+  },
+  {
+    "id": "r-ear-rot-forward",
+    "label": "R Ear Rot Forward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3501056,
+    "count": 441
+  },
+  {
+    "id": "r-ear-scale-decr",
+    "label": "R Ear Scale Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3508112,
+    "count": 505
+  },
+  {
+    "id": "r-ear-scale-depth-decr",
+    "label": "R Ear Scale Depth Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3516192,
+    "count": 400
+  },
+  {
+    "id": "r-ear-scale-depth-incr",
+    "label": "R Ear Scale Depth Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3522592,
+    "count": 399
+  },
+  {
+    "id": "r-ear-scale-incr",
+    "label": "R Ear Scale Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3528976,
+    "count": 508
+  },
+  {
+    "id": "r-ear-scale-vert-decr",
+    "label": "R Ear Scale Vert Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3537104,
+    "count": 402
+  },
+  {
+    "id": "r-ear-scale-vert-incr",
+    "label": "R Ear Scale Vert Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3543536,
+    "count": 402
+  },
+  {
+    "id": "r-ear-shape-pointed",
+    "label": "R Ear Shape Pointed",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3549968,
+    "count": 127
+  },
+  {
+    "id": "r-ear-shape-round",
+    "label": "R Ear Shape Round",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3552000,
+    "count": 381
+  },
+  {
+    "id": "r-ear-shape-square",
+    "label": "R Ear Shape Square",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3558096,
+    "count": 198
+  },
+  {
+    "id": "r-ear-shape-triangle",
+    "label": "R Ear Shape Triangle",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3561264,
+    "count": 270
+  },
+  {
+    "id": "r-ear-trans-backward",
+    "label": "R Ear Trans Backward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3565584,
+    "count": 500
+  },
+  {
+    "id": "r-ear-trans-down",
+    "label": "R Ear Trans Down",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3573584,
+    "count": 485
+  },
+  {
+    "id": "r-ear-trans-forward",
+    "label": "R Ear Trans Forward",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3581344,
+    "count": 511
+  },
+  {
+    "id": "r-ear-trans-up",
+    "label": "R Ear Trans Up",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3589520,
+    "count": 485
+  },
+  {
+    "id": "r-ear-wing-decr",
+    "label": "R Ear Wing Decr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3597280,
+    "count": 362
+  },
+  {
+    "id": "r-ear-wing-incr",
+    "label": "R Ear Wing Incr",
+    "category": "ears",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3603072,
+    "count": 331
+  },
+  {
+    "id": "stomach-navel-down",
+    "label": "Stomach Navel Down",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3608368,
+    "count": 307
+  },
+  {
+    "id": "stomach-navel-in",
+    "label": "Stomach Navel In",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3613280,
+    "count": 19
+  },
+  {
+    "id": "stomach-navel-out",
+    "label": "Stomach Navel Out",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3613584,
+    "count": 19
+  },
+  {
+    "id": "stomach-navel-up",
+    "label": "Stomach Navel Up",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3613888,
+    "count": 305
+  },
+  {
+    "id": "stomach-pregnant-decr",
+    "label": "Stomach Pregnant Decr",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3618768,
+    "count": 216
+  },
+  {
+    "id": "stomach-pregnant-incr",
+    "label": "Stomach Pregnant Incr",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3622224,
+    "count": 593
+  },
+  {
+    "id": "stomach-tone-decr",
+    "label": "Stomach Tone Decr",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3631712,
+    "count": 437
+  },
+  {
+    "id": "stomach-tone-incr",
+    "label": "Stomach Tone Incr",
+    "category": "stomach",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3638704,
+    "count": 173
+  },
+  {
+    "id": "hip-scale-depth-decr",
+    "label": "Hip Scale Depth Decr",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3641472,
+    "count": 2529
+  },
+  {
+    "id": "hip-scale-depth-incr",
+    "label": "Hip Scale Depth Incr",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3681936,
+    "count": 2534
+  },
+  {
+    "id": "hip-scale-horiz-decr",
+    "label": "Hip Scale Horiz Decr",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3722480,
+    "count": 2112
+  },
+  {
+    "id": "hip-scale-horiz-incr",
+    "label": "Hip Scale Horiz Incr",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3756272,
+    "count": 2112
+  },
+  {
+    "id": "hip-scale-vert-decr",
+    "label": "Hip Scale Vert Decr",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3790064,
+    "count": 2266
+  },
+  {
+    "id": "hip-scale-vert-incr",
+    "label": "Hip Scale Vert Incr",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3826320,
+    "count": 2266
+  },
+  {
+    "id": "hip-trans-backward",
+    "label": "Hip Trans Backward",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3862576,
+    "count": 2588
+  },
+  {
+    "id": "hip-trans-down",
+    "label": "Hip Trans Down",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3903984,
+    "count": 2417
+  },
+  {
+    "id": "hip-trans-forward",
+    "label": "Hip Trans Forward",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3942656,
+    "count": 2592
+  },
+  {
+    "id": "hip-trans-in",
+    "label": "Hip Trans In",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 3984128,
+    "count": 2425
+  },
+  {
+    "id": "hip-trans-out",
+    "label": "Hip Trans Out",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4022928,
+    "count": 2425
+  },
+  {
+    "id": "hip-trans-up",
+    "label": "Hip Trans Up",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4061728,
+    "count": 2417
+  },
+  {
+    "id": "hip-waist-down",
+    "label": "Hip Waist Down",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4100400,
+    "count": 1869
+  },
+  {
+    "id": "hip-waist-up",
+    "label": "Hip Waist Up",
+    "category": "hip",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4130304,
+    "count": 861
+  },
+  {
+    "id": "torso-muscle-dorsi-decr",
+    "label": "Torso Muscle Dorsi Decr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4144080,
+    "count": 829
+  },
+  {
+    "id": "torso-muscle-dorsi-incr",
+    "label": "Torso Muscle Dorsi Incr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4157344,
+    "count": 829
+  },
+  {
+    "id": "torso-muscle-pectoral-decr",
+    "label": "Torso Muscle Pectoral Decr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4170608,
+    "count": 456
+  },
+  {
+    "id": "torso-muscle-pectoral-incr",
+    "label": "Torso Muscle Pectoral Incr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4177904,
+    "count": 839
+  },
+  {
+    "id": "torso-scale-depth-decr",
+    "label": "Torso Scale Depth Decr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4191328,
+    "count": 2831
+  },
+  {
+    "id": "torso-scale-depth-incr",
+    "label": "Torso Scale Depth Incr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4236624,
+    "count": 2651
+  },
+  {
+    "id": "torso-scale-horiz-decr",
+    "label": "Torso Scale Horiz Decr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4279040,
+    "count": 7774
+  },
+  {
+    "id": "torso-scale-horiz-incr",
+    "label": "Torso Scale Horiz Incr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4403424,
+    "count": 7168
+  },
+  {
+    "id": "torso-scale-vert-decr",
+    "label": "Torso Scale Vert Decr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4518112,
+    "count": 13175
+  },
+  {
+    "id": "torso-scale-vert-incr",
+    "label": "Torso Scale Vert Incr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4728912,
+    "count": 12865
+  },
+  {
+    "id": "torso-trans-backward",
+    "label": "Torso Trans Backward",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 4934752,
+    "count": 13009
+  },
+  {
+    "id": "torso-trans-down",
+    "label": "Torso Trans Down",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 5142896,
+    "count": 12962
+  },
+  {
+    "id": "torso-trans-forward",
+    "label": "Torso Trans Forward",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 5350288,
+    "count": 13009
+  },
+  {
+    "id": "torso-trans-in",
+    "label": "Torso Trans In",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 5558432,
+    "count": 13028
+  },
+  {
+    "id": "torso-trans-out",
+    "label": "Torso Trans Out",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 5766880,
+    "count": 13028
+  },
+  {
+    "id": "torso-trans-up",
+    "label": "Torso Trans Up",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 5975328,
+    "count": 12613
+  },
+  {
+    "id": "torso-vshape-decr",
+    "label": "Torso Vshape Decr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6177136,
+    "count": 6342
+  },
+  {
+    "id": "torso-vshape-incr",
+    "label": "Torso Vshape Incr",
+    "category": "torso",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6278608,
+    "count": 6304
+  },
+  {
+    "id": "chin-bones-decr",
+    "label": "Chin Bones Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6379472,
+    "count": 178
+  },
+  {
+    "id": "chin-bones-incr",
+    "label": "Chin Bones Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6382320,
+    "count": 571
+  },
+  {
+    "id": "chin-cleft-decr",
+    "label": "Chin Cleft Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6391456,
+    "count": 21
+  },
+  {
+    "id": "chin-cleft-incr",
+    "label": "Chin Cleft Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6391792,
+    "count": 39
+  },
+  {
+    "id": "chin-height-decr",
+    "label": "Chin Height Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6392416,
+    "count": 265
+  },
+  {
+    "id": "chin-height-incr",
+    "label": "Chin Height Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6396656,
+    "count": 555
+  },
+  {
+    "id": "chin-jaw-drop-decr",
+    "label": "Chin Jaw Drop Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6405536,
+    "count": 50
+  },
+  {
+    "id": "chin-jaw-drop-incr",
+    "label": "Chin Jaw Drop Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6406336,
+    "count": 42
+  },
+  {
+    "id": "chin-prognathism-decr",
+    "label": "Chin Prognathism Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6407008,
+    "count": 485
+  },
+  {
+    "id": "chin-prognathism-incr",
+    "label": "Chin Prognathism Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6414768,
+    "count": 359
+  },
+  {
+    "id": "chin-prominent-decr",
+    "label": "Chin Prominent Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6420512,
+    "count": 188
+  },
+  {
+    "id": "chin-prominent-incr",
+    "label": "Chin Prominent Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6423520,
+    "count": 115
+  },
+  {
+    "id": "chin-triangle",
+    "label": "Chin Triangle",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6425360,
+    "count": 365
+  },
+  {
+    "id": "chin-width-decr",
+    "label": "Chin Width Decr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6431200,
+    "count": 142
+  },
+  {
+    "id": "chin-width-incr",
+    "label": "Chin Width Incr",
+    "category": "chin",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6433472,
+    "count": 198
+  },
+  {
+    "id": "bodyshapes-elvs-fem-adrenal",
+    "label": "Bodyshapes Elvs Fem Adrenal",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6436640,
+    "count": 6157
+  },
+  {
+    "id": "bodyshapes-elvs-fem-apple",
+    "label": "Bodyshapes Elvs Fem Apple",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6535152,
+    "count": 4196
+  },
+  {
+    "id": "bodyshapes-elvs-fem-diamond",
+    "label": "Bodyshapes Elvs Fem Diamond",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6602288,
+    "count": 4162
+  },
+  {
+    "id": "bodyshapes-elvs-fem-full-hourglass",
+    "label": "Bodyshapes Elvs Fem Full Hourglass",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6668880,
+    "count": 4372
+  },
+  {
+    "id": "bodyshapes-elvs-fem-invert-triangle",
+    "label": "Bodyshapes Elvs Fem Invert Triangle",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6738832,
+    "count": 4178
+  },
+  {
+    "id": "bodyshapes-elvs-fem-lean-column",
+    "label": "Bodyshapes Elvs Fem Lean Column",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6805680,
+    "count": 4144
+  },
+  {
+    "id": "bodyshapes-elvs-fem-liver",
+    "label": "Bodyshapes Elvs Fem Liver",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6871984,
+    "count": 6301
+  },
+  {
+    "id": "bodyshapes-elvs-fem-neat-hourglass",
+    "label": "Bodyshapes Elvs Fem Neat Hourglass",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 6972800,
+    "count": 3977
+  },
+  {
+    "id": "bodyshapes-elvs-fem-ovary",
+    "label": "Bodyshapes Elvs Fem Ovary",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7036432,
+    "count": 4470
+  },
+  {
+    "id": "bodyshapes-elvs-fem-rectangle",
+    "label": "Bodyshapes Elvs Fem Rectangle",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7107952,
+    "count": 3237
+  },
+  {
+    "id": "bodyshapes-elvs-fem-thyroid",
+    "label": "Bodyshapes Elvs Fem Thyroid",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7159744,
+    "count": 12286
+  },
+  {
+    "id": "bodyshapes-elvs-fem-triangle",
+    "label": "Bodyshapes Elvs Fem Triangle",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7356320,
+    "count": 4467
+  },
+  {
+    "id": "bodyshapes-elvs-man-adrenal",
+    "label": "Bodyshapes Elvs Man Adrenal",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7427792,
+    "count": 4869
+  },
+  {
+    "id": "bodyshapes-elvs-man-apple",
+    "label": "Bodyshapes Elvs Man Apple",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7505696,
+    "count": 2678
+  },
+  {
+    "id": "bodyshapes-elvs-man-gonadal",
+    "label": "Bodyshapes Elvs Man Gonadal",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7548544,
+    "count": 3106
+  },
+  {
+    "id": "bodyshapes-elvs-man-invert-triangle",
+    "label": "Bodyshapes Elvs Man Invert Triangle",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7598240,
+    "count": 3565
+  },
+  {
+    "id": "bodyshapes-elvs-man-lean-column",
+    "label": "Bodyshapes Elvs Man Lean Column",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7655280,
+    "count": 3083
+  },
+  {
+    "id": "bodyshapes-elvs-man-liver",
+    "label": "Bodyshapes Elvs Man Liver",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7704608,
+    "count": 1121
+  },
+  {
+    "id": "bodyshapes-elvs-man-rectangle",
+    "label": "Bodyshapes Elvs Man Rectangle",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7722544,
+    "count": 1693
+  },
+  {
+    "id": "bodyshapes-elvs-man-thyroid",
+    "label": "Bodyshapes Elvs Man Thyroid",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7749632,
+    "count": 11548
+  },
+  {
+    "id": "bodyshapes-elvs-man-trapezoid",
+    "label": "Bodyshapes Elvs Man Trapezoid",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7934400,
+    "count": 3460
+  },
+  {
+    "id": "bodyshapes-elvs-man-triangle",
+    "label": "Bodyshapes Elvs Man Triangle",
+    "category": "bodyshapes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 7989760,
+    "count": 3145
+  },
+  {
+    "id": "eyebrows-angle-down",
+    "label": "Eyebrows Angle Down",
+    "category": "eyebrows",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8040080,
+    "count": 446
+  },
+  {
+    "id": "eyebrows-angle-up",
+    "label": "Eyebrows Angle Up",
+    "category": "eyebrows",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8047216,
+    "count": 270
+  },
+  {
+    "id": "eyebrows-trans-backward",
+    "label": "Eyebrows Trans Backward",
+    "category": "eyebrows",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8051536,
+    "count": 177
+  },
+  {
+    "id": "eyebrows-trans-down",
+    "label": "Eyebrows Trans Down",
+    "category": "eyebrows",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8054368,
+    "count": 368
+  },
+  {
+    "id": "eyebrows-trans-forward",
+    "label": "Eyebrows Trans Forward",
+    "category": "eyebrows",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8060256,
+    "count": 304
+  },
+  {
+    "id": "eyebrows-trans-up",
+    "label": "Eyebrows Trans Up",
+    "category": "eyebrows",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8065120,
+    "count": 441
+  },
+  {
+    "id": "forehead-nubian-decr",
+    "label": "Forehead Nubian Decr",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8072176,
+    "count": 460
+  },
+  {
+    "id": "forehead-nubian-incr",
+    "label": "Forehead Nubian Incr",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8079536,
+    "count": 465
+  },
+  {
+    "id": "forehead-scale-vert-decr",
+    "label": "Forehead Scale Vert Decr",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8086976,
+    "count": 320
+  },
+  {
+    "id": "forehead-scale-vert-incr",
+    "label": "Forehead Scale Vert Incr",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8092096,
+    "count": 316
+  },
+  {
+    "id": "forehead-temple-decr",
+    "label": "Forehead Temple Decr",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8097152,
+    "count": 90
+  },
+  {
+    "id": "forehead-temple-incr",
+    "label": "Forehead Temple Incr",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8098592,
+    "count": 334
+  },
+  {
+    "id": "forehead-trans-backward",
+    "label": "Forehead Trans Backward",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8103936,
+    "count": 246
+  },
+  {
+    "id": "forehead-trans-forward",
+    "label": "Forehead Trans Forward",
+    "category": "forehead",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8107872,
+    "count": 362
+  },
+  {
+    "id": "head-age-decr",
+    "label": "Head Age Decr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8113664,
+    "count": 3949
+  },
+  {
+    "id": "head-age-incr",
+    "label": "Head Age Incr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8176848,
+    "count": 2863
+  },
+  {
+    "id": "head-angle-in",
+    "label": "Head Angle In",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8222656,
+    "count": 3833
+  },
+  {
+    "id": "head-angle-out",
+    "label": "Head Angle Out",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8283984,
+    "count": 4062
+  },
+  {
+    "id": "head-back-scale-depth-decr",
+    "label": "Head Back Scale Depth Decr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8348976,
+    "count": 496
+  },
+  {
+    "id": "head-back-scale-depth-incr",
+    "label": "Head Back Scale Depth Incr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8356912,
+    "count": 488
+  },
+  {
+    "id": "head-diamond",
+    "label": "Head Diamond",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8364720,
+    "count": 645
+  },
+  {
+    "id": "head-fat-decr",
+    "label": "Head Fat Decr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8375040,
+    "count": 743
+  },
+  {
+    "id": "head-fat-incr",
+    "label": "Head Fat Incr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8386928,
+    "count": 730
+  },
+  {
+    "id": "head-invertedtriangular",
+    "label": "Head Invertedtriangular",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8398608,
+    "count": 2005
+  },
+  {
+    "id": "head-oval",
+    "label": "Head Oval",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8430688,
+    "count": 2143
+  },
+  {
+    "id": "head-rectangular",
+    "label": "Head Rectangular",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8464976,
+    "count": 554
+  },
+  {
+    "id": "head-round",
+    "label": "Head Round",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8473840,
+    "count": 1974
+  },
+  {
+    "id": "head-scale-depth-decr",
+    "label": "Head Scale Depth Decr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8505424,
+    "count": 4669
+  },
+  {
+    "id": "head-scale-depth-incr",
+    "label": "Head Scale Depth Incr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8580128,
+    "count": 4667
+  },
+  {
+    "id": "head-scale-horiz-decr",
+    "label": "Head Scale Horiz Decr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8654800,
+    "count": 5202
+  },
+  {
+    "id": "head-scale-horiz-incr",
+    "label": "Head Scale Horiz Incr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8738032,
+    "count": 5240
+  },
+  {
+    "id": "head-scale-vert-decr",
+    "label": "Head Scale Vert Decr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8821872,
+    "count": 5285
+  },
+  {
+    "id": "head-scale-vert-incr",
+    "label": "Head Scale Vert Incr",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8906432,
+    "count": 5253
+  },
+  {
+    "id": "head-square",
+    "label": "Head Square",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 8990480,
+    "count": 648
+  },
+  {
+    "id": "head-trans-backward",
+    "label": "Head Trans Backward",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9000848,
+    "count": 5498
+  },
+  {
+    "id": "head-trans-down",
+    "label": "Head Trans Down",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9088816,
+    "count": 5566
+  },
+  {
+    "id": "head-trans-forward",
+    "label": "Head Trans Forward",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9177872,
+    "count": 5518
+  },
+  {
+    "id": "head-trans-in",
+    "label": "Head Trans In",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9266160,
+    "count": 5515
+  },
+  {
+    "id": "head-trans-out",
+    "label": "Head Trans Out",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9354400,
+    "count": 5516
+  },
+  {
+    "id": "head-trans-up",
+    "label": "Head Trans Up",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9442656,
+    "count": 5542
+  },
+  {
+    "id": "head-triangular",
+    "label": "Head Triangular",
+    "category": "head",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9531328,
+    "count": 673
+  },
+  {
+    "id": "asym-brown-1-l",
+    "label": "Asym Brown 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9542096,
+    "count": 258
+  },
+  {
+    "id": "asym-brown-1-r",
+    "label": "Asym Brown 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9546224,
+    "count": 387
+  },
+  {
+    "id": "asym-brown-2-l",
+    "label": "Asym Brown 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9552416,
+    "count": 107
+  },
+  {
+    "id": "asym-brown-2-r",
+    "label": "Asym Brown 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9554128,
+    "count": 110
+  },
+  {
+    "id": "asym-cheek-1-l",
+    "label": "Asym Cheek 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9555888,
+    "count": 180
+  },
+  {
+    "id": "asym-cheek-1-r",
+    "label": "Asym Cheek 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9558768,
+    "count": 313
+  },
+  {
+    "id": "asym-cheek-2-l",
+    "label": "Asym Cheek 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9563776,
+    "count": 330
+  },
+  {
+    "id": "asym-cheek-2-r",
+    "label": "Asym Cheek 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9569056,
+    "count": 361
+  },
+  {
+    "id": "asym-ear-1-l",
+    "label": "Asym Ear 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9574832,
+    "count": 592
+  },
+  {
+    "id": "asym-ear-1-r",
+    "label": "Asym Ear 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9584304,
+    "count": 596
+  },
+  {
+    "id": "asym-ear-2-l",
+    "label": "Asym Ear 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9593840,
+    "count": 540
+  },
+  {
+    "id": "asym-ear-2-r",
+    "label": "Asym Ear 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9602480,
+    "count": 443
+  },
+  {
+    "id": "asym-ear-3-l",
+    "label": "Asym Ear 3 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9609568,
+    "count": 108
+  },
+  {
+    "id": "asym-ear-3-r",
+    "label": "Asym Ear 3 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9611296,
+    "count": 78
+  },
+  {
+    "id": "asym-ear-4-l",
+    "label": "Asym Ear 4 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9612544,
+    "count": 298
+  },
+  {
+    "id": "asym-ear-4-r",
+    "label": "Asym Ear 4 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9617312,
+    "count": 291
+  },
+  {
+    "id": "asym-eye-1-l",
+    "label": "Asym Eye 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9621968,
+    "count": 1996
+  },
+  {
+    "id": "asym-eye-1-r",
+    "label": "Asym Eye 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9653904,
+    "count": 1996
+  },
+  {
+    "id": "asym-eye-2-l",
+    "label": "Asym Eye 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9685840,
+    "count": 1988
+  },
+  {
+    "id": "asym-eye-2-r",
+    "label": "Asym Eye 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9717648,
+    "count": 1916
+  },
+  {
+    "id": "asym-eye-3-l",
+    "label": "Asym Eye 3 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9748304,
+    "count": 487
+  },
+  {
+    "id": "asym-eye-3-r",
+    "label": "Asym Eye 3 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9756096,
+    "count": 565
+  },
+  {
+    "id": "asym-eye-4-l",
+    "label": "Asym Eye 4 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9765136,
+    "count": 506
+  },
+  {
+    "id": "asym-eye-4-r",
+    "label": "Asym Eye 4 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9773232,
+    "count": 632
+  },
+  {
+    "id": "asym-eye-5-l",
+    "label": "Asym Eye 5 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9783344,
+    "count": 536
+  },
+  {
+    "id": "asym-eye-5-r",
+    "label": "Asym Eye 5 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9791920,
+    "count": 532
+  },
+  {
+    "id": "asym-eye-6-l",
+    "label": "Asym Eye 6 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9800432,
+    "count": 237
+  },
+  {
+    "id": "asym-eye-6-r",
+    "label": "Asym Eye 6 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9804224,
+    "count": 190
+  },
+  {
+    "id": "asym-eye-7-l",
+    "label": "Asym Eye 7 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9807264,
+    "count": 353
+  },
+  {
+    "id": "asym-eye-7-r",
+    "label": "Asym Eye 7 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9812912,
+    "count": 321
+  },
+  {
+    "id": "asym-eye-8-l",
+    "label": "Asym Eye 8 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9818048,
+    "count": 312
+  },
+  {
+    "id": "asym-eye-8-r",
+    "label": "Asym Eye 8 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9823040,
+    "count": 344
+  },
+  {
+    "id": "asym-jaw-1-l",
+    "label": "Asym Jaw 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9828544,
+    "count": 224
+  },
+  {
+    "id": "asym-jaw-1-r",
+    "label": "Asym Jaw 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9832128,
+    "count": 221
+  },
+  {
+    "id": "asym-jaw-2-l",
+    "label": "Asym Jaw 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9835664,
+    "count": 144
+  },
+  {
+    "id": "asym-jaw-2-r",
+    "label": "Asym Jaw 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9837968,
+    "count": 144
+  },
+  {
+    "id": "asym-jaw-3-l",
+    "label": "Asym Jaw 3 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9840272,
+    "count": 385
+  },
+  {
+    "id": "asym-jaw-3-r",
+    "label": "Asym Jaw 3 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9846432,
+    "count": 385
+  },
+  {
+    "id": "asym-mouth-1-l",
+    "label": "Asym Mouth 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9852592,
+    "count": 921
+  },
+  {
+    "id": "asym-mouth-1-r",
+    "label": "Asym Mouth 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9867328,
+    "count": 921
+  },
+  {
+    "id": "asym-mouth-2-l",
+    "label": "Asym Mouth 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9882064,
+    "count": 598
+  },
+  {
+    "id": "asym-mouth-2-r",
+    "label": "Asym Mouth 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9891632,
+    "count": 598
+  },
+  {
+    "id": "asym-nose-1-l",
+    "label": "Asym Nose 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9901200,
+    "count": 292
+  },
+  {
+    "id": "asym-nose-1-r",
+    "label": "Asym Nose 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9905872,
+    "count": 293
+  },
+  {
+    "id": "asym-nose-2-l",
+    "label": "Asym Nose 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9910560,
+    "count": 238
+  },
+  {
+    "id": "asym-nose-2-r",
+    "label": "Asym Nose 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9914368,
+    "count": 238
+  },
+  {
+    "id": "asym-nose-3-l",
+    "label": "Asym Nose 3 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9918176,
+    "count": 149
+  },
+  {
+    "id": "asym-nose-3-r",
+    "label": "Asym Nose 3 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9920560,
+    "count": 149
+  },
+  {
+    "id": "asym-nose-4-l",
+    "label": "Asym Nose 4 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9922944,
+    "count": 84
+  },
+  {
+    "id": "asym-nose-4-r",
+    "label": "Asym Nose 4 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9924288,
+    "count": 84
+  },
+  {
+    "id": "asym-temple-1-l",
+    "label": "Asym Temple 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9925632,
+    "count": 1022
+  },
+  {
+    "id": "asym-temple-1-r",
+    "label": "Asym Temple 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9941984,
+    "count": 1022
+  },
+  {
+    "id": "asym-temple-2-l",
+    "label": "Asym Temple 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9958336,
+    "count": 1040
+  },
+  {
+    "id": "asym-temple-2-r",
+    "label": "Asym Temple 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9974976,
+    "count": 1040
+  },
+  {
+    "id": "asym-top-1-l",
+    "label": "Asym Top 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9991616,
+    "count": 453
+  },
+  {
+    "id": "asym-top-1-r",
+    "label": "Asym Top 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 9998864,
+    "count": 466
+  },
+  {
+    "id": "asym-top-2-l",
+    "label": "Asym Top 2 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10006320,
+    "count": 924
+  },
+  {
+    "id": "asym-top-2-r",
+    "label": "Asym Top 2 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10021104,
+    "count": 910
+  },
+  {
+    "id": "asymm-breast-1-l",
+    "label": "Asymm Breast 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10035664,
+    "count": 716
+  },
+  {
+    "id": "asymm-breast-1-r",
+    "label": "Asymm Breast 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10047120,
+    "count": 705
+  },
+  {
+    "id": "asymm-trunk-1-l",
+    "label": "Asymm Trunk 1 L",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10058400,
+    "count": 5824
+  },
+  {
+    "id": "asymm-trunk-1-r",
+    "label": "Asymm Trunk 1 R",
+    "category": "asym",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10151584,
+    "count": 5840
+  },
+  {
+    "id": "l-eye-bag-decr",
+    "label": "L Eye Bag Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10245024,
+    "count": 44
+  },
+  {
+    "id": "l-eye-bag-height-decr",
+    "label": "L Eye Bag Height Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10245728,
+    "count": 101
+  },
+  {
+    "id": "l-eye-bag-height-incr",
+    "label": "L Eye Bag Height Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10247344,
+    "count": 105
+  },
+  {
+    "id": "l-eye-bag-in",
+    "label": "L Eye Bag In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10249024,
+    "count": 26
+  },
+  {
+    "id": "l-eye-bag-incr",
+    "label": "L Eye Bag Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10249440,
+    "count": 40
+  },
+  {
+    "id": "l-eye-bag-out",
+    "label": "L Eye Bag Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10250080,
+    "count": 58
+  },
+  {
+    "id": "l-eye-corner1-down",
+    "label": "L Eye Corner1 Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10251008,
+    "count": 205
+  },
+  {
+    "id": "l-eye-corner1-up",
+    "label": "L Eye Corner1 Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10254288,
+    "count": 183
+  },
+  {
+    "id": "l-eye-corner2-down",
+    "label": "L Eye Corner2 Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10257216,
+    "count": 216
+  },
+  {
+    "id": "l-eye-corner2-up",
+    "label": "L Eye Corner2 Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10260672,
+    "count": 216
+  },
+  {
+    "id": "l-eye-epicanthus-in",
+    "label": "L Eye Epicanthus In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10264128,
+    "count": 63
+  },
+  {
+    "id": "l-eye-epicanthus-out",
+    "label": "L Eye Epicanthus Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10265136,
+    "count": 77
+  },
+  {
+    "id": "l-eye-eyefold-angle-down",
+    "label": "L Eye Eyefold Angle Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10266368,
+    "count": 38
+  },
+  {
+    "id": "l-eye-eyefold-angle-up",
+    "label": "L Eye Eyefold Angle Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10266976,
+    "count": 36
+  },
+  {
+    "id": "l-eye-eyefold-concave",
+    "label": "L Eye Eyefold Concave",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10267552,
+    "count": 11
+  },
+  {
+    "id": "l-eye-eyefold-convex",
+    "label": "L Eye Eyefold Convex",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10267728,
+    "count": 30
+  },
+  {
+    "id": "l-eye-eyefold-down",
+    "label": "L Eye Eyefold Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10268208,
+    "count": 54
+  },
+  {
+    "id": "l-eye-eyefold-up",
+    "label": "L Eye Eyefold Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10269072,
+    "count": 24
+  },
+  {
+    "id": "l-eye-height1-decr",
+    "label": "L Eye Height1 Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10269456,
+    "count": 141
+  },
+  {
+    "id": "l-eye-height1-incr",
+    "label": "L Eye Height1 Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10271712,
+    "count": 215
+  },
+  {
+    "id": "l-eye-height2-decr",
+    "label": "L Eye Height2 Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10275152,
+    "count": 472
+  },
+  {
+    "id": "l-eye-height2-incr",
+    "label": "L Eye Height2 Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10282704,
+    "count": 358
+  },
+  {
+    "id": "l-eye-height3-decr",
+    "label": "L Eye Height3 Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10288432,
+    "count": 294
+  },
+  {
+    "id": "l-eye-height3-incr",
+    "label": "L Eye Height3 Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10293136,
+    "count": 488
+  },
+  {
+    "id": "l-eye-push1-in",
+    "label": "L Eye Push1 In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10300944,
+    "count": 344
+  },
+  {
+    "id": "l-eye-push1-out",
+    "label": "L Eye Push1 Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10306448,
+    "count": 354
+  },
+  {
+    "id": "l-eye-push2-in",
+    "label": "L Eye Push2 In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10312112,
+    "count": 276
+  },
+  {
+    "id": "l-eye-push2-out",
+    "label": "L Eye Push2 Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10316528,
+    "count": 214
+  },
+  {
+    "id": "l-eye-scale-decr",
+    "label": "L Eye Scale Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10319952,
+    "count": 587
+  },
+  {
+    "id": "l-eye-scale-incr",
+    "label": "L Eye Scale Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10329344,
+    "count": 594
+  },
+  {
+    "id": "l-eye-trans-down",
+    "label": "L Eye Trans Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10338848,
+    "count": 689
+  },
+  {
+    "id": "l-eye-trans-in",
+    "label": "L Eye Trans In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10349872,
+    "count": 694
+  },
+  {
+    "id": "l-eye-trans-out",
+    "label": "L Eye Trans Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10360976,
+    "count": 822
+  },
+  {
+    "id": "l-eye-trans-up",
+    "label": "L Eye Trans Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10374128,
+    "count": 704
+  },
+  {
+    "id": "r-eye-bag-decr",
+    "label": "R Eye Bag Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10385392,
+    "count": 44
+  },
+  {
+    "id": "r-eye-bag-height-decr",
+    "label": "R Eye Bag Height Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10386096,
+    "count": 101
+  },
+  {
+    "id": "r-eye-bag-height-incr",
+    "label": "R Eye Bag Height Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10387712,
+    "count": 96
+  },
+  {
+    "id": "r-eye-bag-in",
+    "label": "R Eye Bag In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10389248,
+    "count": 26
+  },
+  {
+    "id": "r-eye-bag-incr",
+    "label": "R Eye Bag Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10389664,
+    "count": 39
+  },
+  {
+    "id": "r-eye-bag-out",
+    "label": "R Eye Bag Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10390288,
+    "count": 58
+  },
+  {
+    "id": "r-eye-corner1-down",
+    "label": "R Eye Corner1 Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10391216,
+    "count": 191
+  },
+  {
+    "id": "r-eye-corner1-up",
+    "label": "R Eye Corner1 Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10394272,
+    "count": 171
+  },
+  {
+    "id": "r-eye-corner2-down",
+    "label": "R Eye Corner2 Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10397008,
+    "count": 201
+  },
+  {
+    "id": "r-eye-corner2-up",
+    "label": "R Eye Corner2 Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10400224,
+    "count": 201
+  },
+  {
+    "id": "r-eye-epicanthus-in",
+    "label": "R Eye Epicanthus In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10403440,
+    "count": 63
+  },
+  {
+    "id": "r-eye-epicanthus-out",
+    "label": "R Eye Epicanthus Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10404448,
+    "count": 76
+  },
+  {
+    "id": "r-eye-eyefold-angle-down",
+    "label": "R Eye Eyefold Angle Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10405664,
+    "count": 38
+  },
+  {
+    "id": "r-eye-eyefold-angle-up",
+    "label": "R Eye Eyefold Angle Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10406272,
+    "count": 36
+  },
+  {
+    "id": "r-eye-eyefold-concave",
+    "label": "R Eye Eyefold Concave",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10406848,
+    "count": 11
+  },
+  {
+    "id": "r-eye-eyefold-convex",
+    "label": "R Eye Eyefold Convex",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10407024,
+    "count": 30
+  },
+  {
+    "id": "r-eye-eyefold-down",
+    "label": "R Eye Eyefold Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10407504,
+    "count": 54
+  },
+  {
+    "id": "r-eye-eyefold-up",
+    "label": "R Eye Eyefold Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10408368,
+    "count": 24
+  },
+  {
+    "id": "r-eye-height1-decr",
+    "label": "R Eye Height1 Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10408752,
+    "count": 122
+  },
+  {
+    "id": "r-eye-height1-incr",
+    "label": "R Eye Height1 Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10410704,
+    "count": 200
+  },
+  {
+    "id": "r-eye-height2-decr",
+    "label": "R Eye Height2 Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10413904,
+    "count": 472
+  },
+  {
+    "id": "r-eye-height2-incr",
+    "label": "R Eye Height2 Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10421456,
+    "count": 306
+  },
+  {
+    "id": "r-eye-height3-decr",
+    "label": "R Eye Height3 Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10426352,
+    "count": 259
+  },
+  {
+    "id": "r-eye-height3-incr",
+    "label": "R Eye Height3 Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10430496,
+    "count": 488
+  },
+  {
+    "id": "r-eye-push1-in",
+    "label": "R Eye Push1 In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10438304,
+    "count": 327
+  },
+  {
+    "id": "r-eye-push1-out",
+    "label": "R Eye Push1 Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10443536,
+    "count": 343
+  },
+  {
+    "id": "r-eye-push2-in",
+    "label": "R Eye Push2 In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10449024,
+    "count": 267
+  },
+  {
+    "id": "r-eye-push2-out",
+    "label": "R Eye Push2 Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10453296,
+    "count": 209
+  },
+  {
+    "id": "r-eye-scale-decr",
+    "label": "R Eye Scale Decr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10456640,
+    "count": 587
+  },
+  {
+    "id": "r-eye-scale-incr",
+    "label": "R Eye Scale Incr",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10466032,
+    "count": 586
+  },
+  {
+    "id": "r-eye-trans-down",
+    "label": "R Eye Trans Down",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10475408,
+    "count": 671
+  },
+  {
+    "id": "r-eye-trans-in",
+    "label": "R Eye Trans In",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10486144,
+    "count": 687
+  },
+  {
+    "id": "r-eye-trans-out",
+    "label": "R Eye Trans Out",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10497136,
+    "count": 822
+  },
+  {
+    "id": "r-eye-trans-up",
+    "label": "R Eye Trans Up",
+    "category": "eyes",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10510288,
+    "count": 691
+  },
+  {
+    "id": "l-cheek-bones-decr",
+    "label": "L Cheek Bones Decr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10521344,
+    "count": 84
+  },
+  {
+    "id": "l-cheek-bones-incr",
+    "label": "L Cheek Bones Incr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10522688,
+    "count": 59
+  },
+  {
+    "id": "l-cheek-inner-decr",
+    "label": "L Cheek Inner Decr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10523632,
+    "count": 41
+  },
+  {
+    "id": "l-cheek-inner-incr",
+    "label": "L Cheek Inner Incr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10524288,
+    "count": 96
+  },
+  {
+    "id": "l-cheek-trans-down",
+    "label": "L Cheek Trans Down",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10525824,
+    "count": 172
+  },
+  {
+    "id": "l-cheek-trans-up",
+    "label": "L Cheek Trans Up",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10528576,
+    "count": 80
+  },
+  {
+    "id": "l-cheek-volume-decr",
+    "label": "L Cheek Volume Decr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10529856,
+    "count": 152
+  },
+  {
+    "id": "l-cheek-volume-incr",
+    "label": "L Cheek Volume Incr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10532288,
+    "count": 210
+  },
+  {
+    "id": "r-cheek-bones-decr",
+    "label": "R Cheek Bones Decr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10535648,
+    "count": 84
+  },
+  {
+    "id": "r-cheek-bones-incr",
+    "label": "R Cheek Bones Incr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10536992,
+    "count": 59
+  },
+  {
+    "id": "r-cheek-inner-decr",
+    "label": "R Cheek Inner Decr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10537936,
+    "count": 41
+  },
+  {
+    "id": "r-cheek-inner-incr",
+    "label": "R Cheek Inner Incr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10538592,
+    "count": 101
+  },
+  {
+    "id": "r-cheek-trans-down",
+    "label": "R Cheek Trans Down",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10540208,
+    "count": 172
+  },
+  {
+    "id": "r-cheek-trans-up",
+    "label": "R Cheek Trans Up",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10542960,
+    "count": 80
+  },
+  {
+    "id": "r-cheek-volume-decr",
+    "label": "R Cheek Volume Decr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10544240,
+    "count": 152
+  },
+  {
+    "id": "r-cheek-volume-incr",
+    "label": "R Cheek Volume Incr",
+    "category": "cheek",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10546672,
+    "count": 210
+  },
+  {
+    "id": "buttocks-volume-decr",
+    "label": "Buttocks Volume Decr",
+    "category": "buttocks",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10550032,
+    "count": 367
+  },
+  {
+    "id": "buttocks-volume-incr",
+    "label": "Buttocks Volume Incr",
+    "category": "buttocks",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 10555904,
+    "count": 1019
+  },
+  {
+    "id": "body_masculine",
+    "label": "Body Masculine",
+    "category": "body",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 12104208,
+    "count": 19158,
+    "height_normalized": true
+  },
+  {
+    "id": "body_feminine",
+    "label": "Body Feminine",
+    "category": "body",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 12410736,
+    "count": 19158,
+    "height_normalized": true
+  },
+  {
+    "id": "body_muscular",
+    "label": "Body Muscular",
+    "category": "body",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 11185008,
+    "count": 19150
+  },
+  {
+    "id": "body_heavy",
+    "label": "Body Heavy",
+    "category": "body",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 11491408,
+    "count": 19150
+  },
+  {
+    "id": "body_slim",
+    "label": "Body Slim",
+    "category": "body",
+    "min": 0.0,
+    "max": 1.0,
+    "default": 0.0,
+    "offset": 11797808,
+    "count": 19150
+  }
+]
