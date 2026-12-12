@@ -1,0 +1,10 @@
+{
+  "changed_function": "_broken_stub",
+  "called_only_from": "_log",
+  "change": "Bound jagged terminal-ring axial offset to28% final span before harmonic factor to avoid folded stub terminal quads",
+  "source_before_sha256": "3fb4ad9b08795fc7d9cb3c702018807becf16963191117a975aaf0ad28d601fc",
+  "source_after_sha256": "d0ef59cef17d73b88b64f58e6c878fd6bc53ce605e46b5eb8132aa0f8e4177dc",
+  "positions_changed": "broken log stub terminal rings only",
+  "topology_and_count": "same vertex and triangle counts; valid outward winding no longer flipped by folded quads",
+  "unaffected": "All non-log RootVine generator functions and all other production files unchanged by this repair"
+}

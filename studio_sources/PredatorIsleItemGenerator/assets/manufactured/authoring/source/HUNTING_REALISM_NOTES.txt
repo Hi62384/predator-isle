@@ -1,0 +1,43 @@
+Predator Isle: historical and hunting art lane, 2026-10-27
+
+This source creates original external game-prop meshes, never functional weapon internals.
+Seven assets: SingleShotSurvivalRifle, Musket, BoltActionHuntingRifle, LeeEnfield,
+WinchesterLeverActionRifle, Blunderbuss, SingleShotBreakActionRifle.
+
+Art revision from rejected prototypes:
+- Winchester primary form rebuilt against official side photograph: shaped stock with
+  authentic comb notch and straight wrist; flat receiver with real recessed loading gate;
+  two-area lever loop; thin low iron sights; proportioned barrel/magazine/forearm.
+- Shape-preserving continuous stock interpolation and softly rounded cross-sections
+  replace straight-segment stock ridges; no added topology merely for tiny bevels.
+- Hunting and Enfield receiver shells have actual bounded side port recesses, not
+  glued-on black rectangles and metal glint stickers.
+- Flush screw heads have recessed slot geometry, not black raised boxes.
+- Sporter checkering uses material assignment on the real stock surface; no floating
+  checkering plates. Reusable normal/roughness texture maps supplied by shared API.
+- Musket barrel thickness restrained, flintlock frizzens separated for animation.
+- Enfield front wood runs close to front sight block with a short exposed muzzle.
+- Blunderbuss transverse dimensions reduced to museum-like compact dimensions;
+  the rejected model's enormous fantasy bell and lock are not retained.
+- UVs use assembler PackRealismAPI: separate BakeAtlas and material SurfaceUV,
+  longitudinal grain on stocks, neutral steel PBR from approved M1911.
+
+Primary exterior references inspected as actual local images:
+Winchester Model 94 Short Rifle (uncheckered walnut/no accessory variant)
+https://www.winchesterguns.com/products/rifles/model-94/model-94-short-rifle.html
+https://www.winchesterguns.com/adobe/dynamicmedia/deliver/dm-aid--71c14c1e-25c3-4f40-96a6-e05965a66b0a/model-94-short-rifle-534174114-1-jpg.webp?preferwebp=true&quality=75&width=1200
+National Army Museum, Long Land Pattern musket NAM.1994-06-2-1
+https://collection.nam.ac.uk/detail.php?acc=1994-06-2-1
+National Army Museum, Lee-Enfield specimen NAM.1982-04-759-4
+https://collection.nam.ac.uk/detail.php?acc=1982-04-759-4
+Royal Museums Greenwich, compact flintlock blunderbuss AAA2515
+https://www.rmg.co.uk/collections/objects/rmgc-object-2513
+https://collections.rmg.co.uk/media/388/695/e8625.jpg
+Henry, single-shot sporter exterior features (text reference, image retrieval blocked)
+https://www.henryusa.com/firearm/h15-single-shot-rifle/
+
+References are study only and must NOT be distributed inside the user asset archive.
+They are not used as textures. No logo/serial artwork or exact museum wear is copied.
+The improvised rifle and generic hunting/break-action rifles are original art designs.
+Native topology/UV QA and final render review are performed by the assembly coordinator;
+source compilation alone is not a pass or proof of finished realism.

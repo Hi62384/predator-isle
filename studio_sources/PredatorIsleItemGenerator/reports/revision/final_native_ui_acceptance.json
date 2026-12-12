@@ -1,0 +1,18 @@
+{
+  "snapshot_sha256": "3adb3e147f404c26d84147552084acb9370d0f1adee868b5fc578f64e78f130f",
+  "reviewer": "parent actual native UI",
+  "reported_utc": "2026-10-28T23:07:06Z",
+  "passed_core_flows": [
+    "Parts/Design/Finish modify actual model",
+    "save modified axe",
+    "missing Barrett clears preview and disables export",
+    "saved config and exported sidecar reload same config",
+    "actual GLB2 export validated 12566128 bytes",
+    "forge material and height controls update correct components and seated module",
+    "rapid traditional bow to compound to crossbow to compound ends newest selection without stale preview",
+    "compound curved riser smooth shading retained in actual UI",
+    "stabilizer toggle adds seated rod, triangles7108 to7212"
+  ],
+  "scope": "Inspected interactive flows, not every UI state or native Windows execution",
+  "all_requested_final_ui_scopes_passed": true
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Hunting / Lee \u2014 repaired rear mounts; Next detail shows front",
+    "ids": [
+      "bolt_action_hunting_rifle",
+      "lee_enfield"
+    ],
+    "profiles": [
+      "default",
+      "default"
+    ],
+    "detail_targets": [
+      [
+        {
+          "point": [
+            0,
+            -0.113,
+            -0.353
+          ],
+          "distance": 0.18,
+          "label": "Detail1"
+        },
+        {
+          "point": [
+            0,
+            -0.026,
+            0.283
+          ],
+          "distance": 0.18,
+          "label": "Detail2"
+        }
+      ],
+      [
+        {
+          "point": [
+            0,
+            -0.105,
+            -0.332
+          ],
+          "distance": 0.18,
+          "label": "Detail1"
+        },
+        {
+          "point": [
+            0,
+            -0.01066,
+            0.351
+          ],
+          "distance": 0.18,
+          "label": "Detail2"
+        }
+      ]
+    ],
+    "initial_angles": [
+      "side",
+      "side"
+    ]
+  },
+  {
+    "title": "AWM / break action \u2014 repaired mounts",
+    "ids": [
+      "awm_sniper_rifle",
+      "single_shot_break_action_rifle"
+    ],
+    "profiles": [
+      "default",
+      "default"
+    ],
+    "detail_targets": [
+      [
+        {
+          "point": [
+            0,
+            -0.07,
+            -0.388
+          ],
+          "distance": 0.18,
+          "label": "Detail1"
+        },
+        {
+          "point": [
+            0,
+            -0.028,
+            0.355
+          ],
+          "distance": 0.18,
+          "label": "Detail2"
+        }
+      ],
+      [
+        {
+          "point": [
+            0,
+            -0.112,
+            -0.326
+          ],
+          "distance": 0.18,
+          "label": "Detail1"
+        }
+      ]
+    ],
+    "initial_angles": [
+      "side",
+      "side"
+    ]
+  },
+  {
+    "title": "Musket front mount / cross-cut raft log end grain",
+    "ids": [
+      "musket",
+      "raft_watercraft"
+    ],
+    "profiles": [
+      "default",
+      "log_raft"
+    ],
+    "detail_targets": [
+      [
+        {
+          "point": [
+            0,
+            -0.027,
+            0.395
+          ],
+          "distance": 0.18,
+          "label": "Detail1"
+        }
+      ],
+      [
+        {
+          "point": [
+            0,
+            0.115,
+            1.4
+          ],
+          "distance": 0.65,
+          "label": "Detail1"
+        }
+      ]
+    ],
+    "initial_angles": [
+      "side",
+      "perspective"
+    ]
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "family_id": "torch",
+    "profile_id": "small",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Small torch \u2014 actual schema3 geometry; visual review pending"
+  },
+  {
+    "family_id": "torch",
+    "profile_id": "large",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Large torch \u2014 actual schema3 geometry; visual review pending"
+  },
+  {
+    "family_id": "torch",
+    "profile_id": "wall",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Wall torch \u2014 actual schema3 geometry; visual review pending"
+  },
+  {
+    "family_id": "fishing_rod",
+    "profile_id": "primitive",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Primitive rod \u2014 actual schema3 geometry; visual review pending"
+  },
+  {
+    "family_id": "fishing_rod",
+    "profile_id": "short",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Short rod \u2014 actual schema3 geometry; visual review pending"
+  },
+  {
+    "family_id": "fishing_rod",
+    "profile_id": "long",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Long rod \u2014 actual schema3 geometry; visual review pending"
+  },
+  {
+    "family_id": "fishing_rod",
+    "profile_id": "manufactured",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Manufactured rod \u2014 actual schema3 geometry; visual review pending"
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "generator_version": "0.9.7",
+  "status": "bounded_visual_improvements_accepted_for_frozen_validation",
+  "reviewer": "coordinating assistant, per recorded root approvals",
+  "user_final_acceptance": false,
+  "native_windows_verified": false,
+  "reviewed_source_hashes": {
+    "scripts/generators/TreeGenerator.gd": "46a66cc44060ba5232f4f4ff6c15603dab6309fda3e5ba00d15d83d031116d0a",
+    "scripts/geometry/WoodyJunctionGeometry.gd": "574d7de06955ba8846d97cceb5479f174836803cc0461d8b820cbb239432496e",
+    "scripts/geometry/CactusGeometry.gd": "101143b1a61cf1f907f4f4b0d955d04fc98fd9253a0b2a2086e5407d21330388",
+    "scripts/generators/RockGenerator.gd": "3deecdecf58105dc8e79b527c4d8ceba7f75cf8364e5a1f91c14f3cc826f9f7d",
+    "scripts/generators/OreNodeGenerator.gd": "e3ea740030381f1a56751a5fd6e61d93c648b01fe689ada464ecba66ff48071d",
+    "scripts/ui/PropViewer.gd": "f4dadf4717f56eafb51473517cdf28fbb477888b130d3738e822592d2f3a9763"
+  },
+  "evidence_manifest": "reports/visual_repair097/native/evidence_manifest.json",
+  "limits": [
+    "Representative native cloud Godot views, not native Windows execution.",
+    "Not a claim of perfect realism or individual review of every seed.",
+    "Old hollow oak seed6High retains14 fine terminal-twig contacts; no accepted cavity or large-limb fold failures.",
+    "Gold identity consequence corrected and tested separately after geology0300 view."
+  ],
+  "freeze_authorized_utc": "2026-10-28T03:14:37Z",
+  "accepted_source_hashes": {
+    "scripts/generators/TreeGenerator.gd": "46a66cc44060ba5232f4f4ff6c15603dab6309fda3e5ba00d15d83d031116d0a",
+    "scripts/geometry/WoodyJunctionGeometry.gd": "574d7de06955ba8846d97cceb5479f174836803cc0461d8b820cbb239432496e",
+    "scripts/geometry/CactusGeometry.gd": "101143b1a61cf1f907f4f4b0d955d04fc98fd9253a0b2a2086e5407d21330388",
+    "scripts/generators/RockGenerator.gd": "96405280a99450d7b78464ad0b7953946b73eb6262ce0ffdce3ba461a80b1ad3",
+    "scripts/generators/OreNodeGenerator.gd": "e3ea740030381f1a56751a5fd6e61d93c648b01fe689ada464ecba66ff48071d",
+    "scripts/ui/PropViewer.gd": "f4dadf4717f56eafb51473517cdf28fbb477888b130d3738e822592d2f3a9763"
+  },
+  "post_review_topology_correction": {
+    "path": "scripts/generators/RockGenerator.gd",
+    "reviewed_sha256": "3deecdecf58105dc8e79b527c4d8ceba7f75cf8364e5a1f91c14f3cc826f9f7d",
+    "corrected_sha256": "d19745b9a299dd0ae20009d68bf8f742414e37f00f62a6ad6ffb3b5e21f4e90a",
+    "change": "Exclude basalt from new nonradial edge bending to avoid skinny host-face inversion inherited by clipped mineral seams. Materials and all other rock paths unchanged.",
+    "authorization": "Coordinating assistant authorized bounded sulfur winding repair at03:22:59UTC; no visual-quality or budget waiver.",
+    "regression_receipt": "reports/geology_realism097/winding_regression.json",
+    "native_screenshot_of_corrected_basalt": false
+  },
+  "post_review_normal_correction": {
+    "change": "One geology material normal-texture-path assignment to lossless derived PNG. Six invalid source RG pairs moved inside unit disk, valid RG unchanged; raw CC0 JPG preserved.",
+    "normal_repair_receipt": "reports/geology_realism097/normal_map_repair.json",
+    "authorization": "Coordinating assistant authorized narrowly derived runtime normal correction without validator waiver at04:00:01UTC.",
+    "native_screenshot_of_corrected_normal_map": false
+  }
+}

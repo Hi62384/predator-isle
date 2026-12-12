@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "native_windows_tested": false,
+  "source_fallback": false,
+  "source_baseline": true,
+  "exe_sha256": null,
+  "exe_bytes": null,
+  "pack": null,
+  "engine_returncode": 0,
+  "engine_diagnostics": [],
+  "geometry_record_parity": null,
+  "scope": "Source baseline only; no packed-runtime acceptance."
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python",
+    "tools/make_ui_review_snapshot.py",
+    "--from-production"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 717443072,
+  "elapsed_seconds": 8.537165468998865,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 7,
+  "total_elapsed_seconds": 8.537834192000446
+}

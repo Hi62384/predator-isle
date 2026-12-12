@@ -1,0 +1,738 @@
+{
+	"curated_base_count": 58,
+	"errors": [],
+	"generator_version": "0.9.7",
+	"mode": "actual Main UI data/mesh path, headless; visual quality not automatically accepted",
+	"quality": 0,
+	"records": [
+		{
+			"actual_metadata": {
+				"botanical_fidelity": "growth-family approximation, not species-exact anatomy",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "capsule"
+				},
+				"component_source": "original authored low-poly botanical templates",
+				"components_before_compaction": {
+					"leaf_oak": 24,
+					"leaf_oak_spray": 274
+				},
+				"damage_state": 0,
+				"effective_height_m": 10.0773544136819,
+				"effective_leaf_shape": "leaf_oak",
+				"effective_leaf_size_m": 0.11,
+				"effective_scaffold_count": 3,
+				"foliage_components": 293,
+				"foliage_instances_before_budget": 298,
+				"foliage_instances_compacted": 293,
+				"foliage_instances_omitted": 5,
+				"generator_version": "0.9.7",
+				"growth_form": "deciduous",
+				"healthy_crown_infill_sprays": 166,
+				"hollow_shell_faces": 0,
+				"interaction_type": "chopping",
+				"lod_quality": 0,
+				"palm_anatomy": {
+
+				},
+				"performance_budget": {
+					"quality": 0,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 5333,
+					"triangles_over_target": false
+				},
+				"port_domain_violations": 0,
+				"prop_id": "tree_oak",
+				"pruned_limb_paths": 0,
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+
+						},
+						"quality": 0,
+						"seed": 0,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "tree_oak"
+				},
+				"reoriented_limb_paths": 0,
+				"requested_scaffold_count": 6,
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_chopped",
+						"heavily_chopped",
+						"fallen"
+					],
+					"depletion_state": "available",
+					"generation_seed": 0,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"persistent_removal": false,
+					"prop_id": "tree_oak",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_tree_oak"
+				},
+				"seed": 0,
+				"seeded_growth_class": "mature",
+				"species_key": "oak",
+				"variant_details": {
+					"fungal_brackets": 0,
+					"moss_patches": 0
+				},
+				"woody_topology": "shared-index graph skin"
+			},
+			"base_id": "tree_oak",
+			"bounds_min": [
+				-3.44805979728699,
+				0.0,
+				-5.37854290008545
+			],
+			"bounds_size": [
+				8.65984058380127,
+				10.2664766311646,
+				10.029426574707
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+
+				},
+				"quality": 0,
+				"seed": 0,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 2962904,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_oak.glb"
+			},
+			"family": "tree",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_oak.glb",
+			"prop_id": "tree_oak",
+			"selected_through_variant_widget": false,
+			"sha256": "44eb767fc6be45143670dcd551cba5cb708f66bb6076101d01f3d076c5b2567b",
+			"surfaces": 4,
+			"triangles": 5202,
+			"ui_wait_ms_not_pure_generation": 110.474
+		},
+		{
+			"actual_metadata": {
+				"botanical_fidelity": "growth-family approximation, not species-exact anatomy",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "capsule"
+				},
+				"component_source": "original authored low-poly botanical templates",
+				"components_before_compaction": {
+					"leaf_oak": 24,
+					"leaf_oak_spray": 228
+				},
+				"damage_state": 0,
+				"effective_height_m": 10.0773544136819,
+				"effective_leaf_shape": "leaf_oak",
+				"effective_leaf_size_m": 0.11,
+				"effective_scaffold_count": 3,
+				"foliage_components": 252,
+				"foliage_instances_before_budget": 252,
+				"foliage_instances_compacted": 252,
+				"foliage_instances_omitted": 0,
+				"generator_version": "0.9.7",
+				"growth_form": "deciduous",
+				"healthy_crown_infill_sprays": 120,
+				"hollow_shell_faces": 154,
+				"interaction_type": "chopping",
+				"lod_quality": 0,
+				"palm_anatomy": {
+
+				},
+				"performance_budget": {
+					"quality": 0,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 5333,
+					"triangles_over_target": false
+				},
+				"port_domain_violations": 0,
+				"prop_id": "tree_hollow_tree",
+				"pruned_limb_paths": 0,
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+
+						},
+						"quality": 0,
+						"seed": 0,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "tree_hollow_tree"
+				},
+				"reoriented_limb_paths": 0,
+				"requested_scaffold_count": 6,
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_chopped",
+						"heavily_chopped",
+						"fallen"
+					],
+					"depletion_state": "available",
+					"generation_seed": 0,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"persistent_removal": false,
+					"prop_id": "tree_hollow_tree",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_tree_hollow_tree"
+				},
+				"seed": 0,
+				"seeded_growth_class": "mature",
+				"species_key": "oak",
+				"variant_details": {
+					"fungal_brackets": 0,
+					"moss_patches": 0
+				},
+				"woody_topology": "shared-index graph skin"
+			},
+			"base_id": "tree_oak",
+			"bounds_min": [
+				-3.66797542572021,
+				0.0,
+				-5.67061901092529
+			],
+			"bounds_size": [
+				8.87975597381592,
+				10.3145999908447,
+				10.390115737915
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+
+				},
+				"quality": 0,
+				"seed": 0,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 2983544,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_hollow_tree.glb"
+			},
+			"family": "tree",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_hollow_tree.glb",
+			"prop_id": "tree_hollow_tree",
+			"selected_through_variant_widget": true,
+			"sha256": "91228440ab836f6fdacedfe888f6fab0151e64583a8c43afe4da6a0f09ebe624",
+			"surfaces": 4,
+			"triangles": 5264,
+			"ui_wait_ms_not_pure_generation": 107.501
+		},
+		{
+			"actual_metadata": {
+				"botanical_fidelity": "growth-family approximation, not species-exact anatomy",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "capsule"
+				},
+				"component_source": "original authored low-poly botanical templates",
+				"components_before_compaction": {
+					"leaf_oak": 24,
+					"leaf_oak_spray": 134
+				},
+				"damage_state": 0,
+				"effective_height_m": 10.0773544136819,
+				"effective_leaf_shape": "leaf_oak",
+				"effective_leaf_size_m": 0.11,
+				"effective_scaffold_count": 3,
+				"foliage_components": 150,
+				"foliage_instances_before_budget": 158,
+				"foliage_instances_compacted": 150,
+				"foliage_instances_omitted": 8,
+				"generator_version": "0.9.7",
+				"growth_form": "deciduous",
+				"healthy_crown_infill_sprays": 26,
+				"hollow_shell_faces": 0,
+				"interaction_type": "chopping",
+				"lod_quality": 0,
+				"palm_anatomy": {
+
+				},
+				"performance_budget": {
+					"quality": 0,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 5333,
+					"triangles_over_target": false
+				},
+				"port_domain_violations": 0,
+				"prop_id": "tree_moss_covered_tree",
+				"pruned_limb_paths": 0,
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+
+						},
+						"quality": 0,
+						"seed": 0,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "tree_moss_covered_tree"
+				},
+				"reoriented_limb_paths": 0,
+				"requested_scaffold_count": 6,
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_chopped",
+						"heavily_chopped",
+						"fallen"
+					],
+					"depletion_state": "available",
+					"generation_seed": 0,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"persistent_removal": false,
+					"prop_id": "tree_moss_covered_tree",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_tree_moss_covered_tree"
+				},
+				"seed": 0,
+				"seeded_growth_class": "mature",
+				"species_key": "oak",
+				"variant_details": {
+					"attachment_method": "actual woody triangle barycentric surface",
+					"fungal_brackets": 0,
+					"moss_patches": 426,
+					"moss_tufts": 45
+				},
+				"woody_topology": "shared-index graph skin"
+			},
+			"base_id": "tree_oak",
+			"bounds_min": [
+				-3.65917015075684,
+				-0.00046421930892393,
+				-5.18747138977051
+			],
+			"bounds_size": [
+				8.87095069885254,
+				10.1456136703491,
+				9.80016136169434
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+
+				},
+				"quality": 0,
+				"seed": 0,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 3706392,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_moss_covered_tree.glb"
+			},
+			"family": "tree",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_moss_covered_tree.glb",
+			"prop_id": "tree_moss_covered_tree",
+			"selected_through_variant_widget": true,
+			"sha256": "fea7e7b669f0900fdbaef307aa105a982b9075a4750f6f417e0158efcd138254",
+			"surfaces": 6,
+			"triangles": 5143,
+			"ui_wait_ms_not_pure_generation": 103.382
+		},
+		{
+			"actual_metadata": {
+				"botanical_fidelity": "growth-family approximation, not species-exact anatomy",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "capsule"
+				},
+				"component_source": "original authored low-poly botanical templates",
+				"components_before_compaction": {
+					"leaf_oak": 24,
+					"leaf_oak_spray": 183
+				},
+				"damage_state": 0,
+				"effective_height_m": 10.0773544136819,
+				"effective_leaf_shape": "leaf_oak",
+				"effective_leaf_size_m": 0.11,
+				"effective_scaffold_count": 3,
+				"foliage_components": 200,
+				"foliage_instances_before_budget": 207,
+				"foliage_instances_compacted": 200,
+				"foliage_instances_omitted": 7,
+				"generator_version": "0.9.7",
+				"growth_form": "deciduous",
+				"healthy_crown_infill_sprays": 75,
+				"hollow_shell_faces": 0,
+				"interaction_type": "chopping",
+				"lod_quality": 0,
+				"palm_anatomy": {
+
+				},
+				"performance_budget": {
+					"quality": 0,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 5333,
+					"triangles_over_target": false
+				},
+				"port_domain_violations": 0,
+				"prop_id": "tree_fungal_infested_tree",
+				"pruned_limb_paths": 0,
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+
+						},
+						"quality": 0,
+						"seed": 0,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "tree_fungal_infested_tree"
+				},
+				"reoriented_limb_paths": 0,
+				"requested_scaffold_count": 6,
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_chopped",
+						"heavily_chopped",
+						"fallen"
+					],
+					"depletion_state": "available",
+					"generation_seed": 0,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"persistent_removal": false,
+					"prop_id": "tree_fungal_infested_tree",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_tree_fungal_infested_tree"
+				},
+				"seed": 0,
+				"seeded_growth_class": "mature",
+				"species_key": "oak",
+				"variant_details": {
+					"attachment_method": "actual woody triangle barycentric surface",
+					"fungal_brackets": 4,
+					"moss_patches": 0,
+					"moss_tufts": 0
+				},
+				"woody_topology": "shared-index graph skin"
+			},
+			"base_id": "tree_oak",
+			"bounds_min": [
+				-3.44805979728699,
+				0.0,
+				-5.18771600723267
+			],
+			"bounds_size": [
+				8.65984058380127,
+				10.145149230957,
+				9.90933418273926
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+
+				},
+				"quality": 0,
+				"seed": 0,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 3368004,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_fungal_infested_tree.glb"
+			},
+			"family": "tree",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/oak_q0_s0/tree_fungal_infested_tree.glb",
+			"prop_id": "tree_fungal_infested_tree",
+			"selected_through_variant_widget": true,
+			"sha256": "c87f2c47fcee8ca4eb6e7cc6ce50d9c998e42b220ec6fe8113730284db0b9c29",
+			"surfaces": 5,
+			"triangles": 5146,
+			"ui_wait_ms_not_pure_generation": 88.9
+		}
+	],
+	"seed": 0
+}

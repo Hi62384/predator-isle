@@ -1,0 +1,14 @@
+{
+  "id": "anvil_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/anvil_station.glb",
+  "triangles": 3624,
+  "components": 13,
+  "dimensions_blender_xyz": [
+    0.7899999618530273,
+    0.49308188259601593,
+    1.0020155906677246
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

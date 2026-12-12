@@ -1,0 +1,5465 @@
+{
+  "families": {
+    "traditional_bow": [
+      {
+        "id": "primitive",
+        "name": "Primitive self bow",
+        "backend_id": "bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "body"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Hand grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "horn",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "separate_riser",
+            "label": "Separate riser",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "separate_riser"
+          },
+          {
+            "id": "limb_reinforcement",
+            "label": "Limb backing",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "rawhide",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "rawhide",
+            "backend_material": "limb_reinforcement"
+          },
+          {
+            "id": "reinforced_tips",
+            "label": "Reinforced tips",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "reinforced_tips"
+          },
+          {
+            "id": "arrow_rest",
+            "label": "Arrow rest",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "arrow_rest"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 1.1,
+            "max": 2.1,
+            "default": 1.5,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.065,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_thickness",
+            "label": "Limb thickness",
+            "min": 0.012,
+            "max": 0.03,
+            "default": 0.021,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_taper",
+            "label": "Limb taper",
+            "min": 0.4,
+            "max": 0.8,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Overall curve depth",
+            "min": 0.075,
+            "max": 0.22,
+            "default": 0.13,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip length",
+            "min": 0.1,
+            "max": 0.2,
+            "default": 0.14,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.45,
+            "max": 0.55,
+            "default": 0.5,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "longbow",
+        "name": "Longbow",
+        "backend_id": "bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "body"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Hand grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "horn",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "separate_riser",
+            "label": "Separate riser",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "separate_riser"
+          },
+          {
+            "id": "limb_reinforcement",
+            "label": "Limb backing",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "rawhide",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "rawhide",
+            "backend_material": "limb_reinforcement"
+          },
+          {
+            "id": "reinforced_tips",
+            "label": "Reinforced tips",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "reinforced_tips"
+          },
+          {
+            "id": "arrow_rest",
+            "label": "Arrow rest",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "arrow_rest"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 1.1,
+            "max": 2.1,
+            "default": 1.85,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.065,
+            "default": 0.031,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_thickness",
+            "label": "Limb thickness",
+            "min": 0.012,
+            "max": 0.03,
+            "default": 0.025,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_taper",
+            "label": "Limb taper",
+            "min": 0.4,
+            "max": 0.8,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Overall curve depth",
+            "min": 0.075,
+            "max": 0.22,
+            "default": 0.15,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip length",
+            "min": 0.1,
+            "max": 0.2,
+            "default": 0.14,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.45,
+            "max": 0.55,
+            "default": 0.5,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "flatbow",
+        "name": "Flatbow",
+        "backend_id": "bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "body"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Hand grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "horn",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "separate_riser",
+            "label": "Separate riser",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "separate_riser"
+          },
+          {
+            "id": "limb_reinforcement",
+            "label": "Limb backing",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "rawhide",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "rawhide",
+            "backend_material": "limb_reinforcement"
+          },
+          {
+            "id": "reinforced_tips",
+            "label": "Reinforced tips",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "reinforced_tips"
+          },
+          {
+            "id": "arrow_rest",
+            "label": "Arrow rest",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "arrow_rest"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 1.1,
+            "max": 2.1,
+            "default": 1.65,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.065,
+            "default": 0.052,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_thickness",
+            "label": "Limb thickness",
+            "min": 0.012,
+            "max": 0.03,
+            "default": 0.018,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_taper",
+            "label": "Limb taper",
+            "min": 0.4,
+            "max": 0.8,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Overall curve depth",
+            "min": 0.075,
+            "max": 0.22,
+            "default": 0.13,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip length",
+            "min": 0.1,
+            "max": 0.2,
+            "default": 0.14,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.45,
+            "max": 0.55,
+            "default": 0.5,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "asymmetric",
+        "name": "Asymmetric bow",
+        "backend_id": "bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "body"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Hand grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "horn",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "separate_riser",
+            "label": "Separate riser",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "separate_riser"
+          },
+          {
+            "id": "limb_reinforcement",
+            "label": "Limb backing",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "rawhide",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "rawhide",
+            "backend_material": "limb_reinforcement"
+          },
+          {
+            "id": "reinforced_tips",
+            "label": "Reinforced tips",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "reinforced_tips"
+          },
+          {
+            "id": "arrow_rest",
+            "label": "Arrow rest",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "arrow_rest"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 1.1,
+            "max": 2.1,
+            "default": 1.95,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.065,
+            "default": 0.038,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_thickness",
+            "label": "Limb thickness",
+            "min": 0.012,
+            "max": 0.03,
+            "default": 0.02,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_taper",
+            "label": "Limb taper",
+            "min": 0.4,
+            "max": 0.8,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Overall curve depth",
+            "min": 0.075,
+            "max": 0.22,
+            "default": 0.16,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip length",
+            "min": 0.1,
+            "max": 0.2,
+            "default": 0.14,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.45,
+            "max": 0.55,
+            "default": 0.5,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "asymmetry",
+            "label": "Upper/lower asymmetry",
+            "min": -0.7,
+            "max": 0.4,
+            "default": -0.55,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "reflex",
+        "name": "Reflex bow",
+        "backend_id": "bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "body"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Hand grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "horn",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "separate_riser",
+            "label": "Separate riser",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "separate_riser"
+          },
+          {
+            "id": "limb_reinforcement",
+            "label": "Limb backing",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "rawhide",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "rawhide",
+            "backend_material": "limb_reinforcement"
+          },
+          {
+            "id": "reinforced_tips",
+            "label": "Reinforced tips",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "reinforced_tips"
+          },
+          {
+            "id": "arrow_rest",
+            "label": "Arrow rest",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "arrow_rest"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 1.1,
+            "max": 2.1,
+            "default": 1.45,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.065,
+            "default": 0.045,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_thickness",
+            "label": "Limb thickness",
+            "min": 0.012,
+            "max": 0.03,
+            "default": 0.02,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_taper",
+            "label": "Limb taper",
+            "min": 0.4,
+            "max": 0.8,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Overall curve depth",
+            "min": 0.075,
+            "max": 0.22,
+            "default": 0.16,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip length",
+            "min": 0.1,
+            "max": 0.2,
+            "default": 0.14,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.45,
+            "max": 0.55,
+            "default": 0.5,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "recurve",
+            "label": "Reflex / recurve depth",
+            "min": 0.025,
+            "max": 0.13,
+            "default": 0.1,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "recurve",
+        "name": "Recurve bow",
+        "backend_id": "bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "body"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Hand grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "horn",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "separate_riser",
+            "label": "Separate riser",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "separate_riser"
+          },
+          {
+            "id": "limb_reinforcement",
+            "label": "Limb backing",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "rawhide",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "rawhide",
+            "backend_material": "limb_reinforcement"
+          },
+          {
+            "id": "reinforced_tips",
+            "label": "Reinforced tips",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "reinforced_tips"
+          },
+          {
+            "id": "arrow_rest",
+            "label": "Arrow rest",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "horn",
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "horn",
+            "backend_material": "arrow_rest"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 1.1,
+            "max": 2.1,
+            "default": 1.55,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.065,
+            "default": 0.043,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_thickness",
+            "label": "Limb thickness",
+            "min": 0.012,
+            "max": 0.03,
+            "default": 0.019,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_taper",
+            "label": "Limb taper",
+            "min": 0.4,
+            "max": 0.8,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Overall curve depth",
+            "min": 0.075,
+            "max": 0.22,
+            "default": 0.16,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip length",
+            "min": 0.1,
+            "max": 0.2,
+            "default": 0.14,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.45,
+            "max": 0.55,
+            "default": 0.5,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "recurve",
+            "label": "Reflex / recurve depth",
+            "min": 0.025,
+            "max": 0.13,
+            "default": 0.075,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      }
+    ],
+    "traditional_crossbow": [
+      {
+        "id": "primitive",
+        "name": "Primitive crossbow",
+        "backend_id": "crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "stock",
+            "label": "Shaped stock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "body"
+          },
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "string"
+          },
+          {
+            "id": "connection",
+            "label": "Limb mount",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze",
+              "hardwood",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Stock grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "natural_rubber",
+              "synthetic_rubber"
+            ],
+            "default_material": "leather",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Stock length",
+            "min": 0.5,
+            "max": 1.05,
+            "default": 0.74,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "width",
+            "label": "Limb span",
+            "min": 0.45,
+            "max": 0.95,
+            "default": 0.76,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Stock thickness",
+            "min": 0.045,
+            "max": 0.075,
+            "default": 0.052,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Stock drop",
+            "min": 0,
+            "max": 0.055,
+            "default": 0.01,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.052,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_curvature",
+            "label": "Limb curve depth",
+            "min": 0.04,
+            "max": 0.13,
+            "default": 0.075,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "crossbow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "crossbow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "release_exterior_v1",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Original fixed exterior trigger/guard game-art assembly; no mechanical simulation."
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "historical",
+        "name": "Historical crossbow",
+        "backend_id": "crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "stock",
+            "label": "Shaped stock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "body"
+          },
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "string"
+          },
+          {
+            "id": "connection",
+            "label": "Limb mount",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze",
+              "hardwood",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Stock grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "natural_rubber",
+              "synthetic_rubber"
+            ],
+            "default_material": "leather",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Stock length",
+            "min": 0.5,
+            "max": 1.05,
+            "default": 0.86,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "width",
+            "label": "Limb span",
+            "min": 0.45,
+            "max": 0.95,
+            "default": 0.72,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Stock thickness",
+            "min": 0.045,
+            "max": 0.075,
+            "default": 0.056,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Stock drop",
+            "min": 0,
+            "max": 0.055,
+            "default": 0.035,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.052,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_curvature",
+            "label": "Limb curve depth",
+            "min": 0.04,
+            "max": 0.13,
+            "default": 0.09,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "crossbow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "crossbow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "release_exterior_v1",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Original fixed exterior trigger/guard game-art assembly; no mechanical simulation."
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "compact",
+        "name": "Compact crossbow",
+        "backend_id": "crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "stock",
+            "label": "Shaped stock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "body"
+          },
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "string"
+          },
+          {
+            "id": "connection",
+            "label": "Limb mount",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze",
+              "hardwood",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Stock grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "natural_rubber",
+              "synthetic_rubber"
+            ],
+            "default_material": "leather",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Stock length",
+            "min": 0.5,
+            "max": 1.05,
+            "default": 0.6,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "width",
+            "label": "Limb span",
+            "min": 0.45,
+            "max": 0.95,
+            "default": 0.56,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Stock thickness",
+            "min": 0.045,
+            "max": 0.075,
+            "default": 0.05,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Stock drop",
+            "min": 0,
+            "max": 0.055,
+            "default": 0.035,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.052,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_curvature",
+            "label": "Limb curve depth",
+            "min": 0.04,
+            "max": 0.13,
+            "default": 0.065,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "crossbow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "crossbow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "release_exterior_v1",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Original fixed exterior trigger/guard game-art assembly; no mechanical simulation."
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "heavy",
+        "name": "Heavy crossbow",
+        "backend_id": "crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "stock",
+            "label": "Shaped stock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "body"
+          },
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "string"
+          },
+          {
+            "id": "connection",
+            "label": "Limb mount",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze",
+              "hardwood",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Stock grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "natural_rubber",
+              "synthetic_rubber"
+            ],
+            "default_material": "leather",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Stock length",
+            "min": 0.5,
+            "max": 1.05,
+            "default": 0.96,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "width",
+            "label": "Limb span",
+            "min": 0.45,
+            "max": 0.95,
+            "default": 0.86,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Stock thickness",
+            "min": 0.045,
+            "max": 0.075,
+            "default": 0.068,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Stock drop",
+            "min": 0,
+            "max": 0.055,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.052,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_curvature",
+            "label": "Limb curve depth",
+            "min": 0.04,
+            "max": 0.13,
+            "default": 0.11,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "crossbow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "crossbow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "release_exterior_v1",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Original fixed exterior trigger/guard game-art assembly; no mechanical simulation."
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "repeating",
+        "name": "Repeating crossbow",
+        "backend_id": "crossbow",
+        "available": false,
+        "geometry_available": false,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "stock",
+            "label": "Shaped stock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "body"
+          },
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "string"
+          },
+          {
+            "id": "connection",
+            "label": "Limb mount",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze",
+              "hardwood",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Stock grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "natural_rubber",
+              "synthetic_rubber"
+            ],
+            "default_material": "leather",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Stock length",
+            "min": 0.5,
+            "max": 1.05,
+            "default": 0.86,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "width",
+            "label": "Limb span",
+            "min": 0.45,
+            "max": 0.95,
+            "default": 0.72,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Stock thickness",
+            "min": 0.045,
+            "max": 0.075,
+            "default": 0.056,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Stock drop",
+            "min": 0,
+            "max": 0.055,
+            "default": 0.035,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.052,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_curvature",
+            "label": "Limb curve depth",
+            "min": 0.04,
+            "max": 0.13,
+            "default": 0.09,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "crossbow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "crossbow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "release_exterior_v1",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Original fixed exterior trigger/guard game-art assembly; no mechanical simulation."
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "missing_authored_repeating_assembly",
+        "unavailable_reason": "Distinct repeating stock/receiver assembly and coordinated visual feed animation are not yet authored. No substitute is generated.",
+        "appearance_controls": []
+      }
+    ],
+    "compound_bow": [
+      {
+        "id": "compact",
+        "name": "Compact compound bow",
+        "backend_id": "compound_bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "riser",
+            "label": "Contoured riser",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "riser"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cam modules",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "grip",
+            "label": "Grip panels",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer",
+              "hardwood"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "cam_guards",
+            "label": "Cam guards",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_guards"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "axle_height",
+            "label": "Axle-to-axle size",
+            "min": 0.68,
+            "max": 1.12,
+            "default": 0.76,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "riser_offset",
+            "label": "Riser profile depth",
+            "min": 0.09,
+            "max": 0.17,
+            "default": 0.105,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_spacing",
+            "label": "Split limb spacing",
+            "min": 0.032,
+            "max": 0.052,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.46,
+            "max": 0.52,
+            "default": 0.48,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "compound_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_compact",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_parameters": [
+          {
+            "id": "draw_class",
+            "reason": "Gameplay class/animation mapping is pending; no unsupported force slider exposed."
+          },
+          {
+            "id": "let_off_class",
+            "reason": "Not simulated by the exterior visual module."
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "hunting",
+        "name": "Hunting compound bow",
+        "backend_id": "compound_bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "riser",
+            "label": "Contoured riser",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "riser"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cam modules",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "grip",
+            "label": "Grip panels",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer",
+              "hardwood"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "cam_guards",
+            "label": "Cam guards",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_guards"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "axle_height",
+            "label": "Axle-to-axle size",
+            "min": 0.68,
+            "max": 1.12,
+            "default": 0.9,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "riser_offset",
+            "label": "Riser profile depth",
+            "min": 0.09,
+            "max": 0.17,
+            "default": 0.13,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_spacing",
+            "label": "Split limb spacing",
+            "min": 0.032,
+            "max": 0.052,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.46,
+            "max": 0.52,
+            "default": 0.48,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "compound_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_hunting",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_parameters": [
+          {
+            "id": "draw_class",
+            "reason": "Gameplay class/animation mapping is pending; no unsupported force slider exposed."
+          },
+          {
+            "id": "let_off_class",
+            "reason": "Not simulated by the exterior visual module."
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "long",
+        "name": "Long compound bow",
+        "backend_id": "compound_bow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "riser",
+            "label": "Contoured riser",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "riser"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cam modules",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "grip",
+            "label": "Grip panels",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer",
+              "hardwood"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "cam_guards",
+            "label": "Cam guards",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_guards"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "axle_height",
+            "label": "Axle-to-axle size",
+            "min": 0.68,
+            "max": 1.12,
+            "default": 1.08,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "riser_offset",
+            "label": "Riser profile depth",
+            "min": 0.09,
+            "max": 0.17,
+            "default": 0.145,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_spacing",
+            "label": "Split limb spacing",
+            "min": 0.032,
+            "max": 0.052,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "grip_position",
+            "label": "Grip position",
+            "min": 0.46,
+            "max": 0.52,
+            "default": 0.48,
+            "unit": "ratio",
+            "step": 0.01
+          }
+        ],
+        "attachments": [
+          {
+            "id": "bow_sight",
+            "label": "Sight",
+            "socket_id": "compound_sight_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "bow_stabilizer",
+            "label": "Stabilizer",
+            "socket_id": "stabilizer_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bow_stabilizer",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "bow_stabilizer"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "archery_quiver",
+            "label": "Ordinary quiver",
+            "socket_id": "archery_quiver_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "archery_quiver",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "archery_quiver"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "arrow_feed_magazine",
+            "label": "Arrow-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "arrow_feed_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  4,
+                  6
+                ],
+                "default": 4
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_hunting",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_parameters": [
+          {
+            "id": "draw_class",
+            "reason": "Gameplay class/animation mapping is pending; no unsupported force slider exposed."
+          },
+          {
+            "id": "let_off_class",
+            "reason": "Not simulated by the exterior visual module."
+          }
+        ],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      }
+    ],
+    "compound_crossbow": [
+      {
+        "id": "compact",
+        "name": "Compact compound crossbow",
+        "backend_id": "compound_crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "chassis",
+            "label": "Chassis",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hard_polymer",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hard_polymer",
+            "backend_material": "chassis"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cams",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "release_assembly",
+            "label": "Authored release exterior",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "stainless_steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "release_assembly"
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "leather"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Chassis length",
+            "min": 0.6,
+            "max": 1.0,
+            "default": 0.64,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_span",
+            "label": "Limb span",
+            "min": 0.42,
+            "max": 0.72,
+            "default": 0.44,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "chassis_width",
+            "label": "Chassis width",
+            "min": 0.045,
+            "max": 0.07,
+            "default": 0.05,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_optic",
+            "label": "Optic",
+            "socket_id": "compound_sight_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_optic"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_light",
+            "label": "Light",
+            "socket_id": "light_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_light"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_compact",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "release_exterior",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "hunting",
+        "name": "Hunting compound crossbow",
+        "backend_id": "compound_crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "chassis",
+            "label": "Chassis",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hard_polymer",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hard_polymer",
+            "backend_material": "chassis"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cams",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "release_assembly",
+            "label": "Authored release exterior",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "stainless_steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "release_assembly"
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "leather"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Chassis length",
+            "min": 0.6,
+            "max": 1.0,
+            "default": 0.8,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_span",
+            "label": "Limb span",
+            "min": 0.42,
+            "max": 0.72,
+            "default": 0.56,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "chassis_width",
+            "label": "Chassis width",
+            "min": 0.045,
+            "max": 0.07,
+            "default": 0.052,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_optic",
+            "label": "Optic",
+            "socket_id": "compound_sight_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_optic"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_light",
+            "label": "Light",
+            "socket_id": "light_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_light"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_hunting",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "release_exterior",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "heavy",
+        "name": "Heavy compound crossbow",
+        "backend_id": "compound_crossbow",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "chassis",
+            "label": "Chassis",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hard_polymer",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hard_polymer",
+            "backend_material": "chassis"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cams",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "release_assembly",
+            "label": "Authored release exterior",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "stainless_steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "release_assembly"
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "leather"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Chassis length",
+            "min": 0.6,
+            "max": 1.0,
+            "default": 0.94,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_span",
+            "label": "Limb span",
+            "min": 0.42,
+            "max": 0.72,
+            "default": 0.66,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "chassis_width",
+            "label": "Chassis width",
+            "min": 0.045,
+            "max": 0.07,
+            "default": 0.062,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_optic",
+            "label": "Optic",
+            "socket_id": "compound_sight_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_optic"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": true,
+            "reason": "",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_light",
+            "label": "Light",
+            "socket_id": "light_mount",
+            "available": false,
+            "reason": "Compatible authored visual attachment module is not yet implemented.",
+            "backend_attachment": "crossbow_light"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_hunting",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "release_exterior",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "repeating",
+        "name": "Repeating compound crossbow",
+        "backend_id": "compound_crossbow",
+        "available": false,
+        "geometry_available": false,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "chassis",
+            "label": "Chassis",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hard_polymer",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hard_polymer",
+            "backend_material": "chassis"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cams",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "release_assembly",
+            "label": "Authored release exterior",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "stainless_steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "release_assembly"
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "leather"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "stock_padding"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Chassis length",
+            "min": 0.6,
+            "max": 1.0,
+            "default": 0.8,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_span",
+            "label": "Limb span",
+            "min": 0.42,
+            "max": 0.72,
+            "default": 0.56,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "chassis_width",
+            "label": "Chassis width",
+            "min": 0.045,
+            "max": 0.07,
+            "default": 0.052,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_optic",
+            "label": "Optic",
+            "socket_id": "compound_sight_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "crossbow_optic"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "projectile_feed_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              },
+              {
+                "id": "mount_offset",
+                "label": "Vertical mounting offset",
+                "min": -0.025,
+                "max": 0.025,
+                "default": 0,
+                "unit": "m",
+                "step": 0.001
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_light",
+            "label": "Light",
+            "socket_id": "light_mount",
+            "available": false,
+            "reason": "Repeating construction profile is not yet available.",
+            "backend_attachment": "crossbow_light"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "cam_hunting",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "release_exterior",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "missing_authored_repeating_assembly",
+        "unavailable_reason": "Distinct repeating stock/receiver assembly and coordinated visual feed animation are not yet authored. No substitute is generated.",
+        "appearance_controls": []
+      }
+    ],
+    "arrow_bolt": [
+      {
+        "id": "arrow",
+        "name": "Arrow",
+        "backend_id": "arrows",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "shaft",
+            "label": "Shaft",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "shaft"
+          },
+          {
+            "id": "tip",
+            "label": "Point",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "copper",
+              "bronze",
+              "brass",
+              "iron",
+              "steel",
+              "spring_steel",
+              "tool_steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "tungsten",
+              "tungsten_carbide",
+              "lead",
+              "gold",
+              "nickel_superalloy",
+              "softwood",
+              "hardwood",
+              "dense_hardwood",
+              "flexible_wood",
+              "bamboo",
+              "granite",
+              "basalt",
+              "sandstone",
+              "limestone",
+              "slate",
+              "quartzite",
+              "flint",
+              "obsidian",
+              "bone",
+              "horn",
+              "antler",
+              "chitin",
+              "hardened_alien_tissue",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite",
+              "fired_clay",
+              "structural_ceramic",
+              "protective_ceramic",
+              "glass",
+              "tempered_glass",
+              "plant_fiber",
+              "resin",
+              "alien_fibers",
+              "alien_biological_materials"
+            ],
+            "default_material": "steel",
+            "backend_material": "tip"
+          },
+          {
+            "id": "fletching",
+            "label": "Fletching",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "hard_polymer",
+              "flexible_polymer"
+            ],
+            "default_material": "cloth",
+            "backend_material": "fletching"
+          },
+          {
+            "id": "nock",
+            "label": "Nock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "bone",
+            "backend_material": "nock"
+          },
+          {
+            "id": "shaft_reinforcement",
+            "label": "Point collar",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "bronze",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "bronze",
+            "backend_material": "shaft_reinforcement"
+          },
+          {
+            "id": "wrapping",
+            "label": "Fletching binding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "sinew_cord",
+              "primitive_plant_cord",
+              "synthetic_rope"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "wrapping"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 0.5,
+            "max": 0.9,
+            "default": 0.7,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Shaft diameter",
+            "min": 0.006,
+            "max": 0.012,
+            "default": 0.008,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "shaft_taper",
+            "label": "Shaft taper",
+            "min": 0,
+            "max": 0.18,
+            "default": 0.07,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "tip_shape",
+            "label": "Point profile",
+            "options": [
+              "leaf",
+              "bodkin",
+              "broadhead"
+            ],
+            "default": "leaf"
+          },
+          {
+            "id": "fletching_size",
+            "label": "Fletching length",
+            "min": 0.035,
+            "max": 0.09,
+            "default": 0.065,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "fletching_count",
+            "label": "Fletching count",
+            "options": [
+              2,
+              3,
+              4
+            ],
+            "default": 3
+          }
+        ],
+        "attachments": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      },
+      {
+        "id": "bolt",
+        "name": "Crossbow bolt",
+        "backend_id": "crossbow_bolts",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "shaft",
+            "label": "Shaft",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "shaft"
+          },
+          {
+            "id": "tip",
+            "label": "Point",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "copper",
+              "bronze",
+              "brass",
+              "iron",
+              "steel",
+              "spring_steel",
+              "tool_steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "tungsten",
+              "tungsten_carbide",
+              "lead",
+              "gold",
+              "nickel_superalloy",
+              "softwood",
+              "hardwood",
+              "dense_hardwood",
+              "flexible_wood",
+              "bamboo",
+              "granite",
+              "basalt",
+              "sandstone",
+              "limestone",
+              "slate",
+              "quartzite",
+              "flint",
+              "obsidian",
+              "bone",
+              "horn",
+              "antler",
+              "chitin",
+              "hardened_alien_tissue",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite",
+              "fired_clay",
+              "structural_ceramic",
+              "protective_ceramic",
+              "glass",
+              "tempered_glass",
+              "plant_fiber",
+              "resin",
+              "alien_fibers",
+              "alien_biological_materials"
+            ],
+            "default_material": "steel",
+            "backend_material": "tip"
+          },
+          {
+            "id": "fletching",
+            "label": "Fletching",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "hard_polymer",
+              "flexible_polymer"
+            ],
+            "default_material": "cloth",
+            "backend_material": "fletching"
+          },
+          {
+            "id": "nock",
+            "label": "Nock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "bone",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "bone",
+            "backend_material": "nock"
+          },
+          {
+            "id": "shaft_reinforcement",
+            "label": "Point collar",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "bronze",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "bronze",
+            "backend_material": "shaft_reinforcement"
+          },
+          {
+            "id": "wrapping",
+            "label": "Fletching binding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "sinew_cord",
+              "primitive_plant_cord",
+              "synthetic_rope"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "wrapping"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Overall length",
+            "min": 0.25,
+            "max": 0.48,
+            "default": 0.36,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Shaft diameter",
+            "min": 0.006,
+            "max": 0.012,
+            "default": 0.009,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "shaft_taper",
+            "label": "Shaft taper",
+            "min": 0,
+            "max": 0.18,
+            "default": 0.07,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "tip_shape",
+            "label": "Point profile",
+            "options": [
+              "leaf",
+              "bodkin",
+              "broadhead"
+            ],
+            "default": "leaf"
+          },
+          {
+            "id": "fletching_size",
+            "label": "Fletching length",
+            "min": 0.035,
+            "max": 0.09,
+            "default": 0.055,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "fletching_count",
+            "label": "Fletching count",
+            "options": [
+              2,
+              3,
+              4
+            ],
+            "default": 3
+          }
+        ],
+        "attachments": [],
+        "construction_status": "technical_gate_passed_visual_review_pending",
+        "unavailable_reason": "",
+        "appearance_controls": []
+      }
+    ]
+  }
+}

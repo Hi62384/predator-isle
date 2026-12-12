@@ -1,0 +1,26 @@
+{
+  "status": "candidate_metadata_not_runtime_applied",
+  "blueprint_id": "smith_wesson_model_686",
+  "authored_variants": [
+    {
+      "id": "fixed_4in_style_reference",
+      "asset_candidate": "res://studio_sources/PredatorIsleItemGenerator/assets/manufactured/authoring/output/glb/SmithWesson686.glb",
+      "available": false,
+      "review_status": "render_and_native_visual_gate_pending",
+      "barrel_exterior_length_m": 0.102,
+      "barrel_outer_radius_m": 0.0104,
+      "dimension_scope": "Authored visible exterior game-mesh envelope only; not physical fabrication or functional mechanism dimensions.",
+      "shape_source": "item_studio_revolver_reference.py",
+      "preserves_pivots": [
+        "cylinder",
+        "crane",
+        "trigger",
+        "hammer"
+      ],
+      "fixed_furniture": "formed black rubber grip",
+      "fixed_finish": "satin stainless visual material",
+      "reference": "https://www.smith-wesson.com/product/l-frame-164194",
+      "reference_caveat": "Reference surface/proportions only; original game-art approximation is not an exact factory replica."
+    }
+  ]
+}

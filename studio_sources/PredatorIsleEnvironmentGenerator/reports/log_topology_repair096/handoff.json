@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "fixed": "Terminal fractured stub ring axial displacement bounded to 28% of final stub span, preventing backward folded face at High fallen log seed 24681",
+  "scope": "Only _broken_stub in RootVineGenerator",
+  "strict_family_cases": 231,
+  "exact_nonlog_parity_cases": 21,
+  "source_sha256": "d0ef59cef17d73b88b64f58e6c878fd6bc53ce605e46b5eb8132aa0f8e4177dc",
+  "evidence": [
+    "family_contract.json",
+    "family_guard.json",
+    "unaffected_nonlog_parity.json",
+    "source_scope.json",
+    "source.diff"
+  ],
+  "output_pattern": "reports/log_topology_repair096/family_q{quality}_s{seed}",
+  "remaining": "Parent composite acceptance, global regression, exact EXE parity and packaging"
+}

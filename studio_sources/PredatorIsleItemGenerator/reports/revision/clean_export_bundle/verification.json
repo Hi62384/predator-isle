@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "native_windows_tested": false,
+  "source_fallback": false,
+  "source_baseline": false,
+  "exe_sha256": "3ec356aceb173406c9cfccb28b45249b415bb9288bad913746e0a76750243d22",
+  "exe_bytes": 406866504,
+  "pack": {
+    "offset": 104659456,
+    "bytes": 302207036,
+    "pack_format": 3,
+    "engine": [
+      4,
+      6,
+      3
+    ],
+    "flags": 2,
+    "sha256": "a871a4147189ef016169e3a51fbcfb1b66cb97d962e8f4e78dcb0481f3028b59",
+    "verified_file_count": 3322
+  },
+  "engine_returncode": 0,
+  "engine_diagnostics": [],
+  "geometry_record_parity": true,
+  "scope": "Linux Godot reads exact extracted Windows PCK in isolated project. Not Windows launch/driver acceptance."
+}

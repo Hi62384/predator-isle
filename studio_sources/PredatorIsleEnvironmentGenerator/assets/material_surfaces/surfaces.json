@@ -1,0 +1,364 @@
+{
+  "version": "original-periodic-pbr-1.0",
+  "provenance": "Original deterministic mathematical material art. No external photographs or texture inputs.",
+  "color_space": {
+    "albedo": "sRGB",
+    "normal": "linear OpenGL +Y tangent space",
+    "roughness": "linear relative multiplier, red channel"
+  },
+  "surfaces": [
+    {
+      "surface": "bark",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "bark_albedo.png",
+          "sha256": "5aad386d647894d0673a029df97131f2b895d79d2084cacc06be74ec677f0d07",
+          "bytes": 302882
+        },
+        "normal": {
+          "file": "bark_normal.png",
+          "sha256": "6b396d894adc2557f81e6fbfe30871b7fc17c3efb4520939ee4f4ce233b87758",
+          "bytes": 372703
+        },
+        "roughness": {
+          "file": "bark_roughness.png",
+          "sha256": "619c0e7fe88b11d5a148880a485aed5caebd917c1cefcf30d81c3692c4681f74",
+          "bytes": 46592
+        }
+      }
+    },
+    {
+      "surface": "stone",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "stone_albedo.png",
+          "sha256": "e3fb908d9c31a99ea8fe75c34153753d2186850437f7eaf56dfbe5b5f5e1d52b",
+          "bytes": 232638
+        },
+        "normal": {
+          "file": "stone_normal.png",
+          "sha256": "248e881461a4ebab9e1b2606204d9d1d4c237e78437d9cf28240c7dafc45b313",
+          "bytes": 312129
+        },
+        "roughness": {
+          "file": "stone_roughness.png",
+          "sha256": "9ae96dc6f123a4f6ffe1539f002f67c653896a19ee047d6e770ea794ca29c39c",
+          "bytes": 106635
+        }
+      }
+    },
+    {
+      "surface": "granite",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "granite_albedo.png",
+          "sha256": "9e9537cab28adb740639dd2dfd4dd23ea1f0e96cfd4e1f3282037c07e56ef8c2",
+          "bytes": 312387
+        },
+        "normal": {
+          "file": "granite_normal.png",
+          "sha256": "21b2676b8389b51d9d72d418c20fd194416e60c5717cf4d209f8f640d4b9b0c0",
+          "bytes": 226122
+        },
+        "roughness": {
+          "file": "granite_roughness.png",
+          "sha256": "400bbdcfa35233b9f949b9f1a9b3104dfdd84587b640c7f5d5bd8b61b9f9e55f",
+          "bytes": 106313
+        }
+      },
+      "authoring_revision": "weathered-mineral-fabric-096b"
+    },
+    {
+      "surface": "ore",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "ore_albedo.png",
+          "sha256": "8bdf8275056a6dc35d68c92a849e4005be83c60e817638dda826351d949785ee",
+          "bytes": 148045
+        },
+        "normal": {
+          "file": "ore_normal.png",
+          "sha256": "b239ad5efcceb07323d23af57d61b8aa5b13509465f68366d4f7a5b28edf9694",
+          "bytes": 246504
+        },
+        "roughness": {
+          "file": "ore_roughness.png",
+          "sha256": "9ae96dc6f123a4f6ffe1539f002f67c653896a19ee047d6e770ea794ca29c39c",
+          "bytes": 106635
+        }
+      }
+    },
+    {
+      "surface": "sediment",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "sediment_albedo.png",
+          "sha256": "ee35a878df1138dc16608b0d3b80d9e0cf87ab4a6834fc9cba1d1f67308e2e32",
+          "bytes": 263661
+        },
+        "normal": {
+          "file": "sediment_normal.png",
+          "sha256": "6a6d43966ec861612672245cc04d288fb1604bea718f93653e5323421b12f11b",
+          "bytes": 221338
+        },
+        "roughness": {
+          "file": "sediment_roughness.png",
+          "sha256": "75f3d99c56e521894bac5adf7ffcd47e9c9c50967d8e29ef9a9a823b279ffb94",
+          "bytes": 73650
+        }
+      }
+    },
+    {
+      "surface": "calcite",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "calcite_albedo.png",
+          "sha256": "3fe65860cf98471686240552e8033456c8b6eb946287c109dd5d95faa67c5a69",
+          "bytes": 157231
+        },
+        "normal": {
+          "file": "calcite_normal.png",
+          "sha256": "0d718c7e80d1c4f1995f516964cca268a25e5df93f29443651d3c81bc8b4e66d",
+          "bytes": 81783
+        },
+        "roughness": {
+          "file": "calcite_roughness.png",
+          "sha256": "8c8211a667a5c18f75240dd31e5f7d70c7389cf55e48b300c7982197e1d6db25",
+          "bytes": 14209
+        }
+      }
+    },
+    {
+      "surface": "wood",
+      "size": 256,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "wood_albedo.png",
+          "sha256": "62772d68b11245647ccf2d9c0689f33b7826d98d8b8f5ce748210bd9c9d4dc0e",
+          "bytes": 52972
+        },
+        "normal": {
+          "file": "wood_normal.png",
+          "sha256": "ca175815abce4e08aeb709824c7c6c60b6f040a4f7b14d93d51553c5d3718e8f",
+          "bytes": 11410
+        },
+        "roughness": {
+          "file": "wood_roughness.png",
+          "sha256": "e80a30342e9080e9612335712d4890600cb470d51a19d127bb2e5463a6ff21ab",
+          "bytes": 22931
+        }
+      }
+    },
+    {
+      "surface": "rings",
+      "size": 512,
+      "tileable": false,
+      "maps": {
+        "albedo": {
+          "file": "rings_albedo.png",
+          "sha256": "7d272a4fba6b6bd736d7de6c1a703cd8c4f8986f40f040fb4ab749781c93967c",
+          "bytes": 345594
+        },
+        "normal": {
+          "file": "rings_normal.png",
+          "sha256": "1d1c5bc2787c436fe3823c24ddb13800ce4dd9ddc27a7e27848a6311ecddadc1",
+          "bytes": 145169
+        },
+        "roughness": {
+          "file": "rings_roughness.png",
+          "sha256": "c6e200133a6c949e384fb5903fe3be9248556dc859ced24fc986e2d4d31c3799",
+          "bytes": 69288
+        }
+      }
+    },
+    {
+      "surface": "leaf",
+      "size": 256,
+      "tileable": false,
+      "maps": {
+        "albedo": {
+          "file": "leaf_albedo.png",
+          "sha256": "61fad327c4a6e1c928167409c2afd4f1708f40bbf46e44ea280d34e4addaabcc",
+          "bytes": 46708
+        },
+        "normal": {
+          "file": "leaf_normal.png",
+          "sha256": "69f722afbc6732d0dc9ab34c92b3ed3f41301a8021e3bc47cd4d9c59c4bf8d95",
+          "bytes": 35722
+        },
+        "roughness": {
+          "file": "leaf_roughness.png",
+          "sha256": "396163490f04d66ba7fd097977b1d9d3321fbc47ffe4fe8119ec3b7049149cdf",
+          "bytes": 14878
+        }
+      }
+    },
+    {
+      "surface": "petal",
+      "size": 256,
+      "tileable": false,
+      "maps": {
+        "albedo": {
+          "file": "petal_albedo.png",
+          "sha256": "344b1b3654e23e0e780939577e2347fd7995f4c7b7c6c0b61915b2c27d32b0d9",
+          "bytes": 46907
+        },
+        "normal": {
+          "file": "petal_normal.png",
+          "sha256": "a528519929e8b687470d1d2d6654495001b307da02f5ddf46cbc68fd75d710c6",
+          "bytes": 37299
+        },
+        "roughness": {
+          "file": "petal_roughness.png",
+          "sha256": "45c409e78f288279aac30a5426e60918ecf8a40b5d913e9af137e1fef18715dd",
+          "bytes": 15610
+        }
+      }
+    },
+    {
+      "surface": "organic",
+      "size": 256,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "organic_albedo.png",
+          "sha256": "4586a9969216a6332e6517212d480e92632f516bc1befd0b8bf04a883595f989",
+          "bytes": 29484
+        },
+        "normal": {
+          "file": "organic_normal.png",
+          "sha256": "522eb8d82e2be421d9520dafe01bd34a441bb4318229ee0b0add117f7dd408bb",
+          "bytes": 26830
+        },
+        "roughness": {
+          "file": "organic_roughness.png",
+          "sha256": "f1fd17ebbe152cb27e3f180b264aff026417a149d1b19fcfa51f3b331668a928",
+          "bytes": 9413
+        }
+      }
+    },
+    {
+      "surface": "porous",
+      "size": 256,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "porous_albedo.png",
+          "sha256": "cd38546169819faff6a7aa21181b95f07a7a816aeaa0f0023c5aa9d7af294d42",
+          "bytes": 79036
+        },
+        "normal": {
+          "file": "porous_normal.png",
+          "sha256": "f1c2e38e6b4fb134c4131f526a05473a3220b9522087081de30633baab5615ef",
+          "bytes": 84661
+        },
+        "roughness": {
+          "file": "porous_roughness.png",
+          "sha256": "298bec056452abb811309f33e9ec09fd6c708a5a37449d78833d093b70b1da68",
+          "bytes": 26329
+        }
+      }
+    },
+    {
+      "surface": "fiber",
+      "size": 256,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "fiber_albedo.png",
+          "sha256": "4ee51f3bfe180d2120df08756e41b821560008adef44c5ef0a5be31f1010d58a",
+          "bytes": 17489
+        },
+        "normal": {
+          "file": "fiber_normal.png",
+          "sha256": "24596b01f349452349cba9ffcaf3f847a6eacb913346d85ae098848f36a79ceb",
+          "bytes": 12167
+        },
+        "roughness": {
+          "file": "fiber_roughness.png",
+          "sha256": "dc3ecdadc7b1286c796259e1a7ded12c657f738f478f6b25af4992486532b557",
+          "bytes": 5977
+        }
+      }
+    },
+    {
+      "surface": "obsidian",
+      "size": 256,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "obsidian_albedo.png",
+          "sha256": "51b331239123b3fde874cb97cc1f7ecac280334284eabe1378dcb362dfeb275a",
+          "bytes": 21445
+        },
+        "normal": {
+          "file": "obsidian_normal.png",
+          "sha256": "ab3f38ebb608bebfde3de7e9c38f8a816189f5c555252dd1f4683c26bab1a146",
+          "bytes": 15172
+        },
+        "roughness": {
+          "file": "obsidian_roughness.png",
+          "sha256": "70b4eb16a7bdc023e488610045d7f8cbf7cfc99e5c1a2eb90e95685f21d411bf",
+          "bytes": 26817
+        }
+      }
+    },
+    {
+      "surface": "soil",
+      "size": 512,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "soil_albedo.png",
+          "sha256": "e5d1d641b478dd68ef5e83ba26221d1e2043679b0c6a7985471d04ac5ef0b470",
+          "bytes": 286942
+        },
+        "normal": {
+          "file": "soil_normal.png",
+          "sha256": "1e05c92af1240164d84fdb6fc851d3c3599a0b45a55821df0e16af54f257d6f5",
+          "bytes": 347103
+        },
+        "roughness": {
+          "file": "soil_roughness.png",
+          "sha256": "35afd88088a5a94c849031954cdbc00e627038dd9cf72f09307d4c16aabcc02a",
+          "bytes": 77321
+        }
+      }
+    },
+    {
+      "surface": "membrane",
+      "size": 256,
+      "tileable": true,
+      "maps": {
+        "albedo": {
+          "file": "membrane_albedo.png",
+          "sha256": "52e59c967fc84ae4c40d4b19a6400e81e9a144c99652abd5c7e78bb9c4aed7dc",
+          "bytes": 31151
+        },
+        "normal": {
+          "file": "membrane_normal.png",
+          "sha256": "8fbf5bb764445127e70bd57068ff36732998e7283c01d151e3110c2dbd6c297d",
+          "bytes": 29044
+        },
+        "roughness": {
+          "file": "membrane_roughness.png",
+          "sha256": "3a4710a16a73d8255afd6a81dd54ad67b76397d12422ce138f94af61f1d5e8da",
+          "bytes": 9538
+        }
+      }
+    }
+  ]
+}

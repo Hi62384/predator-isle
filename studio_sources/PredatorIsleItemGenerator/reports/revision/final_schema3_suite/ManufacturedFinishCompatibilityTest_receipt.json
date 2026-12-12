@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/ManufacturedFinishCompatibilityTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 116359168,
+  "elapsed_seconds": 1.2567803890015057,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 187,
+  "total_elapsed_seconds": 1.2574693899987324
+}

@@ -1,0 +1,3045 @@
+{
+	"curated_base_count": 58,
+	"errors": [],
+	"generator_version": "0.9.7",
+	"mode": "actual Main UI data/mesh path, headless; visual quality not automatically accepted",
+	"quality": 1,
+	"records": [
+		{
+			"actual_metadata": {
+				"algorithm": "joint-plane clipped polyhedra + multiscale erosion",
+				"attachment_axis": "+Y",
+				"block_count": 1,
+				"collision": "convex_hull_per_block",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"interaction_type": "mining",
+				"lod_strategy": "aggregate_budgeted_face_subdivision",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 3000,
+					"triangles_over_target": false
+				},
+				"prop_id": "rock_basalt",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"angularity": 0.8,
+							"count": 1.0,
+							"fracture": 0.25,
+							"rock_type": "basalt",
+							"shape": "boulder",
+							"strata": 0.15
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "rock_basalt"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 5.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.0,
+						"tool_tag": "pickaxe"
+					},
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"damaged",
+						"heavily_damaged",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 5.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.0,
+						"tool_tag": "pickaxe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "rock_basalt",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": "preview_rock_basalt"
+				},
+				"rock_type": "basalt",
+				"seed": 731,
+				"shape": "boulder",
+				"stratified": false,
+				"terrain_modified": false,
+				"triangle_budget": 2850
+			},
+			"base_id": "rock_medium_boulders",
+			"bounds_min": [
+				-0.839906930923462,
+				0.0,
+				-0.887153267860413
+			],
+			"bounds_size": [
+				1.86776673793793,
+				1.78972601890564,
+				1.92086970806122
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"angularity": 0.8,
+					"count": 1.0,
+					"fracture": 0.25,
+					"rock_type": "basalt",
+					"shape": "boulder",
+					"strata": 0.15
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7791652,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/rock_basalt.glb"
+			},
+			"family": "rock",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/rock_basalt.glb",
+			"prop_id": "rock_basalt",
+			"selected_through_variant_widget": true,
+			"sha256": "7fd7d9fff55e43e8e09516f0c87492228d096b46b0bf6c8766d75942bece12bd",
+			"surfaces": 1,
+			"triangles": 2250,
+			"ui_wait_ms_not_pure_generation": 85.863
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_boulder",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_boulder",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_titanium"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-1.35765755176544,
+				0.0,
+				-0.864014863967896
+			],
+			"bounds_size": [
+				2.70792436599731,
+				1.68887937068939,
+				1.96723854541779
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_boulder",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 8399700,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium.glb",
+			"prop_id": "ore_titanium",
+			"selected_through_variant_widget": false,
+			"sha256": "440e171f97e92d2fa6601149e98e867ddd8f49124cc55584b4dfc5f8b42b93dc",
+			"surfaces": 3,
+			"triangles": 5302,
+			"ui_wait_ms_not_pure_generation": 286.31
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "loose_fragment",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium__loose_fragment",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "loose_fragment",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium__loose_fragment"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 8,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 8,
+					"maximum_resources": 8,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 8,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 0.3,
+					"world_persistence_id": "ore_titanium__loose_fragment:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 8,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 8,
+					"maximum_resources": 8,
+					"remaining_resources": 8,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 0.3,
+					"world_persistence_id": "ore_titanium__loose_fragment:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 8.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 8.0,
+					"maximum_resources": 8.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium__loose_fragment",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 8.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 0.3,
+					"world_persistence_id": "preview_ore_titanium__loose_fragment"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-0.303753793239594,
+				0.0,
+				-0.31238129734993
+			],
+			"bounds_size": [
+				0.490163803100586,
+				0.303546756505966,
+				0.521051287651062
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "loose_fragment",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7774832,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__loose_fragment.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__loose_fragment.glb",
+			"prop_id": "ore_titanium__loose_fragment",
+			"selected_through_variant_widget": true,
+			"sha256": "0b584371a0bfcf4472417fcd19fe0a26def428ce6015f75fcff342c958ed8540",
+			"surfaces": 3,
+			"triangles": 2146,
+			"ui_wait_ms_not_pure_generation": 119.683
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_rock",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium__ore_rock",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_rock",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium__ore_rock"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 23,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 23,
+					"maximum_resources": 23,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 23,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 0.55,
+					"world_persistence_id": "ore_titanium__ore_rock:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 23,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 23,
+					"maximum_resources": 23,
+					"remaining_resources": 23,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 0.55,
+					"world_persistence_id": "ore_titanium__ore_rock:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 23.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 23.0,
+					"maximum_resources": 23.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium__ore_rock",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 23.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 0.55,
+					"world_persistence_id": "preview_ore_titanium__ore_rock"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-0.746711671352386,
+				0.0,
+				-0.475208193063736
+			],
+			"bounds_size": [
+				1.48935842514038,
+				0.928883671760559,
+				1.08198118209839
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_rock",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 8399728,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__ore_rock.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__ore_rock.glb",
+			"prop_id": "ore_titanium__ore_rock",
+			"selected_through_variant_widget": true,
+			"sha256": "90783c29d192e8d27684694f8b0f4a40f01757d1809cf320a13e52d44e6d5600",
+			"surfaces": 3,
+			"triangles": 5302,
+			"ui_wait_ms_not_pure_generation": 273.112
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_boulder",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium__ore_boulder",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_boulder",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium__ore_boulder"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__ore_boulder:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__ore_boulder:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium__ore_boulder",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_titanium__ore_boulder"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-1.35765755176544,
+				0.0,
+				-0.864014863967896
+			],
+			"bounds_size": [
+				2.70792436599731,
+				1.68887937068939,
+				1.96723854541779
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_boulder",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 8399716,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__ore_boulder.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__ore_boulder.glb",
+			"prop_id": "ore_titanium__ore_boulder",
+			"selected_through_variant_widget": true,
+			"sha256": "f1ec2e87ba8add3cb84a1b4f757177b96c6126ee969ee620e7ea0fa5d11f8108",
+			"surfaces": 3,
+			"triangles": 5302,
+			"ui_wait_ms_not_pure_generation": 292.964
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_cluster",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium__ore_cluster",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_cluster",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium__ore_cluster"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__ore_cluster:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__ore_cluster:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium__ore_cluster",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_titanium__ore_cluster"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-0.779921650886536,
+				0.0,
+				-0.895796656608582
+			],
+			"bounds_size": [
+				1.19921278953552,
+				2.43272709846497,
+				1.60610127449036
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_cluster",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7887660,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__ore_cluster.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__ore_cluster.glb",
+			"prop_id": "ore_titanium__ore_cluster",
+			"selected_through_variant_widget": true,
+			"sha256": "aa41ba4553650ca332aedfca1fbbf10aab6de1fb0a95ae725738500375a4c361",
+			"surfaces": 3,
+			"triangles": 2716,
+			"ui_wait_ms_not_pure_generation": 162.883
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "placer",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium__placer",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "placer",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium__placer"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__placer:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__placer:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium__placer",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_titanium__placer"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-1.0014420747757,
+				0.0,
+				-1.26570582389832
+			],
+			"bounds_size": [
+				2.13683605194092,
+				0.564879238605499,
+				2.05371737480164
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "placer",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 8455548,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__placer.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__placer.glb",
+			"prop_id": "ore_titanium__placer",
+			"selected_through_variant_widget": true,
+			"sha256": "aae98786aa4f6b46a304fe4a036161d19883cc91b9a61b74195c0c072c595092",
+			"surfaces": 3,
+			"triangles": 5584,
+			"ui_wait_ms_not_pure_generation": 308.835
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "titanium",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "gravel",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_titanium__gravel",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"ore_boulder",
+								"ore_cluster",
+								"placer",
+								"gravel"
+							],
+							"hardness": 6.0,
+							"host_rock": "basalt",
+							"node_shape": "gravel",
+							"resource_type": "titanium",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"ilmenite",
+								"rutile"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_titanium__gravel"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__gravel:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_titanium__gravel:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 6.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.2,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_titanium__gravel",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "titanium",
+					"resource_types": [
+						"titanium"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_titanium__gravel"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_titanium",
+			"bounds_min": [
+				-1.0014420747757,
+				0.0,
+				-1.26570582389832
+			],
+			"bounds_size": [
+				2.13683605194092,
+				0.564879238605499,
+				2.05371737480164
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"ore_boulder",
+						"ore_cluster",
+						"placer",
+						"gravel"
+					],
+					"hardness": 6.0,
+					"host_rock": "basalt",
+					"node_shape": "gravel",
+					"resource_type": "titanium",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"ilmenite",
+						"rutile"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 8455548,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__gravel.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_titanium__gravel.glb",
+			"prop_id": "ore_titanium__gravel",
+			"selected_through_variant_widget": true,
+			"sha256": "5ac152c1c4bb4bd319c2e64aec8081e4037c2bd68207bb8bbb2cbdcdea87d473",
+			"surfaces": 3,
+			"triangles": 5584,
+			"ui_wait_ms_not_pure_generation": 292.472
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_boulder",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_boulder",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_sulfur"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-1.12396955490112,
+				0.0,
+				-1.21774613857269
+			],
+			"bounds_size": [
+				2.14050388336182,
+				1.60382211208344,
+				2.32422399520874
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_boulder",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10514404,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur.glb",
+			"prop_id": "ore_sulfur",
+			"selected_through_variant_widget": false,
+			"sha256": "69f3a65b5533ddf1260984fdaab6f3dbf431ab81f31e9b4abe08c7e5aa9f7ca0",
+			"surfaces": 5,
+			"triangles": 4034,
+			"ui_wait_ms_not_pure_generation": 251.418
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "loose_fragment",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur__loose_fragment",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "loose_fragment",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur__loose_fragment"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 8,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 8,
+					"maximum_resources": 8,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 8,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 0.3,
+					"world_persistence_id": "ore_sulfur__loose_fragment:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 8,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 8,
+					"maximum_resources": 8,
+					"remaining_resources": 8,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 0.3,
+					"world_persistence_id": "ore_sulfur__loose_fragment:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 8.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 8.0,
+					"maximum_resources": 8.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur__loose_fragment",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 8.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 0.3,
+					"world_persistence_id": "preview_ore_sulfur__loose_fragment"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-0.226190894842148,
+				0.0,
+				-0.25117763876915
+			],
+			"bounds_size": [
+				0.336895793676376,
+				0.283811777830124,
+				0.531557142734528
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "loose_fragment",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10103568,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__loose_fragment.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__loose_fragment.glb",
+			"prop_id": "ore_sulfur__loose_fragment",
+			"selected_through_variant_widget": true,
+			"sha256": "f987cd95d1d44f224e229e9832857fd554d5b626bbe9527855a5d9efd32cd287",
+			"surfaces": 5,
+			"triangles": 1958,
+			"ui_wait_ms_not_pure_generation": 121.126
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_rock",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur__ore_rock",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_rock",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur__ore_rock"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 23,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 23,
+					"maximum_resources": 23,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 23,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 0.55,
+					"world_persistence_id": "ore_sulfur__ore_rock:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 23,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 23,
+					"maximum_resources": 23,
+					"remaining_resources": 23,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 0.55,
+					"world_persistence_id": "ore_sulfur__ore_rock:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 23.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 23.0,
+					"maximum_resources": 23.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur__ore_rock",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 23.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 0.55,
+					"world_persistence_id": "preview_ore_sulfur__ore_rock"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-0.618183255195618,
+				0.0,
+				-0.669760406017303
+			],
+			"bounds_size": [
+				1.17727720737457,
+				0.882102072238922,
+				1.27832329273224
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_rock",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10514432,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__ore_rock.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__ore_rock.glb",
+			"prop_id": "ore_sulfur__ore_rock",
+			"selected_through_variant_widget": true,
+			"sha256": "426549d1b97c7ae935e57fd68151e6b78f580161da1fea22e29e013d1b7c082b",
+			"surfaces": 5,
+			"triangles": 4034,
+			"ui_wait_ms_not_pure_generation": 224.097
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "crust",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur__crust",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "crust",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur__crust"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__crust:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__crust:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur__crust",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_sulfur__crust"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-1.26389956474304,
+				0.0,
+				-1.22539520263672
+			],
+			"bounds_size": [
+				2.42642855644226,
+				0.474491387605667,
+				2.37422561645508
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "crust",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10521748,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__crust.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__crust.glb",
+			"prop_id": "ore_sulfur__crust",
+			"selected_through_variant_widget": true,
+			"sha256": "35b107b0f3bc87e6c56e37c1fef0048304b07207bb9e7fbd40be292dd4e44aad",
+			"surfaces": 5,
+			"triangles": 4070,
+			"ui_wait_ms_not_pure_generation": 224.008
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_cluster",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur__ore_cluster",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_cluster",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur__ore_cluster"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__ore_cluster:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__ore_cluster:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur__ore_cluster",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_sulfur__ore_cluster"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-0.802818834781647,
+				0.0,
+				-0.987727105617523
+			],
+			"bounds_size": [
+				1.17543292045593,
+				2.31807899475098,
+				1.73552298545837
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_cluster",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10152056,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__ore_cluster.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__ore_cluster.glb",
+			"prop_id": "ore_sulfur__ore_cluster",
+			"selected_through_variant_widget": true,
+			"sha256": "da088f43761e3f3125debe69592e86901542896ef901b3d587a01ef1277962c6",
+			"surfaces": 5,
+			"triangles": 2204,
+			"ui_wait_ms_not_pure_generation": 113.219
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "crystal_bearing",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur__crystal_bearing",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "crystal_bearing",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur__crystal_bearing"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__crystal_bearing:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__crystal_bearing:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur__crystal_bearing",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_sulfur__crystal_bearing"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-1.12396955490112,
+				0.0,
+				-1.21774613857269
+			],
+			"bounds_size": [
+				2.14050388336182,
+				1.60382211208344,
+				2.32422399520874
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "crystal_bearing",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10514424,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__crystal_bearing.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/basalt_host_regression_q1_s731/ore_sulfur__crystal_bearing.glb",
+			"prop_id": "ore_sulfur__crystal_bearing",
+			"selected_through_variant_widget": true,
+			"sha256": "465f7e127972fdbe3b4d89ba9524dee6c35f8353e5de8e1726168a06077a7a52",
+			"surfaces": 5,
+			"triangles": 4034,
+			"ui_wait_ms_not_pure_generation": 242.351
+		}
+	],
+	"seed": 731
+}

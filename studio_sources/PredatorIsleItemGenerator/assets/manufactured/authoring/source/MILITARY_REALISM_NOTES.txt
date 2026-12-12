@@ -1,0 +1,60 @@
+PREDATOR ISLE MILITARY FIREARMS - REALISM REVISION
+
+Scope: original exterior-only game-art geometry. No functional internals,
+engineering tolerances, working mechanisms, or fabrication-ready construction.
+The models use single fixed configurations and separate exterior animation parts.
+
+Module entry: lane_military_realism.build_all(api, only=None)
+Dependent module: military_sniper_realism.py
+Preferred API: PackRealismAPI from the assembly coordinator.
+IDs: MP5, AKM, M16A4, Uzi, MAC10, FAL, G36, M14Rifle,
+     DragunovSVD, AWMSniperRifle.
+
+Changes from rejected schematic prototypes:
+- Flat-sided manufactured stocks/grips and integrated stamped magazine flutes.
+- Thin formed trigger guards rather than round wire/tube outlines.
+- MP5 continuous molded housing/grip, flattened stamped receiver flanks,
+  rolled crown, bounded rounded exterior port, detailed controls,
+  shorter front sight tower, real rear-drum side aperture and quieter floorplate.
+- AKM low cover crown, open-top protective sight ears, brown phenolic grip.
+- M16 exterior receiver / fore-end / stock proportions corrected from actual
+  Colt manufacturer product-photo landmarks; magazine depth retained.
+- FAL and G36 actual cosmetic handguard vent openings in a closed shell.
+- SVD external ejection cavity and restrained stock edge radii.
+- AWM continuous molded thumbhole stock rather than separate overlapping
+  forebody / grip blocks; retained single fixed cheekrest.
+
+Configuration qualifications:
+The AWM uses an iron-only game adaptation requested by the user, not a claim of
+standard issued AWM sights. SVD omits the commonly fitted optic. G36 uses an
+iron-sight bridge, without integrated scope. M16A4 follows the Colt R0901
+round-handguard, fixed-installed-carry-handle configuration, not a rail-heavy
+accessory pack. Uzi uses a fixed wooden stock. MAC10 wire stock is fixed extended.
+No separate attachment variants are provided.
+
+Visual references (shape/material study only; photos are not packaged or mapped):
+H&K MP5 official page:
+https://www.heckler-koch.com/en/Products/Military%20and%20Law%20Enforcement/Submachine%20guns/MP5
+Official image inspected: https://www.heckler-koch.com/_assets/thumbnail/1345/product-stage/webp
+This current MLI image informs stamped exterior/material details only; the asset
+retains classic fixed A2 furniture, and excludes its optics/rail accessories.
+
+Colt manufacturer 2020 R0901/R0905/AR15A4 product sheet, inspected actual page1:
+https://media.shootingsportsmedia.com/downloads/colt-2020-m16-specsheet-rnd3-web.pdf
+The older Colt-hosted catalog download returned403; no bypass attempted.
+
+Australian War Memorial Al Quds AKM-derived specimen, inspected actual image:
+https://www.awm.gov.au/collection/C1190641
+https://s3-ap-southeast-2.amazonaws.com/awm-media/collection/REL35772/screen/3843423.JPG
+Used only stamped-receiver, wood-furniture, and surface vocabulary. Bipod and
+long barrel of this museum variant are NOT copied into the generic AKM asset.
+
+H&K G36 manufacturer brochure (text/page source):
+https://hk-usa.com/wp-content/uploads/2025/08/G36-Brochure.pdf
+National Army Museum SVD exterior collection entry:
+https://collection.nam.ac.uk/detail.php?acc=1992-06-157-1
+Further primary-source identity/reference URLs are in military_reference_notes.json.
+
+Validation status: source compilation passes; native geometry, UV, materials,
+render inspection and Godot checks belong to the assembly coordinator.
+Do not treat a source-only contract pass or an initial candidate as art approval.

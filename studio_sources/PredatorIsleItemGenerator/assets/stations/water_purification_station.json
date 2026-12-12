@@ -1,0 +1,14 @@
+{
+  "id": "water_purification_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/water_purification_station.glb",
+  "triangles": 6684,
+  "components": 38,
+  "dimensions_blender_xyz": [
+    1.274999976158142,
+    0.6200000047683716,
+    1.5100960731506348
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

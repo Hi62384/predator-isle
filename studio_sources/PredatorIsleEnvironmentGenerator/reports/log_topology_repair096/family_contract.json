@@ -1,0 +1,175 @@
+{
+  "passed": true,
+  "cases": 231,
+  "groups": [
+    {
+      "quality": 0,
+      "seed": 731,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 0,
+      "seed": 24681,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 0,
+      "seed": 785122,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 0,
+      "seed": 963173,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 0,
+      "seed": 0,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 0,
+      "seed": 5,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 0,
+      "seed": 6,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 731,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 24681,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 785122,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 963173,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 0,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 5,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 1,
+      "seed": 6,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 731,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 24681,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 785122,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 963173,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 0,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 5,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    },
+    {
+      "quality": 2,
+      "seed": 6,
+      "records": 11,
+      "passed": true,
+      "budget_failures": [],
+      "topology_exit": 0
+    }
+  ],
+  "source_sha256": "d0ef59cef17d73b88b64f58e6c878fd6bc53ce605e46b5eb8132aa0f8e4177dc"
+}

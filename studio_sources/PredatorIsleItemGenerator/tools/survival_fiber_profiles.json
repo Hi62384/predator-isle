@@ -1,0 +1,2275 @@
+{
+  "families": {
+    "rope_cordage": [
+      {
+        "id": "string",
+        "name": "String",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.003,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 2,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "laid",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "twine",
+        "name": "Twine",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.005,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 3,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "laid",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "primitive",
+        "name": "Primitive",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.012,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 3,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "laid",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "braided",
+        "name": "Braided",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.012,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 5,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "braided",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "sinew",
+        "name": "Sinew",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.006,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 3,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "laid",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "insect_silk",
+        "name": "Insect Silk",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "insect_silk_rope",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "insect_silk_rope",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.006,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 4,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "braided",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "synthetic",
+        "name": "Synthetic",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.01,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 6,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "braided",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "cable",
+        "name": "Cable",
+        "backend_id": "rope_cordage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "fibers",
+          "finished_ends"
+        ],
+        "components": [
+          {
+            "id": "fibers",
+            "label": "Fibers",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "steel_cable",
+            "backend_material": "fibers"
+          },
+          {
+            "id": "core",
+            "label": "Core",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord"
+            ],
+            "default_material": "steel_cable",
+            "backend_material": "core"
+          },
+          {
+            "id": "finished_ends",
+            "label": "Finished Ends",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "steel_cable",
+              "alien_fiber_cord",
+              "leather",
+              "rawhide",
+              "steel",
+              "brass"
+            ],
+            "default_material": "sinew_cord",
+            "backend_material": "finished_ends"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "default": 4,
+            "min": 1,
+            "max": 10,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "default": 0.01,
+            "min": 0.003,
+            "max": 0.022,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "strand_count",
+            "label": "Strand Count",
+            "default": 7,
+            "min": 2,
+            "max": 8,
+            "step": 1,
+            "unit": ""
+          },
+          {
+            "id": "pattern",
+            "label": "Construction pattern",
+            "default": "laid",
+            "options": [
+              "laid",
+              "braided"
+            ]
+          },
+          {
+            "id": "core_thickness",
+            "label": "Core Thickness",
+            "default": 0.25,
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "core",
+              "enabled": false
+            }
+          },
+          {
+            "id": "flexibility",
+            "label": "Flexibility",
+            "default": 0.7,
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "end_fittings",
+            "label": "End fitting module",
+            "socket_id": "rope_end",
+            "available": false,
+            "reason": "Separate authored fitting module not yet implemented."
+          },
+          {
+            "id": "storage_reel",
+            "label": "Storage reel",
+            "socket_id": "coil_storage",
+            "available": false,
+            "reason": "Separate reel module not yet implemented."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Coil relaxation and surface variation; selected form and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      }
+    ],
+    "backpack_bag": [
+      {
+        "id": "pouch",
+        "name": "Pouch",
+        "backend_id": "small_pouch",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body",
+          "straps",
+          "closure"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "body"
+          },
+          {
+            "id": "straps",
+            "label": "Straps",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "straps"
+          },
+          {
+            "id": "backing",
+            "label": "Backing",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "fiberglass_composite"
+            ],
+            "default_material": "cloth",
+            "backend_material": "backing"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "sinew_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "closure"
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "steel",
+              "fiberglass_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "frame"
+          },
+          {
+            "id": "extra_pockets",
+            "label": "Extra Pockets",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "canvas",
+            "backend_material": "extra_pockets"
+          },
+          {
+            "id": "padding",
+            "label": "Padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "natural_rubber"
+            ],
+            "default_material": "cloth",
+            "backend_material": "padding"
+          },
+          {
+            "id": "hip_belt",
+            "label": "Hip Belt",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "hip_belt"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "default": 0.2,
+            "min": 0.13999999999999999,
+            "max": 0.26,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "default": 0.18,
+            "min": 0.126,
+            "max": 0.23399999999999999,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "default": 0.08,
+            "min": 0.055999999999999994,
+            "max": 0.10400000000000001,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "compartments",
+            "label": "Compartments",
+            "default": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "",
+            "inactive_when": {
+              "component": "extra_pockets",
+              "enabled": false
+            }
+          },
+          {
+            "id": "closure_type",
+            "label": "Closure construction",
+            "default": "buckle",
+            "options": [
+              "buckle",
+              "laced"
+            ]
+          }
+        ],
+        "attachments": [
+          {
+            "id": "extra_pouch",
+            "label": "Extra removable pouch",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "bedroll",
+            "label": "Attached bedroll",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "water_carrier",
+            "label": "Water carrier",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "tool_holder",
+            "label": "Tool holder",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Panel creasing and finish variation; selected bag construction and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "satchel",
+        "name": "Satchel",
+        "backend_id": "satchel",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body",
+          "straps",
+          "closure"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "body"
+          },
+          {
+            "id": "straps",
+            "label": "Straps",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "straps"
+          },
+          {
+            "id": "backing",
+            "label": "Backing",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "fiberglass_composite"
+            ],
+            "default_material": "cloth",
+            "backend_material": "backing"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "sinew_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "closure"
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "steel",
+              "fiberglass_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "frame"
+          },
+          {
+            "id": "extra_pockets",
+            "label": "Extra Pockets",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "canvas",
+            "backend_material": "extra_pockets"
+          },
+          {
+            "id": "padding",
+            "label": "Padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "natural_rubber"
+            ],
+            "default_material": "cloth",
+            "backend_material": "padding"
+          },
+          {
+            "id": "hip_belt",
+            "label": "Hip Belt",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "hip_belt"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "default": 0.3,
+            "min": 0.21,
+            "max": 0.39,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "default": 0.36,
+            "min": 0.252,
+            "max": 0.46799999999999997,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "default": 0.1,
+            "min": 0.06999999999999999,
+            "max": 0.13,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "compartments",
+            "label": "Compartments",
+            "default": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "",
+            "inactive_when": {
+              "component": "extra_pockets",
+              "enabled": false
+            }
+          },
+          {
+            "id": "closure_type",
+            "label": "Closure construction",
+            "default": "buckle",
+            "options": [
+              "buckle",
+              "laced"
+            ]
+          }
+        ],
+        "attachments": [
+          {
+            "id": "extra_pouch",
+            "label": "Extra removable pouch",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "bedroll",
+            "label": "Attached bedroll",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "water_carrier",
+            "label": "Water carrier",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "tool_holder",
+            "label": "Tool holder",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Panel creasing and finish variation; selected bag construction and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "small_backpack",
+        "name": "Small Backpack",
+        "backend_id": "small_backpack",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body",
+          "straps",
+          "closure"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "body"
+          },
+          {
+            "id": "straps",
+            "label": "Straps",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "straps"
+          },
+          {
+            "id": "backing",
+            "label": "Backing",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "fiberglass_composite"
+            ],
+            "default_material": "cloth",
+            "backend_material": "backing"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "sinew_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "closure"
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "steel",
+              "fiberglass_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "frame"
+          },
+          {
+            "id": "extra_pockets",
+            "label": "Extra Pockets",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "canvas",
+            "backend_material": "extra_pockets"
+          },
+          {
+            "id": "padding",
+            "label": "Padding",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "natural_rubber"
+            ],
+            "default_material": "cloth",
+            "backend_material": "padding"
+          },
+          {
+            "id": "hip_belt",
+            "label": "Hip Belt",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "hip_belt"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "default": 0.44,
+            "min": 0.308,
+            "max": 0.5720000000000001,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "default": 0.3,
+            "min": 0.21,
+            "max": 0.39,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "default": 0.16,
+            "min": 0.11199999999999999,
+            "max": 0.20800000000000002,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "strap_spacing",
+            "label": "Strap Spacing",
+            "default": 0.25,
+            "min": 0.18,
+            "max": 0.32,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "compartments",
+            "label": "Compartments",
+            "default": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "",
+            "inactive_when": {
+              "component": "extra_pockets",
+              "enabled": false
+            }
+          },
+          {
+            "id": "closure_type",
+            "label": "Closure construction",
+            "default": "buckle",
+            "options": [
+              "buckle",
+              "laced"
+            ]
+          }
+        ],
+        "attachments": [
+          {
+            "id": "extra_pouch",
+            "label": "Extra removable pouch",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "bedroll",
+            "label": "Attached bedroll",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "water_carrier",
+            "label": "Water carrier",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "tool_holder",
+            "label": "Tool holder",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Panel creasing and finish variation; selected bag construction and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "expedition",
+        "name": "Expedition",
+        "backend_id": "expedition_backpack",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body",
+          "straps",
+          "closure"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "body"
+          },
+          {
+            "id": "straps",
+            "label": "Straps",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "straps"
+          },
+          {
+            "id": "backing",
+            "label": "Backing",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "fiberglass_composite"
+            ],
+            "default_material": "cloth",
+            "backend_material": "backing"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "sinew_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "closure"
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "steel",
+              "fiberglass_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "frame"
+          },
+          {
+            "id": "extra_pockets",
+            "label": "Extra Pockets",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "canvas",
+            "backend_material": "extra_pockets"
+          },
+          {
+            "id": "padding",
+            "label": "Padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "natural_rubber"
+            ],
+            "default_material": "cloth",
+            "backend_material": "padding"
+          },
+          {
+            "id": "hip_belt",
+            "label": "Hip Belt",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "leather",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "hip_belt"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "default": 0.65,
+            "min": 0.45499999999999996,
+            "max": 0.8450000000000001,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "default": 0.36,
+            "min": 0.252,
+            "max": 0.46799999999999997,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "default": 0.23,
+            "min": 0.161,
+            "max": 0.29900000000000004,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "strap_spacing",
+            "label": "Strap Spacing",
+            "default": 0.25,
+            "min": 0.18,
+            "max": 0.32,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "compartments",
+            "label": "Compartments",
+            "default": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "",
+            "inactive_when": {
+              "component": "extra_pockets",
+              "enabled": false
+            }
+          },
+          {
+            "id": "closure_type",
+            "label": "Closure construction",
+            "default": "buckle",
+            "options": [
+              "buckle",
+              "laced"
+            ]
+          }
+        ],
+        "attachments": [
+          {
+            "id": "extra_pouch",
+            "label": "Extra removable pouch",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "bedroll",
+            "label": "Attached bedroll",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "water_carrier",
+            "label": "Water carrier",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "tool_holder",
+            "label": "Tool holder",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Panel creasing and finish variation; selected bag construction and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      },
+      {
+        "id": "framed_cargo",
+        "name": "Framed Cargo",
+        "backend_id": "heavy_cargo_pack",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body",
+          "straps",
+          "closure"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "body"
+          },
+          {
+            "id": "straps",
+            "label": "Straps",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "straps"
+          },
+          {
+            "id": "backing",
+            "label": "Backing",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "fiberglass_composite"
+            ],
+            "default_material": "cloth",
+            "backend_material": "backing"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "sinew_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "closure"
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "steel",
+              "fiberglass_composite"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "frame"
+          },
+          {
+            "id": "extra_pockets",
+            "label": "Extra Pockets",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "canvas",
+            "backend_material": "extra_pockets"
+          },
+          {
+            "id": "padding",
+            "label": "Padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "natural_rubber"
+            ],
+            "default_material": "cloth",
+            "backend_material": "padding"
+          },
+          {
+            "id": "hip_belt",
+            "label": "Hip Belt",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "backend_material": "hip_belt"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "default": 0.74,
+            "min": 0.518,
+            "max": 0.962,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "default": 0.42,
+            "min": 0.294,
+            "max": 0.546,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "default": 0.27,
+            "min": 0.189,
+            "max": 0.35100000000000003,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "strap_spacing",
+            "label": "Strap Spacing",
+            "default": 0.25,
+            "min": 0.18,
+            "max": 0.32,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "compartments",
+            "label": "Compartments",
+            "default": 2,
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "unit": "",
+            "inactive_when": {
+              "component": "extra_pockets",
+              "enabled": false
+            }
+          },
+          {
+            "id": "closure_type",
+            "label": "Closure construction",
+            "default": "buckle",
+            "options": [
+              "buckle",
+              "laced"
+            ]
+          }
+        ],
+        "attachments": [
+          {
+            "id": "extra_pouch",
+            "label": "Extra removable pouch",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "bedroll",
+            "label": "Attached bedroll",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "water_carrier",
+            "label": "Water carrier",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          },
+          {
+            "id": "tool_holder",
+            "label": "Tool holder",
+            "socket_id": "pack_accessory",
+            "available": false,
+            "reason": "Independent accessory module not yet validated."
+          }
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Panel creasing and finish variation; selected bag construction and dimensions remain fixed.",
+        "construction_status": "implemented_pending_native_review",
+        "unavailable_reason": "",
+        "technical_gate": "reports/revision/survival_fiber_optimized_v2_receipt.json"
+      }
+    ]
+  }
+}

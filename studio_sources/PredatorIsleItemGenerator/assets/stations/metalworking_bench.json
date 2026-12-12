@@ -1,0 +1,14 @@
+{
+  "id": "metalworking_bench",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/metalworking_bench.glb",
+  "triangles": 8916,
+  "components": 59,
+  "dimensions_blender_xyz": [
+    1.5,
+    0.7488041818141937,
+    1.4249999523162842
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

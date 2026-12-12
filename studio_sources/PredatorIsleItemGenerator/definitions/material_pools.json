@@ -1,0 +1,91 @@
+{
+  "metals": [
+    "copper",
+    "bronze",
+    "brass",
+    "iron",
+    "steel",
+    "spring_steel",
+    "tool_steel",
+    "stainless_steel",
+    "aluminum_alloy",
+    "titanium_alloy",
+    "tungsten",
+    "tungsten_carbide",
+    "lead",
+    "gold",
+    "nickel_superalloy"
+  ],
+  "wood_plants": [
+    "softwood",
+    "hardwood",
+    "dense_hardwood",
+    "flexible_wood",
+    "bamboo"
+  ],
+  "stone": [
+    "granite",
+    "basalt",
+    "sandstone",
+    "limestone",
+    "slate",
+    "quartzite",
+    "flint",
+    "obsidian"
+  ],
+  "biological_solids": [
+    "bone",
+    "horn",
+    "antler",
+    "chitin",
+    "hardened_alien_tissue"
+  ],
+  "cordage": [
+    "primitive_plant_cord",
+    "braided_natural_rope",
+    "sinew_cord",
+    "insect_silk_rope",
+    "synthetic_rope",
+    "steel_cable",
+    "alien_fiber_cord"
+  ],
+  "flexible": [
+    "leather",
+    "rawhide",
+    "cloth",
+    "canvas",
+    "wool_felt",
+    "waterproof_fabric",
+    "aramid_fabric",
+    "natural_rubber",
+    "synthetic_rubber",
+    "foam",
+    "alien_membrane",
+    "fur"
+  ],
+  "manufactured_solids": [
+    "hard_polymer",
+    "flexible_polymer",
+    "fiberglass_composite",
+    "carbon_fiber_composite",
+    "fired_clay",
+    "structural_ceramic",
+    "protective_ceramic",
+    "glass",
+    "tempered_glass"
+  ],
+  "special": [
+    "plant_fiber",
+    "resin",
+    "electronics",
+    "battery_modules",
+    "crystal_red",
+    "crystal_blue",
+    "crystal_green",
+    "crystal_yellow",
+    "crystal_purple",
+    "crystal_prismatic",
+    "alien_fibers",
+    "alien_biological_materials"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cooking_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/cooking_station.glb",
+  "triangles": 3688,
+  "components": 21,
+  "dimensions_blender_xyz": [
+    1.5699999928474426,
+    0.75,
+    1.0720000267028809
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

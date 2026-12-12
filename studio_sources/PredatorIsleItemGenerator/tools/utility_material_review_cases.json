@@ -1,0 +1,230 @@
+[
+  {
+    "title": "Revised continuous metal pick heads \u2014 close-up",
+    "ids": [
+      "pickaxe",
+      "pickaxe",
+      "pickaxe",
+      "pickaxe"
+    ],
+    "profiles": [
+      "short_mining_pick",
+      "long_pickaxe",
+      "double_pick",
+      "pick_chisel"
+    ],
+    "focus": "head"
+  },
+  {
+    "title": "Revised hammer and mace volumes \u2014 close-up",
+    "ids": [
+      "hammer_club",
+      "hammer_club",
+      "hammer_club",
+      "hammer_club"
+    ],
+    "profiles": [
+      "utility_hammer",
+      "warhammer",
+      "mace",
+      "mallet"
+    ],
+    "focus": "head"
+  },
+  {
+    "title": "Shovel \u2014 steel / ground stone / carved wood / molded solid",
+    "ids": [
+      "digging_tool",
+      "digging_tool",
+      "digging_tool",
+      "digging_tool"
+    ],
+    "profiles": [
+      "shovel",
+      "shovel",
+      "shovel",
+      "shovel"
+    ],
+    "overrides": [
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "steel"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "granite"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hardwood"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hard_polymer"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Hoe \u2014 steel / ground stone / carved wood / molded solid",
+    "ids": [
+      "digging_tool",
+      "digging_tool",
+      "digging_tool",
+      "digging_tool"
+    ],
+    "profiles": [
+      "hoe",
+      "hoe",
+      "hoe",
+      "hoe"
+    ],
+    "overrides": [
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "steel"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "granite"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hardwood"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hard_polymer"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Long Pickaxe \u2014 steel / ground stone / carved wood / molded solid",
+    "ids": [
+      "pickaxe",
+      "pickaxe",
+      "pickaxe",
+      "pickaxe"
+    ],
+    "profiles": [
+      "long_pickaxe",
+      "long_pickaxe",
+      "long_pickaxe",
+      "long_pickaxe"
+    ],
+    "overrides": [
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "steel"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "granite"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hardwood"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hard_polymer"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Utility Hammer \u2014 steel / ground stone / carved wood / molded solid",
+    "ids": [
+      "hammer_club",
+      "hammer_club",
+      "hammer_club",
+      "hammer_club"
+    ],
+    "profiles": [
+      "utility_hammer",
+      "utility_hammer",
+      "utility_hammer",
+      "utility_hammer"
+    ],
+    "overrides": [
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "steel"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "granite"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hardwood"
+          }
+        }
+      },
+      {
+        "components": {
+          "head": {
+            "enabled": true,
+            "material_id": "hard_polymer"
+          }
+        }
+      }
+    ]
+  }
+]

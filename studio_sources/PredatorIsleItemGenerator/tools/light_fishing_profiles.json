@@ -1,0 +1,1116 @@
+{
+  "families": {
+    "torch": [
+      {
+        "id": "small",
+        "name": "Small torch",
+        "backend_id": "torch_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "bone",
+              "iron",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "handle",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "head",
+            "label": "Head",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "head",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "covering",
+            "label": "Covering",
+            "materials": [
+              "cloth",
+              "canvas",
+              "primitive_plant_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "cloth",
+            "backend_material": "covering",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "retainer",
+            "label": "Retainer",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze",
+              "structural_ceramic"
+            ],
+            "default_material": "iron",
+            "backend_material": "retainer",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "handguard",
+            "label": "Handguard",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze",
+              "structural_ceramic"
+            ],
+            "default_material": "iron",
+            "backend_material": "handguard",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "protective_cage",
+            "label": "Protective Cage",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "iron",
+            "backend_material": "protective_cage",
+            "required": false,
+            "enabled_default": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 0.4,
+            "max": 1.1,
+            "default": 0.55,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "head_height",
+            "label": "Head Height",
+            "min": 0.1,
+            "max": 0.25,
+            "default": 0.14,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "head_width",
+            "label": "Head Width",
+            "min": 0.055,
+            "max": 0.13,
+            "default": 0.09,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "grip_diameter",
+            "label": "Grip Diameter",
+            "min": 0.025,
+            "max": 0.047,
+            "default": 0.032,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_loop",
+            "label": "Carry loop",
+            "socket_id": "handle_base",
+            "backend_attachment": "carry_loop",
+            "available": true,
+            "visual_model": "procedural:LightFishingProfiles/CarryLoop",
+            "material_selection": {
+              "fixed": "braided_natural_rope"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "wall_bracket",
+            "label": "Wall bracket",
+            "socket_id": "shaft_mount",
+            "backend_attachment": "wall_bracket",
+            "available": true,
+            "reason": "",
+            "visual_model": "procedural:LightFishingProfiles/WallPlate",
+            "material_selection": {
+              "source": "retainer"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "required_assemblies": [
+          "handle",
+          "head",
+          "retainer"
+        ],
+        "seed_behavior": "Hand-carved shaft contour; fixed authored textile head",
+        "notes": "Unlit visual asset. Light output and burn duration are not editable fictional effects; no burn simulation.",
+        "geometry_available": true,
+        "visually_verified": false
+      },
+      {
+        "id": "large",
+        "name": "Large torch",
+        "backend_id": "torch_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "bone",
+              "iron",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "handle",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "head",
+            "label": "Head",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "head",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "covering",
+            "label": "Covering",
+            "materials": [
+              "cloth",
+              "canvas",
+              "primitive_plant_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "cloth",
+            "backend_material": "covering",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "retainer",
+            "label": "Retainer",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze",
+              "structural_ceramic"
+            ],
+            "default_material": "iron",
+            "backend_material": "retainer",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "handguard",
+            "label": "Handguard",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze",
+              "structural_ceramic"
+            ],
+            "default_material": "iron",
+            "backend_material": "handguard",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "protective_cage",
+            "label": "Protective Cage",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "iron",
+            "backend_material": "protective_cage",
+            "required": false,
+            "enabled_default": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 0.4,
+            "max": 1.1,
+            "default": 0.9,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "head_height",
+            "label": "Head Height",
+            "min": 0.1,
+            "max": 0.25,
+            "default": 0.22,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "head_width",
+            "label": "Head Width",
+            "min": 0.055,
+            "max": 0.13,
+            "default": 0.09,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "grip_diameter",
+            "label": "Grip Diameter",
+            "min": 0.025,
+            "max": 0.047,
+            "default": 0.032,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_loop",
+            "label": "Carry loop",
+            "socket_id": "handle_base",
+            "backend_attachment": "carry_loop",
+            "available": true,
+            "visual_model": "procedural:LightFishingProfiles/CarryLoop",
+            "material_selection": {
+              "fixed": "braided_natural_rope"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "wall_bracket",
+            "label": "Wall bracket",
+            "socket_id": "shaft_mount",
+            "backend_attachment": "wall_bracket",
+            "available": true,
+            "reason": "",
+            "visual_model": "procedural:LightFishingProfiles/WallPlate",
+            "material_selection": {
+              "source": "retainer"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "required_assemblies": [
+          "handle",
+          "head",
+          "retainer"
+        ],
+        "seed_behavior": "Hand-carved shaft contour; fixed authored textile head",
+        "notes": "Unlit visual asset. Light output and burn duration are not editable fictional effects; no burn simulation.",
+        "geometry_available": true,
+        "visually_verified": false
+      },
+      {
+        "id": "wall",
+        "name": "Wall torch",
+        "backend_id": "torch_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "bone",
+              "iron",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "handle",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "head",
+            "label": "Head",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "head",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "covering",
+            "label": "Covering",
+            "materials": [
+              "cloth",
+              "canvas",
+              "primitive_plant_cord",
+              "braided_natural_rope"
+            ],
+            "default_material": "cloth",
+            "backend_material": "covering",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "retainer",
+            "label": "Retainer",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze",
+              "structural_ceramic"
+            ],
+            "default_material": "iron",
+            "backend_material": "retainer",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "handguard",
+            "label": "Handguard",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze",
+              "structural_ceramic"
+            ],
+            "default_material": "iron",
+            "backend_material": "handguard",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "protective_cage",
+            "label": "Protective Cage",
+            "materials": [
+              "iron",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "iron",
+            "backend_material": "protective_cage",
+            "required": false,
+            "enabled_default": true
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 0.4,
+            "max": 1.1,
+            "default": 0.7,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "head_height",
+            "label": "Head Height",
+            "min": 0.1,
+            "max": 0.25,
+            "default": 0.18,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "head_width",
+            "label": "Head Width",
+            "min": 0.055,
+            "max": 0.13,
+            "default": 0.09,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "grip_diameter",
+            "label": "Grip Diameter",
+            "min": 0.025,
+            "max": 0.047,
+            "default": 0.032,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_loop",
+            "label": "Carry loop",
+            "socket_id": "handle_base",
+            "backend_attachment": "carry_loop",
+            "available": true,
+            "visual_model": "procedural:LightFishingProfiles/CarryLoop",
+            "material_selection": {
+              "fixed": "braided_natural_rope"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "wall_bracket",
+            "label": "Wall bracket",
+            "socket_id": "shaft_mount",
+            "backend_attachment": "wall_bracket",
+            "available": false,
+            "reason": "Built into wall profile",
+            "visual_model": "procedural:LightFishingProfiles/WallPlate",
+            "material_selection": {
+              "source": "retainer"
+            },
+            "mass_model": "measured_generated_component_volume"
+          }
+        ],
+        "required_assemblies": [
+          "handle",
+          "head",
+          "retainer"
+        ],
+        "seed_behavior": "Hand-carved shaft contour; fixed authored textile head",
+        "notes": "Unlit visual asset. Light output and burn duration are not editable fictional effects; no burn simulation.",
+        "geometry_available": true,
+        "visually_verified": false
+      }
+    ],
+    "fishing_rod": [
+      {
+        "id": "primitive",
+        "name": "Primitive rod",
+        "backend_id": "fishing_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "rod",
+            "label": "Rod",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "bamboo",
+            "backend_material": "rod",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "line",
+            "label": "Line",
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "sinew_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "line",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "materials": [
+              "hardwood",
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "grip",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guides",
+            "label": "Guides",
+            "materials": [
+              "stainless_steel",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "stainless_steel",
+            "backend_material": "guides",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "reel",
+            "label": "Reel",
+            "materials": [
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "reel",
+            "required": false,
+            "enabled_default": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.1,
+            "max": 3.6,
+            "default": 2.15,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "base_diameter",
+            "label": "Base Diameter",
+            "min": 0.014,
+            "max": 0.028,
+            "default": 0.018,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "taper",
+            "label": "Taper",
+            "min": 0.12,
+            "max": 0.3,
+            "default": 0.16,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "display_flex",
+            "label": "Display Flex",
+            "min": 0,
+            "max": 0.07,
+            "default": 0.025,
+            "step": 0.005,
+            "unit": "ratio"
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip Length",
+            "min": 0.18,
+            "max": 0.36,
+            "default": 0.25,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "section_count",
+            "label": "Section Count",
+            "min": 1,
+            "max": 4,
+            "default": 1,
+            "step": 1,
+            "unit": "count"
+          },
+          {
+            "id": "reel_position",
+            "label": "Reel Position",
+            "min": 0.08,
+            "max": 0.12,
+            "default": 0.12,
+            "step": 0.01,
+            "unit": "m",
+            "inactive_when": {
+              "component": "reel",
+              "enabled": false
+            }
+          }
+        ],
+        "attachments": [],
+        "required_assemblies": [
+          "rod",
+          "line",
+          "grip",
+          "guides"
+        ],
+        "seed_behavior": "Coherent mild blank contour; fixed guide/reel exteriors",
+        "notes": "Static visual rod curvature, not mechanical flexibility or line capacity simulation. Reel is a removable optional built-in module, not a duplicate attachment.",
+        "geometry_available": true,
+        "visually_verified": false
+      },
+      {
+        "id": "short",
+        "name": "Short rod",
+        "backend_id": "fishing_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "rod",
+            "label": "Rod",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "rod",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "line",
+            "label": "Line",
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "sinew_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "line",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "materials": [
+              "hardwood",
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "grip",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guides",
+            "label": "Guides",
+            "materials": [
+              "stainless_steel",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "stainless_steel",
+            "backend_material": "guides",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "reel",
+            "label": "Reel",
+            "materials": [
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "reel",
+            "required": false,
+            "enabled_default": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.1,
+            "max": 3.6,
+            "default": 1.35,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "base_diameter",
+            "label": "Base Diameter",
+            "min": 0.014,
+            "max": 0.028,
+            "default": 0.018,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "taper",
+            "label": "Taper",
+            "min": 0.12,
+            "max": 0.3,
+            "default": 0.16,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "display_flex",
+            "label": "Display Flex",
+            "min": 0,
+            "max": 0.07,
+            "default": 0.025,
+            "step": 0.005,
+            "unit": "ratio"
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip Length",
+            "min": 0.18,
+            "max": 0.36,
+            "default": 0.25,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "section_count",
+            "label": "Section Count",
+            "min": 1,
+            "max": 4,
+            "default": 1,
+            "step": 1,
+            "unit": "count"
+          },
+          {
+            "id": "reel_position",
+            "label": "Reel Position",
+            "min": 0.08,
+            "max": 0.12,
+            "default": 0.12,
+            "step": 0.01,
+            "unit": "m",
+            "inactive_when": {
+              "component": "reel",
+              "enabled": false
+            }
+          }
+        ],
+        "attachments": [],
+        "required_assemblies": [
+          "rod",
+          "line",
+          "grip",
+          "guides"
+        ],
+        "seed_behavior": "Coherent mild blank contour; fixed guide/reel exteriors",
+        "notes": "Static visual rod curvature, not mechanical flexibility or line capacity simulation. Reel is a removable optional built-in module, not a duplicate attachment.",
+        "geometry_available": true,
+        "visually_verified": false
+      },
+      {
+        "id": "long",
+        "name": "Long rod",
+        "backend_id": "fishing_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "rod",
+            "label": "Rod",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "bamboo",
+            "backend_material": "rod",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "line",
+            "label": "Line",
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "sinew_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "line",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "materials": [
+              "hardwood",
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "grip",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guides",
+            "label": "Guides",
+            "materials": [
+              "stainless_steel",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "stainless_steel",
+            "backend_material": "guides",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "reel",
+            "label": "Reel",
+            "materials": [
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "reel",
+            "required": false,
+            "enabled_default": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.1,
+            "max": 3.6,
+            "default": 3.1,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "base_diameter",
+            "label": "Base Diameter",
+            "min": 0.014,
+            "max": 0.028,
+            "default": 0.018,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "taper",
+            "label": "Taper",
+            "min": 0.12,
+            "max": 0.3,
+            "default": 0.16,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "display_flex",
+            "label": "Display Flex",
+            "min": 0,
+            "max": 0.07,
+            "default": 0.025,
+            "step": 0.005,
+            "unit": "ratio"
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip Length",
+            "min": 0.18,
+            "max": 0.36,
+            "default": 0.25,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "section_count",
+            "label": "Section Count",
+            "min": 1,
+            "max": 4,
+            "default": 1,
+            "step": 1,
+            "unit": "count"
+          },
+          {
+            "id": "reel_position",
+            "label": "Reel Position",
+            "min": 0.08,
+            "max": 0.12,
+            "default": 0.12,
+            "step": 0.01,
+            "unit": "m",
+            "inactive_when": {
+              "component": "reel",
+              "enabled": false
+            }
+          }
+        ],
+        "attachments": [],
+        "required_assemblies": [
+          "rod",
+          "line",
+          "grip",
+          "guides"
+        ],
+        "seed_behavior": "Coherent mild blank contour; fixed guide/reel exteriors",
+        "notes": "Static visual rod curvature, not mechanical flexibility or line capacity simulation. Reel is a removable optional built-in module, not a duplicate attachment.",
+        "geometry_available": true,
+        "visually_verified": false
+      },
+      {
+        "id": "manufactured",
+        "name": "Manufactured rod",
+        "backend_id": "fishing_profile_backend",
+        "available": true,
+        "components": [
+          {
+            "id": "rod",
+            "label": "Rod",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "rod",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "line",
+            "label": "Line",
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "sinew_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "line",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "materials": [
+              "hardwood",
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guides",
+            "label": "Guides",
+            "materials": [
+              "stainless_steel",
+              "steel",
+              "bronze"
+            ],
+            "default_material": "stainless_steel",
+            "backend_material": "guides",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "reel",
+            "label": "Reel",
+            "materials": [
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "reel",
+            "required": false,
+            "enabled_default": true
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.1,
+            "max": 3.6,
+            "default": 2.2,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "base_diameter",
+            "label": "Base Diameter",
+            "min": 0.014,
+            "max": 0.028,
+            "default": 0.018,
+            "step": 0.001,
+            "unit": "m"
+          },
+          {
+            "id": "taper",
+            "label": "Taper",
+            "min": 0.12,
+            "max": 0.3,
+            "default": 0.16,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "display_flex",
+            "label": "Display Flex",
+            "min": 0,
+            "max": 0.07,
+            "default": 0.025,
+            "step": 0.005,
+            "unit": "ratio"
+          },
+          {
+            "id": "grip_length",
+            "label": "Grip Length",
+            "min": 0.18,
+            "max": 0.36,
+            "default": 0.25,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "section_count",
+            "label": "Section Count",
+            "min": 1,
+            "max": 4,
+            "default": 2,
+            "step": 1,
+            "unit": "count"
+          },
+          {
+            "id": "reel_position",
+            "label": "Reel Position",
+            "min": 0.08,
+            "max": 0.12,
+            "default": 0.12,
+            "step": 0.01,
+            "unit": "m",
+            "inactive_when": {
+              "component": "reel",
+              "enabled": false
+            }
+          }
+        ],
+        "attachments": [],
+        "required_assemblies": [
+          "rod",
+          "line",
+          "grip",
+          "guides"
+        ],
+        "seed_behavior": "Coherent mild blank contour; fixed guide/reel exteriors",
+        "notes": "Static visual rod curvature, not mechanical flexibility or line capacity simulation. Reel is a removable optional built-in module, not a duplicate attachment.",
+        "geometry_available": true,
+        "visually_verified": false
+      }
+    ]
+  }
+}

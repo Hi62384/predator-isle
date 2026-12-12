@@ -1,0 +1,1276 @@
+{
+  "schema_version": 1,
+  "blueprint_count": 154,
+  "catalog_sha256": "33480e3be4195569bfb002d4bf571ad6100fc964a17607bfe917ae80af7d41ad",
+  "pages": [
+    {
+      "title": "Melee weapons 1",
+      "category": "Melee weapons",
+      "ids": [
+        "knife",
+        "machete",
+        "axe",
+        "club"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "knife",
+          "seed": 731,
+          "label": "Knife"
+        },
+        {
+          "blueprint_id": "machete",
+          "seed": 731,
+          "label": "Machete"
+        },
+        {
+          "blueprint_id": "axe",
+          "seed": 731,
+          "label": "Axe"
+        },
+        {
+          "blueprint_id": "club",
+          "seed": 731,
+          "label": "Club"
+        }
+      ]
+    },
+    {
+      "title": "Melee weapons 2",
+      "category": "Melee weapons",
+      "ids": [
+        "spear",
+        "improvised_melee_weapon"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "spear",
+          "seed": 731,
+          "label": "Spear"
+        },
+        {
+          "blueprint_id": "improvised_melee_weapon",
+          "seed": 731,
+          "label": "Improvised melee weapon"
+        }
+      ]
+    },
+    {
+      "title": "Harvesting & utility 1",
+      "category": "Harvesting & utility",
+      "ids": [
+        "hammer_weapon",
+        "pickaxe",
+        "shovel",
+        "hoe"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "hammer_weapon",
+          "seed": 731,
+          "label": "Hammer"
+        },
+        {
+          "blueprint_id": "pickaxe",
+          "seed": 731,
+          "label": "Pickaxe"
+        },
+        {
+          "blueprint_id": "shovel",
+          "seed": 731,
+          "label": "Shovel"
+        },
+        {
+          "blueprint_id": "hoe",
+          "seed": 731,
+          "label": "Hoe"
+        }
+      ]
+    },
+    {
+      "title": "Harvesting & utility 2",
+      "category": "Harvesting & utility",
+      "ids": [
+        "sickle",
+        "hand_saw",
+        "chisel",
+        "wrench"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "sickle",
+          "seed": 731,
+          "label": "Sickle"
+        },
+        {
+          "blueprint_id": "hand_saw",
+          "seed": 731,
+          "label": "Hand saw"
+        },
+        {
+          "blueprint_id": "chisel",
+          "seed": 731,
+          "label": "Chisel"
+        },
+        {
+          "blueprint_id": "wrench",
+          "seed": 731,
+          "label": "Wrench"
+        }
+      ]
+    },
+    {
+      "title": "Harvesting & utility 3",
+      "category": "Harvesting & utility",
+      "ids": [
+        "pliers",
+        "multi_tool",
+        "harvesting_basket",
+        "ore_collection_container"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "pliers",
+          "seed": 731,
+          "label": "Pliers"
+        },
+        {
+          "blueprint_id": "multi_tool",
+          "seed": 731,
+          "label": "Multi-tool"
+        },
+        {
+          "blueprint_id": "harvesting_basket",
+          "seed": 731,
+          "label": "Harvesting basket"
+        },
+        {
+          "blueprint_id": "ore_collection_container",
+          "seed": 731,
+          "label": "Ore collection container"
+        }
+      ]
+    },
+    {
+      "title": "Handmade firearms 1",
+      "category": "Handmade firearms",
+      "ids": [
+        "pipe_pistol",
+        "scrap_revolver",
+        "single_shot_survival_rifle",
+        "scrap_shotgun"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "pipe_pistol",
+          "seed": 731,
+          "label": "Pipe Pistol"
+        },
+        {
+          "blueprint_id": "scrap_revolver",
+          "seed": 731,
+          "label": "Scrap Revolver"
+        },
+        {
+          "blueprint_id": "single_shot_survival_rifle",
+          "seed": 731,
+          "label": "Single-Shot Survival Rifle"
+        },
+        {
+          "blueprint_id": "scrap_shotgun",
+          "seed": 731,
+          "label": "Scrap Shotgun"
+        }
+      ]
+    },
+    {
+      "title": "Handmade firearms 2",
+      "category": "Handmade firearms",
+      "ids": [
+        "musket",
+        "blunderbuss"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "musket",
+          "seed": 731,
+          "label": "Musket"
+        },
+        {
+          "blueprint_id": "blunderbuss",
+          "seed": 731,
+          "label": "Blunderbuss"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 1",
+      "category": "Manufactured firearms",
+      "ids": [
+        "glock_17",
+        "glock_19",
+        "m1911",
+        "beretta_m9"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "glock_17",
+          "seed": 731,
+          "label": "Glock 17"
+        },
+        {
+          "blueprint_id": "glock_19",
+          "seed": 731,
+          "label": "Glock 19"
+        },
+        {
+          "blueprint_id": "m1911",
+          "seed": 731,
+          "label": "M1911"
+        },
+        {
+          "blueprint_id": "beretta_m9",
+          "seed": 731,
+          "label": "Beretta M9"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 2",
+      "category": "Manufactured firearms",
+      "ids": [
+        "desert_eagle",
+        "fn_five_seven",
+        "smith_wesson_model_686",
+        "colt_python"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "desert_eagle",
+          "seed": 731,
+          "label": "Desert Eagle"
+        },
+        {
+          "blueprint_id": "fn_five_seven",
+          "seed": 731,
+          "label": "FN Five-seveN"
+        },
+        {
+          "blueprint_id": "smith_wesson_model_686",
+          "seed": 731,
+          "label": "Smith & Wesson Model 686"
+        },
+        {
+          "blueprint_id": "colt_python",
+          "seed": 731,
+          "label": "Colt Python"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 3",
+      "category": "Manufactured firearms",
+      "ids": [
+        "ruger_super_redhawk",
+        "snub_nose_revolver",
+        "double_barrel_shotgun",
+        "remington_870"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "ruger_super_redhawk",
+          "seed": 731,
+          "label": "Ruger Super Redhawk"
+        },
+        {
+          "blueprint_id": "snub_nose_revolver",
+          "seed": 731,
+          "label": "Snub-Nose Revolver"
+        },
+        {
+          "blueprint_id": "double_barrel_shotgun",
+          "seed": 731,
+          "label": "Double-Barrel Shotgun"
+        },
+        {
+          "blueprint_id": "remington_870",
+          "seed": 731,
+          "label": "Remington 870"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 4",
+      "category": "Manufactured firearms",
+      "ids": [
+        "mossberg_500",
+        "benelli_m4",
+        "bolt_action_hunting_rifle",
+        "lee_enfield"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "mossberg_500",
+          "seed": 731,
+          "label": "Mossberg 500"
+        },
+        {
+          "blueprint_id": "benelli_m4",
+          "seed": 731,
+          "label": "Benelli M4"
+        },
+        {
+          "blueprint_id": "bolt_action_hunting_rifle",
+          "seed": 731,
+          "label": "Bolt-Action Hunting Rifle"
+        },
+        {
+          "blueprint_id": "lee_enfield",
+          "seed": 731,
+          "label": "Lee-Enfield"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 5",
+      "category": "Manufactured firearms",
+      "ids": [
+        "winchester_lever_action_rifle",
+        "single_shot_break_action_rifle",
+        "m14",
+        "dragunov_svd"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "winchester_lever_action_rifle",
+          "seed": 731,
+          "label": "Winchester Lever-Action Rifle"
+        },
+        {
+          "blueprint_id": "single_shot_break_action_rifle",
+          "seed": 731,
+          "label": "Single-Shot Break-Action Rifle"
+        },
+        {
+          "blueprint_id": "m14",
+          "seed": 731,
+          "label": "M14"
+        },
+        {
+          "blueprint_id": "dragunov_svd",
+          "seed": 731,
+          "label": "Dragunov SVD"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 6",
+      "category": "Manufactured firearms",
+      "ids": [
+        "awm_sniper_rifle",
+        "mp5",
+        "uzi",
+        "mac_10"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "awm_sniper_rifle",
+          "seed": 731,
+          "label": "AWM Sniper Rifle"
+        },
+        {
+          "blueprint_id": "mp5",
+          "seed": 731,
+          "label": "MP5"
+        },
+        {
+          "blueprint_id": "uzi",
+          "seed": 731,
+          "label": "Uzi"
+        },
+        {
+          "blueprint_id": "mac_10",
+          "seed": 731,
+          "label": "MAC-10"
+        }
+      ]
+    },
+    {
+      "title": "Manufactured firearms 7",
+      "category": "Manufactured firearms",
+      "ids": [
+        "akm",
+        "m16a4",
+        "fal",
+        "g36"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "akm",
+          "seed": 731,
+          "label": "AKM"
+        },
+        {
+          "blueprint_id": "m16a4",
+          "seed": 731,
+          "label": "M16A4"
+        },
+        {
+          "blueprint_id": "fal",
+          "seed": 731,
+          "label": "FAL"
+        },
+        {
+          "blueprint_id": "g36",
+          "seed": 731,
+          "label": "G36"
+        }
+      ]
+    },
+    {
+      "title": "Armor sets 1",
+      "category": "Armor sets",
+      "ids": [
+        "armor_padded",
+        "armor_leather",
+        "armor_bone_chitin",
+        "armor_metal_plated"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "armor_padded",
+          "seed": 731,
+          "label": "Padded armor"
+        },
+        {
+          "blueprint_id": "armor_leather",
+          "seed": 731,
+          "label": "Leather armor"
+        },
+        {
+          "blueprint_id": "armor_bone_chitin",
+          "seed": 731,
+          "label": "Bone / chitin armor"
+        },
+        {
+          "blueprint_id": "armor_metal_plated",
+          "seed": 731,
+          "label": "Metal-plated armor"
+        }
+      ]
+    },
+    {
+      "title": "Armor sets 2",
+      "category": "Armor sets",
+      "ids": [
+        "armor_light_manufactured",
+        "armor_cold_weather",
+        "armor_chemical",
+        "armor_diving"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "armor_light_manufactured",
+          "seed": 731,
+          "label": "Lightweight manufactured armor"
+        },
+        {
+          "blueprint_id": "armor_cold_weather",
+          "seed": 731,
+          "label": "Cold-weather protective set"
+        },
+        {
+          "blueprint_id": "armor_chemical",
+          "seed": 731,
+          "label": "Chemical / contamination protective set"
+        },
+        {
+          "blueprint_id": "armor_diving",
+          "seed": 731,
+          "label": "Diving set"
+        }
+      ]
+    },
+    {
+      "title": "Armor sets 3",
+      "category": "Armor sets",
+      "ids": [
+        "armor_crystal_field",
+        "armor_alien_contamination"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "armor_crystal_field",
+          "seed": 731,
+          "label": "Crystal-field protection set"
+        },
+        {
+          "blueprint_id": "armor_alien_contamination",
+          "seed": 731,
+          "label": "Alien contamination protection set"
+        }
+      ]
+    },
+    {
+      "title": "Shields 1",
+      "category": "Shields",
+      "ids": [
+        "round_shield"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "round_shield",
+          "seed": 731,
+          "label": "Round shield"
+        }
+      ]
+    },
+    {
+      "title": "Storage equipment 1",
+      "category": "Storage equipment",
+      "ids": [
+        "small_pouch",
+        "tool_belt",
+        "expedition_backpack",
+        "heavy_cargo_pack"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "small_pouch",
+          "seed": 731,
+          "label": "Small pouch"
+        },
+        {
+          "blueprint_id": "tool_belt",
+          "seed": 731,
+          "label": "Tool belt"
+        },
+        {
+          "blueprint_id": "expedition_backpack",
+          "seed": 731,
+          "label": "Expedition backpack"
+        },
+        {
+          "blueprint_id": "heavy_cargo_pack",
+          "seed": 731,
+          "label": "Heavy cargo pack"
+        }
+      ]
+    },
+    {
+      "title": "Storage equipment 2",
+      "category": "Storage equipment",
+      "ids": [
+        "medical_bag",
+        "quiver",
+        "weapon_sheath",
+        "holster"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "medical_bag",
+          "seed": 731,
+          "label": "Medical bag"
+        },
+        {
+          "blueprint_id": "quiver",
+          "seed": 731,
+          "label": "Quiver"
+        },
+        {
+          "blueprint_id": "weapon_sheath",
+          "seed": 731,
+          "label": "Weapon sheath"
+        },
+        {
+          "blueprint_id": "holster",
+          "seed": 731,
+          "label": "Holster"
+        }
+      ]
+    },
+    {
+      "title": "Storage equipment 3",
+      "category": "Storage equipment",
+      "ids": [
+        "canteen",
+        "storage_case"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "canteen",
+          "seed": 731,
+          "label": "Canteen"
+        },
+        {
+          "blueprint_id": "storage_case",
+          "seed": 731,
+          "label": "Storage case"
+        }
+      ]
+    },
+    {
+      "title": "Survival equipment 1",
+      "category": "Survival equipment",
+      "ids": [
+        "torch",
+        "lantern",
+        "fire_starting_kit",
+        "cooking_pot"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "torch",
+          "seed": 731,
+          "label": "Torch"
+        },
+        {
+          "blueprint_id": "lantern",
+          "seed": 731,
+          "label": "Lantern"
+        },
+        {
+          "blueprint_id": "fire_starting_kit",
+          "seed": 731,
+          "label": "Fire-starting kit"
+        },
+        {
+          "blueprint_id": "cooking_pot",
+          "seed": 731,
+          "label": "Cooking pot"
+        }
+      ]
+    },
+    {
+      "title": "Survival equipment 2",
+      "category": "Survival equipment",
+      "ids": [
+        "portable_stove",
+        "drying_rack",
+        "bedroll",
+        "tent"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "portable_stove",
+          "seed": 731,
+          "label": "Portable stove"
+        },
+        {
+          "blueprint_id": "drying_rack",
+          "seed": 731,
+          "label": "Drying rack"
+        },
+        {
+          "blueprint_id": "bedroll",
+          "seed": 731,
+          "label": "Bedroll"
+        },
+        {
+          "blueprint_id": "tent",
+          "seed": 731,
+          "label": "Tent"
+        }
+      ]
+    },
+    {
+      "title": "Survival equipment 3",
+      "category": "Survival equipment",
+      "ids": [
+        "tarp_shelter",
+        "water_collector",
+        "filter_bottle",
+        "water_purifier"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "tarp_shelter",
+          "seed": 731,
+          "label": "Tarp shelter"
+        },
+        {
+          "blueprint_id": "water_collector",
+          "seed": 731,
+          "label": "Water collector"
+        },
+        {
+          "blueprint_id": "filter_bottle",
+          "seed": 731,
+          "label": "Filter bottle"
+        },
+        {
+          "blueprint_id": "water_purifier",
+          "seed": 731,
+          "label": "Water purifier"
+        }
+      ]
+    },
+    {
+      "title": "Medical equipment 1",
+      "category": "Medical equipment",
+      "ids": [
+        "bandage",
+        "splint",
+        "first_aid_kit",
+        "insect_repellent_container"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "bandage",
+          "seed": 731,
+          "label": "Bandage"
+        },
+        {
+          "blueprint_id": "splint",
+          "seed": 731,
+          "label": "Splint"
+        },
+        {
+          "blueprint_id": "first_aid_kit",
+          "seed": 731,
+          "label": "First-aid kit"
+        },
+        {
+          "blueprint_id": "insect_repellent_container",
+          "seed": 731,
+          "label": "Insect repellent container"
+        }
+      ]
+    },
+    {
+      "title": "Hunting, fishing & trapping 1",
+      "category": "Hunting, fishing & trapping",
+      "ids": [
+        "bow",
+        "crossbow",
+        "fishing_rod",
+        "fishing_net"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "bow",
+          "seed": 731,
+          "label": "Bow"
+        },
+        {
+          "blueprint_id": "crossbow",
+          "seed": 731,
+          "label": "Crossbow"
+        },
+        {
+          "blueprint_id": "fishing_rod",
+          "seed": 731,
+          "label": "Fishing rod"
+        },
+        {
+          "blueprint_id": "fishing_net",
+          "seed": 731,
+          "label": "Fishing net"
+        }
+      ]
+    },
+    {
+      "title": "Hunting, fishing & trapping 2",
+      "category": "Hunting, fishing & trapping",
+      "ids": [
+        "fish_trap",
+        "snare",
+        "bait_container"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "fish_trap",
+          "seed": 731,
+          "label": "Fish trap"
+        },
+        {
+          "blueprint_id": "snare",
+          "seed": 731,
+          "label": "Snare"
+        },
+        {
+          "blueprint_id": "bait_container",
+          "seed": 731,
+          "label": "Bait container"
+        }
+      ]
+    },
+    {
+      "title": "Exploration & transportation 1",
+      "category": "Exploration & transportation",
+      "ids": [
+        "rope",
+        "climbing_harness",
+        "climbing_anchor_kit",
+        "portable_ladder"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "rope",
+          "seed": 731,
+          "label": "Rope"
+        },
+        {
+          "blueprint_id": "climbing_harness",
+          "seed": 731,
+          "label": "Climbing harness"
+        },
+        {
+          "blueprint_id": "climbing_anchor_kit",
+          "seed": 731,
+          "label": "Climbing anchor kit"
+        },
+        {
+          "blueprint_id": "portable_ladder",
+          "seed": 731,
+          "label": "Portable ladder"
+        }
+      ]
+    },
+    {
+      "title": "Exploration & transportation 2",
+      "category": "Exploration & transportation",
+      "ids": [
+        "flotation_vest",
+        "dive_mask",
+        "breathing_equipment",
+        "raft"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "flotation_vest",
+          "seed": 731,
+          "label": "Flotation vest"
+        },
+        {
+          "blueprint_id": "dive_mask",
+          "seed": 731,
+          "label": "Dive mask"
+        },
+        {
+          "blueprint_id": "breathing_equipment",
+          "seed": 731,
+          "label": "Breathing equipment"
+        },
+        {
+          "blueprint_id": "raft",
+          "seed": 731,
+          "label": "Raft"
+        }
+      ]
+    },
+    {
+      "title": "Exploration & transportation 3",
+      "category": "Exploration & transportation",
+      "ids": [
+        "canoe",
+        "paddle",
+        "handcart",
+        "portable_stretcher"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "canoe",
+          "seed": 731,
+          "label": "Canoe"
+        },
+        {
+          "blueprint_id": "paddle",
+          "seed": 731,
+          "label": "Paddle"
+        },
+        {
+          "blueprint_id": "handcart",
+          "seed": 731,
+          "label": "Handcart"
+        },
+        {
+          "blueprint_id": "portable_stretcher",
+          "seed": 731,
+          "label": "Portable stretcher"
+        }
+      ]
+    },
+    {
+      "title": "Electronics & lighting 1",
+      "category": "Electronics & lighting",
+      "ids": [
+        "flashlight",
+        "headlamp",
+        "battery_pack",
+        "portable_generator"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "flashlight",
+          "seed": 731,
+          "label": "Flashlight"
+        },
+        {
+          "blueprint_id": "headlamp",
+          "seed": 731,
+          "label": "Headlamp"
+        },
+        {
+          "blueprint_id": "battery_pack",
+          "seed": 731,
+          "label": "Battery pack"
+        },
+        {
+          "blueprint_id": "portable_generator",
+          "seed": 731,
+          "label": "Portable generator"
+        }
+      ]
+    },
+    {
+      "title": "Electronics & lighting 2",
+      "category": "Electronics & lighting",
+      "ids": [
+        "solar_power_unit",
+        "radio",
+        "radiation_detector"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "solar_power_unit",
+          "seed": 731,
+          "label": "Solar power unit"
+        },
+        {
+          "blueprint_id": "radio",
+          "seed": 731,
+          "label": "Radio"
+        },
+        {
+          "blueprint_id": "radiation_detector",
+          "seed": 731,
+          "label": "Radiation detector"
+        }
+      ]
+    },
+    {
+      "title": "Crystal technology 1",
+      "category": "Crystal technology",
+      "ids": [
+        "alien_contamination_detector",
+        "crystal_power_cell",
+        "crystal_powered_lamp",
+        "crystal_detector"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "alien_contamination_detector",
+          "seed": 731,
+          "label": "Alien contamination detector"
+        },
+        {
+          "blueprint_id": "crystal_power_cell",
+          "seed": 731,
+          "label": "Crystal power cell"
+        },
+        {
+          "blueprint_id": "crystal_powered_lamp",
+          "seed": 731,
+          "label": "Crystal-powered lamp"
+        },
+        {
+          "blueprint_id": "crystal_detector",
+          "seed": 731,
+          "label": "Crystal detector"
+        }
+      ]
+    },
+    {
+      "title": "Crystal technology 2",
+      "category": "Crystal technology",
+      "ids": [
+        "crystal_containment_case",
+        "crystal_extraction_tool",
+        "crystal_field_stabilizer"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "crystal_containment_case",
+          "seed": 731,
+          "label": "Crystal containment case"
+        },
+        {
+          "blueprint_id": "crystal_extraction_tool",
+          "seed": 731,
+          "label": "Crystal extraction tool"
+        },
+        {
+          "blueprint_id": "crystal_field_stabilizer",
+          "seed": 731,
+          "label": "Crystal field stabilizer"
+        }
+      ]
+    },
+    {
+      "title": "Building components 1",
+      "category": "Building components",
+      "ids": [
+        "foundation",
+        "floor",
+        "wall",
+        "roof"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "foundation",
+          "seed": 731,
+          "label": "Foundation"
+        },
+        {
+          "blueprint_id": "floor",
+          "seed": 731,
+          "label": "Floor"
+        },
+        {
+          "blueprint_id": "wall",
+          "seed": 731,
+          "label": "Wall"
+        },
+        {
+          "blueprint_id": "roof",
+          "seed": 731,
+          "label": "Roof"
+        }
+      ]
+    },
+    {
+      "title": "Building components 2",
+      "category": "Building components",
+      "ids": [
+        "door",
+        "window",
+        "stairs",
+        "ramp"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "door",
+          "seed": 731,
+          "label": "Door"
+        },
+        {
+          "blueprint_id": "window",
+          "seed": 731,
+          "label": "Window"
+        },
+        {
+          "blueprint_id": "stairs",
+          "seed": 731,
+          "label": "Stairs"
+        },
+        {
+          "blueprint_id": "ramp",
+          "seed": 731,
+          "label": "Ramp"
+        }
+      ]
+    },
+    {
+      "title": "Building components 3",
+      "category": "Building components",
+      "ids": [
+        "fence",
+        "gate",
+        "storage_chest",
+        "planter"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "fence",
+          "seed": 731,
+          "label": "Fence"
+        },
+        {
+          "blueprint_id": "gate",
+          "seed": 731,
+          "label": "Gate"
+        },
+        {
+          "blueprint_id": "storage_chest",
+          "seed": 731,
+          "label": "Storage chest"
+        },
+        {
+          "blueprint_id": "planter",
+          "seed": 731,
+          "label": "Planter"
+        }
+      ]
+    },
+    {
+      "title": "Crafting stations 1",
+      "category": "Crafting stations",
+      "ids": [
+        "basic_workbench",
+        "forge",
+        "anvil_station",
+        "sewing_station"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "basic_workbench",
+          "seed": 731,
+          "label": "Basic workbench"
+        },
+        {
+          "blueprint_id": "forge",
+          "seed": 731,
+          "label": "Forge"
+        },
+        {
+          "blueprint_id": "anvil_station",
+          "seed": 731,
+          "label": "Anvil station"
+        },
+        {
+          "blueprint_id": "sewing_station",
+          "seed": 731,
+          "label": "Sewing station"
+        }
+      ]
+    },
+    {
+      "title": "Crafting stations 2",
+      "category": "Crafting stations",
+      "ids": [
+        "cooking_station",
+        "water_purification_station",
+        "crystal_research_station",
+        "medical_station"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "cooking_station",
+          "seed": 731,
+          "label": "Cooking station"
+        },
+        {
+          "blueprint_id": "water_purification_station",
+          "seed": 731,
+          "label": "Water purification station"
+        },
+        {
+          "blueprint_id": "crystal_research_station",
+          "seed": 731,
+          "label": "Crystal research station"
+        },
+        {
+          "blueprint_id": "medical_station",
+          "seed": 731,
+          "label": "Medical station"
+        }
+      ]
+    },
+    {
+      "title": "Crafting stations 3",
+      "category": "Crafting stations",
+      "ids": [
+        "salvage_station"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "salvage_station",
+          "seed": 731,
+          "label": "Salvage station"
+        }
+      ]
+    },
+    {
+      "title": "Consumables & ammunition 1",
+      "category": "Consumables & ammunition",
+      "ids": [
+        "cooked_meat",
+        "cooked_fish",
+        "mixed_stew",
+        "preserved_food"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "cooked_meat",
+          "seed": 731,
+          "label": "Cooked meat"
+        },
+        {
+          "blueprint_id": "cooked_fish",
+          "seed": 731,
+          "label": "Cooked fish"
+        },
+        {
+          "blueprint_id": "mixed_stew",
+          "seed": 731,
+          "label": "Mixed stew"
+        },
+        {
+          "blueprint_id": "preserved_food",
+          "seed": 731,
+          "label": "Preserved food"
+        }
+      ]
+    },
+    {
+      "title": "Consumables & ammunition 2",
+      "category": "Consumables & ammunition",
+      "ids": [
+        "dried_meat",
+        "filtered_water",
+        "portable_rations",
+        "arrows"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "dried_meat",
+          "seed": 731,
+          "label": "Dried meat"
+        },
+        {
+          "blueprint_id": "filtered_water",
+          "seed": 731,
+          "label": "Filtered water"
+        },
+        {
+          "blueprint_id": "portable_rations",
+          "seed": 731,
+          "label": "Portable rations"
+        },
+        {
+          "blueprint_id": "arrows",
+          "seed": 731,
+          "label": "Arrows"
+        }
+      ]
+    },
+    {
+      "title": "Consumables & ammunition 3",
+      "category": "Consumables & ammunition",
+      "ids": [
+        "crossbow_bolts",
+        "standard_manufactured_firearm_ammunition",
+        "shotgun_ammunition"
+      ],
+      "cases": [
+        {
+          "blueprint_id": "crossbow_bolts",
+          "seed": 731,
+          "label": "Crossbow bolts"
+        },
+        {
+          "blueprint_id": "standard_manufactured_firearm_ammunition",
+          "seed": 731,
+          "label": "Standard manufactured firearm ammunition"
+        },
+        {
+          "blueprint_id": "shotgun_ammunition",
+          "seed": 731,
+          "label": "Shotgun ammunition"
+        }
+      ]
+    }
+  ],
+  "review_gate": "Actual generated geometry, all retained IDs once; visual approval separate."
+}

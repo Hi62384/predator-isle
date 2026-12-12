@@ -1,0 +1,19 @@
+{
+  "command": [
+    "godot",
+    "--headless",
+    "--path",
+    "/workspace/scratch/395fe8e91353/item_release_v03_clean_export",
+    "--export-release",
+    "Windows Desktop",
+    "/workspace/scratch/395fe8e91353/item_release_v03_clean_export/build/Windows/PredatorIsleItemStudio.exe"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 699154432,
+  "elapsed_seconds": 7.02611495200108,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 9,
+  "total_elapsed_seconds": 7.029715156000748
+}

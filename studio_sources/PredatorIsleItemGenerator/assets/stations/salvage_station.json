@@ -1,0 +1,14 @@
+{
+  "id": "salvage_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/salvage_station.glb",
+  "triangles": 5580,
+  "components": 49,
+  "dimensions_blender_xyz": [
+    1.5,
+    0.75,
+    1.3630000352859497
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

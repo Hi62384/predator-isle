@@ -1,0 +1,122 @@
+[
+  {
+    "family_id": "shelter",
+    "profile_id": "lean_to",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Lean To \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "shelter",
+    "profile_id": "tarp",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Tarp \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "shelter",
+    "profile_id": "a_frame",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "A Frame \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "shelter",
+    "profile_id": "ridge",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Ridge \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "shelter",
+    "profile_id": "dome",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Dome \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "shelter",
+    "profile_id": "field_tent",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Field Tent \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "bedroll",
+    "profile_id": "sleeping_mat",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Sleeping Mat \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "bedroll",
+    "profile_id": "fur_bedroll",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Fur Bedroll \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "bedroll",
+    "profile_id": "padded_bedroll",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Padded Bedroll \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "bedroll",
+    "profile_id": "sleeping_bag",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Sleeping Bag \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "raft_watercraft",
+    "profile_id": "log_raft",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Log Raft \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "raft_watercraft",
+    "profile_id": "bamboo_raft",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Bamboo Raft \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "raft_watercraft",
+    "profile_id": "platform_raft",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Platform Raft \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "raft_watercraft",
+    "profile_id": "outrigger",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Outrigger \u2014 actual schema3 generated geometry; visual review pending"
+  },
+  {
+    "family_id": "raft_watercraft",
+    "profile_id": "primitive_boat",
+    "seed": 731,
+    "condition": 0.95,
+    "quality": 0.95,
+    "caption": "Primitive Boat \u2014 actual schema3 generated geometry; visual review pending"
+  }
+]

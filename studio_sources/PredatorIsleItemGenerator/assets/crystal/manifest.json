@@ -1,0 +1,173 @@
+[
+  {
+    "id": "high_intensity_defensive_lamp",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/high_intensity_defensive_lamp.glb",
+    "polygon_faces": 1223,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "portable_light_barrier",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/portable_light_barrier.glb",
+    "polygon_faces": 1680,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "automated_defensive_spotlight",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/automated_defensive_spotlight.glb",
+    "polygon_faces": 1651,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "protective_light_perimeter_modules",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/protective_light_perimeter_modules.glb",
+    "polygon_faces": 2904,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "hive_activity_detector",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/hive_activity_detector.glb",
+    "polygon_faces": 1690,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "alien_contamination_detector",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/alien_contamination_detector.glb",
+    "polygon_faces": 1520,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "portable_biological_containment_unit",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/portable_biological_containment_unit.glb",
+    "polygon_faces": 1492,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_housing",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_housing.glb",
+    "polygon_faces": 1272,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_power_cell",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_power_cell.glb",
+    "polygon_faces": 1254,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_powered_lamp",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_powered_lamp.glb",
+    "polygon_faces": 1380,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_detector",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_detector.glb",
+    "polygon_faces": 1074,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "resonance_scanner",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/resonance_scanner.glb",
+    "polygon_faces": 1302,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_containment_case",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_containment_case.glb",
+    "polygon_faces": 1370,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_extraction_tool",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_extraction_tool.glb",
+    "polygon_faces": 840,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_research_apparatus",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_research_apparatus.glb",
+    "polygon_faces": 1222,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_field_stabilizer",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_field_stabilizer.glb",
+    "polygon_faces": 1422,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "crystal_assisted_protective_module",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/crystal_assisted_protective_module.glb",
+    "polygon_faces": 1078,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "portable_crystal_beacon",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/portable_crystal_beacon.glb",
+    "polygon_faces": 1050,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "prismatic_research_device",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/crystal/prismatic_research_device.glb",
+    "polygon_faces": 1226,
+    "crystal_node": "CrystalModule",
+    "effects": "unconfigured",
+    "original": true,
+    "status": "authored; native visual review pending"
+  }
+]

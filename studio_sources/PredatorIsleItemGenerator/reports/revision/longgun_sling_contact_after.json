@@ -1,0 +1,2602 @@
+{
+  "method": "Read-only actual frozen BLEND connected shells; BVH triangle intersections and vertex-to-other-triangle nearest samples. Positive sampled gap is an upper bound, not exact triangle-triangle distance. Query identifies source-position shell; inspect bounds to disambiguate. No contact gate previously existed. No edits/saves.",
+  "assets": {
+    "BoltActionHuntingRifle": {
+      "blend_sha256": "06c890f943cf013c1eaffeecf0c8c4390a10252b940315e7ec234ef82942c96b",
+      "component_count": 35,
+      "probes": [
+        {
+          "label": "rear_loop",
+          "query": [
+            0,
+            0.353,
+            -0.123
+          ],
+          "selected_component": 18,
+          "query_surface_distance_m": 0.0009232521406374872,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              0.35199999809265137,
+              -0.12400000542402267
+            ],
+            [
+              0.011442741379141808,
+              0.3539999723434448,
+              -0.11272118985652924
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 24,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.35099998116493225,
+                  -0.11499999463558197
+                ],
+                [
+                  0.009999999776482582,
+                  0.35499998927116394,
+                  -0.11100000143051147
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 25,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  0.3506999909877777,
+                  -0.11400000005960464
+                ],
+                [
+                  0.002300000051036477,
+                  0.3552999794483185,
+                  -0.10899999737739563
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 0,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 1952,
+              "bounds": [
+                [
+                  -0.03200000151991844,
+                  -0.3619999885559082,
+                  -0.12999999523162842
+                ],
+                [
+                  0.03200000151991844,
+                  0.43799999356269836,
+                  0.052000001072883606
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.005764747969806194,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 17,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.3505302965641022,
+                  -0.11100000143051147
+                ],
+                [
+                  0.002469677710905671,
+                  0.355469673871994,
+                  -0.10400000214576721
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.006076029501855373,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            18,
+            24,
+            25,
+            0
+          ]
+        },
+        {
+          "label": "rear_stud",
+          "query": [
+            0,
+            0.353,
+            -0.108
+          ],
+          "selected_component": 25,
+          "query_surface_distance_m": 0.0009999945759773254,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              0.3506999909877777,
+              -0.11400000005960464
+            ],
+            [
+              0.002300000051036477,
+              0.3552999794483185,
+              -0.10899999737739563
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 1952,
+              "bounds": [
+                [
+                  -0.03200000151991844,
+                  -0.3619999885559082,
+                  -0.12999999523162842
+                ],
+                [
+                  0.03200000151991844,
+                  0.43799999356269836,
+                  0.052000001072883606
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 5.531620263354853e-05,
+              "triangle_intersections": 4,
+              "selected_vertices_inside_target_by_ray_parity": 1
+            },
+            {
+              "component": 24,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.35099998116493225,
+                  -0.11499999463558197
+                ],
+                [
+                  0.009999999776482582,
+                  0.35499998927116394,
+                  -0.11100000143051147
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703506657388061e-05,
+              "triangle_intersections": 32,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 17,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.3505302965641022,
+                  -0.11100000143051147
+                ],
+                [
+                  0.002469677710905671,
+                  0.355469673871994,
+                  -0.10400000214576721
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00016861774201970547,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 18,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  0.35199999809265137,
+                  -0.12400000542402267
+                ],
+                [
+                  0.011442741379141808,
+                  0.3539999723434448,
+                  -0.11272118985652924
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0057647377252578735,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            25,
+            0
+          ]
+        },
+        {
+          "label": "front_loop",
+          "query": [
+            0,
+            -0.283,
+            -0.036
+          ],
+          "selected_component": 20,
+          "query_surface_distance_m": 0.0009232555748894811,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              -0.2839999794960022,
+              -0.03699999675154686
+            ],
+            [
+              0.011442741379141808,
+              -0.28200000524520874,
+              -0.025721190497279167
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 26,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  -0.2849999964237213,
+                  -0.02800000086426735
+                ],
+                [
+                  0.009999999776482582,
+                  -0.2809999883174896,
+                  -0.024000000208616257
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 27,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  -0.28529998660087585,
+                  -0.027000000700354576
+                ],
+                [
+                  0.002300000051036477,
+                  -0.2806999981403351,
+                  -0.02199999988079071
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 19,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  -0.2854696810245514,
+                  -0.024000000208616257
+                ],
+                [
+                  0.002469677710905671,
+                  -0.28053030371665955,
+                  -0.017000000923871994
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00607603183016181,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 28,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.0024999999441206455,
+                  -0.2854999899864197,
+                  -0.02199999988079071
+                ],
+                [
+                  0.0024999999441206455,
+                  -0.28049999475479126,
+                  -0.007000000216066837
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.007123728282749653,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            20,
+            26,
+            27,
+            28,
+            0
+          ]
+        },
+        {
+          "label": "front_stud",
+          "query": [
+            0,
+            -0.283,
+            -0.021
+          ],
+          "selected_component": 27,
+          "query_surface_distance_m": 0.0010000001639127731,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              -0.28529998660087585,
+              -0.027000000700354576
+            ],
+            [
+              0.002300000051036477,
+              -0.2806999981403351,
+              -0.02199999988079071
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 28,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.0024999999441206455,
+                  -0.2854999899864197,
+                  -0.02199999988079071
+                ],
+                [
+                  0.0024999999441206455,
+                  -0.28049999475479126,
+                  -0.007000000216066837
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0,
+              "triangle_intersections": 12,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 26,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  -0.2849999964237213,
+                  -0.02800000086426735
+                ],
+                [
+                  0.009999999776482582,
+                  -0.2809999883174896,
+                  -0.024000000208616257
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703602700028569e-05,
+              "triangle_intersections": 32,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 19,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  -0.2854696810245514,
+                  -0.024000000208616257
+                ],
+                [
+                  0.002469677710905671,
+                  -0.28053030371665955,
+                  -0.017000000923871994
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0001686176983639598,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 20,
+              "mesh": "BoltActionHuntingRifle__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  -0.2839999794960022,
+                  -0.03699999675154686
+                ],
+                [
+                  0.011442741379141808,
+                  -0.28200000524520874,
+                  -0.025721190497279167
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.005764737259596586,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            27,
+            28,
+            0
+          ]
+        }
+      ]
+    },
+    "LeeEnfield": {
+      "blend_sha256": "72961228597d5d3169e54532c67301f486430e1e2cca866c7364ff93e9153b4c",
+      "component_count": 48,
+      "probes": [
+        {
+          "label": "rear_loop",
+          "query": [
+            0,
+            0.332,
+            -0.115
+          ],
+          "selected_component": 29,
+          "query_surface_distance_m": 0.0009232499869540334,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              0.3310000002384186,
+              -0.11600000411272049
+            ],
+            [
+              0.011442741379141808,
+              0.33299997448921204,
+              -0.10472118854522705
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 32,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.32999998331069946,
+                  -0.10699999332427979
+                ],
+                [
+                  0.009999999776482582,
+                  0.33399999141693115,
+                  -0.10300000011920929
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 0,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 928,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  0.1120000034570694,
+                  -0.13500000536441803
+                ],
+                [
+                  0.03099999949336052,
+                  0.42500001192092896,
+                  0.03500000014901161
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.004348748363554478,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 33,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  0.3296999931335449,
+                  -0.10599999874830246
+                ],
+                [
+                  0.002300000051036477,
+                  0.3342999815940857,
+                  -0.10100000351667404
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 28,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.3295302987098694,
+                  -0.10300000011920929
+                ],
+                [
+                  0.002469677710905671,
+                  0.33446967601776123,
+                  -0.09600000083446503
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.006076029501855373,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            29,
+            32,
+            33,
+            0
+          ]
+        },
+        {
+          "label": "rear_stud",
+          "query": [
+            0,
+            0.332,
+            -0.1
+          ],
+          "selected_component": 33,
+          "query_surface_distance_m": 0.0010000020265579224,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              0.3296999931335449,
+              -0.10599999874830246
+            ],
+            [
+              0.002300000051036477,
+              0.3342999815940857,
+              -0.10100000351667404
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 928,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  0.1120000034570694,
+                  -0.13500000536441803
+                ],
+                [
+                  0.03099999949336052,
+                  0.42500001192092896,
+                  0.03500000014901161
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.24441643897444e-05,
+              "triangle_intersections": 12,
+              "selected_vertices_inside_target_by_ray_parity": 14
+            },
+            {
+              "component": 32,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.32999998331069946,
+                  -0.10699999332427979
+                ],
+                [
+                  0.009999999776482582,
+                  0.33399999141693115,
+                  -0.10300000011920929
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703506657388061e-05,
+              "triangle_intersections": 32,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 28,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.3295302987098694,
+                  -0.10300000011920929
+                ],
+                [
+                  0.002469677710905671,
+                  0.33446967601776123,
+                  -0.09600000083446503
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0001686176983639598,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 29,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  0.3310000002384186,
+                  -0.11600000411272049
+                ],
+                [
+                  0.011442741379141808,
+                  0.33299997448921204,
+                  -0.10472118854522705
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0057647377252578735,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            33,
+            0
+          ]
+        },
+        {
+          "label": "middle_loop",
+          "query": [
+            0,
+            -0.351,
+            -0.01926
+          ],
+          "selected_component": 31,
+          "query_surface_distance_m": 0.0008096155943349004,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.010298466309905052,
+              -0.35199999809265137,
+              -0.02012000046670437
+            ],
+            [
+              0.010298467241227627,
+              -0.3500000238418579,
+              -0.010420223698019981
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 34,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.008999999612569809,
+                  -0.3530000150203705,
+                  -0.01266000047326088
+                ],
+                [
+                  0.008999999612569809,
+                  -0.3490000069141388,
+                  -0.008659999817609787
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.568828105926514e-05,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 2,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 928,
+              "bounds": [
+                [
+                  -0.02800000086426735,
+                  -0.652999997138977,
+                  -0.03799999877810478
+                ],
+                [
+                  0.02800000086426735,
+                  0.11299999803304672,
+                  0.0430000014603138
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.004670140333473682,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 35,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  -0.353300005197525,
+                  -0.01152000017464161
+                ],
+                [
+                  0.002300000051036477,
+                  -0.34870001673698425,
+                  -0.0072200000286102295
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.004935688339173794,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 30,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002222709823399782,
+                  -0.35346969962120056,
+                  -0.008939999155700207
+                ],
+                [
+                  0.002222709823399782,
+                  -0.3485303223133087,
+                  -0.00291999988257885
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.005432357080280781,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            31,
+            34,
+            35,
+            2,
+            0
+          ]
+        },
+        {
+          "label": "middle_stud",
+          "query": [
+            0,
+            -0.351,
+            -0.0063600000000000045
+          ],
+          "selected_component": 35,
+          "query_surface_distance_m": 0.0008600000292062759,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              -0.353300005197525,
+              -0.01152000017464161
+            ],
+            [
+              0.002300000051036477,
+              -0.34870001673698425,
+              -0.0072200000286102295
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 2,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 928,
+              "bounds": [
+                [
+                  -0.02800000086426735,
+                  -0.652999997138977,
+                  -0.03799999877810478
+                ],
+                [
+                  0.02800000086426735,
+                  0.11299999803304672,
+                  0.0430000014603138
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 1.9132539819111116e-05,
+              "triangle_intersections": 6,
+              "selected_vertices_inside_target_by_ray_parity": 3
+            },
+            {
+              "component": 30,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002222709823399782,
+                  -0.35346969962120056,
+                  -0.008939999155700207
+                ],
+                [
+                  0.002222709823399782,
+                  -0.3485303223133087,
+                  -0.00291999988257885
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.11359872284811e-05,
+              "triangle_intersections": 52,
+              "selected_vertices_inside_target_by_ray_parity": 18
+            },
+            {
+              "component": 34,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.008999999612569809,
+                  -0.3530000150203705,
+                  -0.01266000047326088
+                ],
+                [
+                  0.008999999612569809,
+                  -0.3490000069141388,
+                  -0.008659999817609787
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 6.0812501033069566e-05,
+              "triangle_intersections": 34,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 31,
+              "mesh": "LeeEnfield__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.010298466309905052,
+                  -0.35199999809265137,
+                  -0.02012000046670437
+                ],
+                [
+                  0.010298467241227627,
+                  -0.3500000238418579,
+                  -0.010420223698019981
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.004954928066581488,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            35,
+            2,
+            0
+          ]
+        }
+      ]
+    },
+    "DoubleBarrelShotgun": {
+      "blend_sha256": "3ff9807431f415f2065013eb6ca9ba0e26e4aec431930604e94fce2029413a15",
+      "component_count": 49,
+      "probes": []
+    },
+    "Remington870": {
+      "blend_sha256": "3b938e0d1b41dd3804ba16e33f402077d2ad4793c480672eeb5917ed423a69ca",
+      "component_count": 65,
+      "probes": [
+        {
+          "label": "rear_stud",
+          "query": [
+            0,
+            0.343,
+            -0.088
+          ],
+          "selected_component": 11,
+          "query_surface_distance_m": 0.0020000040531158447,
+          "vertices": 224,
+          "bounds": [
+            [
+              -0.0024771441239863634,
+              0.3405228555202484,
+              -0.09000000357627869
+            ],
+            [
+              0.0024771441239863634,
+              0.3454771339893341,
+              -0.07999999821186066
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "Remington870__Body",
+              "vertices": 1968,
+              "bounds": [
+                [
+                  -0.027000000700354576,
+                  0.07000000029802322,
+                  -0.10400000214576721
+                ],
+                [
+                  0.027000000700354576,
+                  0.41999998688697815,
+                  0.0689999982714653
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0012210397981107235,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 224
+            },
+            {
+              "component": 1,
+              "mesh": "Remington870__Body",
+              "vertices": 80,
+              "bounds": [
+                [
+                  -0.026200000196695328,
+                  0.4189999997615814,
+                  -0.10320000350475311
+                ],
+                [
+                  0.026200000196695328,
+                  0.421999990940094,
+                  0.03720000013709068
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.07352286577224731,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 2,
+              "mesh": "Remington870__Body",
+              "vertices": 280,
+              "bounds": [
+                [
+                  -0.027000000700354576,
+                  0.42179998755455017,
+                  -0.10400000214576721
+                ],
+                [
+                  0.027000000700354576,
+                  0.43799999356269836,
+                  0.03799999877810478
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.07632285356521606,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 3,
+              "mesh": "Remington870__Body",
+              "vertices": 24,
+              "bounds": [
+                [
+                  -0.020036548376083374,
+                  0.43565189838409424,
+                  -0.0823500007390976
+                ],
+                [
+                  0.020036548376083374,
+                  0.43845000863075256,
+                  -0.08165000379085541
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.09178068488836288,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            11,
+            0
+          ]
+        },
+        {
+          "label": "front_stud",
+          "query": [
+            0,
+            -0.473,
+            0.004
+          ],
+          "selected_component": 57,
+          "query_surface_distance_m": 0.001999999862164259,
+          "vertices": 120,
+          "bounds": [
+            [
+              -0.0028000003658235073,
+              -0.4757999777793884,
+              0.001999999862164259
+            ],
+            [
+              0.0028000003658235073,
+              -0.4702000021934509,
+              0.012000000104308128
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 43,
+              "mesh": "Remington870__Body",
+              "vertices": 240,
+              "bounds": [
+                [
+                  -0.014000000432133675,
+                  -0.47699999809265137,
+                  0.009999998845160007
+                ],
+                [
+                  0.014000000432133675,
+                  -0.46299999952316284,
+                  0.03800000250339508
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0012000203132629395,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 60
+            },
+            {
+              "component": 53,
+              "mesh": "Remington870__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  -0.00045000005047768354,
+                  -0.47600001096725464,
+                  0.00925000011920929
+                ],
+                [
+                  0.00045000005047768354,
+                  -0.46399998664855957,
+                  0.0101500004529953
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0016259998083114624,
+              "triangle_intersections": 16,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 54,
+              "mesh": "Remington870__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  0.0066999997943639755,
+                  -0.47600001096725464,
+                  0.011165836825966835
+                ],
+                [
+                  0.007600000128149986,
+                  -0.46399998664855957,
+                  0.012065837159752846
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.003903286764398217,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 52,
+              "mesh": "Remington870__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  -0.007600000128149986,
+                  -0.47600001096725464,
+                  0.011165836825966835
+                ],
+                [
+                  -0.0066999997943639755,
+                  -0.46399998664855957,
+                  0.012065837159752846
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.003903287695720792,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            57,
+            43,
+            42,
+            12,
+            0
+          ]
+        }
+      ]
+    },
+    "Mossberg500": {
+      "blend_sha256": "17b396b98f1b9ebabc5d0257f0d582907836e55d25deaa32913a8fce4bb3de4b",
+      "component_count": 60,
+      "probes": [
+        {
+          "label": "rear_stud",
+          "query": [
+            0,
+            0.343,
+            -0.088
+          ],
+          "selected_component": 11,
+          "query_surface_distance_m": 0.0020000040531158447,
+          "vertices": 224,
+          "bounds": [
+            [
+              -0.0024771441239863634,
+              0.3405228555202484,
+              -0.09000000357627869
+            ],
+            [
+              0.0024771441239863634,
+              0.3454771339893341,
+              -0.07999999821186066
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "Mossberg500__Body",
+              "vertices": 1968,
+              "bounds": [
+                [
+                  -0.027000000700354576,
+                  0.07000000029802322,
+                  -0.10400000214576721
+                ],
+                [
+                  0.027000000700354576,
+                  0.41999998688697815,
+                  0.0689999982714653
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0012210397981107235,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 224
+            },
+            {
+              "component": 1,
+              "mesh": "Mossberg500__Body",
+              "vertices": 80,
+              "bounds": [
+                [
+                  -0.026200000196695328,
+                  0.4189999997615814,
+                  -0.10320000350475311
+                ],
+                [
+                  0.026200000196695328,
+                  0.421999990940094,
+                  0.03720000013709068
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.07352286577224731,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 2,
+              "mesh": "Mossberg500__Body",
+              "vertices": 280,
+              "bounds": [
+                [
+                  -0.027000000700354576,
+                  0.42179998755455017,
+                  -0.10400000214576721
+                ],
+                [
+                  0.027000000700354576,
+                  0.43799999356269836,
+                  0.03799999877810478
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.07632285356521606,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 3,
+              "mesh": "Mossberg500__Body",
+              "vertices": 24,
+              "bounds": [
+                [
+                  -0.020036548376083374,
+                  0.43565189838409424,
+                  -0.0823500007390976
+                ],
+                [
+                  0.020036548376083374,
+                  0.43845000863075256,
+                  -0.08165000379085541
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.09178068488836288,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            11,
+            0
+          ]
+        },
+        {
+          "label": "front_stud",
+          "query": [
+            0,
+            -0.473,
+            0.004
+          ],
+          "selected_component": 52,
+          "query_surface_distance_m": 0.001999999862164259,
+          "vertices": 120,
+          "bounds": [
+            [
+              -0.0028000003658235073,
+              -0.4757999777793884,
+              0.001999999862164259
+            ],
+            [
+              0.0028000003658235073,
+              -0.4702000021934509,
+              0.012000000104308128
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 38,
+              "mesh": "Mossberg500__Body",
+              "vertices": 240,
+              "bounds": [
+                [
+                  -0.014000000432133675,
+                  -0.47699999809265137,
+                  0.009999998845160007
+                ],
+                [
+                  0.014000000432133675,
+                  -0.46299999952316284,
+                  0.03800000250339508
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0012000203132629395,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 60
+            },
+            {
+              "component": 48,
+              "mesh": "Mossberg500__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  -0.00045000005047768354,
+                  -0.47600001096725464,
+                  0.00925000011920929
+                ],
+                [
+                  0.00045000005047768354,
+                  -0.46399998664855957,
+                  0.0101500004529953
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0016259998083114624,
+              "triangle_intersections": 16,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 49,
+              "mesh": "Mossberg500__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  0.0066999997943639755,
+                  -0.47600001096725464,
+                  0.011165836825966835
+                ],
+                [
+                  0.007600000128149986,
+                  -0.46399998664855957,
+                  0.012065837159752846
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.003903286764398217,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 47,
+              "mesh": "Mossberg500__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  -0.007600000128149986,
+                  -0.47600001096725464,
+                  0.011165836825966835
+                ],
+                [
+                  -0.0066999997943639755,
+                  -0.46399998664855957,
+                  0.012065837159752846
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.003903287695720792,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            52,
+            38,
+            37,
+            12,
+            0
+          ]
+        }
+      ]
+    },
+    "BenelliM4": {
+      "blend_sha256": "e0374bc87f8a218652a5ca033e8f6d2b6c78bca0ed227961e987c038bf7a4c32",
+      "component_count": 69,
+      "probes": [
+        {
+          "label": "stock_sling_slot",
+          "query": [
+            -0.022,
+            0.35,
+            -0.051
+          ],
+          "selected_component": 51,
+          "query_surface_distance_m": 0.002587453927844763,
+          "vertices": 16,
+          "bounds": [
+            [
+              -0.02500000037252903,
+              0.33976078033447266,
+              -0.05499044805765152
+            ],
+            [
+              -0.01899999938905239,
+              0.3652392327785492,
+              -0.047009553760290146
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "BenelliM4__Body",
+              "vertices": 840,
+              "bounds": [
+                [
+                  -0.027000000700354576,
+                  0.07800000160932541,
+                  -0.08399999886751175
+                ],
+                [
+                  0.027000000700354576,
+                  0.4020000100135803,
+                  0.07000000029802322
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00016174063785001636,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 1,
+              "mesh": "BenelliM4__Body",
+              "vertices": 200,
+              "bounds": [
+                [
+                  -0.028999999165534973,
+                  0.4000000059604645,
+                  -0.08500000089406967
+                ],
+                [
+                  0.028999999165534973,
+                  0.421999990940094,
+                  0.054999999701976776
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.03476077318191528,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 54,
+              "mesh": "BenelliM4__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  -0.02199999988079071,
+                  0.41919997334480286,
+                  -0.04779999703168869
+                ],
+                [
+                  0.02199999988079071,
+                  0.42080000042915344,
+                  -0.04619999974966049
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.05399814620614052,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 53,
+              "mesh": "BenelliM4__Body",
+              "vertices": 16,
+              "bounds": [
+                [
+                  -0.02199999988079071,
+                  0.41919997334480286,
+                  -0.06379999965429306
+                ],
+                [
+                  0.02199999988079071,
+                  0.42080000042915344,
+                  -0.06220000237226486
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.05502524971961975,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            51,
+            0
+          ]
+        }
+      ]
+    },
+    "SingleShotBreakActionRifle": {
+      "blend_sha256": "eec3a205fed0f0260557efdf1628ca5ef66ef53a9b7af44872ca759f97b8d5fa",
+      "component_count": 30,
+      "probes": [
+        {
+          "label": "rear_loop",
+          "query": [
+            0,
+            0.326,
+            -0.122
+          ],
+          "selected_component": 12,
+          "query_surface_distance_m": 0.0009232521406374872,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              0.32500001788139343,
+              -0.12300000339746475
+            ],
+            [
+              0.011442741379141808,
+              0.3269999921321869,
+              -0.11172119528055191
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 15,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.3240000009536743,
+                  -0.11400000005960464
+                ],
+                [
+                  0.009999999776482582,
+                  0.328000009059906,
+                  -0.11000000685453415
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 0,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 1056,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  0.07100000232458115,
+                  -0.13199999928474426
+                ],
+                [
+                  0.03099999949336052,
+                  0.4090000092983246,
+                  0.039000000804662704
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.003950696904212236,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 16,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  0.3237000107765198,
+                  -0.11299999803304672
+                ],
+                [
+                  0.002300000051036477,
+                  0.32829999923706055,
+                  -0.1080000028014183
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 11,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.32353031635284424,
+                  -0.10999999940395355
+                ],
+                [
+                  0.002469677710905671,
+                  0.3284696936607361,
+                  -0.10300000011920929
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0060760327614843845,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            12,
+            15,
+            16,
+            0
+          ]
+        },
+        {
+          "label": "rear_stud",
+          "query": [
+            0,
+            0.326,
+            -0.107
+          ],
+          "selected_component": 16,
+          "query_surface_distance_m": 0.0010000020265579224,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              0.3237000107765198,
+              -0.11299999803304672
+            ],
+            [
+              0.002300000051036477,
+              0.32829999923706055,
+              -0.1080000028014183
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 15,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.3240000009536743,
+                  -0.11400000005960464
+                ],
+                [
+                  0.009999999776482582,
+                  0.328000009059906,
+                  -0.11000000685453415
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703699470264837e-05,
+              "triangle_intersections": 34,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 0,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 1056,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  0.07100000232458115,
+                  -0.13199999928474426
+                ],
+                [
+                  0.03099999949336052,
+                  0.4090000092983246,
+                  0.039000000804662704
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0001598537346580997,
+              "triangle_intersections": 12,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 11,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.32353031635284424,
+                  -0.10999999940395355
+                ],
+                [
+                  0.002469677710905671,
+                  0.3284696936607361,
+                  -0.10300000011920929
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0001686176983639598,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 12,
+              "mesh": "SingleShotBreakActionRifle__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  0.32500001788139343,
+                  -0.12300000339746475
+                ],
+                [
+                  0.011442741379141808,
+                  0.3269999921321869,
+                  -0.11172119528055191
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.005764736793935299,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            16,
+            0
+          ]
+        }
+      ]
+    },
+    "AWMSniperRifle": {
+      "blend_sha256": "b348c092685df4919140421595d477eae9e5eae01469c4dae4fa3323da3bc503",
+      "component_count": 65,
+      "probes": [
+        {
+          "label": "rear_loop",
+          "query": [
+            0,
+            0.388,
+            -0.08
+          ],
+          "selected_component": 48,
+          "query_surface_distance_m": 0.0009232499869540334,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              0.38700002431869507,
+              -0.08100000023841858
+            ],
+            [
+              0.011442741379141808,
+              0.3889999985694885,
+              -0.06972119212150574
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 51,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.38600000739097595,
+                  -0.07199999690055847
+                ],
+                [
+                  0.009999999776482582,
+                  0.39000001549720764,
+                  -0.06800000369548798
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 52,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  0.3857000172138214,
+                  -0.07100000232458115
+                ],
+                [
+                  0.002300000051036477,
+                  0.3903000056743622,
+                  -0.06599999964237213
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 47,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.3855303227901459,
+                  -0.06800000369548798
+                ],
+                [
+                  0.002469677710905671,
+                  0.3904697000980377,
+                  -0.061000000685453415
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.006076029501855373,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 0,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 2880,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  -0.40799999237060547,
+                  -0.12300000339746475
+                ],
+                [
+                  0.03099999949336052,
+                  0.46000000834465027,
+                  0.054999999701976776
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.006109489127993584,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            48,
+            51,
+            52,
+            47,
+            0
+          ]
+        },
+        {
+          "label": "rear_stud",
+          "query": [
+            0,
+            0.388,
+            -0.065
+          ],
+          "selected_component": 52,
+          "query_surface_distance_m": 0.0010000020265579224,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              0.3857000172138214,
+              -0.07100000232458115
+            ],
+            [
+              0.002300000051036477,
+              0.3903000056743622,
+              -0.06599999964237213
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 51,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  0.38600000739097595,
+                  -0.07199999690055847
+                ],
+                [
+                  0.009999999776482582,
+                  0.39000001549720764,
+                  -0.06800000369548798
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703506657388061e-05,
+              "triangle_intersections": 32,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 47,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  0.3855303227901459,
+                  -0.06800000369548798
+                ],
+                [
+                  0.002469677710905671,
+                  0.3904697000980377,
+                  -0.061000000685453415
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00016861774201970547,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 0,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 2880,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  -0.40799999237060547,
+                  -0.12300000339746475
+                ],
+                [
+                  0.03099999949336052,
+                  0.46000000834465027,
+                  0.054999999701976776
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0017494135536253452,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 48,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  0.38700002431869507,
+                  -0.08100000023841858
+                ],
+                [
+                  0.011442741379141808,
+                  0.3889999985694885,
+                  -0.06972119212150574
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0057647377252578735,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            52,
+            47,
+            0
+          ]
+        },
+        {
+          "label": "front_loop",
+          "query": [
+            0,
+            -0.355,
+            -0.038
+          ],
+          "selected_component": 50,
+          "query_surface_distance_m": 0.0009232477168552577,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              -0.35599997639656067,
+              -0.038999997079372406
+            ],
+            [
+              0.011442741379141808,
+              -0.3539999723434448,
+              -0.027721190825104713
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 53,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  -0.3569999933242798,
+                  -0.030000001192092896
+                ],
+                [
+                  0.009999999776482582,
+                  -0.3529999852180481,
+                  -0.026000000536441803
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 27,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 54,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  -0.3572999835014343,
+                  -0.028999999165534973
+                ],
+                [
+                  0.002300000051036477,
+                  -0.35269999504089355,
+                  -0.024000000208616257
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 49,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  -0.35746967792510986,
+                  -0.026000002399086952
+                ],
+                [
+                  0.002469677710905671,
+                  -0.352530300617218,
+                  -0.01899999938905239
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00607603183016181,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 0,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 2880,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  -0.40799999237060547,
+                  -0.12300000339746475
+                ],
+                [
+                  0.03099999949336052,
+                  0.46000000834465027,
+                  0.054999999701976776
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.008596810512244701,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            50,
+            53,
+            49,
+            0
+          ]
+        },
+        {
+          "label": "front_stud",
+          "query": [
+            0,
+            -0.355,
+            -0.023
+          ],
+          "selected_component": 54,
+          "query_surface_distance_m": 0.0010000001639127731,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              -0.3572999835014343,
+              -0.028999999165534973
+            ],
+            [
+              0.002300000051036477,
+              -0.35269999504089355,
+              -0.024000000208616257
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 53,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  -0.3569999933242798,
+                  -0.030000001192092896
+                ],
+                [
+                  0.009999999776482582,
+                  -0.3529999852180481,
+                  -0.026000000536441803
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703554678708315e-05,
+              "triangle_intersections": 34,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 49,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  -0.35746967792510986,
+                  -0.026000002399086952
+                ],
+                [
+                  0.002469677710905671,
+                  -0.352530300617218,
+                  -0.01899999938905239
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0001686176983639598,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 0,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 2880,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  -0.40799999237060547,
+                  -0.12300000339746475
+                ],
+                [
+                  0.03099999949336052,
+                  0.46000000834465027,
+                  0.054999999701976776
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.004416962154209614,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 50,
+              "mesh": "AWMSniperRifle__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  -0.35599997639656067,
+                  -0.038999997079372406
+                ],
+                [
+                  0.011442741379141808,
+                  -0.3539999723434448,
+                  -0.027721190825104713
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.005764737259596586,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            54,
+            49,
+            0
+          ]
+        }
+      ]
+    },
+    "M14Rifle": {
+      "blend_sha256": "38f20e4bce788780a2073e176dec5231cd4e8d35f025bcd90f5b20dc5611b52e",
+      "component_count": 85,
+      "probes": [
+        {
+          "label": "front_loop",
+          "query": [
+            0,
+            -0.383,
+            0.061
+          ],
+          "selected_component": 74,
+          "query_surface_distance_m": 0.004472162574529648,
+          "vertices": 32,
+          "bounds": [
+            [
+              -0.018607838079333305,
+              -0.38519999384880066,
+              0.05095838010311127
+            ],
+            [
+              0.018607838079333305,
+              -0.3807999789714813,
+              0.06868783384561539
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "M14Rifle__Body",
+              "vertices": 1142,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  -0.39899998903274536,
+                  -0.035243842750787735
+                ],
+                [
+                  0.03099999949336052,
+                  0.49300000071525574,
+                  0.10406000167131424
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.002345236949622631,
+              "triangle_intersections": 24,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 14,
+              "mesh": "M14Rifle__Body",
+              "vertices": 192,
+              "bounds": [
+                [
+                  -0.02500000037252903,
+                  -0.38600000739097595,
+                  0.07562000304460526
+                ],
+                [
+                  0.02500000037252903,
+                  -0.37700000405311584,
+                  0.1256200075149536
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.011532245203852654,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 11,
+              "mesh": "M14Rifle__Body",
+              "vertices": 192,
+              "bounds": [
+                [
+                  -0.010999999940395355,
+                  -0.49399998784065247,
+                  0.07585998624563217
+                ],
+                [
+                  0.010999999940395355,
+                  -0.3499999940395355,
+                  0.09786001592874527
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.014233080670237541,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 70,
+              "mesh": "M14Rifle__Body",
+              "vertices": 120,
+              "bounds": [
+                [
+                  -0.0284000001847744,
+                  -0.37150001525878906,
+                  0.0738999992609024
+                ],
+                [
+                  -0.026999998837709427,
+                  -0.3644999861717224,
+                  0.08089999854564667
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.016308866441249847,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            74,
+            0
+          ]
+        },
+        {
+          "label": "rear_loop",
+          "query": [
+            0,
+            0.39,
+            -0.036
+          ],
+          "selected_component": 75,
+          "query_surface_distance_m": 0.0034843645989894867,
+          "vertices": 32,
+          "bounds": [
+            [
+              -0.015555636025965214,
+              0.3877999782562256,
+              -0.03251563385128975
+            ],
+            [
+              0.015555636025965214,
+              0.3921999931335449,
+              -0.01650436595082283
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 0,
+              "mesh": "M14Rifle__Body",
+              "vertices": 1142,
+              "bounds": [
+                [
+                  -0.03099999949336052,
+                  -0.39899998903274536,
+                  -0.035243842750787735
+                ],
+                [
+                  0.03099999949336052,
+                  0.49300000071525574,
+                  0.10406000167131424
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0017777938628569245,
+              "triangle_intersections": 16,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 1,
+              "mesh": "M14Rifle__Body",
+              "vertices": 256,
+              "bounds": [
+                [
+                  -0.02800000086426735,
+                  0.49000000953674316,
+                  -0.03696330264210701
+                ],
+                [
+                  0.02800000086426735,
+                  0.5,
+                  0.0928633064031601
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.09780001640319824,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 3,
+              "mesh": "M14Rifle__Body",
+              "vertices": 484,
+              "bounds": [
+                [
+                  -0.026000000536441803,
+                  0.24799999594688416,
+                  0.07148483395576477
+                ],
+                [
+                  0.026000000536441803,
+                  0.45100000500679016,
+                  0.11350847035646439
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.10104333609342575,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 2,
+              "mesh": "M14Rifle__Body",
+              "vertices": 70,
+              "bounds": [
+                [
+                  -0.023000000044703484,
+                  0.44916385412216187,
+                  0.08264163136482239
+                ],
+                [
+                  0.023000000044703484,
+                  0.49657654762268066,
+                  0.09535686671733856
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.11873453110456467,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            75,
+            0
+          ]
+        }
+      ]
+    },
+    "Musket": {
+      "blend_sha256": "ee976209ca673ac1c733facd06a6802059b93e64f475bfb1f418c0ac3c49aeb8",
+      "component_count": 34,
+      "probes": [
+        {
+          "label": "front_loop",
+          "query": [
+            0,
+            -0.395,
+            -0.037
+          ],
+          "selected_component": 23,
+          "query_surface_distance_m": 0.0009232555166818202,
+          "vertices": 104,
+          "bounds": [
+            [
+              -0.011442740447819233,
+              -0.3960000276565552,
+              -0.03799999877810478
+            ],
+            [
+              0.011442741379141808,
+              -0.39400002360343933,
+              -0.02672119066119194
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 24,
+              "mesh": "Musket__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  -0.3970000147819519,
+                  -0.029000001028180122
+                ],
+                [
+                  0.009999999776482582,
+                  -0.3930000066757202,
+                  -0.02500000037252903
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 3.9653852581977844e-05,
+              "triangle_intersections": 27,
+              "selected_vertices_inside_target_by_ray_parity": 16
+            },
+            {
+              "component": 25,
+              "mesh": "Musket__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.002300000051036477,
+                  -0.39730000495910645,
+                  -0.02800000086426735
+                ],
+                [
+                  0.002300000051036477,
+                  -0.3927000164985657,
+                  -0.023000000044703484
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00573965348303318,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 22,
+              "mesh": "Musket__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  -0.397469699382782,
+                  -0.02500000037252903
+                ],
+                [
+                  0.002469677710905671,
+                  -0.39253032207489014,
+                  -0.01799999736249447
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0060760327614843845,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            },
+            {
+              "component": 26,
+              "mesh": "Musket__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.0024999999441206455,
+                  -0.39750000834465027,
+                  -0.023000000044703484
+                ],
+                [
+                  0.0024999999441206455,
+                  -0.39250001311302185,
+                  -0.00800000037997961
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.007123728282749653,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            23,
+            24,
+            25,
+            26,
+            0
+          ]
+        },
+        {
+          "label": "front_stud",
+          "query": [
+            0,
+            -0.395,
+            -0.022
+          ],
+          "selected_component": 25,
+          "query_surface_distance_m": 0.0010000001639127731,
+          "vertices": 48,
+          "bounds": [
+            [
+              -0.002300000051036477,
+              -0.39730000495910645,
+              -0.02800000086426735
+            ],
+            [
+              0.002300000051036477,
+              -0.3927000164985657,
+              -0.023000000044703484
+            ]
+          ],
+          "nearest_components": [
+            {
+              "component": 26,
+              "mesh": "Musket__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.0024999999441206455,
+                  -0.39750000834465027,
+                  -0.023000000044703484
+                ],
+                [
+                  0.0024999999441206455,
+                  -0.39250001311302185,
+                  -0.00800000037997961
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.0,
+              "triangle_intersections": 12,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 24,
+              "mesh": "Musket__Body",
+              "vertices": 48,
+              "bounds": [
+                [
+                  -0.009999999776482582,
+                  -0.3970000147819519,
+                  -0.029000001028180122
+                ],
+                [
+                  0.009999999776482582,
+                  -0.3930000066757202,
+                  -0.02500000037252903
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 9.703602700028569e-05,
+              "triangle_intersections": 32,
+              "selected_vertices_inside_target_by_ray_parity": 12
+            },
+            {
+              "component": 22,
+              "mesh": "Musket__Body",
+              "vertices": 168,
+              "bounds": [
+                [
+                  -0.002469677710905671,
+                  -0.397469699382782,
+                  -0.02500000037252903
+                ],
+                [
+                  0.002469677710905671,
+                  -0.39253032207489014,
+                  -0.01799999736249447
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.00016861774201970547,
+              "triangle_intersections": 36,
+              "selected_vertices_inside_target_by_ray_parity": 24
+            },
+            {
+              "component": 23,
+              "mesh": "Musket__Body",
+              "vertices": 104,
+              "bounds": [
+                [
+                  -0.011442740447819233,
+                  -0.3960000276565552,
+                  -0.03799999877810478
+                ],
+                [
+                  0.011442741379141808,
+                  -0.39400002360343933,
+                  -0.02672119066119194
+                ]
+              ],
+              "sampled_vertex_surface_gap_m": 0.005764737259596586,
+              "triangle_intersections": 0,
+              "selected_vertices_inside_target_by_ray_parity": 0
+            }
+          ],
+          "contact_path_to_stock_component_0": [
+            25,
+            26,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

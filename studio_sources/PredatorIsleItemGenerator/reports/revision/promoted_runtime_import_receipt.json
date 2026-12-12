@@ -1,0 +1,19 @@
+{
+  "command": [
+    "godot",
+    "--headless",
+    "--editor",
+    "--path",
+    ".",
+    "--import",
+    "--quit"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 835182592,
+  "elapsed_seconds": 100.7813531920001,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 7,
+  "total_elapsed_seconds": 100.78203622100045
+}

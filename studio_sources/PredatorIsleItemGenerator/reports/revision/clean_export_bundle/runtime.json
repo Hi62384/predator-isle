@@ -1,0 +1,1725 @@
+{
+	"errors": [],
+	"native_windows_tested": false,
+	"records": [
+		{
+			"category": "hybrid",
+			"geometry_sha256": "9283b95dc33f567b5ba83d64da8db64a4b389763dcd0df331f2410be0ee4ee3f",
+			"id": "blade_weapon",
+			"profile": "knife",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "cb77ffee6e1b5350ce03f0625f1615677e0413b5b2124e0951180c27bbff8701",
+			"id": "blade_weapon",
+			"profile": "dagger",
+			"status": "ready",
+			"triangles": 2572
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "45fd0faaa26d6c48c18dbd6c8be8e3fdf87889828326e0a083953ac534c1a811",
+			"id": "blade_weapon",
+			"profile": "machete",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a565af1943789163576a7237afce016fcc4fbc4192672f475b95bcca8ddbedc1",
+			"id": "blade_weapon",
+			"profile": "shortsword",
+			"status": "ready",
+			"triangles": 2572
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3cbfdaec31990c3d919d75fed6100329fd69a49c9dfd1a273bb35dac6a6b0f8b",
+			"id": "blade_weapon",
+			"profile": "longsword",
+			"status": "ready",
+			"triangles": 2572
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "58450ff94899816bbedbb01afc310f29f5b7c7a6b035f43d51a4f8700228e0b5",
+			"id": "blade_weapon",
+			"profile": "curved_sword",
+			"status": "ready",
+			"triangles": 2784
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "7cbd3f2ff11113452ef5deb191ffec9d22b809ad36a9f62fb2a348b031de8e84",
+			"id": "blade_weapon",
+			"profile": "greatsword",
+			"status": "ready",
+			"triangles": 2572
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a68784028276d46767d1f164cd57a365e058b7c0284bf1f8c07817c861f928ba",
+			"id": "axe",
+			"profile": "hatchet",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "44fdf8ad9ba8147d004a533eb05bbf2a615deb3dfed99abc27a21c56a8363fbb",
+			"id": "axe",
+			"profile": "felling",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "200815ac9bf45179e0dd88b8ec69dc2ee3b8d3119fcbf34a68862536090db586",
+			"id": "axe",
+			"profile": "splitting",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6ebe6b105a9b0bede9f1f790a65b8f56fc1522df441cfff8466e43dade6eb18a",
+			"id": "axe",
+			"profile": "broad",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "dcc796227c38a7009ab0de33766ea9bc9780eec69860c57d5de8e7a7a30af21d",
+			"id": "axe",
+			"profile": "bearded",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a02f3061072d18e6b4b78cf0845d4022ddd335a05b3716521a8e0b3f7613d3db",
+			"id": "axe",
+			"profile": "battle",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "4f5338cf2149d4f062030e1f22bff522415c65966d99d6d2d5c5853539a224a8",
+			"id": "axe",
+			"profile": "double_bit",
+			"status": "ready",
+			"triangles": 2756
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "5e2f9f0515ee88574297f367b628d2929b64f6e58be5daeaf76f098d903aee02",
+			"id": "pickaxe",
+			"profile": "short_mining_pick",
+			"status": "ready",
+			"triangles": 4164
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "1b5f2ad09c44433052b1d8d30f09d3976e0b0150d904817e398c1c457abde998",
+			"id": "pickaxe",
+			"profile": "long_pickaxe",
+			"status": "ready",
+			"triangles": 4260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c2bf4ce1947a28af49379cf0a6775b590fe78b5276e673169186f89c945179fc",
+			"id": "pickaxe",
+			"profile": "double_pick",
+			"status": "ready",
+			"triangles": 4260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2ccaefa6751d110ce3acc2a7c971adc719e13a85c3612a01df02f07acbb3ec9c",
+			"id": "pickaxe",
+			"profile": "pick_chisel",
+			"status": "ready",
+			"triangles": 4164
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "ec15015fe5524276b96958c09b0c2a748c56870874d57f72240b08985d6355ac",
+			"id": "hammer_club",
+			"profile": "club",
+			"status": "ready",
+			"triangles": 1968
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "5fca83f14b905b69f5930314f63a8a6d521224751518d42972a9c5d76e4eaec1",
+			"id": "hammer_club",
+			"profile": "mallet",
+			"status": "ready",
+			"triangles": 2144
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2dc63e9b35811e8ab4bed1688b735ba8ca40517c2a433200bd7eac3c66d4e41e",
+			"id": "hammer_club",
+			"profile": "utility_hammer",
+			"status": "ready",
+			"triangles": 4004
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "5271b4f4ee6f3b4be3edfd0653da82d9cf7643d8bf0ceb88505f421fb741a7cc",
+			"id": "hammer_club",
+			"profile": "warhammer",
+			"status": "ready",
+			"triangles": 4004
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "b437eb6a7b87a03211fd271ec92221f5f04365e625f30f3c7f0f7065efa3f5f8",
+			"id": "hammer_club",
+			"profile": "mace",
+			"status": "ready",
+			"triangles": 2624
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "cc0f17eaa18330c11813ea0bfe4fd0e33c5d3b0c66484c6edfbab3d9cfe92299",
+			"id": "spear_staff",
+			"profile": "staff",
+			"status": "ready",
+			"triangles": 2564
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "123a2d23b893cf9fd09590aee4c7cbec4d51a5a2765ce12256d67c1d3dc41702",
+			"id": "spear_staff",
+			"profile": "short_spear",
+			"status": "ready",
+			"triangles": 3260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "f92459d950411244d15fb4ea1caf125dfb639780c5fd20d14badb6981df97402",
+			"id": "spear_staff",
+			"profile": "long_spear",
+			"status": "ready",
+			"triangles": 3260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2987124dd538b3bf8f669deee8c0bae13e291e8e92fb589ce42a2fb6a377ea8b",
+			"id": "spear_staff",
+			"profile": "broad_headed",
+			"status": "ready",
+			"triangles": 3260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "1fc94b8ac121550c12df1e4b2ea8efa8b8dd4e17f3bab36316d4135b353f579c",
+			"id": "spear_staff",
+			"profile": "polearm",
+			"status": "ready",
+			"triangles": 3260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "d182ad00e477214c7ba4aaa210f3e5a5e5fff685fdf238f78603f926a76f3595",
+			"id": "digging_tool",
+			"profile": "digging_stick",
+			"status": "ready",
+			"triangles": 1736
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "05a03b387f269755bbbcaeccc4ca0658f5abadda2b6c2d698a1ddf77fa71f02d",
+			"id": "digging_tool",
+			"profile": "hoe",
+			"status": "ready",
+			"triangles": 3504
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "ba557ec0443e55e2d7adc6552c93a36c72da7c4a132a4c95ea3a86fc00f6c86e",
+			"id": "digging_tool",
+			"profile": "shovel",
+			"status": "ready",
+			"triangles": 6364
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "644978200b34d7222da0e2df17734e736837bf0584584bf8d8fbb1748e1dbfcb",
+			"id": "digging_tool",
+			"profile": "scoop",
+			"status": "ready",
+			"triangles": 6364
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6b0e93eb388423dddc53101c795f3f9552742f0c3e1f4ce5ddad52a61fb74ac1",
+			"id": "digging_tool",
+			"profile": "spade",
+			"status": "ready",
+			"triangles": 6364
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e2ebca1a72f8629c3f540e6ebd6916efc024814e500af2baaffbd214d929c70b",
+			"id": "traditional_bow",
+			"profile": "primitive",
+			"status": "ready",
+			"triangles": 5128
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "0800bdc1b5b61a025d8c8af30d8f28ea7b5c8269c4a5a589ea9b3842c9880755",
+			"id": "traditional_bow",
+			"profile": "longbow",
+			"status": "ready",
+			"triangles": 5128
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "d363cd4b9dac4c2703ad87fe31d2a22230b8edfc2dab626716344720579e9f53",
+			"id": "traditional_bow",
+			"profile": "flatbow",
+			"status": "ready",
+			"triangles": 5128
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "f3d4bc630a033ba66d1b401b36a6951a7716502c2b8b4c45c2ddbc410892faae",
+			"id": "traditional_bow",
+			"profile": "asymmetric",
+			"status": "ready",
+			"triangles": 5128
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "f4ff9474a6de8a5d0f018bbe0826335e1c6f9386c080733ac9424c7c84ab4bd1",
+			"id": "traditional_bow",
+			"profile": "reflex",
+			"status": "ready",
+			"triangles": 5128
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "363636a65fae725f6828c3a02f86c194f8be0df49d68b162a57ad66cc745740c",
+			"id": "traditional_bow",
+			"profile": "recurve",
+			"status": "ready",
+			"triangles": 5128
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "8eb11ecae7bdbfd769c739ac4272b8211a3a529515dceb4afbbb7462e7c7adb5",
+			"id": "compound_bow",
+			"profile": "compact",
+			"status": "ready",
+			"triangles": 7108
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "36dce79074dfad02b0a95c727404f2267865963036ee4c502cc05e454f8686c2",
+			"id": "compound_bow",
+			"profile": "hunting",
+			"status": "ready",
+			"triangles": 7108
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "1a5f77181d0c3f83263478a34c3bb13a05789afd87d3343a489ff66309c8d52f",
+			"id": "compound_bow",
+			"profile": "long",
+			"status": "ready",
+			"triangles": 7108
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "32a2f07257fe6b4a3e9fdeafdaf3665694eee69d1d2694f0cfbd6d9def467c79",
+			"id": "traditional_crossbow",
+			"profile": "primitive",
+			"status": "ready",
+			"triangles": 5668
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "db0633fcacd0c85ca8d766732baa6e67a92462eb10bb6b47dc063c3bbfeb59d5",
+			"id": "traditional_crossbow",
+			"profile": "historical",
+			"status": "ready",
+			"triangles": 5668
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "9fecaa56644255e0290bb089041bcf36c6a9c1524c975d984dfe50a0533174b6",
+			"id": "traditional_crossbow",
+			"profile": "compact",
+			"status": "ready",
+			"triangles": 5668
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "9d0b7d4fdebb212351b610ca2627f523118216456ba5d7b7c3412d9338878111",
+			"id": "traditional_crossbow",
+			"profile": "heavy",
+			"status": "ready",
+			"triangles": 5668
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6b4467eb3094b610932fe63e72a0167ce2b82bf28903ceffdd394b971a77fb16",
+			"id": "traditional_crossbow",
+			"profile": "repeating",
+			"status": "ready",
+			"triangles": 6836
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "d3130de01cd89554a53d65950afecb187ae206b1ba4dce972a64a37adc7ff32e",
+			"id": "compound_crossbow",
+			"profile": "compact",
+			"status": "ready",
+			"triangles": 7032
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "67d00a14d140b0f9e635af25dbab8bf745e22058054b6e39657514f479ec0d9e",
+			"id": "compound_crossbow",
+			"profile": "hunting",
+			"status": "ready",
+			"triangles": 7032
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "75ed44afc484158170ea6c63d47ee391f0036a63409a2d4c1756fef4ce9f97e0",
+			"id": "compound_crossbow",
+			"profile": "heavy",
+			"status": "ready",
+			"triangles": 7032
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "f4afb6cfb831f8f7d3c97883d7418888da5fb3882fd56b3a0bee2656de8c93ca",
+			"id": "compound_crossbow",
+			"profile": "repeating",
+			"status": "ready",
+			"triangles": 10348
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "bd99b51d67289e54fb87a729706068ec17b678e9ab12fe4048b694146932d193",
+			"id": "arrow_bolt",
+			"profile": "arrow",
+			"status": "ready",
+			"triangles": 1652
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "7e70839e5d9ef183a9083c4fab6b3391607f5e957d2db6afa222f92783302dc8",
+			"id": "arrow_bolt",
+			"profile": "bolt",
+			"status": "ready",
+			"triangles": 1652
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "0e761ea2116b487753cca51056840e079ab7318d1cefba52c855bcd188ad0a01",
+			"id": "shield",
+			"profile": "buckler",
+			"status": "ready",
+			"triangles": 5200
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3d4f8659d1e76ae9a8f7f84b1df20f6c92f8e55dcbe83fe3d45ccf310fca0c19",
+			"id": "shield",
+			"profile": "round",
+			"status": "ready",
+			"triangles": 5200
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "0f42f434991d537bdc3ff114aea2e637860861444d1f3d46014288984bed5d7b",
+			"id": "shield",
+			"profile": "oval",
+			"status": "ready",
+			"triangles": 4368
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "05526070d320c3fcf38ffbf000be59e21bb83f8fdf8b8098e397109da8880ad6",
+			"id": "shield",
+			"profile": "kite",
+			"status": "ready",
+			"triangles": 4368
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e699c7df81ef90bdc6f70a6bec9b6e75e63197f4464ec0a16fac010971a256f1",
+			"id": "shield",
+			"profile": "heater",
+			"status": "ready",
+			"triangles": 3384
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "ce5ecaf3cf78551c9a8362ac66c5ddb0051ef06fd832d132d921e1fea4970d00",
+			"id": "shield",
+			"profile": "rectangular",
+			"status": "ready",
+			"triangles": 4368
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a8aca2a92840b8cbfa32e3cf69313107503a7161614270b18becae5fa0fbb124",
+			"id": "shield",
+			"profile": "tower",
+			"status": "ready",
+			"triangles": 4368
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "da9041d7e10f90d6a12867cf4aff0e3e366ada1f3648b0d873d1093d6024fdd2",
+			"id": "armor_cloth_padded",
+			"profile": "light_cloth",
+			"status": "ready",
+			"triangles": 19544
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "29bebd367b4c65a42189d41df70b091ec31a4853d58a01112205e1ecef36374c",
+			"id": "armor_cloth_padded",
+			"profile": "quilted",
+			"status": "ready",
+			"triangles": 34728
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "cc32fed8b4bd2665914e1a172815b4d779e541c43cfe67c5ef980dee97d09c6a",
+			"id": "armor_cloth_padded",
+			"profile": "heavy_padded",
+			"status": "ready",
+			"triangles": 34488
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "bb52b4648236aca86c2f631e0dc73a31d7767cc17c3b53aeb99115e116b9b555",
+			"id": "armor_cloth_padded",
+			"profile": "insulated",
+			"status": "ready",
+			"triangles": 37656
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e05a95ad9bc545f7ef3d8473049fc593733b4ef648c30c1bff6ea34913f3664c",
+			"id": "armor_leather",
+			"profile": "hunter",
+			"status": "ready",
+			"triangles": 19280
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "4c21943244dec518470122abc6da3c6ff69d59a81bf83ffb419d05cf37b83ab5",
+			"id": "armor_leather",
+			"profile": "reinforced",
+			"status": "ready",
+			"triangles": 22672
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "0066b8994eabf29967adb238c02c9ae8a14c0ddf519b69c982e37503fa7a61fa",
+			"id": "armor_leather",
+			"profile": "layered",
+			"status": "ready",
+			"triangles": 23568
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6c31fbc7f6397e9caff0e0997e4a783d4e0a56bc015e93b971019a984150b40b",
+			"id": "armor_leather",
+			"profile": "long_coat",
+			"status": "ready",
+			"triangles": 21492
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "f53bc8a30f954cf983bde6b37a341a03ae8badddb70d79fa28c74dd0387acaac",
+			"id": "armor_bone_chitin",
+			"profile": "bone",
+			"status": "ready",
+			"triangles": 27920
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "14527cabe21969770810b373bc922112d6b7a853acb32e45497bd84a7d9b5775",
+			"id": "armor_bone_chitin",
+			"profile": "insect_shell",
+			"status": "ready",
+			"triangles": 30288
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2a8125ae2c28cadf5f6774afad59ba172b663a798cc8321c512c11667ab52d45",
+			"id": "armor_bone_chitin",
+			"profile": "mixed_scavenger",
+			"status": "ready",
+			"triangles": 29744
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "416e0b74827c35cf9454887004ff05cd31d636bd6b93a4149b48374c64d3a0c4",
+			"id": "armor_bone_chitin",
+			"profile": "alien_shell",
+			"status": "ready",
+			"triangles": 29504
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "041bdc2374e341376d99a195db9b84611811f5683ec765d86a06b5fbb253a44d",
+			"id": "armor_rigid_plated",
+			"profile": "wood",
+			"status": "ready",
+			"triangles": 27320
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2209720f70799a73cffb5061e0e24456d98da04839b61b4225a4e7599208b935",
+			"id": "armor_rigid_plated",
+			"profile": "stone",
+			"status": "ready",
+			"triangles": 27064
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "fec4f8a7a6e1c7bffcca9a5da1aff1e0fd8232b1decb16a0f569eef91d2a07be",
+			"id": "armor_rigid_plated",
+			"profile": "bronze",
+			"status": "ready",
+			"triangles": 26008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "fec4f8a7a6e1c7bffcca9a5da1aff1e0fd8232b1decb16a0f569eef91d2a07be",
+			"id": "armor_rigid_plated",
+			"profile": "iron",
+			"status": "ready",
+			"triangles": 26008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "885f712d7ecbdfb421929b8c094e10858337a1accd90a3ca76d111588dcaaec0",
+			"id": "armor_rigid_plated",
+			"profile": "steel",
+			"status": "ready",
+			"triangles": 26008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "fec4f8a7a6e1c7bffcca9a5da1aff1e0fd8232b1decb16a0f569eef91d2a07be",
+			"id": "armor_rigid_plated",
+			"profile": "titanium",
+			"status": "ready",
+			"triangles": 26008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "30866d9d33ae4d174d634dbaa695e29faf734da5f0a11748f21c230fc3b26bba",
+			"id": "armor_rigid_plated",
+			"profile": "heavy_segmented",
+			"status": "ready",
+			"triangles": 27384
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "505e07afd552457bc3ce307b8c932ee6ed67dee9642b568e01d0d37b07fb8e4e",
+			"id": "armor_technical_protection",
+			"profile": "tactical",
+			"status": "ready",
+			"triangles": 22120
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "9aaa18ec58d178c073f69ecc318c934cf03dca9890a6d5dd38a1e187bfd7cf4d",
+			"id": "armor_technical_protection",
+			"profile": "heavy",
+			"status": "ready",
+			"triangles": 26776
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "64d48cd16252332229bcdd54e5a5e071bbe67bcfcb286ef930971f657bd8ca4c",
+			"id": "armor_technical_protection",
+			"profile": "cave",
+			"status": "ready",
+			"triangles": 20248
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "ab0bfec3d72dd005539b4bc0acf32c18f8f678aa737ceaa85ac892487561dfed",
+			"id": "armor_technical_protection",
+			"profile": "cold_weather",
+			"status": "ready",
+			"triangles": 37656
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3608d288ceea3b9191faf7b846bcd00cd52979c690ed41d36e4b610d5df270c0",
+			"id": "armor_technical_protection",
+			"profile": "diving",
+			"status": "ready",
+			"triangles": 22300
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "dd6b658526b851e78fa0021ad0c0c65fd909cb40fff15665660ec0f109202db0",
+			"id": "armor_technical_protection",
+			"profile": "chemical_biological",
+			"status": "ready",
+			"triangles": 23940
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "844c948162930b525e31fac7ad28d2427901f604d5a9efe4e25b870d64cd8a18",
+			"id": "armor_technical_protection",
+			"profile": "radiation",
+			"status": "ready",
+			"triangles": 24596
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "92398b52fcb864458b25e8f01e6eab70694a9b3256bfa4583efc297f12c2e386",
+			"id": "armor_technical_protection",
+			"profile": "alien_contamination",
+			"status": "ready",
+			"triangles": 25204
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a879368f2ae6f6181a66d69e6b0f34ef13c2869bc797de379023bd44e86355a7",
+			"id": "rope_cordage",
+			"profile": "string",
+			"status": "ready",
+			"triangles": 3996
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "563ca255567e126ca4b4f9fd30376ea53df92662d988f9e5d56d8bed83c5bd9a",
+			"id": "rope_cordage",
+			"profile": "twine",
+			"status": "ready",
+			"triangles": 5406
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "32bdceb5cad3e9ef2fbb98e78db77e01016e52642aad13616958a9baa073c016",
+			"id": "rope_cordage",
+			"profile": "primitive",
+			"status": "ready",
+			"triangles": 5406
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "4b98489f514d5d58d0ea5ab5e01ffc66877830a46e8cfa0ccd54bb28810880e1",
+			"id": "rope_cordage",
+			"profile": "braided",
+			"status": "ready",
+			"triangles": 8226
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "7dae87266f0ae71d901037a611d808f2cfab047569b0a4e068418d521de88364",
+			"id": "rope_cordage",
+			"profile": "sinew",
+			"status": "ready",
+			"triangles": 5406
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3da6bb37451d4b37edfb5bdbef4f71e91f86e70bed5259287864b736419460d9",
+			"id": "rope_cordage",
+			"profile": "insect_silk",
+			"status": "ready",
+			"triangles": 6816
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "154270919db7062b56deeede0b7cfab96e7ba176e9e3faa5aef68a077f79f788",
+			"id": "rope_cordage",
+			"profile": "synthetic",
+			"status": "ready",
+			"triangles": 9636
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c16a43371fcb5556d330616431615957eb5ef735bd3b571e9edbfbcc48a6996f",
+			"id": "rope_cordage",
+			"profile": "cable",
+			"status": "ready",
+			"triangles": 11046
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "4ba03a11d898ccd089340ede72a675258b744686a75272ccd638383888458eb8",
+			"id": "backpack_bag",
+			"profile": "pouch",
+			"status": "ready",
+			"triangles": 4008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c90ed47bcc9e0af3138ba884183fe7796e62bdc56864638b328e3032ad717262",
+			"id": "backpack_bag",
+			"profile": "satchel",
+			"status": "ready",
+			"triangles": 4008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "36691035893efba01bcff5521d71bd567700a6ddad51164ed0961777bfbf2a90",
+			"id": "backpack_bag",
+			"profile": "small_backpack",
+			"status": "ready",
+			"triangles": 4276
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "30ac89772512c3a9adc94ce831adafd4296376440afc7d2b1f6ac31598e90c46",
+			"id": "backpack_bag",
+			"profile": "expedition",
+			"status": "ready",
+			"triangles": 9460
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "827858971ce182617986cd77addb1b25173c17fef8e912842402ecc406d76cac",
+			"id": "backpack_bag",
+			"profile": "framed_cargo",
+			"status": "ready",
+			"triangles": 10008
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "34dbbfc566a50499d6aae2e5ce453ebe66df345448b8e205ec959e712dc55dfc",
+			"id": "storage_container",
+			"profile": "basket",
+			"status": "ready",
+			"triangles": 16832
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "68eba0927d1717d4cb3accadbce47866d5419e0cf4b81fadac18789649cd9102",
+			"id": "storage_container",
+			"profile": "box",
+			"status": "ready",
+			"triangles": 2420
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "4dc0db27e27a006dee956b30b387c9fa4ec089f49aa7f2cc6afdf270e5c051aa",
+			"id": "storage_container",
+			"profile": "crate",
+			"status": "ready",
+			"triangles": 2660
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e6fc27ab6800439e30b2cde83f10a7c6a14c336392c67728f229326d838a72e0",
+			"id": "storage_container",
+			"profile": "chest",
+			"status": "ready",
+			"triangles": 3120
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "bc368ebc6de3ed8e54976d308bb0a22640dbbcc0eeb839b46bb65d870ea0a672",
+			"id": "storage_container",
+			"profile": "barrel",
+			"status": "ready",
+			"triangles": 3280
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c036244b083fea9e15a282eff0d3282351871b38c2e2980585def7ef24f6161d",
+			"id": "storage_container",
+			"profile": "equipment_case",
+			"status": "ready",
+			"triangles": 3336
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "09a100e38300dfd1644f0acaf10bc0534045822228de42abc392fc80a1c0a079",
+			"id": "water_container",
+			"profile": "waterskin",
+			"status": "ready",
+			"triangles": 8540
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "51b49eed625c91f3b04d4fba5d5de89f2c7d2f746e6966347cf3dd30ab1ec1b0",
+			"id": "water_container",
+			"profile": "bottle",
+			"status": "ready",
+			"triangles": 7360
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "56774d54b54f5481b1d28b05acfb5677170f1bd8d4bb3eeebce6051f10a018f2",
+			"id": "water_container",
+			"profile": "canteen",
+			"status": "ready",
+			"triangles": 7748
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "168e40ec881d161b888ac425c453c471657c26cb2edab23f94689c05dde00843",
+			"id": "water_container",
+			"profile": "flask",
+			"status": "ready",
+			"triangles": 7360
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "bd70a3229ab07b4e5f9b3bcc15a0f3dbc95660eb271827b16b32c7675b084a56",
+			"id": "water_container",
+			"profile": "jug",
+			"status": "ready",
+			"triangles": 8152
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "ac9c72ab55f360433148c404437b037456f692c67bb4c2456aec5e118d4df97f",
+			"id": "water_container",
+			"profile": "large_carrier",
+			"status": "ready",
+			"triangles": 8152
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "1160d585257136b7c68b6f698f0c0e4fe6bd87127cf37d7e36edec4ed9f9dbef",
+			"id": "shelter",
+			"profile": "lean_to",
+			"status": "ready",
+			"triangles": 4256
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "f2238f56a5e9b9d83307e72a49e9360c7cc78f4833f129d956c56b76912e6901",
+			"id": "shelter",
+			"profile": "tarp",
+			"status": "ready",
+			"triangles": 4256
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "04eef069581cc44c49486f75eb3f29f5547fe03630dd50ec67741df8270158ed",
+			"id": "shelter",
+			"profile": "a_frame",
+			"status": "ready",
+			"triangles": 6184
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6802b1f0d701791692af2798ac934777811892e00e808d290b89ee2fad8fe8f0",
+			"id": "shelter",
+			"profile": "ridge",
+			"status": "ready",
+			"triangles": 6184
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "8ca325fb7c5f30967dd1a13a1e964bed08813764d049cae0fc2f95b51634b24c",
+			"id": "shelter",
+			"profile": "dome",
+			"status": "ready",
+			"triangles": 5500
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a8bf309b63b1688ee6b89bb78f80be0bfc236287201dd1c429ea3b2e39856ec8",
+			"id": "shelter",
+			"profile": "field_tent",
+			"status": "ready",
+			"triangles": 6184
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "cd5952ba2fafad13816f7d1edbe9ae33b0974cdb3dabeb31ad4843c1d95083f3",
+			"id": "bedroll",
+			"profile": "sleeping_mat",
+			"status": "ready",
+			"triangles": 3512
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "865cf3bca1bb0e55516ab057398c1fbbb86d4202d8c8774f6d3dbd132d3559f8",
+			"id": "bedroll",
+			"profile": "fur_bedroll",
+			"status": "ready",
+			"triangles": 9560
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "921e1e4ab0d6a802f93a05bcce16c9c2e086f66e839bc3933779d9858d40613f",
+			"id": "bedroll",
+			"profile": "padded_bedroll",
+			"status": "ready",
+			"triangles": 6914
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e47d41ab3f767adb9bf872febb91b3f301aa3c564b761fca4f41924c63f70cb2",
+			"id": "bedroll",
+			"profile": "sleeping_bag",
+			"status": "ready",
+			"triangles": 10082
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "7ab9ab2c243c0429249fbaae35feca3f1c62cdd9289416de6d029eab216f1f3f",
+			"id": "torch",
+			"profile": "small",
+			"status": "ready",
+			"triangles": 3204
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "5410ade6ed01afef53a03fc5ed570837bbe02a1e8520a08caa81327fee90dbfe",
+			"id": "torch",
+			"profile": "large",
+			"status": "ready",
+			"triangles": 3204
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c564c5f2067ce197ee238eecb4346616e4d0df7c2b5e0b570bd9648e4e24eb18",
+			"id": "torch",
+			"profile": "wall",
+			"status": "ready",
+			"triangles": 4784
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2038459fd19ea5c42269d01988d1465c0d19d2f5c12f0b05376c4d54e897f19e",
+			"id": "powered_light",
+			"profile": "flashlight",
+			"status": "ready",
+			"triangles": 6756
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e46410b9d265b1d92779cc205bac4d7bb77bd95baf6d84e3107d4add9ec3e45d",
+			"id": "powered_light",
+			"profile": "headlamp",
+			"status": "ready",
+			"triangles": 4212
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "0c8c79bae24bdaeb3f7298d63805b675cf39bb4d5fddeadc20198f4ce2367f1c",
+			"id": "powered_light",
+			"profile": "lantern",
+			"status": "ready",
+			"triangles": 4000
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "79cb5c748c9aca71ee70faaffd3c5889870bf70c46c0d16c831db008e2143dcb",
+			"id": "powered_light",
+			"profile": "floodlight",
+			"status": "ready",
+			"triangles": 5328
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "29566ad5a228c9e6c474296da814425f92005e206780f23fab3db1ab24d80bef",
+			"id": "powered_light",
+			"profile": "defensive",
+			"status": "ready",
+			"triangles": 7400
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "8ed4835eee8b66b186ba986d41dc6c6bc2084405231c42e7139b92d8406395f5",
+			"id": "cooking_vessel",
+			"profile": "bowl",
+			"status": "ready",
+			"triangles": 5728
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "eb73157ff3e4d6960f98b1d53da766122e5a94147d45bb0752b1d48af27e1425",
+			"id": "cooking_vessel",
+			"profile": "pot",
+			"status": "ready",
+			"triangles": 6824
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a0f5e70804f05876717750a9090cef3c78156a4ba99cda78fd0693eb2a620bea",
+			"id": "cooking_vessel",
+			"profile": "pan",
+			"status": "ready",
+			"triangles": 5824
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "631f09679e7eb9b5a817926aa1a6ff1c127c85c2f626d80b919ebef859600c44",
+			"id": "cooking_vessel",
+			"profile": "kettle",
+			"status": "ready",
+			"triangles": 9552
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3ae426acaf21a28ee183a69d1f149e285fbf095ba0676f59bbece2af14893362",
+			"id": "cooking_vessel",
+			"profile": "large_vessel",
+			"status": "ready",
+			"triangles": 6824
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c24c98e40a651bede1a4e5a14d25f5c8040da7a295e3bf8da1b3f447b7f254b6",
+			"id": "fishing_rod",
+			"profile": "primitive",
+			"status": "ready",
+			"triangles": 4888
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "1c437a92bc3a3178cfba1d21065fc95ce5e49e84f19985dda8039a553788033b",
+			"id": "fishing_rod",
+			"profile": "short",
+			"status": "ready",
+			"triangles": 5168
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "52b0ddb0b48b6ee58d16bd8690a37f71758da38a3f1d8654929bdbde1a2d154e",
+			"id": "fishing_rod",
+			"profile": "long",
+			"status": "ready",
+			"triangles": 6512
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "4377ccf8137e1ae96f2b57716077c3d3fa0a54da99fff71110624032739e51c8",
+			"id": "fishing_rod",
+			"profile": "manufactured",
+			"status": "ready",
+			"triangles": 7216
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "7fef28b44d5e82082e758771fbcfc6e540de92b132cbef8cfe305467269b6949",
+			"id": "trap",
+			"profile": "fish",
+			"status": "ready",
+			"triangles": 14864
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "a03a4768d6770c12c7f3bec2b92ed1f3aadc4d131fb5287e3c86e06ccc6f875a",
+			"id": "trap",
+			"profile": "cage",
+			"status": "ready",
+			"triangles": 4620
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "2ac778b97791ff26bdb6cc8026943fb9b7dd9a8f30d44fcf1068545179aaee2b",
+			"id": "trap",
+			"profile": "net",
+			"status": "ready",
+			"triangles": 17136
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "b25c6277032f7ac071bb03c11a2598f7cae12dc6d010042b0a3f74cd8bc0a005",
+			"id": "trap",
+			"profile": "alarm",
+			"status": "ready",
+			"triangles": 1932
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "388c935db1b849c05a7f2b1a065cd27bbb72c9e0dfcef720bf2fb503a1584b59",
+			"id": "raft_watercraft",
+			"profile": "log_raft",
+			"status": "ready",
+			"triangles": 16920
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6436746a7c341c1ac152abfaffaabceb2546c8423637527390081211d091ac39",
+			"id": "raft_watercraft",
+			"profile": "bamboo_raft",
+			"status": "ready",
+			"triangles": 20000
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "fcc493a2932a4ac11f7701e8f19619c9ab8352d702c1640c459a07cb91ab6b80",
+			"id": "raft_watercraft",
+			"profile": "platform_raft",
+			"status": "ready",
+			"triangles": 17340
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "0c1264d108bf50a73d17aa79a76bb3e8d64452f4495d523740921a6532c4e7a4",
+			"id": "raft_watercraft",
+			"profile": "outrigger",
+			"status": "ready",
+			"triangles": 17660
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "774f705f86a1fae8de8d862d661ba4b2684739cb8319ae5c21c59ba53492db01",
+			"id": "raft_watercraft",
+			"profile": "primitive_boat",
+			"status": "ready",
+			"triangles": 2760
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "577c4aa230c0cb6816d8a3c566e0c95ae6184b18dc0ebd0ad3bc8646ad7bc4f5",
+			"id": "building_module",
+			"profile": "foundation",
+			"status": "ready",
+			"triangles": 1620
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c58b52237bd556e6654f5bc41f9342a2295a62663a9d22abcc0a50ccca6de1f2",
+			"id": "building_module",
+			"profile": "wall",
+			"status": "ready",
+			"triangles": 1260
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "313a97e7ea8936d588071ae4da9959158a9f9d847483a7abb2f44cb8b0207c1f",
+			"id": "building_module",
+			"profile": "floor",
+			"status": "ready",
+			"triangles": 1380
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "83115a52f2c0e406dd34e40f9139439aab09ca26126d1871aef2cd78398c6455",
+			"id": "building_module",
+			"profile": "roof",
+			"status": "ready",
+			"triangles": 1380
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "444255075dd406312e8d3664f2dade8d04d7c24fed993c6c1e1031049d6f1f27",
+			"id": "building_module",
+			"profile": "ramp",
+			"status": "ready",
+			"triangles": 1380
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "e04e03cbb701de30f0253f9287524eaae2ebf1372c4464361122c059395bc0d2",
+			"id": "building_module",
+			"profile": "stairs",
+			"status": "ready",
+			"triangles": 5280
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "7ac88763c176361f6a87f0597f0592b22a96634da7e435e3b889927eca3a70b2",
+			"id": "building_module",
+			"profile": "fence",
+			"status": "ready",
+			"triangles": 1200
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c9784b42882822919189016cf381d1a99a265526545bd18f4fbf4743ab64a291",
+			"id": "building_module",
+			"profile": "door",
+			"status": "ready",
+			"triangles": 1320
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "62487e30cbe2fa1e633ad26a85df949399f23619c3103adfea2e33387f4233f6",
+			"id": "building_module",
+			"profile": "gate",
+			"status": "ready",
+			"triangles": 1560
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "038c45ff175574ba363575a2d975cff1de22dc347e4f77fd99190eed756f9eca",
+			"id": "building_module",
+			"profile": "platform",
+			"status": "ready",
+			"triangles": 1740
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3942852bbf672616a811214633f0c2d5c056c7493495ad02575776e07b006323",
+			"id": "building_module",
+			"profile": "bridge",
+			"status": "ready",
+			"triangles": 1740
+		},
+		{
+			"category": "procedural",
+			"geometry_sha256": "a4f898fa7f645ae61fb88582e3ff1d54acfda8c1b54c5a5f2d5da79e88fc159a",
+			"id": "crafting_station",
+			"profile": "workbench",
+			"status": "ready",
+			"triangles": 1440
+		},
+		{
+			"category": "procedural",
+			"geometry_sha256": "7d05826de2b1ffabd6c567d1d7876f650c2679f24ee34923b87d195654109880",
+			"id": "crafting_station",
+			"profile": "woodworking",
+			"status": "ready",
+			"triangles": 2488
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "bb8cbeec1e1d2e4eddd240c8e6167979bc424c8a5d75c0e5e0ec91ca5b83b81a",
+			"id": "crafting_station",
+			"profile": "sewing",
+			"status": "ready",
+			"triangles": 8404
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "3ef79c4b658654bd583c26c71a8210cc06b88000a72a1fa6ee8bf72b04bfd76c",
+			"id": "crafting_station",
+			"profile": "armor",
+			"status": "ready",
+			"triangles": 4200
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "b14529e5ada8b407b02ce66078b5d44e27d8bec4c8e725e251645e4ea2338ca2",
+			"id": "crafting_station",
+			"profile": "forge",
+			"status": "ready",
+			"triangles": 5578
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "654736b13685ddedc174c6f11e0253aacb4340162701bbade7065b40c4dbef63",
+			"id": "crafting_station",
+			"profile": "anvil",
+			"status": "ready",
+			"triangles": 1912
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "9f3f7d11595361c43989218c235401cc2b571d6c6fb58cb36a2374dce3a9f246",
+			"id": "crafting_station",
+			"profile": "processing",
+			"status": "ready",
+			"triangles": 3758
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "6906ccd82f1c455792baa2dd256526d824a3cb04c9c9c2ea0e9fef3afa591b3c",
+			"id": "electronic_crystal_device",
+			"profile": "radio",
+			"status": "ready",
+			"triangles": 4224
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "211ace8c58e78ce6898b4b61752c123fb52519e6969a871374f074441a9e335f",
+			"id": "electronic_crystal_device",
+			"profile": "motion_alarm",
+			"status": "ready",
+			"triangles": 2948
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "c6846e4ab571030082e138df801c7798f342a205ee0405848bffa444c8f03ca6",
+			"id": "electronic_crystal_device",
+			"profile": "mineral_scanner",
+			"status": "ready",
+			"triangles": 4192
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "84100e298807a5b9f77ad442c9fee4e50a6934fd5f22f213580bf119206bd2b9",
+			"id": "electronic_crystal_device",
+			"profile": "crystal_detector",
+			"status": "ready",
+			"triangles": 2084
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "cd6475e658880ad70dea41a02637e09171b93a8ef09e44367922291ee8c45edb",
+			"id": "electronic_crystal_device",
+			"profile": "crystal_beacon",
+			"status": "ready",
+			"triangles": 2728
+		},
+		{
+			"category": "hybrid",
+			"geometry_sha256": "b4c4f7eb6b152bebb610dc2ed3bb3fe540bab9aeb9f70b6a8c6704881edffd1c",
+			"id": "electronic_crystal_device",
+			"profile": "portable_research",
+			"status": "ready",
+			"triangles": 2412
+		},
+		{
+			"category": "firearm_hybrid",
+			"geometry_sha256": "62efcf27246c5cea263cb069912191d5566dde981ab5078376612669b2dc59d4",
+			"id": "pipe_pistol",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 14248
+		},
+		{
+			"category": "firearm_hybrid",
+			"geometry_sha256": "4d16b8056b6e9cee24a1e06fefb920a673ac03ca7d750b38ab3fe30c5e9df963",
+			"id": "scrap_revolver",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 17632
+		},
+		{
+			"category": "firearm_hybrid",
+			"geometry_sha256": "e07e6eddc38fb5eb1fa1f1ee773dfcdede9092adc4c89075580821f2abe9e953",
+			"id": "single_shot_survival_rifle",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 10812
+		},
+		{
+			"category": "firearm_hybrid",
+			"geometry_sha256": "cb77782d6be76fa1b32869c3d6354561253b510861d4cf92795b32ca03cc00fd",
+			"id": "scrap_shotgun",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 15956
+		},
+		{
+			"category": "firearm_hybrid",
+			"geometry_sha256": "5e03b69f8f52c27ae2af30e3615822c55d8bcc87ce2a487a90e008f24c8aad6c",
+			"id": "musket",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 10828
+		},
+		{
+			"category": "firearm_hybrid",
+			"geometry_sha256": "c9302e238b232bed7cb8b27e1492302e59795c66c4bd696d32052d407986a05e",
+			"id": "blunderbuss",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 9688
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "d1b4d3948d46b3b0a54e4daa3e59aa86c4a79b0757568e641a7b258ad7ffe586",
+			"id": "glock_17",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 19000
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "276502cc0cc562a6289942b565fdd33ae3f31aba148e0c3ba7ec681123668b0c",
+			"id": "glock_19",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 18944
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "8b8b9fab4cca0c73ddf7818429f899bbc92bb15fe0d126e5e5eef96925ae8bd8",
+			"id": "m1911",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 32618
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "cc239e19c1123278f52fc48fc3007fcfa5a5beeb32e73a6a39095f06791f6284",
+			"id": "beretta_m9",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 18476
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "dcdecefe8bc0512ad635d59a88d270993fb7c90af1121dff4ac0117ecc616be6",
+			"id": "desert_eagle",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 15086
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "f3d9ba29f229567d18e9c8aa31917fba3fee43b85c1bf7c7992618c0d48c9398",
+			"id": "fn_five_seven",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 27030
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "4632855c099fbfb260cb4fbba6c5ebb1527d2ea6916a54e58409756799c5d05a",
+			"id": "smith_wesson_model_686",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 25448
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "27ba6d9131290da750927d3a99deb542d8e4b0ffd7363c8e254f1e28f8b6bed8",
+			"id": "colt_python",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 24890
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "a9c89fd858674b98255fde7dd80ee4686509439ce82fd3f42a8df599f196a386",
+			"id": "ruger_super_redhawk",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 25834
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "4c53b45801584ddf63dcf9ccf0d2d55e40e8174e28ce97fa4de95d37c7162193",
+			"id": "snub_nose_revolver",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 22536
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "1cea749827c1ed8d90b5756044f050ae98dff40e3112bde1e28015ffbac48e1e",
+			"id": "double_barrel_shotgun",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 16516
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "ad893c955128385ade66082da37bc21e567f3374713cb830be8b14414f72b359",
+			"id": "remington_870",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 19200
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "d14cf1efe6acfbd869e3a749cd6dfaff7c4bbea6a5495a8b9def0db1100bab9f",
+			"id": "mossberg_500",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 23148
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "c8047b228f505c750fb0049698edbfb11853f65a3301f15aa93704f9bd8c7853",
+			"id": "benelli_m4",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 26560
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "d5577738d409e8a2d36d422c94b0419a8ac1872a11eeef528ceda10d6bdcf641",
+			"id": "bolt_action_hunting_rifle",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 11400
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "eee0b3e50d6791edcf730eab61490adda6291bb37a7356cf9579894f73505a3e",
+			"id": "lee_enfield",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 14292
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "1168beccec01833af667790ce76cead86d3115a099532418d154b51f6a48702b",
+			"id": "winchester_lever_action_rifle",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 11090
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "81642b274509545652d55eaae87fa15c1951cf729e2d551463ab3852c10d89ae",
+			"id": "single_shot_break_action_rifle",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 8600
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "bebe93e894a1f068a549015087dfed0c2fa966e00927b1b65a865c02c887d925",
+			"id": "m14",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 18320
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "9d825bd067875407412e4dfdd8e662288878b9e86fc3e5b03099548d1483ace8",
+			"id": "dragunov_svd",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 18784
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "bf166762db838345569c99cde704fbabb83bc526e0aeab5b1f0555f0f7881d2b",
+			"id": "awm_sniper_rifle",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 20700
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "177fd7253044050e947364bf8f8a1ebef222f9fd85bfb1190189248ebfbea75d",
+			"id": "mp5",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 16096
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "f778ac8c9ac5a1e217d890714ef30d8bfd99b3b2a823c6f88b9eea7818b85f4b",
+			"id": "uzi",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 15608
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "7158253bc53769cd715d6ad73f6c62b59aded2a6652f02560504969d9523772a",
+			"id": "mac_10",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 15548
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "b595c3f5a6a3e3b98519e96fef534ba1c58a21c0ec05f5b05c32214bb6ff3608",
+			"id": "akm",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 16748
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "63747c77be8c5bf83e770230645441bb5b513381611286ac8e7bf41ca60e97e4",
+			"id": "m16a4",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 32320
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "820c6bf12a5d6321e109ecda2aeffd18274d052cf514550f478338c59eab30c3",
+			"id": "fal",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 21208
+		},
+		{
+			"category": "firearm_premade",
+			"geometry_sha256": "a9d0bb2fca2b7e5dbd34216512b5f008b4ce699d481b6f86f9299ada45f123e6",
+			"id": "g36",
+			"profile": "default",
+			"status": "ready",
+			"triangles": 23294
+		},
+		{
+			"id": "barrett_m82",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "aa_12",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "spas_12",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "saiga_12",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "fn_p90",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "hk_mp7",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "kriss_vector",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "fn_scar_h",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "hk416",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "m249_saw",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "m60",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "m1_garand",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "steyr_aug",
+			"profile": "default",
+			"status": "missing_asset"
+		},
+		{
+			"id": "ks_23",
+			"profile": "default",
+			"status": "missing_asset"
+		}
+	],
+	"scope": "Exact packed runtime, source-free project; no native Windows test"
+}

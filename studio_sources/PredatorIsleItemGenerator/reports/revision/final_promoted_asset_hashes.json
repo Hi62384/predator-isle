@@ -1,0 +1,212 @@
+{
+  "passed": true,
+  "models": 34,
+  "total_bytes": 205081648,
+  "scope": "Exact promoted runtime bytes vs native reviewed promotion receipt; not import or Windows validation",
+  "assets": [
+    {
+      "id": "BoltActionHuntingRifle",
+      "path": "assets/manufactured/BoltActionHuntingRifle.glb",
+      "sha256": "a00a64635618378c96930ff6a0a76bde9f319f069bd1a40e7d3cfadc51ace0ca",
+      "bytes": 7594256
+    },
+    {
+      "id": "DoubleBarrelShotgun",
+      "path": "assets/manufactured/DoubleBarrelShotgun.glb",
+      "sha256": "23b3543842f6bfda3773d8d104f19591d5450458ff6af53ef43dadb1d941665f",
+      "bytes": 6735860
+    },
+    {
+      "id": "DragunovSVD",
+      "path": "assets/manufactured/DragunovSVD.glb",
+      "sha256": "30e4ff7a852ffdde29b016310306b8be0c9124e03b19855fee8eee765e00e9e8",
+      "bytes": 6414096
+    },
+    {
+      "id": "AWMSniperRifle",
+      "path": "assets/manufactured/AWMSniperRifle.glb",
+      "sha256": "cb20df48df9d1141e2866fbd5d0c3ef1810233f7f6a2463018a055be27564043",
+      "bytes": 4414724
+    },
+    {
+      "id": "Remington870",
+      "path": "assets/manufactured/Remington870.glb",
+      "sha256": "37f1a0f6fd6c3d558cbcd9079abb32fe1e3830544fb1fcdfa3d7ccba8d208301",
+      "bytes": 7527092
+    },
+    {
+      "id": "Mossberg500",
+      "path": "assets/manufactured/Mossberg500.glb",
+      "sha256": "48f304702d359d37361e4a17615c442daed4d14e6f582b404ea4f3feda8430f2",
+      "bytes": 8522916
+    },
+    {
+      "id": "M16A4",
+      "path": "assets/manufactured/M16A4.glb",
+      "sha256": "f8d0d6be07397c2eb2821a06a168aec3b52ebfdb8710dfa057e5031bb9eee0d9",
+      "bytes": 5784188
+    },
+    {
+      "id": "BenelliM4",
+      "path": "assets/manufactured/BenelliM4.glb",
+      "sha256": "eb6acd593f29dfaf1b468e893a772d4c61ece6a8517105454f603f4af457a736",
+      "bytes": 6168540
+    },
+    {
+      "id": "AKM",
+      "path": "assets/manufactured/AKM.glb",
+      "sha256": "51242e8f1ecd8cc2d5170e75019b2f3d12049cc078aa43dbd34d6659b610f21d",
+      "bytes": 6141232
+    },
+    {
+      "id": "FAL",
+      "path": "assets/manufactured/FAL.glb",
+      "sha256": "7bf483f2505b9cc5a81c85ecb2122a644d1897e4fd095ed1d69faff3bab30deb",
+      "bytes": 4759160
+    },
+    {
+      "id": "G36",
+      "path": "assets/manufactured/G36.glb",
+      "sha256": "33176e2c881538df60bbb7ab692bd31315f39e4b5930328601e7274a25dbb631",
+      "bytes": 4862176
+    },
+    {
+      "id": "LeeEnfield",
+      "path": "assets/manufactured/LeeEnfield.glb",
+      "sha256": "9ba2d80162f21da54e58bb105399c6d8578034b78bde00fa30c2a495ecb71c63",
+      "bytes": 5926876
+    },
+    {
+      "id": "WinchesterLeverActionRifle",
+      "path": "assets/manufactured/WinchesterLeverActionRifle.glb",
+      "sha256": "a18829eca9937e96375e994991432b0e46d24238115f22fb0c904fe63205bbf9",
+      "bytes": 6240088
+    },
+    {
+      "id": "SingleShotBreakActionRifle",
+      "path": "assets/manufactured/SingleShotBreakActionRifle.glb",
+      "sha256": "5eb376da3f24ff90f90759337f9adaab1156802ce53b4aa653570823ada341ed",
+      "bytes": 7052212
+    },
+    {
+      "id": "M14Rifle",
+      "path": "assets/manufactured/M14Rifle.glb",
+      "sha256": "4a474992319fdb07481e848a591059ccb5f1f53589cf829f4e1576493c3eb753",
+      "bytes": 5573468
+    },
+    {
+      "id": "MP5",
+      "path": "assets/manufactured/MP5.glb",
+      "sha256": "808c830024dedb1b6c504c2c26ef1c25c3bd457bb8b2990d57d943d19ac2850c",
+      "bytes": 3811464
+    },
+    {
+      "id": "PipePistol",
+      "path": "assets/manufactured/PipePistol.glb",
+      "sha256": "df96a90094adf435fea748da4ce8585f44400c99d52d3ddcb03c36683b5c1167",
+      "bytes": 3924556
+    },
+    {
+      "id": "ScrapRevolver",
+      "path": "assets/manufactured/ScrapRevolver.glb",
+      "sha256": "c12661f0d88485186416eb273e38f0def703364ae64204f7086a6b40736d71db",
+      "bytes": 4033592
+    },
+    {
+      "id": "SingleShotSurvivalRifle",
+      "path": "assets/manufactured/SingleShotSurvivalRifle.glb",
+      "sha256": "3f1d96dfc5b92ea85703757afdfc4f5a88fd50996996c5589446c017b0f45bd5",
+      "bytes": 4447936
+    },
+    {
+      "id": "ScrapShotgun",
+      "path": "assets/manufactured/ScrapShotgun.glb",
+      "sha256": "9dd5f1826c1422dae8d8a6c82b4baafad8e021712481ad7097869499144395eb",
+      "bytes": 4178516
+    },
+    {
+      "id": "Musket",
+      "path": "assets/manufactured/Musket.glb",
+      "sha256": "09a3a8a2a6276b6ec0cff31e27772c9d34cc9ad6dd7cea4a35ed2f6982b6eb99",
+      "bytes": 3549140
+    },
+    {
+      "id": "Blunderbuss",
+      "path": "assets/manufactured/Blunderbuss.glb",
+      "sha256": "51570f3f375b10e9c88c8c91d2f50180fd4e2d11094fe2f51a0c667cf6654b89",
+      "bytes": 3458044
+    },
+    {
+      "id": "Uzi",
+      "path": "assets/manufactured/Uzi.glb",
+      "sha256": "c3cbfb49bc6f2be8172de199eb901df16aaddb5c634a51bad7e9846abac9a7fa",
+      "bytes": 10296412
+    },
+    {
+      "id": "MAC10",
+      "path": "assets/manufactured/MAC10.glb",
+      "sha256": "78aeaa1abe5b353a3367d8d63e1d7063debafebf26ff249ea39f03d7c0af7ba2",
+      "bytes": 4664032
+    },
+    {
+      "id": "SmithWesson686",
+      "path": "assets/manufactured/SmithWesson686.glb",
+      "sha256": "f50834b87ae3e2eb910b3b8f0e9f524847f5d0fcbcdea168cac0fc1c3a035a34",
+      "bytes": 7241932
+    },
+    {
+      "id": "ColtPython",
+      "path": "assets/manufactured/ColtPython.glb",
+      "sha256": "76fb945fc0418688e18c9bf489efcb970f094d6731b1ffc03e76e762eddb47fe",
+      "bytes": 6483380
+    },
+    {
+      "id": "RugerSuperRedhawk",
+      "path": "assets/manufactured/RugerSuperRedhawk.glb",
+      "sha256": "e45ad1b9995e9cd069244638bbcb4700813789792804a896af32926af22ab90a",
+      "bytes": 7258688
+    },
+    {
+      "id": "SnubNoseRevolver",
+      "path": "assets/manufactured/SnubNoseRevolver.glb",
+      "sha256": "8ae033d44f037c4ceaae5c85fb6cb18f29343b3b6bd6866edf85580488b10395",
+      "bytes": 5092816
+    },
+    {
+      "id": "Glock17",
+      "path": "assets/manufactured/Glock17.glb",
+      "sha256": "08479bdad4646b65e756401c90794668053a8dfd02d2fb863b236881931c7b27",
+      "bytes": 5638852
+    },
+    {
+      "id": "Glock19",
+      "path": "assets/manufactured/Glock19.glb",
+      "sha256": "dedcadf743d626fb71c0f0529e2291be3f9d1dd49757d4641c7017d7513701b1",
+      "bytes": 5640240
+    },
+    {
+      "id": "M1911",
+      "path": "assets/manufactured/M1911.glb",
+      "sha256": "c8850ebc6ffcdd8f47ce582514fd39fb317ef3affb38305028ca006c1cbc34e9",
+      "bytes": 8179880
+    },
+    {
+      "id": "BerettaM9",
+      "path": "assets/manufactured/BerettaM9.glb",
+      "sha256": "584546c87c8db90c39a0a67eabaa7b0a7f5e2777ff809ef2f562c241a0d21458",
+      "bytes": 8951924
+    },
+    {
+      "id": "DesertEagle",
+      "path": "assets/manufactured/DesertEagle.glb",
+      "sha256": "1807cc30bc9209b77c23a22dcb460218bea7fe233672f8ff963d76ee83aaeaf9",
+      "bytes": 8704548
+    },
+    {
+      "id": "FNFiveSeven",
+      "path": "assets/manufactured/FNFiveSeven.glb",
+      "sha256": "d5516cdc949aa06418b74e0264dc68151a8d3d620d3709775dedd76fc638a446",
+      "bytes": 5808812
+    }
+  ]
+}

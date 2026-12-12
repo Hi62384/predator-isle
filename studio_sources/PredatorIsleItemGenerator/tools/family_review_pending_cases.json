@@ -1,0 +1,148 @@
+{
+  "reason": "Targeted shelter hems, sleeping-bag enclosure and boat caps/bindings still undergoing final owner art correction; no substitute shown.",
+  "pages": [
+    {
+      "title": "Shelter \u2014 actual constructed profiles",
+      "ids": [
+        "shelter",
+        "shelter",
+        "shelter",
+        "shelter"
+      ],
+      "profiles": [
+        "lean_to",
+        "tarp",
+        "a_frame",
+        "ridge"
+      ],
+      "overrides": [
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        }
+      ]
+    },
+    {
+      "title": "Shelter \u2014 actual constructed profiles",
+      "ids": [
+        "shelter",
+        "shelter"
+      ],
+      "profiles": [
+        "dome",
+        "field_tent"
+      ],
+      "overrides": [
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        }
+      ]
+    },
+    {
+      "title": "Bedroll \u2014 actual constructed profiles (sleeping bag art revision pending)",
+      "ids": [
+        "bedroll",
+        "bedroll",
+        "bedroll"
+      ],
+      "profiles": [
+        "sleeping_mat",
+        "fur_bedroll",
+        "padded_bedroll"
+      ],
+      "overrides": [
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        }
+      ]
+    },
+    {
+      "title": "Raft Watercraft \u2014 actual constructed profiles",
+      "ids": [
+        "raft_watercraft",
+        "raft_watercraft",
+        "raft_watercraft",
+        "raft_watercraft"
+      ],
+      "profiles": [
+        "log_raft",
+        "bamboo_raft",
+        "platform_raft",
+        "outrigger"
+      ],
+      "overrides": [
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        },
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        }
+      ]
+    },
+    {
+      "title": "Raft Watercraft \u2014 actual constructed profiles",
+      "ids": [
+        "raft_watercraft"
+      ],
+      "profiles": [
+        "primitive_boat"
+      ],
+      "overrides": [
+        {
+          "seed": 731,
+          "condition": 0.95,
+          "quality": 0.95
+        }
+      ]
+    }
+  ]
+}

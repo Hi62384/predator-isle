@@ -1,0 +1,971 @@
+[
+  {
+    "resource_id": "iron",
+    "display_name": "Iron",
+    "host_rock": "basalt",
+    "secondary_minerals": [
+      "hematite",
+      "magnetite"
+    ],
+    "hardness": 5.5,
+    "color": "#5a4140",
+    "geology_tags": [
+      "igneous",
+      "sedimentary",
+      "metamorphic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_cluster",
+      "nodule",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.1
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "copper",
+    "display_name": "Copper",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "malachite",
+      "azurite",
+      "chalcopyrite"
+    ],
+    "hardness": 3.5,
+    "color": "#378a70",
+    "geology_tags": [
+      "hydrothermal",
+      "igneous"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_cluster",
+      "crust",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.7
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "titanium",
+    "display_name": "Titanium",
+    "host_rock": "basalt",
+    "secondary_minerals": [
+      "ilmenite",
+      "rutile"
+    ],
+    "hardness": 6,
+    "color": "#585764",
+    "geology_tags": [
+      "igneous",
+      "placer"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "ore_boulder",
+      "ore_cluster",
+      "placer",
+      "gravel"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.2
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "gold",
+    "display_name": "Gold",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "quartz",
+      "native_gold",
+      "pyrite"
+    ],
+    "hardness": 2.5,
+    "color": "#d4ab46",
+    "geology_tags": [
+      "hydrothermal",
+      "placer"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "placer",
+      "gravel",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "silver",
+    "display_name": "Silver",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "quartz",
+      "argentite",
+      "native_silver"
+    ],
+    "hardness": 2.7,
+    "color": "#b6bac3",
+    "geology_tags": [
+      "hydrothermal"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_boulder",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.54
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "tin",
+    "display_name": "Tin",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "cassiterite"
+    ],
+    "hardness": 6.5,
+    "color": "#7e6963",
+    "geology_tags": [
+      "hydrothermal",
+      "placer"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "placer",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.3
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "aluminum_bauxite",
+    "display_name": "Aluminum Bauxite",
+    "host_rock": "claystone",
+    "secondary_minerals": [
+      "gibbsite",
+      "boehmite"
+    ],
+    "hardness": 2.5,
+    "color": "#b45d3e",
+    "geology_tags": [
+      "lateritic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "nodule",
+      "crust",
+      "outcrop",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "lead",
+    "display_name": "Lead",
+    "host_rock": "limestone",
+    "secondary_minerals": [
+      "galena"
+    ],
+    "hardness": 2.5,
+    "color": "#717984",
+    "geology_tags": [
+      "hydrothermal",
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_cluster",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "zinc",
+    "display_name": "Zinc",
+    "host_rock": "limestone",
+    "secondary_minerals": [
+      "sphalerite"
+    ],
+    "hardness": 3.5,
+    "color": "#968250",
+    "geology_tags": [
+      "hydrothermal",
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_cluster",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.7
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "nickel",
+    "display_name": "Nickel",
+    "host_rock": "basalt",
+    "secondary_minerals": [
+      "pentlandite",
+      "garnierite"
+    ],
+    "hardness": 4,
+    "color": "#819372",
+    "geology_tags": [
+      "igneous",
+      "lateritic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "nodule",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.8
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "tungsten",
+    "display_name": "Tungsten",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "wolframite",
+      "scheelite"
+    ],
+    "hardness": 5,
+    "color": "#554a4b",
+    "geology_tags": [
+      "hydrothermal"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_cluster",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.0
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "uranium",
+    "display_name": "Uranium",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "uraninite",
+      "autunite"
+    ],
+    "hardness": 5.5,
+    "color": "#7d8751",
+    "geology_tags": [
+      "igneous",
+      "sedimentary",
+      "hydrothermal"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "crust",
+      "ore_boulder"
+    ],
+    "hazards": [
+      "radioactive"
+    ],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.1
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "coal",
+    "display_name": "Coal",
+    "host_rock": "shale",
+    "secondary_minerals": [
+      "carbonaceous_matter"
+    ],
+    "hardness": 2.5,
+    "color": "#242324",
+    "geology_tags": [
+      "coal_bearing",
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "outcrop",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "graphite",
+    "display_name": "Graphite",
+    "host_rock": "slate",
+    "secondary_minerals": [
+      "graphite"
+    ],
+    "hardness": 1.5,
+    "color": "#44484c",
+    "geology_tags": [
+      "metamorphic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "ore_boulder",
+      "crust"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.3
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "natural_bitumen",
+    "display_name": "Natural Bitumen",
+    "host_rock": "sandstone",
+    "secondary_minerals": [
+      "bitumen"
+    ],
+    "hardness": 1,
+    "color": "#211c19",
+    "geology_tags": [
+      "petroleum_bearing",
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "nodule",
+      "crust",
+      "outcrop"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.2
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "oil_bearing_rock",
+    "display_name": "Oil Bearing Rock",
+    "host_rock": "shale",
+    "secondary_minerals": [
+      "organic_carbon"
+    ],
+    "hardness": 2.5,
+    "color": "#473c2e",
+    "geology_tags": [
+      "petroleum_bearing",
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "outcrop",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "sulfur",
+    "display_name": "Sulfur",
+    "host_rock": "basalt",
+    "secondary_minerals": [
+      "native_sulfur",
+      "gypsum"
+    ],
+    "hardness": 2,
+    "color": "#d8bd3b",
+    "geology_tags": [
+      "hydrothermal",
+      "volcanic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crust",
+      "ore_cluster",
+      "crystal_bearing"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.4
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "quartz",
+    "display_name": "Quartz",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "quartz"
+    ],
+    "hardness": 7,
+    "color": "#d5d9df",
+    "geology_tags": [
+      "hydrothermal",
+      "igneous",
+      "metamorphic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "vein",
+      "crystal_bearing",
+      "geode",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.4
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "flint_chert",
+    "display_name": "Flint Chert",
+    "host_rock": "limestone",
+    "secondary_minerals": [
+      "chalcedony"
+    ],
+    "hardness": 7,
+    "color": "#625e58",
+    "geology_tags": [
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "nodule",
+      "gravel",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.4
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "limestone",
+    "display_name": "Limestone",
+    "host_rock": "limestone",
+    "secondary_minerals": [
+      "calcite"
+    ],
+    "hardness": 3,
+    "color": "#b8af96",
+    "geology_tags": [
+      "sedimentary",
+      "carbonate"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "outcrop",
+      "ore_boulder"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.6
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "gypsum",
+    "display_name": "Gypsum",
+    "host_rock": "limestone",
+    "secondary_minerals": [
+      "gypsum"
+    ],
+    "hardness": 2,
+    "color": "#ddd2c5",
+    "geology_tags": [
+      "evaporite",
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crust",
+      "crystal_bearing",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.4
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "salt_halite",
+    "display_name": "Salt Halite",
+    "host_rock": "salt",
+    "secondary_minerals": [
+      "halite"
+    ],
+    "hardness": 2.5,
+    "color": "#d7ccc3",
+    "geology_tags": [
+      "evaporite"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crust",
+      "crystal_bearing",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "clay_bearing_rock",
+    "display_name": "Clay Bearing Rock",
+    "host_rock": "claystone",
+    "secondary_minerals": [
+      "kaolinite",
+      "illite"
+    ],
+    "hardness": 1.5,
+    "color": "#a7805e",
+    "geology_tags": [
+      "sedimentary",
+      "lateritic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crust",
+      "nodule",
+      "outcrop"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.3
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "obsidian",
+    "display_name": "Obsidian",
+    "host_rock": "obsidian",
+    "secondary_minerals": [
+      "volcanic_glass"
+    ],
+    "hardness": 5.5,
+    "color": "#252631",
+    "geology_tags": [
+      "volcanic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "ore_boulder",
+      "outcrop"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.1
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "pumice",
+    "display_name": "Pumice",
+    "host_rock": "pumice",
+    "secondary_minerals": [
+      "volcanic_glass"
+    ],
+    "hardness": 6,
+    "color": "#9e9b8c",
+    "geology_tags": [
+      "volcanic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "ore_boulder",
+      "gravel"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.2
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "basalt",
+    "display_name": "Basalt",
+    "host_rock": "basalt",
+    "secondary_minerals": [
+      "plagioclase",
+      "pyroxene"
+    ],
+    "hardness": 6,
+    "color": "#414345",
+    "geology_tags": [
+      "volcanic",
+      "igneous"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "ore_boulder",
+      "outcrop",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.2
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "granite",
+    "display_name": "Granite",
+    "host_rock": "granite",
+    "secondary_minerals": [
+      "feldspar",
+      "quartz",
+      "mica"
+    ],
+    "hardness": 6.5,
+    "color": "#9a8c84",
+    "geology_tags": [
+      "igneous"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "ore_boulder",
+      "outcrop",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.3
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "marble",
+    "display_name": "Marble",
+    "host_rock": "marble",
+    "secondary_minerals": [
+      "calcite",
+      "dolomite"
+    ],
+    "hardness": 3,
+    "color": "#d3c8bc",
+    "geology_tags": [
+      "metamorphic"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "ore_boulder",
+      "outcrop"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.6
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "erythra_crystal",
+    "display_name": "Erythra Crystal",
+    "host_rock": "quartz",
+    "secondary_minerals": [
+      "erythra_crystal"
+    ],
+    "hardness": 7.5,
+    "color": "#c33b54",
+    "geology_tags": [
+      "erythra_deposit"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crystal_bearing",
+      "geode",
+      "vein"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.5
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "prismatic_crystal",
+    "display_name": "Prismatic Crystal",
+    "host_rock": "quartz",
+    "secondary_minerals": [
+      "prismatic_crystal"
+    ],
+    "hardness": 8,
+    "color": "#aaa6ed",
+    "geology_tags": [
+      "prismatic_deposit"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crystal_bearing",
+      "geode",
+      "ore_cluster"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 1.6
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "peat",
+    "display_name": "Peat",
+    "host_rock": "mudstone",
+    "secondary_minerals": [
+      "organic_matter"
+    ],
+    "hardness": 0.6,
+    "color": "#49382c",
+    "geology_tags": [
+      "peat_bearing"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "outcrop",
+      "crust"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.12
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  },
+  {
+    "resource_id": "silt",
+    "display_name": "Silt",
+    "host_rock": "mudstone",
+    "secondary_minerals": [
+      "fine_silicates"
+    ],
+    "hardness": 0.7,
+    "color": "#83715b",
+    "geology_tags": [
+      "sedimentary"
+    ],
+    "applicable_node_shapes": [
+      "loose_fragment",
+      "ore_rock",
+      "crust",
+      "nodule"
+    ],
+    "hazards": [],
+    "harvesting_requirements": {
+      "method": "mining",
+      "tool_tag": "pickaxe",
+      "minimum_power": 0.14
+    },
+    "regeneration_rules": {
+      "enabled": false
+    }
+  }
+]

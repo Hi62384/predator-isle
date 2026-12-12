@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": {
+    "exactly_six_invalid_source_pixels": true,
+    "exactly_six_changed_rg_pixels": true,
+    "valid_source_rg_exact": true,
+    "all_runtime_rg_in_unit_disk": true,
+    "length_contract": true,
+    "blue_contract": true
+  },
+  "changed_rg_pixels": 6,
+  "total_pixels": 1048576,
+  "max_length_error": 0.0038675327301611606,
+  "max_blue_error": 0.001956893853342745,
+  "source_sha256": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+  "runtime_sha256": "aab02f21f56b8f9f04461cda9796be9c2e0cb5559fdd4baca6c500d132dcb717"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "forge",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/forge.glb",
+  "triangles": 8386,
+  "components": 88,
+  "dimensions_blender_xyz": [
+    1.1599999964237213,
+    0.8499999940395355,
+    2.049999952316284
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

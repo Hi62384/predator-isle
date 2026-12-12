@@ -1,0 +1,21 @@
+{
+  "scope": "Embedded resource-path relocation; static checks only",
+  "source": "Predator_Isle_Environment_Prop_Studio_Source.zip",
+  "root": "res://studio_sources/PredatorIsleEnvironmentGenerator/",
+  "changed_text_files_by_extension": {
+    ".import": 139,
+    ".json": 4,
+    ".tscn": 2,
+    ".gd": 134
+  },
+  "retained_binary_assets": 148,
+  "import_metadata_checked": 139,
+  "runtime_load_references_checked": 78,
+  "missing_runtime_load_references": [],
+  "script_uid_files_retained": 142,
+  "godot_runtime_tested": false,
+  "upstream_config_locations": {
+    "project.godot": "docs/UPSTREAM_project.godot.txt",
+    "export_presets.cfg": "docs/UPSTREAM_export_presets.cfg.txt"
+  }
+}

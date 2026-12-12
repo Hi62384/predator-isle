@@ -1,0 +1,1000 @@
+[
+  {
+    "title": "Axe fittings \u2014 matched seed731 / steel head",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "fittings": "woven_rope"
+        }
+      },
+      {
+        "materials": {
+          "fittings": "leather"
+        }
+      },
+      {
+        "materials": {
+          "fittings": "steel"
+        }
+      },
+      {
+        "materials": {
+          "fittings": "woven_rope"
+        }
+      }
+    ],
+    "labels": [
+      "rope",
+      "leather",
+      "steel collar",
+      "same axe for back/side"
+    ]
+  },
+  {
+    "title": "Material-specific shafts",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "handle": "hardwood"
+        }
+      },
+      {
+        "materials": {
+          "handle": "bamboo"
+        }
+      },
+      {
+        "materials": {
+          "handle": "bone"
+        }
+      },
+      {
+        "materials": {
+          "handle": "steel"
+        }
+      }
+    ],
+    "labels": [
+      "hardwood",
+      "bamboo",
+      "bone",
+      "steel"
+    ]
+  },
+  {
+    "title": "Visible deterministic axe seeds",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "seed": 4
+      },
+      {
+        "seed": 73
+      },
+      {
+        "seed": 731
+      },
+      {
+        "seed": 9021
+      }
+    ],
+    "labels": [
+      "seed4",
+      "seed73",
+      "seed731",
+      "seed9021"
+    ]
+  },
+  {
+    "title": "Fitting diameter extremes \u2014 stone head",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "woven_rope"
+        },
+        "parameters": {
+          "thickness": 0.018
+        }
+      },
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "woven_rope"
+        },
+        "parameters": {
+          "thickness": 0.055
+        }
+      },
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "leather"
+        },
+        "parameters": {
+          "thickness": 0.055
+        }
+      },
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "steel"
+        },
+        "parameters": {
+          "thickness": 0.055
+        }
+      }
+    ],
+    "labels": [
+      "rope minimum",
+      "rope maximum",
+      "leather maximum",
+      "steel maximum"
+    ]
+  },
+  {
+    "title": "Condition versus craftsmanship \u2014 same seed/material",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "quality": 1,
+        "condition": 1
+      },
+      {
+        "quality": 1,
+        "condition": 0.1
+      },
+      {
+        "quality": 0.1,
+        "condition": 1
+      },
+      {
+        "quality": 0.1,
+        "condition": 0.1
+      }
+    ],
+    "labels": [
+      "new / high quality",
+      "aged / high quality",
+      "new / rough workmanship",
+      "aged / rough workmanship"
+    ]
+  },
+  {
+    "title": "Clubs and distinct salvaged tool",
+    "ids": [
+      "club",
+      "club",
+      "improvised_melee_weapon",
+      "improvised_melee_weapon"
+    ],
+    "overrides": [
+      {
+        "seed": 4
+      },
+      {
+        "seed": 731
+      },
+      {
+        "seed": 4
+      },
+      {
+        "seed": 731
+      }
+    ],
+    "labels": [
+      "club seed4",
+      "club seed731",
+      "salvaged seed4",
+      "salvaged seed731"
+    ]
+  },
+  {
+    "title": "Useful grips at different sizes",
+    "ids": [
+      "axe",
+      "axe",
+      "club",
+      "knife"
+    ],
+    "overrides": [
+      {
+        "attachments": {
+          "grip_wrap": true
+        },
+        "parameters": {
+          "length": 0.45
+        }
+      },
+      {
+        "attachments": {
+          "grip_wrap": true
+        },
+        "parameters": {
+          "length": 1.05,
+          "thickness": 0.055
+        }
+      },
+      {
+        "attachments": {
+          "grip_wrap": true
+        }
+      },
+      {
+        "attachments": {
+          "grip_wrap": true
+        }
+      }
+    ],
+    "labels": [
+      "short axe grip",
+      "long axe grip",
+      "club grip",
+      "knife grip"
+    ]
+  },
+  {
+    "title": "Steel / stainless wear differences",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "head": "steel"
+        },
+        "condition": 1,
+        "quality": 1
+      },
+      {
+        "materials": {
+          "head": "steel"
+        },
+        "condition": 0.1,
+        "quality": 1
+      },
+      {
+        "materials": {
+          "head": "stainless_steel"
+        },
+        "condition": 1,
+        "quality": 1
+      },
+      {
+        "materials": {
+          "head": "stainless_steel"
+        },
+        "condition": 0.1,
+        "quality": 1
+      }
+    ],
+    "labels": [
+      "new carbon steel",
+      "rusted carbon steel",
+      "new stainless",
+      "worn stainless"
+    ]
+  },
+  {
+    "title": "CLOSE-UP Axe fittings \u2014 matched seed731 / steel head",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "fittings": "woven_rope"
+        }
+      },
+      {
+        "materials": {
+          "fittings": "leather"
+        }
+      },
+      {
+        "materials": {
+          "fittings": "steel"
+        }
+      },
+      {
+        "materials": {
+          "fittings": "woven_rope"
+        }
+      }
+    ],
+    "labels": [
+      "rope",
+      "leather",
+      "steel collar",
+      "same axe for back/side"
+    ],
+    "focus": "head",
+    "revision_added": true
+  },
+  {
+    "title": "CLOSE-UP Material-specific shafts",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "handle": "hardwood"
+        }
+      },
+      {
+        "materials": {
+          "handle": "bamboo"
+        }
+      },
+      {
+        "materials": {
+          "handle": "bone"
+        }
+      },
+      {
+        "materials": {
+          "handle": "steel"
+        }
+      }
+    ],
+    "labels": [
+      "hardwood",
+      "bamboo",
+      "bone",
+      "steel"
+    ],
+    "focus": "shaft",
+    "revision_added": true
+  },
+  {
+    "title": "CLOSE-UP Fitting diameter extremes \u2014 stone head",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "woven_rope"
+        },
+        "parameters": {
+          "thickness": 0.018
+        }
+      },
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "woven_rope"
+        },
+        "parameters": {
+          "thickness": 0.055
+        }
+      },
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "leather"
+        },
+        "parameters": {
+          "thickness": 0.055
+        }
+      },
+      {
+        "materials": {
+          "head": "stone",
+          "fittings": "steel"
+        },
+        "parameters": {
+          "thickness": 0.055
+        }
+      }
+    ],
+    "labels": [
+      "rope minimum",
+      "rope maximum",
+      "leather maximum",
+      "steel maximum"
+    ],
+    "focus": "head",
+    "revision_added": true
+  },
+  {
+    "title": "CLOSE-UP Condition versus craftsmanship \u2014 same seed/material",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "quality": 1,
+        "condition": 1
+      },
+      {
+        "quality": 1,
+        "condition": 0.1
+      },
+      {
+        "quality": 0.1,
+        "condition": 1
+      },
+      {
+        "quality": 0.1,
+        "condition": 0.1
+      }
+    ],
+    "labels": [
+      "new / high quality",
+      "aged / high quality",
+      "new / rough workmanship",
+      "aged / rough workmanship"
+    ],
+    "focus": "head",
+    "revision_added": true
+  },
+  {
+    "title": "CLOSE-UP Useful grips at different sizes",
+    "ids": [
+      "axe",
+      "axe",
+      "club",
+      "knife"
+    ],
+    "overrides": [
+      {
+        "attachments": {
+          "grip_wrap": true
+        },
+        "parameters": {
+          "length": 0.45
+        }
+      },
+      {
+        "attachments": {
+          "grip_wrap": true
+        },
+        "parameters": {
+          "length": 1.05,
+          "thickness": 0.055
+        }
+      },
+      {
+        "attachments": {
+          "grip_wrap": true
+        }
+      },
+      {
+        "attachments": {
+          "grip_wrap": true
+        }
+      }
+    ],
+    "labels": [
+      "short axe grip",
+      "long axe grip",
+      "club grip",
+      "knife grip"
+    ],
+    "focus": "grip",
+    "revision_added": true
+  },
+  {
+    "title": "Utility profiles A",
+    "ids": [
+      "pickaxe",
+      "shovel",
+      "hoe",
+      "sickle"
+    ],
+    "revision_added": true
+  },
+  {
+    "title": "Utility profiles B",
+    "ids": [
+      "hand_saw",
+      "chisel",
+      "hammer_weapon",
+      "knife"
+    ],
+    "revision_added": true
+  },
+  {
+    "title": "Rebuilt archery and carriers",
+    "ids": [
+      "bow",
+      "crossbow",
+      "harvesting_basket",
+      "ore_collection_container"
+    ],
+    "revision_added": true
+  },
+  {
+    "title": "CLOSE-UP shaft age versus workmanship",
+    "ids": [
+      "axe",
+      "axe",
+      "axe",
+      "axe"
+    ],
+    "overrides": [
+      {
+        "quality": 1,
+        "condition": 1
+      },
+      {
+        "quality": 1,
+        "condition": 0.1
+      },
+      {
+        "quality": 0.1,
+        "condition": 1
+      },
+      {
+        "quality": 0.1,
+        "condition": 0.1
+      }
+    ],
+    "labels": [
+      "new / high quality",
+      "aged / high quality",
+      "new / rough workmanship",
+      "aged / rough workmanship"
+    ],
+    "focus": "shaft",
+    "revision_added": true
+  },
+  {
+    "title": "CATALOG \u2014 Melee weapons 1",
+    "ids": [
+      "knife",
+      "machete",
+      "axe",
+      "club"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Melee weapons 2",
+    "ids": [
+      "spear",
+      "improvised_melee_weapon"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Harvesting & utility 1",
+    "ids": [
+      "hammer_weapon",
+      "pickaxe",
+      "shovel",
+      "hoe"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Harvesting & utility 2",
+    "ids": [
+      "sickle",
+      "hand_saw",
+      "chisel",
+      "wrench"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Harvesting & utility 3",
+    "ids": [
+      "pliers",
+      "multi_tool",
+      "harvesting_basket",
+      "ore_collection_container"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Handmade firearms 1",
+    "ids": [
+      "pipe_pistol",
+      "scrap_revolver",
+      "single_shot_survival_rifle",
+      "scrap_shotgun"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Handmade firearms 2",
+    "ids": [
+      "musket",
+      "blunderbuss"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 1",
+    "ids": [
+      "glock_17",
+      "glock_19",
+      "m1911",
+      "beretta_m9"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 2",
+    "ids": [
+      "desert_eagle",
+      "fn_five_seven",
+      "smith_wesson_model_686",
+      "colt_python"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 3",
+    "ids": [
+      "ruger_super_redhawk",
+      "snub_nose_revolver",
+      "double_barrel_shotgun",
+      "remington_870"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 4",
+    "ids": [
+      "mossberg_500",
+      "benelli_m4",
+      "bolt_action_hunting_rifle",
+      "lee_enfield"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 5",
+    "ids": [
+      "winchester_lever_action_rifle",
+      "single_shot_break_action_rifle",
+      "m14",
+      "dragunov_svd"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 6",
+    "ids": [
+      "awm_sniper_rifle",
+      "mp5",
+      "uzi",
+      "mac_10"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Manufactured firearms 7",
+    "ids": [
+      "akm",
+      "m16a4",
+      "fal",
+      "g36"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Armor sets 1",
+    "ids": [
+      "armor_padded",
+      "armor_leather",
+      "armor_bone_chitin",
+      "armor_metal_plated"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Armor sets 2",
+    "ids": [
+      "armor_light_manufactured",
+      "armor_cold_weather",
+      "armor_chemical",
+      "armor_diving"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Armor sets 3",
+    "ids": [
+      "armor_crystal_field",
+      "armor_alien_contamination"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Shields 1",
+    "ids": [
+      "round_shield"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Storage equipment 1",
+    "ids": [
+      "small_pouch",
+      "tool_belt",
+      "expedition_backpack",
+      "heavy_cargo_pack"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Storage equipment 2",
+    "ids": [
+      "medical_bag",
+      "quiver",
+      "weapon_sheath",
+      "holster"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Storage equipment 3",
+    "ids": [
+      "canteen",
+      "storage_case"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Survival equipment 1",
+    "ids": [
+      "torch",
+      "lantern",
+      "fire_starting_kit",
+      "cooking_pot"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Survival equipment 2",
+    "ids": [
+      "portable_stove",
+      "drying_rack",
+      "bedroll",
+      "tent"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Survival equipment 3",
+    "ids": [
+      "tarp_shelter",
+      "water_collector",
+      "filter_bottle",
+      "water_purifier"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Medical equipment 1",
+    "ids": [
+      "bandage",
+      "splint",
+      "first_aid_kit",
+      "insect_repellent_container"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Hunting, fishing & trapping 1",
+    "ids": [
+      "bow",
+      "crossbow",
+      "fishing_rod",
+      "fishing_net"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Hunting, fishing & trapping 2",
+    "ids": [
+      "fish_trap",
+      "snare",
+      "bait_container"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Exploration & transportation 1",
+    "ids": [
+      "rope",
+      "climbing_harness",
+      "climbing_anchor_kit",
+      "portable_ladder"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Exploration & transportation 2",
+    "ids": [
+      "flotation_vest",
+      "dive_mask",
+      "breathing_equipment",
+      "raft"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Exploration & transportation 3",
+    "ids": [
+      "canoe",
+      "paddle",
+      "handcart",
+      "portable_stretcher"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Electronics & lighting 1",
+    "ids": [
+      "flashlight",
+      "headlamp",
+      "battery_pack",
+      "portable_generator"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Electronics & lighting 2",
+    "ids": [
+      "solar_power_unit",
+      "radio",
+      "radiation_detector"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Crystal technology 1",
+    "ids": [
+      "alien_contamination_detector",
+      "crystal_power_cell",
+      "crystal_powered_lamp",
+      "crystal_detector"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Crystal technology 2",
+    "ids": [
+      "crystal_containment_case",
+      "crystal_extraction_tool",
+      "crystal_field_stabilizer"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Building components 1",
+    "ids": [
+      "foundation",
+      "floor",
+      "wall",
+      "roof"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Building components 2",
+    "ids": [
+      "door",
+      "window",
+      "stairs",
+      "ramp"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Building components 3",
+    "ids": [
+      "fence",
+      "gate",
+      "storage_chest",
+      "planter"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Crafting stations 1",
+    "ids": [
+      "basic_workbench",
+      "forge",
+      "anvil_station",
+      "sewing_station"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Crafting stations 2",
+    "ids": [
+      "cooking_station",
+      "water_purification_station",
+      "crystal_research_station",
+      "medical_station"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Crafting stations 3",
+    "ids": [
+      "salvage_station"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Consumables & ammunition 1",
+    "ids": [
+      "cooked_meat",
+      "cooked_fish",
+      "mixed_stew",
+      "preserved_food"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Consumables & ammunition 2",
+    "ids": [
+      "dried_meat",
+      "filtered_water",
+      "portable_rations",
+      "arrows"
+    ],
+    "full_catalog": true
+  },
+  {
+    "title": "CATALOG \u2014 Consumables & ammunition 3",
+    "ids": [
+      "crossbow_bolts",
+      "standard_manufactured_firearm_ammunition",
+      "shotgun_ammunition"
+    ],
+    "full_catalog": true
+  }
+]
