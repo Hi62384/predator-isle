@@ -18,6 +18,8 @@ internal static class CaveWalkableNetworkChecks
         var shapes=new System.Collections.Generic.HashSet<string>();
         var layouts=new System.Collections.Generic.HashSet<int>();
         double largestWidth=0,largestCeiling=0;
+        double curvedLength=0,interiorLength=0;
+        int crossSections=0,lowCrossSections=0;
         double maxGrade=0;
         bool meshChecked=false;
         var evidence=new A();
@@ -106,10 +108,29 @@ internal static class CaveWalkableNetworkChecks
             }
             sculptedRooms+=interiorNodes.Length;
             bool expectsRelief=ordinary.Any(e=>e["walkable_relief"].AsBool());
-            int actualRelief=Enumerable.Range(0,field.Kinds.Count).Count(k=>field.Kinds[k]==6&&field.Styles[k]==9);
+            int actualRelief=Enumerable.Range(0,field.Kinds.Count).Count(k=>CavePassageProfile.Applies(field.Kinds[k],field.Styles[k]));
             Verify((actualRelief>0)==expectsRelief,"Protected interior wall relief missing from compiled scalar");
             reliefSegments+=actualRelief;
             Verify(mouths.All(e=>!e["walkable_relief"].AsBool()),"Surface mouth incorrectly expanded by interior relief");
+            // Measure actual cross sections throughout the ordinary route,
+            // including the large spaces. No metadata-only appearance pass.
+            foreach(var edge in ordinary)
+            {
+                var trace=edge["points"].AsVector3Array();
+                double length=0;
+                for(int j=1;j<trace.Length;j++)length+=trace[j-1].DistanceTo(trace[j]);
+                interiorLength+=length;
+                if(CaveNaturalRouting.LateralDeparture(trace)>=4)curvedLength+=length;
+                for(int j=2;j<trace.Length-2;j+=2)
+                {
+                    var p=trace[j];
+                    double ceiling=0;
+                    for(double y=2;y<=8;y+=.25)
+                    {if(field.sample(p+Vector3.Up*(float)y)>=0){ceiling=y;break;}}
+                    crossSections++;
+                    if(ceiling>0&&ceiling<=6.5)lowCrossSections++;
+                }
+            }
             using var traversal=new CaveTraversalSurface(field,edges,Verify);
             foreach(var edge in edges)
             {
@@ -215,6 +236,11 @@ internal static class CaveWalkableNetworkChecks
         }
         require(meshChecked&&scalarSamples>0&&branches>=admitted,"No actual traversable cave geometry tested");
         require(sculptedRooms>0&&reliefSegments>0,"Natural walking-cave geometry was never exercised");
+        require(interiorLength>0&&curvedLength/interiorLength>=.50,
+            $"Most interior reach length still follows straight corridors: {curvedLength/interiorLength:P1}");
+        require(crossSections>0&&lowCrossSections>=crossSections*.50,
+            $"Ordinary caves still dominated by high ceilings: {lowCrossSections}/{crossSections} low sections");
+        evidence.Add(NaturalPassageChecks.Run(require));
         require(macroVolumes>=admitted*3&&shapes.Count==3&&layouts.Count==3&&windingReaches>0&&wideChambers>0,
             "Cave generation collapsed to a uniform corridor/room template");
         require(largestWidth>=18&&largestCeiling>=16,
@@ -231,6 +257,8 @@ internal static class CaveWalkableNetworkChecks
             ["sculpted_rooms"]=sculptedRooms,["relief_segments"]=reliefSegments,
             ["macro_volumes"]=macroVolumes,["morphology_types"]=shapes.Count,["region_layout_types"]=layouts.Count,
             ["winding_reaches"]=windingReaches,["wide_chambers"]=wideChambers,
+            ["curved_reach_length_m"]=curvedLength,["interior_reach_length_m"]=interiorLength,
+            ["ordinary_ceiling_samples"]=crossSections,["ordinary_ceiling_at_most_6_5m"]=lowCrossSections,
             ["largest_measured_cross_section_width_m"]=largestWidth,["largest_measured_ceiling_m"]=largestCeiling,
             ["mesh_collision"]=evidence};
     }

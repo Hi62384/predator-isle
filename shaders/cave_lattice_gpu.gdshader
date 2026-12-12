@@ -76,6 +76,7 @@ float field_value(int index){
  if(options.y>0.5&&column.w<0.5)return 4.0;
  float closed_value=4.0,geological=1e20,second_geological=1e20,remnant=1e20,second_remnant=1e20,opening=4.0,natural_opening=1e20,second_natural_opening=1e20,support_rock=-1e20;
  vec3 deformed=vec3(0.0);bool has_deformed=false;
+ vec4 passage_noise=vec4(0.0);bool has_passage_noise=false;
  float wall=sin(world.x*.71+sin(world.y*.23))*sin(world.z*.53+world.y*.41)*.12;
  for(int i=0;i<64;i++){
   if(i>=int(range.y))break;
@@ -143,6 +144,28 @@ float field_value(int index){
   }
   float y=p.y-floor_y;
   if(kind==6)support_rock=max(support_rock,-max(radius-shape.x,max(y,-SUPPORT_THICKNESS-y)));
+  // CavePassageProfile.Style. Preserve the exact CPU air bounds and
+  // independent retained support; the six-vec4 packing is unchanged.
+  if(kind==6&&raw_style==15){
+   if(!has_passage_noise){
+    uint seed=uint(options.w);
+    passage_noise=clamp(.5+.5*vec4(
+        rock_noise(world/vec3(17.0,4.0,23.0),seed^91831u),
+        rock_noise(world/vec3(19.0,11.0,13.0),seed^71029u),
+        rock_noise(world/3.4,seed^43177u),
+        rock_noise(world/vec3(7.0,2.8,9.0),seed^52973u)),vec4(0.0),vec4(1.0));
+    has_passage_noise=true;
+   }
+   float side_distance=radius-shape.x-(.35+1.9*passage_noise.x*passage_noise.x+.55*passage_noise.z);
+   float roof_distance=y-(shape.y+shape.z)-(.4+1.6*passage_noise.y*passage_noise.y+.4*passage_noise.z);
+   float bevel=.45+.65*passage_noise.w;
+   float h=max(bevel-abs(side_distance-roof_distance),0.0);
+   float surface=max(side_distance,roof_distance)+h*h/(4.0*bevel);
+   float t=clamp((radius-shape.x)/1.25,0.0,1.0);
+   float floor_relief=.5*passage_noise.z*t*t*(3.0-2.0*t);
+   closed_value=min(closed_value,max(floor_relief-y,surface));
+   continue;
+  }
   vec2 normalized=vec2(radius/shape.x,(y-shape.z)/shape.y);
   float arch=(length(normalized)-1.0)*shape.w;
   if(style==1||style==2||style==3||style==5){

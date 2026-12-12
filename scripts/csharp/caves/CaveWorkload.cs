@@ -227,7 +227,7 @@ public partial class CaveWorkload : RefCounted
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
     // Revision 7 includes macro-scale excavation and new route topology.
     // Old meshes must never be mixed with freshly carved cells.
-    internal const int EntranceGeometryRevision=7;
+    internal const int EntranceGeometryRevision=8;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);

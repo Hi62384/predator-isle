@@ -362,6 +362,8 @@ public partial class CaveField : RefCounted, ICaveField
     internal static float IndexPadding(Vector2 size,int kind,int style)
     {
         float archHeight=kind is 4 or 5 or 7?size.Y:size.Y*.6f;
+        if(CavePassageProfile.Applies(kind,style))
+            return (float)Far+Math.Max(CavePassageProfile.MaximumWidthExpansion,CavePassageProfile.MaximumHeightExpansion)+.1f;
         if(kind==6)
         {
             float aspect=Math.Max(size.X,archHeight)/Math.Min(size.X,archHeight);
@@ -397,12 +399,13 @@ public partial class CaveField : RefCounted, ICaveField
         {
             double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();
             double grade=Math.Max(.5,Math.Abs((double)b.Y-a.Y)/Math.Max(run,.001));
-            double extension=(size.X+Far)*grade;
+            bool naturalPassage=CavePassageProfile.Applies(kind,style);
+            double extension=(size.X+Far+(naturalPassage?CavePassageProfile.MaximumWidthExpansion:0))*grade;
             // Endpoint grades from supported route solvers are <=.5. Reserve
             // their extrapolated floors plus the complete negative CSG band,
             // even when this segment itself is locally level.
             lowerPad=(float)(pad+SupportThickness+extension);
-            upperPad=Math.Max(upperPad,(float)(Far+extension));
+            upperPad=naturalPassage?upperPad+(float)extension:Math.Max(upperPad,(float)(Far+extension));
         }
         var low = a.Min(b) - new Vector3(size.X + pad, lowerPad, size.X + pad);
         var high = a.Max(b) + new Vector3(size.X + pad, upperPad, size.X + pad);

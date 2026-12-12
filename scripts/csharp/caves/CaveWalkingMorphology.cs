@@ -39,7 +39,10 @@ internal static class CaveWalkingMorphology
             // Change the spacing as well as the cross section. Short narrow
             // reaches remain between excavated volumes; there is no repeating
             // sinusoidal widening of the entire tunnel.
-            int end=Math.Min(points.Length-1,i+4+(int)(R(1)*5));
+            // Give ordinary low connectors actual space between caverns.
+            // Previous macro volumes were 24–48m apart, often overlapping
+            // continuously; it erased almost every narrow passage.
+            int end=Math.Min(points.Length-1,i+5+(int)(R(1)*5));
             int mid=(i+end)/2;
             var p=points[mid];var tangent=points[end]-start;tangent.Y=0;
             if(tangent.LengthSquared()<1){i=end;continue;}
@@ -48,8 +51,9 @@ internal static class CaveWalkingMorphology
             int form=(phase+ordinal++)%3;
             // Skip occasional bands entirely; they are the narrow connections
             // between larger voids, not another decorative displacement.
-            if(R(3)<.16){i=end;continue;}
-            float span=Math.Min(42,new Vector2(points[end].X-start.X,points[end].Z-start.Z).Length());
+            int next=Math.Min(points.Length-1,end+3+(int)(R(8)*8));
+            if(R(3)<.25){i=next;continue;}
+            float span=Math.Min(34,new Vector2(points[end].X-start.X,points[end].Z-start.Z).Length());
             float radius=form==0?Math.Max(width+1,6+(float)R(4)*3):
                 form==1?Math.Max(width+4,12+(float)R(4)*8):Math.Max(width+5,15+(float)R(4)*9);
             radius=Math.Min(MaximumRadius,radius);
@@ -88,7 +92,7 @@ internal static class CaveWalkingMorphology
                 ["a"]=a,["b"]=b,["radius"]=radius,["height"]=vertical,["primitive"]=primitive,["style"]=style,
                 ["anchor"]=p,["direction"]=tangent,["start_station"]=i,["end_station"]=end,
                 ["clearance_roof_m"]=available-ceiling-rise,["ceiling_m"]=ceiling+rise});
-            i=end;
+            i=next;
         }
         return result;
     }
