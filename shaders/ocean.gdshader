@@ -6,16 +6,16 @@ render_mode depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 void fragment(){
     vec2 p=world_position.xz;
-    float footprint=ocean_footprint(p);
+    vec2 dx=dFdx(p),dy=dFdy(p);
+    float footprint=max(length(dx),length(dy));
+    float distance_to_eye=length(VERTEX);
+    vec4 detail=ocean_detail(p,ocean_time(),dx,dy,distance_to_eye,footprint);
     if(dry_cave_ground(world_position))discard;
-    float time=ocean_time(),distance_to_eye=length(VERTEX);
-    vec3 swell=ocean_fragment_swell(p,time,distance_to_eye,footprint);
-    vec2 slope=ocean_surface_slope(p,time,swell,distance_to_eye,footprint);
-    // Spatial normals are view-space. Do not depend on PlaneMesh tangents.
+    vec2 slope=ocean_surface_slope(detail,footprint);
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
-    float foam=ocean_whitecaps(p,swell,time,distance_to_eye,footprint);
-    ALBEDO=mix(mix(deep_color,shallow_color,.08+.07*fresnel),vec3(.82,.91,.88),foam);
-    ROUGHNESS=mix(clamp(water_roughness,.07,.85),.73,foam);
-    SPECULAR=.5*(1.0-.5*foam);
+    float foam=ocean_whitecaps(detail,distance_to_eye,footprint);
+    ALBEDO=mix(ocean_body_color(deep_color,detail,fresnel),vec3(.78,.85,.83),foam);
+    ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);
+    SPECULAR=.5*(1.0-.62*foam);
 }

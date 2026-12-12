@@ -110,11 +110,19 @@ public partial class ChunkTerrain
     {material.SetShaderParameter(name+"_colors",GD.Load<Resource>("res://materials/"+name+"_colors.tres"));material.SetShaderParameter(name+"_normals",GD.Load<Resource>("res://materials/"+name+"_normals.tres"));}
     private void SetupMaterials(Action? advanceCpuStartup=null)
     {
-        _terrain_material=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();using var variants=new TerrainShaderVariants();
+        // Keep the authored material and its exact texture wrappers pinned
+        // across real world restarts. Private copies still receive all of the
+        // world's configured uniforms; editor previews remain uncached.
+        var template=Engine.IsEditorHint()?null:
+            GetTree().Root.GetNodeOrNull<RuntimeShutdownBarrier>("RuntimeShutdownBarrier")?.GetTerrainMaterialTemplate();
+        _terrain_material=template?.CreateMaterial()??
+            (ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();
+        using var variants=new TerrainShaderVariants();
         _terrain_material.Shader=Caves.CaveSurfaceShader.SharedTerrain(variants.select(_terrain_material.Shader,_settings_snapshot,specialize_terrain_shader)!);
         if(DisplayServer.GetName()!="headless" && RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
             _terrain_material.SetShaderParameter("cloud_weather_map",GD.Load<Texture2D>("res://assets/sky/cloud_weather.png"));
-        foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
+        if(template is not null)template.BindFixedBanks(_terrain_material);
+        else foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
         // Prime jobs can already have produced their immutable triangles.
@@ -168,6 +176,51 @@ public partial class ChunkTerrain
     [ExportCategory("Ocean Rendering")]
     [Export] public bool ocean_shore_detail { get; set; } = true;
     [Export] public bool ocean_wave_geometry { get; set; } = true;
+    [Export] public bool ocean_refraction { get; set; } = true;
+    [Export] public bool ocean_breaking_waves { get; set; } = true;
+    [Export] public bool ocean_spray { get; set; } = true;
+    private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial;
+
+    // Hysteresis prevents reassigning the material at the altitude boundary.
+    // Screen-color reads/copies do not exist in the far/headless shader.
+    internal static bool UseOceanRefraction(float altitude,bool alreadyActive)
+        => float.IsFinite(altitude)&&altitude>=-.5f&&altitude<=(alreadyActive?36f:24f);
+
+    // At 3600m camera altitude even the nearest sea fragment is beyond
+    // the coastal shader's depth/opacity fade, and geometric waves have
+    // long since faded to zero. Use the same opaque open-water shading
+    // on a single quad instead of requesting a depth copy and submitting
+    // 32768 flat triangles on every distant aerial frame.
+    internal static bool UseOpaqueFarOcean(float altitude,bool alreadyActive)
+        =>float.IsFinite(altitude)&&altitude>=(alreadyActive?3600f:4200f);
+
+    internal static bool ConfigureOceanGrid(PlaneMesh plane,bool geometry)
+    {
+        int divisions=geometry?OceanGridIntervals-1:0;
+        if(plane.SubdivideWidth==divisions&&plane.SubdivideDepth==divisions)return false;
+        plane.SubdivideWidth=divisions;plane.SubdivideDepth=divisions;
+        return true;
+    }
+
+    private void SelectOceanMaterial(PlaneMesh plane,Vector3 eye)
+    {
+        if(oceanBaseMaterial is null)return;
+        float altitude=eye.Y-(float)water_level;
+        bool farActive=oceanFarMaterial is not null&&plane.Material==oceanFarMaterial;
+        bool far=oceanFarMaterial is not null&&UseOpaqueFarOcean(altitude,farActive);
+        var selected=far?oceanFarMaterial!:
+            ocean_refraction&&ocean_shore_detail&&oceanRefractedMaterial is not null&&
+            UseOceanRefraction(altitude,plane.Material==oceanRefractedMaterial)?
+                oceanRefractedMaterial:oceanBaseMaterial;
+        bool gridChanged=ConfigureOceanGrid(plane,ocean_wave_geometry&&DisplayServer.GetName()!="headless"&&!far);
+        if(plane.Material==selected&&!gridChanged)return;
+        selected.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?plane.Size.X:0f);
+        // Before exchanging variants, bind the latest complete mask (or
+        // clear it). All ocean materials share the current atlas.
+        SetOceanExclusion(selected,oceanLandTexture,oceanLookupTexture,
+            oceanPublishedCells.Count>0&&oceanLookupTexture is not null?oceanLookupTexture.GetWidth():0);
+        plane.Material=selected;
+    }
     // Preserve existing custom Water colors; opt into the literal old palette
     // when the configured colors are still the historical defaults.
     [Export] public bool ocean_use_legacy_palette { get; set; } = false;
@@ -178,6 +231,19 @@ public partial class ChunkTerrain
     {
         int subdivisions=geometry?OceanGridIntervals-1:0;
         return new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions};
+    }
+
+    // The imported, original RGBA data tile is shared by both ocean
+    // variants. Only rendered worlds load it; server/headless startup
+    // remains on the existing flat water and cave-mask path.
+    internal static Texture2D? BindOceanDetail(ShaderMaterial material)
+    {
+        if(DisplayServer.GetName()=="headless")return null;
+        var texture=GD.Load<Texture2D>("res://materials/ocean_detail.png");
+        if(texture is null)return null;
+        material.SetShaderParameter("ocean_detail_map",texture);
+        material.SetShaderParameter("ocean_detail_enabled",true);
+        return texture;
     }
 
     internal static void ApplyOceanAppearance(ShaderMaterial material,Resource settings,bool useLegacyPalette)
@@ -195,9 +261,9 @@ public partial class ChunkTerrain
         Color shallowColor=shallow.AsColor(),deepColor=deep.AsColor();
         double rough=roughness.AsDouble();
         material.SetShaderParameter("shallow_color",
-            !useLegacyPalette&&shallowColor==new Color(.055f,.19f,.17f)?new Color(.09f,.48f,.43f):shallowColor);
+            !useLegacyPalette&&shallowColor==new Color(.055f,.19f,.17f)?new Color(.105f,.37f,.35f):shallowColor);
         material.SetShaderParameter("deep_color",
-            !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.025f,.15f,.24f):deepColor);
+            !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.026f,.105f,.18f):deepColor);
         material.SetShaderParameter("water_roughness",
             !useLegacyPalette&&Math.Abs(rough-.32)<.000001?.14:rough);
     }
@@ -207,6 +273,20 @@ public partial class ChunkTerrain
         if(authority_only||!B("water_enabled"))return;
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
+        BindOceanDetail(material);
+        oceanBaseMaterial=material;
+        if(ocean_shore_detail&&DisplayServer.GetName()!="headless")
+        {
+            oceanFarMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean.gdshader")};
+            ApplyOceanAppearance(oceanFarMaterial,_settings_snapshot,ocean_use_legacy_palette);
+            BindOceanDetail(oceanFarMaterial);
+        }
+        if(ocean_shore_detail&&ocean_refraction&&DisplayServer.GetName()!="headless")
+        {
+            oceanRefractedMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader")};
+            ApplyOceanAppearance(oceanRefractedMaterial,_settings_snapshot,ocean_use_legacy_palette);
+            BindOceanDetail(oceanRefractedMaterial);
+        }
         // Headless streaming and server-side checks need the canonical plane
         // and cave mask bindings, not 32,768 invisible render triangles.
         bool geometry=ocean_wave_geometry&&DisplayServer.GetName()!="headless";
@@ -244,11 +324,13 @@ public partial class ChunkTerrain
             if(plane.Material is ShaderMaterial material)
                 material.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?span:0f);
         }
-        // The inner two-metre grid samples the same world points as we travel.
-        // Wave phase never depends on the moving plane origin.
+        SelectOceanMaterial(plane,center);
+        // Both one- and two-metre near grids remain world-aligned when
+        // snapping on the two-metre lattice. Phase is always world anchored.
         float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;
         float z=Mathf.Floor(center.Z/OceanGridStep)*OceanGridStep;
         var snapped=new Vector3(x,(float)water_level,z);
         if(_water.GlobalPosition!=snapped)_water.GlobalPosition=snapped;
+        UpdateOceanShoreEffects(center);
     }
 }

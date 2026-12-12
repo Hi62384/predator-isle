@@ -118,6 +118,7 @@ public partial class ChunkTerrain
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
     private readonly Dictionary<CaveStreamer,(D Detail,D Rim)> previousEntranceSupports=new();
+    private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
     private bool preferCaveLane=true;
     private string ringPublicationWait="";
     private int ringTerrainSlots,ringCaveJobs,ringCapacity,ringPublicationNativeReservation;
@@ -412,25 +413,29 @@ public partial class ChunkTerrain
         return ringStream.RunningJobs;
     }
 
-    // Material loading and cave initialization can take hundreds of ms.
-    // Join completed numerical jobs at safe main-thread checkpoints so
-    // their private native collider and stitch work can overlap the rest of
-    // startup. This is nonblocking and uses the existing publication lane,
-    // generation checks and cancellation/ownership path. Do not refill
-    // numerical jobs from these checkpoints or publish scene nodes here.
     private bool AdvancePrimedCpuRings()
     {
-        if(!CanPrimeInitialCpuRings||ringStream is not {} stream||
-            stream.Requested is null||last_error.Length!=0||!stream.HasCompletedWork)return false;
-        int slots=Math.Min(2,Math.Min(worker_count,FrameWorkerLimit)-1);
-        if(slots<=0)return false;
-        int prior=stream.MaxStartsPerTick;
+        if(!CanPrimeInitialCpuRings||ringStream is not {} stream||stream.Requested is null||
+            stream.LastError.Length!=0||last_error.Length!=0||!stream.HasCompletedWork)return false;
+        int allowance=Math.Min(2,Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-Math.Max(1,_cave_streamer?.job_count()??0)));
+        if(allowance==0)return false;
+        // The initial numerical tasks may already be finished after the
+        // material bank loads. Collect them and start their existing native
+        // continuation/stitch on a real free lane instead of serializing
+        // those phases after _Ready. No new numerical jobs or scene uploads.
+        int priorStarts=stream.MaxStartsPerTick;
+        bool priorConcurrent=stream.ConcurrentPublication;
         try
         {
             stream.MaxStartsPerTick=0;
-            stream.Tick(slots,CreateRingWorker);
+            stream.ConcurrentPublication=false;
+            stream.Tick(allowance,CreateRingWorker);
         }
-        finally {stream.MaxStartsPerTick=prior;}
+        finally
+        {
+            stream.MaxStartsPerTick=priorStarts;
+            stream.ConcurrentPublication=priorConcurrent;
+        }
         return true;
     }
 
@@ -542,6 +547,15 @@ public partial class ChunkTerrain
                     ?stream._detail_columns.Keys:stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
                 Array.Empty<Vector2I>(),(float)chunk_size));
         }
+        // An initial mouth must not wait behind unrelated terrain work
+        // for the handful of owners that actually supply its missing rim.
+        // Recompute against current displayed coverage and the current plan.
+        foregroundEntranceRimOwners.Clear();
+        if(!authority_only&&!_teleport_pending&&ringStream.Requested is {} rimPlan)
+            foreach(var cave in caves)
+                if(cave.ForegroundEntranceRimColumns(point) is {} columns)
+                    CollectMissingEntranceRimOwners(columns,rimPlan,foregroundEntranceRimOwners);
+        ringStream.RequireForegroundEntranceRimOwners(foregroundEntranceRimOwners);
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
         // Every authoritative requested owner is an actor/entrance collision

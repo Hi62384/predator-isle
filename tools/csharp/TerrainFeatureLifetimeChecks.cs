@@ -33,7 +33,7 @@ internal static class TerrainFeatureLifetimeChecks
         // Find an admitted real cascade using the existing seeded descriptor
         // and canonical water/ground checks, instead of assuming the origin is
         // land or weakening this into an empty-mesh equality check.
-        bool found=false;
+        bool found=false;Vector2 cascadePosition=Vector2.Inf;
         for(int lane=-48;lane<=48&&!found;lane++)for(int segment=-100;segment<=100&&!found;segment++)
         {
             var sampler=first._tropical!;
@@ -43,6 +43,7 @@ internal static class TerrainFeatureLifetimeChecks
             using var probe=new TerrainFeatureMeshes{builder=first};
             using var admitted=probe.waterfalls(bounds);
             found=admitted.Count>0;
+            if(found)cascadePosition=admitted[0].AsGodotDictionary()["position"].AsVector2();
         }
         require(found,"The waterfall lifetime fixture found no actual connected cascade across the bounded seeded search.");
         byte[] Build(GodotObject builder,out int count)
@@ -66,6 +67,29 @@ internal static class TerrainFeatureLifetimeChecks
         var work=Task.WhenAll(Task.Run(()=>Build(first,out _)),Task.Run(()=>Build(second,out _))).GetAwaiter().GetResult();
         foreach(var actual in work)require(actual.AsSpan().SequenceEqual(expected),
             "Waterfall mesh or source settings changed after collection/concurrent generation.");
+        // Exercise the complete feature builder, not just its waterfall
+        // helper: the high-altitude failure came from build's initial
+        // chunk_size property read. Select a tile containing the known
+        // admitted cascade so byte parity cannot pass with an empty payload.
+        const double span=512;
+        var coordinate=(Vector2I)(cascadePosition/(float)span).Floor();
+        reference.Set("chunk_size",span);first.chunk_size=second.chunk_size=span;
+        byte[] BuildFeatures(GodotObject builder)
+        {
+            using var features=new TerrainFeatureMeshes();
+            using var payload=features.build(builder,coordinate);
+            if(payload.Count==0||payload["waterfalls"].AsGodotArray().Count==0)
+                throw new InvalidOperationException("Full feature lifetime fixture lost its admitted cascade.");
+            return GD.VarToBytes(payload);
+        }
+        var fullReference=BuildFeatures(reference);
+        var fullNative=BuildFeatures(first);
+        require(fullNative.AsSpan().SequenceEqual(fullReference),
+            "Typed feature reads changed full emitted records or mesh geometry.");
+        GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+        var full=Task.WhenAll(Task.Run(()=>BuildFeatures(first)),Task.Run(()=>BuildFeatures(second))).GetAwaiter().GetResult();
+        foreach(var actual in full)require(actual.AsSpan().SequenceEqual(fullReference),
+            "Concurrent full feature generation changed canonical geometry after collection.");
         GC.KeepAlive(reference);GC.KeepAlive(first);GC.KeepAlive(second);
     }
 }

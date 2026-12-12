@@ -46,14 +46,92 @@ internal static class OceanSurfaceChecks
         ChunkTerrain.ApplyOceanAppearance(material,settings,false);
     }
 
+    private static void CheckShorePlanner(Action<bool,string> require)
+    {
+        // Exercise the exact planner used by the live streamed ocean.
+        var plan=new OceanShorePlan();
+        static float? Slope(Vector2 p)=>-1.8f-p.X*.21255656f;
+        plan.Rebuild(Vector2.Zero,0,Slope,_=>false);
+        require(plan.Count>=3&&plan.Count<=OceanShorePlan.MaximumSegments&&
+            plan.Samples<=OceanShorePlan.GridSide*OceanShorePlan.GridSide+
+                (OceanShorePlan.GridSide-1)*(OceanShorePlan.GridSide-1)*9,
+            "Nearshore contour plan escaped its fixed segment/sample bounds.");
+        foreach(var anchor in plan.Anchors)
+            require(anchor.Shoreward.Dot(Vector2.Left)>.99f&&Math.Abs(Slope(anchor.Position)!.Value+1.25f)<.02f,
+                "Breaker anchor did not follow the shallow contour toward land.");
+        plan.Rebuild(Vector2.Zero,0,Slope,p=>Math.Abs(p.Y)<64);
+        require(plan.Count==0,"Cave-excluded contour emitted breakers.");
+        plan.Rebuild(Vector2.Zero,0,_=>-15,_=>false);
+        require(plan.Count==0,"Deep open ocean emitted shoreline breakers.");
+        plan.Rebuild(Vector2.Zero,0,_=>3,_=>false);
+        require(plan.Count==0,"Dry land emitted shoreline breakers.");
+        plan.Rebuild(Vector2.Zero,0,_=>null,_=>false);
+        require(plan.Count==0,"Unpublished terrain emitted shoreline breakers.");
+        require(OceanShoreRenderer.MaxSheetTriangles==3584&&OceanShoreRenderer.MaxSprayTriangles==576,
+            "Breaker/spray geometry exceeded its fixed visual budget.");
+        // Exact triangular interpolation on a nonplanar quad is not the
+        // same as bilinear interpolation. Shore effects must use the actual
+        // published surface rather than invent a smoother seabed.
+        var topology=new TerrainRingTopology();
+        var grid=topology.Get(1,false,TerrainRingLayout.Mask.None);
+        var patch=new TerrainRingLayout.Patch(new Vector3I(-1,0,0),4,TerrainRingLayout.Mask.None);
+        using var arrays=new Godot.Collections.Array();
+        var data=new TerrainRingMeshGeometry.Data(patch,grid,arrays,Array.Empty<byte>(),0,0,0,Array.Empty<byte>(),0)
+        {
+            Products=new TerrainVertexProducts(new[]{new Vector3(0,0,0),new Vector3(4,2,0),
+                new Vector3(0,4,4),new Vector3(4,10,4)},
+                Array.Empty<Vector3>(),Array.Empty<Color>(),Array.Empty<Vector2>(),Array.Empty<Vector2>(),
+                Array.Empty<float>(),Array.Empty<float>(),Array.Empty<float>(),Array.Empty<float>())
+        };
+        require(OceanShorePlan.TryHeight(data,new Vector2(-3,1),out float lower)&&Math.Abs(lower-1.5f)<.0001f&&
+            OceanShorePlan.TryHeight(data,new Vector2(-1,3),out float upper)&&Math.Abs(upper-6.5f)<.0001f&&
+            !OceanShorePlan.TryHeight(data,new Vector2(0,2),out _),
+            "Shore planner did not follow the exact published ground triangles or tile bounds.");
+    }
+
     internal static async Task<D> Run(Node host,Action<bool,string> require)
     {
         require(DisplayServer.GetName()!="headless","Ocean surface check needs rendered pixels.");
+        CheckShorePlanner(require);
         using var coastShader=GD.Load<Shader>("res://shaders/coastal_ocean.gdshader");
         using var openShader=GD.Load<Shader>("res://shaders/ocean.gdshader");
         using var coast=new ShaderMaterial{Shader=coastShader};
         using var open=new ShaderMaterial{Shader=openShader};
         VerifySavedWorld(coast,require);
+        require(ChunkTerrain.UseOceanRefraction(2,false)&&ChunkTerrain.UseOceanRefraction(30,true)&&
+            !ChunkTerrain.UseOceanRefraction(30,false)&&!ChunkTerrain.UseOceanRefraction(82,true)&&
+            !ChunkTerrain.UseOceanRefraction(-4,true),
+            "Ocean refraction altitude hysteresis admitted distant/underground rendering.");
+        require(ChunkTerrain.UseOpaqueFarOcean(21850,false)&&ChunkTerrain.UseOpaqueFarOcean(3900,true)&&
+            !ChunkTerrain.UseOpaqueFarOcean(3900,false)&&!ChunkTerrain.UseOpaqueFarOcean(3599,true)&&
+            !ChunkTerrain.UseOpaqueFarOcean(300,false)&&!ChunkTerrain.UseOpaqueFarOcean(float.NaN,true),
+            "Opaque aerial ocean did not respect the coastal depth fade and altitude hysteresis.");
+        var coastDetail=ChunkTerrain.BindOceanDetail(coast);
+        var openDetail=ChunkTerrain.BindOceanDetail(open);
+        require(coastDetail is not null&&openDetail==coastDetail,
+            "Ocean shaders did not share the imported packed detail texture.");
+        using(var image=coastDetail!.GetImage())
+        {
+            require(image.GetWidth()==256&&image.GetHeight()==256&&image.HasMipmaps(),
+                "Ocean detail texture lost its bounded size or mip filtering.");
+            double foam=0,foamSquared=0,red=0,redSquared=0,green=0,greenSquared=0,macro=0,macroSquared=0;
+            int count=0;
+            for(int y=0;y<256;y+=2)for(int x=0;x<256;x+=2)
+            {
+                var sample=image.GetPixel(x,y);
+                red+=sample.R;redSquared+=sample.R*sample.R;
+                green+=sample.G;greenSquared+=sample.G*sample.G;
+                foam+=sample.B;foamSquared+=sample.B*sample.B;
+                macro+=sample.A;macroSquared+=sample.A*sample.A;
+                count++;
+            }
+            double Variance(double sum,double squares)=>squares/count-Math.Pow(sum/count,2);
+            require(Math.Abs(red/count-.5)<.06&&Math.Abs(green/count-.5)<.06&&
+                Variance(red,redSquared)>.006&&Variance(green,greenSquared)>.006,
+                "Packed ocean slopes are biased, constant or missing.");
+            require(Variance(foam,foamSquared)>.012&&Variance(macro,macroSquared)>.006,
+                "Packed foam veins or wave-group variation are missing.");
+        }
         using var plane=ChunkTerrain.CreateOceanPlane(coast,true);
         using var cheapPlane=ChunkTerrain.CreateOceanPlane(open,false);
         using(var arrays=plane.GetMeshArrays())
@@ -66,6 +144,17 @@ internal static class OceanSurfaceChecks
         }
         require(cheapPlane.SubdivideWidth==0&&cheapPlane.SubdivideDepth==0,
             "Cheap ocean mode still allocates the dense grid.");
+        require(ChunkTerrain.ConfigureOceanGrid(cheapPlane,true)&&
+            cheapPlane.SubdivideWidth==ChunkTerrain.OceanGridIntervals-1&&
+            cheapPlane.SubdivideDepth==ChunkTerrain.OceanGridIntervals-1&&
+            !ChunkTerrain.ConfigureOceanGrid(cheapPlane,true),
+            "Returning to the shore did not restore the dense wave grid exactly once.");
+        require(ChunkTerrain.ConfigureOceanGrid(cheapPlane,false)&&
+            !ChunkTerrain.ConfigureOceanGrid(cheapPlane,false),
+            "Aerial grid transition rebuilt an unchanged mesh or retained subdivisions.");
+        using(var flatArrays=cheapPlane.GetMeshArrays())
+            require(flatArrays[(int)Mesh.ArrayType.Index].AsInt32Array().Length==6,
+                "Aerial water must contain exactly two triangles.");
         plane.Size=Vector2.One*512;
         foreach(var material in new[]{coast,open})
         {
@@ -123,9 +212,13 @@ internal static class OceanSurfaceChecks
             // across all five Mobile captures, including bare ground.
             // Forward+ and Compatibility keep their existing fixture.
             bool mobile=RenderingServer.GetCurrentRenderingMethod()=="mobile";
+            MeshInstance3D? depthReference=null;
             if(mobile)
-                viewport.AddChild(new MeshInstance3D{Mesh=referenceDepthPlane,
-                    Position=new Vector3(0,4,0),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            {
+                depthReference=new MeshInstance3D{Mesh=referenceDepthPlane,
+                    Position=new Vector3(0,4,0),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+                viewport.AddChild(depthReference);
+            }
             var camera=new Camera3D{Projection=Camera3D.ProjectionType.Orthogonal,Size=60,Far=200,Current=true,
                 Position=new Vector3(0,55,0)};
             viewport.AddChild(camera);camera.LookAt(Vector3.Zero,Vector3.Forward);
@@ -198,6 +291,10 @@ internal static class OceanSurfaceChecks
             require(changed>water/30&&animated>water/30,
                 $"No visible animated surf in production shader: foam={changed}, animated={animated}, water={water}.");
             require(dryChanged<=16,$"Ocean or foam changed dry opaque terrain: {dryChanged} pixels, largest delta {largestDryDelta}.");
+            // The extra reference is needed only for the opaque-ground A/B.
+            // Remove it before profiling water-off and the depth-free ocean;
+            // those measurements must not include an artificial depth copy.
+            depthReference?.Free();
 
             // A change in a solid blue coverage mask cannot be explained by
             // just normals, lighting or color animation: waves really move the
@@ -268,6 +365,230 @@ internal static class OceanSurfaceChecks
             for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
                 if(Difference(open0.GetPixel(x,y),open1.GetPixel(x,y))>.01f)openAnimated++;
             require(openAnimated>500,"Depth-free ocean shader did not render animated waves.");
+
+            // The original coverage fixture deliberately uses native pixels
+            // and a small orthographic view. Also exercise the real 0.8x
+            // game scale and perspective views that exposed the art defects.
+            // These images are actual shader output, not concept art.
+            plane.Material=coast;plane.Size=Vector2.One*2048;
+            coast.SetShaderParameter("ocean_span",2048f);
+            coast.SetShaderParameter("wave_height",1f);
+            coast.SetShaderParameter("coast_foam_strength",.9f);
+            coast.SetShaderParameter("ocean_time_override",1.4f);
+            viewport.Size=new Vector2I(512,288);
+            viewport.Scaling3DScale=.8f;
+            camera.Far=750;
+            string renderer=RenderingServer.GetCurrentRenderingMethod().ToString();
+            string captures=ProjectSettings.GlobalizePath("res://.godot/ocean_captures");
+            System.IO.Directory.CreateDirectory(captures);
+            string SaveCapture(Image image,string view)
+            {
+                string path=System.IO.Path.Combine(captures,renderer+"-"+view+".png");
+                require(image.SavePng(path)==Error.Ok,"Could not retain rendered ocean evidence: "+view);
+                return System.IO.Path.GetFileName(path);
+            }
+            Rid viewportRid=viewport.GetViewportRid();
+            RenderingServer.ViewportSetMeasureRenderTime(viewportRid,true);
+            async Task<D> Timings(bool visible)
+            {
+                ocean.Visible=visible;
+                // Warm the changed draw state, then record six consecutive
+                // completed frames. Software timings are evidence only.
+                for(int i=0;i<3;i++)await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                var gpu=new double[6];var cpu=new double[6];
+                for(int i=0;i<gpu.Length;i++)
+                {
+                    await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    gpu[i]=RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewportRid);
+                    cpu[i]=RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewportRid);
+                }
+                Array.Sort(gpu);Array.Sort(cpu);
+                return new D{["gpu_median_ms"]=(gpu[2]+gpu[3])*.5,["cpu_median_ms"]=(cpu[2]+cpu[3])*.5,
+                    ["gpu_max_ms"]=gpu[^1],["cpu_max_ms"]=cpu[^1],["samples"]=gpu.Length};
+            }
+            ground.Visible=true;
+            camera.Projection=Camera3D.ProjectionType.Perspective;
+            camera.Fov=72;
+            camera.Position=new Vector3(-10.5f,2.2f,0);
+            camera.LookAt(new Vector3(22,0,0),Vector3.Up);
+            using var shore=await Capture();
+            string shoreFile=SaveCapture(shore,"shore-eye-height");
+            using var shoreBase=await Timings(false);
+            using var shoreWater=await Timings(true);
+            camera.Position=new Vector3(-45,82,0);
+            camera.LookAt(new Vector3(52,0,0),Vector3.Up);
+            using var aerial=await Capture();
+            string aerialFile=SaveCapture(aerial,"aerial-coast");
+            using var aerialBase=await Timings(false);
+            using var aerialWater=await Timings(true);
+            RenderingServer.ViewportSetMeasureRenderTime(viewportRid,false);
+
+            // At 300m the actual geometry is flat. Verify the detail map
+            // still visibly contributes without relying on vertex motion,
+            // and record the remaining repetition at the first tile period.
+            ground.Visible=false;
+            camera.Projection=Camera3D.ProjectionType.Orthogonal;
+            camera.Size=160;
+            camera.Position=new Vector3(0,300,0);
+            camera.LookAt(Vector3.Zero,Vector3.Forward);
+            using var aerialDetail=await Capture();
+            string farFile=SaveCapture(aerialDetail,"high-altitude-open");
+            coast.SetShaderParameter("ocean_detail_enabled",false);
+            using var aerialFlat=await Capture();
+            coast.SetShaderParameter("ocean_detail_enabled",true);
+            int detailPixels=0,detailSamples=0,repeated=0,repeatSamples=0;
+            int width=aerialDetail.GetWidth(),height=aerialDetail.GetHeight();
+            int shift=Mathf.RoundToInt(39.7f/160f*height);
+            for(int y=8;y<height-8;y+=2)for(int x=8;x<width-8;x+=2)
+            {
+                var pixel=aerialDetail.GetPixel(x,y);
+                if(Difference(pixel,aerialFlat.GetPixel(x,y))>.008f)detailPixels++;
+                detailSamples++;
+                if(x+shift<width-8)
+                {
+                    if(Difference(pixel,aerialDetail.GetPixel(x+shift,y))<=.008f)repeated++;
+                    repeatSamples++;
+                }
+            }
+            require(detailPixels>detailSamples/100,
+                $"Aerial ocean lost visible detail at the real rendering scale: {detailPixels}/{detailSamples}.");
+            GD.Print($"OCEAN_AERIAL_DIAGNOSTICS detail={detailPixels}/{detailSamples},similar_at_primary_period={repeated}/{repeatSamples}");
+            // Exercise the real screen-color variant using a visibly marked
+            // opaque bed. A strength toggle isolates the refractive composite
+            // from wave geometry, foam and lighting changes.
+            using var refractionMeasurements=new D();
+            using var refractedShader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader");
+            using var refracted=new ShaderMaterial{Shader=refractedShader};
+            var detailTexture=ChunkTerrain.BindOceanDetail(refracted);
+            require(detailTexture==coastDetail,"Refraction did not share the ocean detail map.");
+            using var markedShader=new Shader{Code="""
+                shader_type spatial;
+                render_mode unshaded;
+                void fragment(){
+                    vec2 p=UV*100.0;
+                    float pattern=smoothstep(-.3,.3,sin(p.x*5.7+sin(p.y*1.3))+.65*sin(p.y*4.1));
+                    ALBEDO=mix(vec3(.19,.10,.045),vec3(.72,.53,.28),pattern);
+                }
+                """};
+            using var markedBed=new ShaderMaterial{Shader=markedShader};
+            try
+            {
+                bottom.Material=markedBed;
+                ground.Visible=true;
+                plane.Material=refracted;
+                viewport.Size=new Vector2I(Resolution,Resolution);
+                viewport.Scaling3DScale=1f;
+                camera.Projection=Camera3D.ProjectionType.Orthogonal;
+                camera.Size=60;camera.Far=200;
+                camera.Position=new Vector3(0,55,0);
+                camera.LookAt(Vector3.Zero,Vector3.Forward);
+                refracted.SetShaderParameter("ocean_span",2048f);
+                refracted.SetShaderParameter("wave_height",1f);
+                refracted.SetShaderParameter("wave_speed",1f);
+                refracted.SetShaderParameter("ocean_time_override",1.4f);
+                refracted.SetShaderParameter("coast_foam_strength",0f);
+                refracted.SetShaderParameter("coast_refraction_strength",0f);
+                using var noRefraction=await Capture();
+                refracted.SetShaderParameter("coast_refraction_strength",1f);
+                refracted.SetShaderParameter("coast_refractive_index",1f);
+                using var noBending=await Capture();
+                refracted.SetShaderParameter("coast_refractive_index",1.333f);
+                using var withRefraction=await Capture();
+                int refractionPixels=0,dryRefractionPixels=0,bendingPixels=0;
+                for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
+                {
+                    var ray=camera.ProjectRayOrigin(new Vector2(x+.5f,y+.5f));
+                    var offset=ray-ground.GlobalPosition;
+                    float heightAt=ground.GlobalPosition.Y-
+                        (groundNormal.X*offset.X+groundNormal.Z*offset.Z)/groundNormal.Y;
+                    if(heightAt<-.18f&&Difference(noBending.GetPixel(x,y),withRefraction.GetPixel(x,y))>.012f)
+                        bendingPixels++;
+                    if(Difference(noRefraction.GetPixel(x,y),withRefraction.GetPixel(x,y))>.012f)
+                    {
+                        if(heightAt<-.18f)refractionPixels++;
+                        // Beyond the maximum wave crest no water can cover land.
+                        if(heightAt>1.3f)dryRefractionPixels++;
+                    }
+                }
+                require(refractionPixels>100&&dryRefractionPixels<=16,
+                    $"Refraction did not reveal a distorted submerged bed or changed dry land: wet={refractionPixels},dry={dryRefractionPixels}.");
+                require(bendingPixels>40,
+                    $"Changing the refractive index did not visibly bend the marked seabed ({bendingPixels} pixels).");
+                string refractionFile=SaveCapture(withRefraction,"refraction-submerged-bed");
+                ground.Visible=false;
+                using var clearRefract=await Capture();
+                refracted.SetShaderParameter("coast_refraction_strength",0f);
+                using var clearUnrefract=await Capture();
+                int falseRefraction=0;
+                for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
+                    if(Difference(clearRefract.GetPixel(x,y),clearUnrefract.GetPixel(x,y))>.012f)falseRefraction++;
+                require(falseRefraction<=16,"Clear depth caused false background refraction.");
+                refractionMeasurements["wet_changed_pixels"]=refractionPixels;
+                refractionMeasurements["index_bending_changed_pixels"]=bendingPixels;
+                refractionMeasurements["dry_changed_pixels"]=dryRefractionPixels;
+                refractionMeasurements["clear_depth_changed_pixels"]=falseRefraction;
+                refractionMeasurements["capture"]=refractionFile;
+            }
+            finally
+            {
+                plane.Material=coast;
+                bottom.Material=sand;
+                refracted.Shader=null;
+                markedBed.Shader=null;
+            }
+            // Render the actual instanced curling sheet and synchronized
+            // spray at eye height, not a numerical or concept-art proxy.
+            ground.Visible=true;plane.Material=coast;
+            viewport.Size=new Vector2I(512,288);viewport.Scaling3DScale=.8f;
+            camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=72;camera.Far=750;
+            camera.Position=new Vector3(-10.5f,2.2f,0);
+            camera.LookAt(new Vector3(22,0,0),Vector3.Up);
+            coast.SetShaderParameter("ocean_time_override",3.54f);
+            coast.SetShaderParameter("wave_height",1f);
+            coast.SetShaderParameter("coast_foam_strength",.9f);
+            using var flatShore=await Capture();
+            var effects=new OceanShoreRenderer(viewport,coast,true);
+            using var breakerMeasurements=new D();
+            try
+            {
+                var anchors=new[]{new OceanShorePlan.Anchor(new Vector2(-2.6f,-5.4f),Vector2.Left,7.3f,.9f,0),
+                    new OceanShorePlan.Anchor(new Vector2(-2.6f,0),Vector2.Left,7.3f,.9f,0),
+                    new OceanShorePlan.Anchor(new Vector2(-2.6f,5.4f),Vector2.Left,7.3f,.9f,0)};
+                effects.Publish(Vector2.Zero,anchors,0);
+                effects.SetTimeOverride(3.54f);
+                effects.SetSprayVisible(false);
+                require(effects.ActiveSegments==anchors.Length&&effects.ActiveSpraySprites==0,
+                    "Breaker instance count or spray disable failed.");
+                using var curled=await Capture();
+                effects.SetSprayVisible(true);
+                require(effects.ActiveSpraySprites==anchors.Length*OceanShoreRenderer.DropletsPerSegment,
+                    "Spray pool did not match the active breakers.");
+                using var sprayed=await Capture();
+                int sheetPixels=0,sprayPixels=0;
+                for(int y=0;y<sprayed.GetHeight();y++)for(int x=0;x<sprayed.GetWidth();x++)
+                {
+                    if(Difference(flatShore.GetPixel(x,y),curled.GetPixel(x,y))>.018f)sheetPixels++;
+                    if(Difference(curled.GetPixel(x,y),sprayed.GetPixel(x,y))>.018f)sprayPixels++;
+                }
+                require(sheetPixels>100&&sprayPixels>3,
+                    $"Curl or spray did not contribute visible rendered pixels: sheet={sheetPixels}, spray={sprayPixels}.");
+                string curlFile=SaveCapture(curled,"curling-breaker");
+                string sprayFile=SaveCapture(sprayed,"breaking-wave-spray");
+                RenderingServer.ViewportSetMeasureRenderTime(viewportRid,true);
+                using var effectsTiming=await Timings(true);
+                RenderingServer.ViewportSetMeasureRenderTime(viewportRid,false);
+                breakerMeasurements["sheet_changed_pixels"]=sheetPixels;
+                breakerMeasurements["spray_changed_pixels"]=sprayPixels;
+                breakerMeasurements["sheet_capture"]=curlFile;
+                breakerMeasurements["spray_capture"]=sprayFile;
+                breakerMeasurements["with_breakers_and_spray"]=effectsTiming;
+                breakerMeasurements["max_sheet_triangles"]=OceanShoreRenderer.MaxSheetTriangles;
+                breakerMeasurements["max_spray_triangles"]=OceanShoreRenderer.MaxSprayTriangles;
+                effects.Hide();
+                require(effects.ActiveSegments==0&&effects.ActiveSpraySprites==0&&!effects.Root.Visible,
+                    "Invalidated nearshore effects retained a live draw.");
+            }
+            finally{effects.Root.Free();}
             return new D
             {
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
@@ -280,7 +601,16 @@ internal static class OceanSurfaceChecks
                 ["clear_depth_false_surf_pixels"]=falseSurf,["opaque_animated_pixels"]=openAnimated,
                 ["mesh_vertices"]=(ChunkTerrain.OceanGridIntervals+1)*(ChunkTerrain.OceanGridIntervals+1),
                 ["mesh_triangles"]=ChunkTerrain.OceanGridIntervals*ChunkTerrain.OceanGridIntervals*2,
-                ["scope"]="Deterministic rendered slope, shore, depth clear, geometry recenter, cave exclusion and opaque fallback. Not a full-world art review or hardware GPU benchmark."
+                ["detail_asset_sha256"]=Godot.FileAccess.GetSha256("res://materials/ocean_detail.png"),
+                ["detail_texture_bytes_with_mips"]=349524,
+                ["aerial_visible_detail_samples"]=detailPixels,["aerial_total_samples"]=detailSamples,
+                ["aerial_similar_at_primary_tile_period"]=repeated,["aerial_period_samples"]=repeatSamples,
+                ["shore_capture"]=shoreFile,["aerial_capture"]=aerialFile,["high_altitude_capture"]=farFile,
+                ["refraction"]=refractionMeasurements,
+                ["nearshore_breakers"]=breakerMeasurements,
+                ["shore_without_water"]=shoreBase,["shore_with_water"]=shoreWater,
+                ["aerial_without_water"]=aerialBase,["aerial_with_water"]=aerialWater,
+                ["scope"]="Native coverage and real-scale eye/aerial shader captures, with isolated viewport timings. Synthetic seabed and software renderer are not full-world art approval or hardware GPU performance evidence."
             };
         }
         finally
