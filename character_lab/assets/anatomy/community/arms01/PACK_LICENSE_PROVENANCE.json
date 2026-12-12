@@ -1,0 +1,67 @@
+{
+    "elvs_ladies_elbow_dimples": {
+        "author": "Elvaerwyn",
+        "category": "",
+        "changed": "2022-01-27",
+        "created": "2022-01-27",
+        "description": "Part of a series of targets with a focus on large female bodies. These should work together to create a fuller figured female model in makehuman. They also should work with the new hormonal and primitive body shapes available in makehuman now. Also most are useful individually to alter one specific area of the body. Some targets are quite strong and therefore a gentle hand may be needed for desired results however this allows them to work with ssbw bodies also. When mixing the targets together an especially delicate touch is needed to achieve a realistic shape. That being said at times targets do not play nicely with certain clothing items or stock sliders etc. As time allows I will upload as many of these finished targets as possible firstly female then male. Ty to Ricardo and the makehuman Devs for the help and inspiration on the process in this ongoing project. These targets in the project are all CC0.",
+        "license": "CC0",
+        "original_author": "",
+        "original_source": "",
+        "source": "http://www.makehumancommunity.org/node/3049",
+        "thumbnail": "elvs_ladies_elbow_dimples.png",
+        "type": "target"
+    },
+    "mindfront_arm_lower_shape": {
+        "author": "Mindfront",
+        "category": "",
+        "changed": "2018-08-31",
+        "created": "2018-08-31",
+        "description": "I made this as I didn't succeed to make this kind of morph with the embedded shapes.",
+        "license": "CC0",
+        "original_author": "",
+        "original_source": "",
+        "source": "http://www.makehumancommunity.org/node/1582",
+        "thumbnail": "mindfront_arm_lower_shape.png",
+        "type": "target"
+    },
+    "mindfront_arm_upper_shape": {
+        "author": "Mindfront",
+        "category": "",
+        "changed": "2018-08-31",
+        "created": "2018-08-31",
+        "description": "This is a fine tuning of the upper arm shape. The preview dont show all morphed areas. Made to fit my other targets: 'Arm lower shape' 'Armpit'",
+        "license": "CC0",
+        "original_author": "",
+        "original_source": "",
+        "source": "http://www.makehumancommunity.org/node/1583",
+        "thumbnail": "mindfront_arm_upper_shape.png",
+        "type": "target"
+    },
+    "mindfront_arm_wrist_ulna": {
+        "author": "Mindfront",
+        "category": "",
+        "changed": "2018-08-31",
+        "created": "2018-08-31",
+        "description": "Bellatrix pointed out that this bump can make some difference and I agree.",
+        "license": "CC0",
+        "original_author": "",
+        "original_source": "",
+        "source": "http://www.makehumancommunity.org/node/1584",
+        "thumbnail": "mindfront_arm_wrist_ulna.png",
+        "type": "target"
+    },
+    "mindfront_armpit": {
+        "author": "Mindfront",
+        "category": "",
+        "changed": "2018-08-31",
+        "created": "2018-08-31",
+        "description": "This gives the character a visible armpit. Made to fit my other targets: 'Arm upper shape' 'Chest breast upper' 'Shoulder Shape'",
+        "license": "CC0",
+        "original_author": "",
+        "original_source": "",
+        "source": "http://www.makehumancommunity.org/node/1585",
+        "thumbnail": "mindfront_armpit.png",
+        "type": "target"
+    }
+}

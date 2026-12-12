@@ -1,0 +1,29 @@
+{
+  "license": "CC0",
+  "author": "Mindfront",
+  "pack_url": "https://files2.makehumancommunity.org/asset_packs/arms01/arms01_cc0.zip",
+  "license_page": "https://static.makehumancommunity.org/assets/assetpacks/arms01.html",
+  "sources": [
+    {
+      "name": "mindfront_arm_upper_shape",
+      "weight": 0.3,
+      "sha256": "af28fcf95854a63787a454d351a063c92c13b96892c87c6c779d88d742717c82"
+    },
+    {
+      "name": "mindfront_arm_lower_shape",
+      "weight": 0.3,
+      "sha256": "c230b285bca33096bbd2fb9357532bdd32aa31bd919bb9f51bb57f8ebf533508"
+    },
+    {
+      "name": "mindfront_arm_wrist_ulna",
+      "weight": 0.2,
+      "sha256": "08c5671ebb59165434110fc356bccd15e333429af8770d99d928ca355fabebcf"
+    },
+    {
+      "name": "mindfront_armpit",
+      "weight": 0.2,
+      "sha256": "9ea5e501f08b4f031e1550ddefaa36b2950580421877e79936d8dfcb79cb3275"
+    }
+  ],
+  "conversion": "Target displacement /10 to meters; weighted combination restricted to existing arm region support; runtime multiplied by existing local tissue only. No global scale or added primitive."
+}

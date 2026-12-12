@@ -1,0 +1,1 @@
+Original procedural artwork, CC0. Compiled by scripts/grooming/prepare_beard_textures.py. Multi-fiber cards and continuous short-fiber coverage replace individual strand geometry. No external image source.

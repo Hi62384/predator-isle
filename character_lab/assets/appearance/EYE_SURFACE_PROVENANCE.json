@@ -1,0 +1,7 @@
+{
+  "source": "eye_base.png, CC0 MakeHuman authored brown_eye atlas",
+  "derived": "Original continuous iris/pupil response masks and restrained fiber-derived micro-normal; no measured PBR scan claim",
+  "resolution": 1024,
+  "geometry": "Existing rigged inner eye and corneal shell retained; no geometry inflation",
+  "normal_limit": "Tangent components capped to 0.07"
+}

@@ -1,0 +1,32 @@
+{
+  "official_pack": "https://static.makehumancommunity.org/assets/assetpacks/cheek01.html",
+  "download": "https://files2.makehumancommunity.org/asset_packs/cheek01/cheek01_cc0.zip",
+  "assets": {
+    "elvs_jowls_1": {
+      "author": "Elvaerwyn",
+      "category": "",
+      "changed": "2020-02-13",
+      "created": "2020-02-13",
+      "description": "A target to create the Jowl aging effect. Unisex.",
+      "license": "CC0",
+      "original_author": "",
+      "original_source": "",
+      "source": "http://www.makehumancommunity.org/node/2254",
+      "thumbnail": "elvs_jowls_1.png",
+      "type": "target"
+    },
+    "elvs_sunken_cheeks_1": {
+      "author": "Elvaerwyn",
+      "category": "",
+      "changed": "2020-02-13",
+      "created": "2020-02-13",
+      "description": "A target to create the sunken cheeks aging effect. Unisex.",
+      "license": "CC0",
+      "original_author": "",
+      "original_source": "",
+      "source": "http://www.makehumancommunity.org/node/2259",
+      "thumbnail": "elvs_sunken_cheeks_1.png",
+      "type": "target"
+    }
+  }
+}

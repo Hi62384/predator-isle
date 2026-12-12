@@ -1,0 +1,178 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Structure",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Floral crown",
+      "Leaf crown",
+      "Horn headband",
+      "Ear flower"
+    ],
+    "default": "Floral crown"
+  },
+  {
+    "id": "height",
+    "label": "Height above eyes (mm)",
+    "component": "All",
+    "section": "Fit",
+    "type": "float",
+    "min": 10,
+    "max": 80,
+    "default": 35,
+    "step": 0.1,
+    "construction_options": [
+      "Floral crown",
+      "Leaf crown",
+      "Horn headband"
+    ]
+  },
+  {
+    "id": "clearance",
+    "label": "Skin / hair clearance (mm)",
+    "component": "All",
+    "section": "Fit",
+    "type": "float",
+    "min": 1,
+    "max": 15,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "band_thickness",
+    "label": "Band radius (mm)",
+    "component": "Band",
+    "section": "Band",
+    "type": "float",
+    "min": 0.7,
+    "max": 5,
+    "default": 1.5,
+    "step": 0.1,
+    "construction_options": [
+      "Floral crown",
+      "Leaf crown",
+      "Horn headband"
+    ]
+  },
+  {
+    "id": "ornament_count",
+    "label": "Ornaments around band",
+    "component": "All",
+    "section": "All",
+    "type": "float",
+    "min": 3,
+    "max": 20,
+    "default": 10,
+    "step": 1,
+    "construction_options": [
+      "Floral crown",
+      "Leaf crown"
+    ]
+  },
+  {
+    "id": "ornament_size",
+    "label": "Flower / leaf size (mm)",
+    "component": "All",
+    "section": "All",
+    "type": "float",
+    "min": 8,
+    "max": 50,
+    "default": 23,
+    "step": 0.1,
+    "construction_options": [
+      "Floral crown",
+      "Leaf crown",
+      "Ear flower"
+    ]
+  },
+  {
+    "id": "leaf_bend",
+    "label": "Leaf curvature (mm)",
+    "component": "Leaves",
+    "section": "Leaves",
+    "type": "float",
+    "min": 0,
+    "max": 8,
+    "default": 2,
+    "step": 0.1,
+    "construction_options": [
+      "Floral crown",
+      "Leaf crown",
+      "Ear flower"
+    ]
+  },
+  {
+    "id": "petal_count",
+    "label": "Petals per flower",
+    "component": "Petals",
+    "section": "Petals",
+    "type": "float",
+    "min": 4,
+    "max": 12,
+    "default": 7,
+    "step": 1,
+    "construction_options": [
+      "Floral crown",
+      "Ear flower"
+    ]
+  },
+  {
+    "id": "petal_cup",
+    "label": "Petal cup (mm)",
+    "component": "Petals",
+    "section": "Petals",
+    "type": "float",
+    "min": -4,
+    "max": 8,
+    "default": 2,
+    "step": 0.1,
+    "construction_options": [
+      "Floral crown",
+      "Ear flower"
+    ]
+  },
+  {
+    "id": "horn_length",
+    "label": "Horn length (mm)",
+    "component": "Horns",
+    "section": "Horns",
+    "type": "float",
+    "min": 15,
+    "max": 180,
+    "default": 70,
+    "step": 0.1,
+    "construction_options": [
+      "Horn headband"
+    ]
+  },
+  {
+    "id": "horn_radius",
+    "label": "Horn base radius (mm)",
+    "component": "Horns",
+    "section": "Horns",
+    "type": "float",
+    "min": 3,
+    "max": 25,
+    "default": 9,
+    "step": 0.1,
+    "construction_options": [
+      "Horn headband"
+    ]
+  },
+  {
+    "id": "horn_curve",
+    "label": "Horn backward curve",
+    "component": "Horns",
+    "section": "Horns",
+    "type": "float",
+    "min": -0.7,
+    "max": 1.5,
+    "default": 0.5,
+    "step": 0.1,
+    "construction_options": [
+      "Horn headband"
+    ]
+  }
+]

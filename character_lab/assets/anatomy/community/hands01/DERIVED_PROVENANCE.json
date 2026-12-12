@@ -1,0 +1,27 @@
+{
+  "source": "https://static.makehumancommunity.org/assets/assetpacks/hands01.html",
+  "license": "CC0, see included official pack metadata",
+  "authors": [
+    "Mindfront",
+    "jujube"
+  ],
+  "records": [
+    {
+      "name": "mindfront_hand_hypothenar",
+      "gain": 0.35,
+      "sha256": "6dc7eec8064f66e53a4c4097ffb5a702cec884ce5e01bbdacdd2612c58167fb3"
+    },
+    {
+      "name": "mindfront_hand_thenar_eminence",
+      "gain": 0.35,
+      "sha256": "b0cfc43e4ed8c0ea702c27037484624c77fbcb03a12ec71a19a2465462fbb4a2"
+    },
+    {
+      "name": "jujube_knobby_knuckles",
+      "gain": 0.25,
+      "sha256": "9fe8982462c7cfe0bdf6ab3405b69f6dcea1a9d559b2956786549ee63cc2db45"
+    }
+  ],
+  "conversion": "Decimeter targets to meters, bounded contribution in source hand region; existing topology/UV/rig retained",
+  "not_included": "Finger correction designed for separate contributed nail meshes is deliberately not used"
+}

@@ -1,53 +1,110 @@
 -------------------------------TERRAIN GENERATION
 -infinite chunk terrainAAAAAAAAAAAAAAAAAAAAAAAAAA
 -biomesAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
--caves
+-cavesCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
 -cave biomes
 -optimization
 
 -------------------------------PLAYER MOVEMENT SYSTEM AROUND TERRAIN SYSTEM WITH MULTIPLAYER SYNC
--player walking in 3d world
+-player walking in 3d worldBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 -other players synchronization
 -animations
 
 
 
 --------------------------------GRAPHICS, BIOME FOG, WATER, AND SKY
+-sky shader with lots of different states and settingsCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+-world environment with settings and daynight cycleCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+-fog for each biome
+-fog for caves
+-godrays
+-water shadersCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 
 
 -------------------------------INVENTORY, AND CRAFTING SYSTEM
+-inventoryAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+-first person handsCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+-basic resources
+-procedural item maker
+-crafting menu and crafting items
+-holding and using items
+-projectile items, and reloading
+-item durability and other data
+-animations for everything
+
+
+
+-------------------------------FOOD AND HEALTH AND PLAYER STATS
+-health and fall damage
+-hunger and saturation and stuff
+-food items, and 3d models handheld
+-eating food by equipping it, and eating animation
 
 
 
 -------------------------------ALIEN GENERATOR
+-alien generator for blobsCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+-alien generator for humanoids
 
 
 
 --------------------------------ITEMS, HARVESTING, MONUMENTS, AND ENVIRONMENTAL OBJECTS
+-environmental objects spawning on terrain and caves
+-environmental object harvestable
+-procedural monument maker
+-monuments spawning on terrain
+-monuments spawning in caves
+-monument loot
 
 
 
 -------------------------------ANIMALS AND ENEMIES SPAWNING
+-procedural animals
+-animal doing damage to player and player doing damage to animal
+-animal animations
+-animal ai
+-animal harvesting
+-animal spawn system
+-aliens spawning
 
 
 
--------------------------------COMBAT
-
-
-
---------------------------------TERRAIN OVERHAUL
+--------------------------------TERRAIN AND CAVES OVERHAUL
 
 
 
 
 --------------------------------DAYNIGHT CYCLE AND WEATHER SYSTEM
-
+-day tracker, and time affecting animal spawn
+-rain
+-thunderstorm and lightning
+-volcano erruption
+-tornado
 
 
 
 --------------------------------BUILDING SYSTEM
+-floors walls and snapping building stuff
+-storage and stuff
+-doors and stuff
+-interactable items and workbenches
 
 
 
 --------------------------------OCEAN, SWIMMING, WATER ANIMALS
+-player swimming
+-animal swimming
+-water animals
+-ocean terrain
+-ocean environmental objects and monuments
+-ocean aliens
+
+
+
+-------------------------------- CHARACTER CREATOR
+-character creator menuCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+-custom character creation
+-saving characters
+-loading characters in the game
+-make characters work with multiplayer

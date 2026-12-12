@@ -1,0 +1,227 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "type": "enum",
+    "options": [
+      "Brooch",
+      "Badge",
+      "Pouch"
+    ],
+    "default": "Brooch",
+    "section": "Structure",
+    "component": "All"
+  },
+  {
+    "id": "profile",
+    "label": "Outline",
+    "type": "enum",
+    "options": [
+      "Oval",
+      "Rectangle",
+      "Shield",
+      "Diamond",
+      "Flower"
+    ],
+    "default": "Oval",
+    "section": "Structure",
+    "component": "Body"
+  },
+  {
+    "id": "height",
+    "label": "Torso attachment height",
+    "type": "float",
+    "default": 0.8,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "section": "Attachment",
+    "component": "All"
+  },
+  {
+    "id": "offset",
+    "label": "Distance from center (mm)",
+    "type": "float",
+    "default": 65,
+    "min": 0,
+    "max": 180,
+    "step": 0.1,
+    "section": "Attachment",
+    "component": "All"
+  },
+  {
+    "id": "angle",
+    "label": "Around torso (degrees)",
+    "type": "float",
+    "default": 0,
+    "min": -70,
+    "max": 150,
+    "step": 1,
+    "section": "Attachment",
+    "component": "All"
+  },
+  {
+    "id": "clearance",
+    "label": "Surface clearance (mm)",
+    "type": "float",
+    "default": 3,
+    "min": 1,
+    "max": 15,
+    "step": 0.1,
+    "section": "Fit",
+    "component": "All"
+  },
+  {
+    "id": "width",
+    "label": "Width (mm)",
+    "type": "float",
+    "default": 42,
+    "min": 15,
+    "max": 140,
+    "step": 0.1,
+    "section": "Dimensions",
+    "component": "Body"
+  },
+  {
+    "id": "length",
+    "label": "Height (mm)",
+    "type": "float",
+    "default": 48,
+    "min": 15,
+    "max": 180,
+    "step": 0.1,
+    "section": "Dimensions",
+    "component": "Body"
+  },
+  {
+    "id": "depth",
+    "label": "Depth (mm)",
+    "type": "float",
+    "default": 3,
+    "min": 1,
+    "max": 45,
+    "step": 0.1,
+    "section": "Dimensions",
+    "component": "Body"
+  },
+  {
+    "id": "roundness",
+    "label": "Corner roundness",
+    "type": "float",
+    "default": 0.35,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "section": "Dimensions",
+    "component": "Body"
+  },
+  {
+    "id": "dome",
+    "label": "Front curvature",
+    "type": "float",
+    "default": 0.35,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "section": "Dimensions",
+    "component": "Body"
+  },
+  {
+    "id": "rim",
+    "label": "Edge trim",
+    "type": "bool",
+    "default": true,
+    "section": "Optional components",
+    "component": "Trim"
+  },
+  {
+    "id": "rim_width",
+    "label": "Trim diameter (mm)",
+    "type": "float",
+    "default": 1.5,
+    "min": 0.5,
+    "max": 5,
+    "step": 0.1,
+    "section": "Trim",
+    "component": "Trim"
+  },
+  {
+    "id": "ornament",
+    "label": "Center ornament",
+    "type": "bool",
+    "default": true,
+    "section": "Optional components",
+    "component": "Ornament"
+  },
+  {
+    "id": "ornament_profile",
+    "label": "Ornament shape",
+    "type": "enum",
+    "options": [
+      "Cabochon",
+      "Star",
+      "Bar"
+    ],
+    "default": "Cabochon",
+    "section": "Ornament",
+    "component": "Ornament"
+  },
+  {
+    "id": "ornament_size",
+    "label": "Ornament size (mm)",
+    "type": "float",
+    "default": 15,
+    "min": 5,
+    "max": 55,
+    "step": 0.1,
+    "section": "Ornament",
+    "component": "Ornament"
+  },
+  {
+    "id": "fastener",
+    "label": "Mounting pin / loops",
+    "type": "bool",
+    "default": true,
+    "section": "Optional components",
+    "component": "Fastener"
+  },
+  {
+    "id": "fastener_width",
+    "label": "Mount width (mm)",
+    "type": "float",
+    "default": 18,
+    "min": 6,
+    "max": 60,
+    "step": 0.1,
+    "section": "Fastener",
+    "component": "Fastener"
+  },
+  {
+    "id": "flap",
+    "label": "Flap coverage",
+    "type": "float",
+    "default": 0.45,
+    "min": 0.2,
+    "max": 0.8,
+    "step": 0.01,
+    "section": "Pouch flap",
+    "component": "Flap",
+    "construction_options": [
+      "Pouch"
+    ]
+  },
+  {
+    "id": "fold",
+    "label": "Flap curvature",
+    "type": "float",
+    "default": 0.3,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "section": "Pouch flap",
+    "component": "Flap",
+    "construction_options": [
+      "Pouch"
+    ]
+  }
+]

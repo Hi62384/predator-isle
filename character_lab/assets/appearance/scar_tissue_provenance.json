@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "size": 2048,
+  "format": "RGBA16F resource from analytic float data; R burn height, G damaged-skin height, B pigment variation, A roughness variation",
+  "coordinates": "Continuous canonical 3D tissue field, smooth bilateral x;12px chart padding",
+  "sampling": "6\u201324mm broad/mid detail; no copied pixels or medical diagnosis",
+  "license": "Original procedural field; existing CC0 MakeHuman chart",
+  "valid_pixels": 2608909,
+  "ranges": [
+    [
+      0.10411876440048218,
+      0.896162211894989
+    ],
+    [
+      0.1840587854385376,
+      0.763431966304779
+    ],
+    [
+      0.2700003683567047,
+      0.7299997806549072
+    ],
+    [
+      0.2636650502681732,
+      0.7377936244010925
+    ]
+  ],
+  "source_sha256": "4b4e0fb374fd22d290b6af6bf20b7b48aefa907adeb0610f6ad9081edb2d7a15",
+  "status": "Integrated working tree;170 profile and7 actual skin-bake gates pass; native appearance unverified"
+}

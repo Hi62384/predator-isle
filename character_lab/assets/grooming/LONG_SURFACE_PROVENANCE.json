@@ -1,0 +1,7 @@
+{
+  "source": "long_texture.png; licensed CC0 MakeHuman authored long-hair atlas, see LONG_PROVENANCE.md",
+  "derived": "Original bounded neutral-highlight separation and source-strand roughness variation; no measured intrinsic/PBR claim",
+  "alpha": "Original coverage retained byte-for-byte",
+  "geometry": "Unchanged; no extra strands or triangles",
+  "limits": "Approximate brown-source decomposition; isotropic StandardMaterial rendering, not a multi-scattering hair BSDF"
+}

@@ -1,0 +1,248 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Crown",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Structured",
+      "Cap",
+      "Beanie"
+    ],
+    "default": "Structured"
+  },
+  {
+    "id": "crown_shape",
+    "label": "Crown profile",
+    "section": "Crown",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Dome",
+      "Flat",
+      "Pinched",
+      "Creased"
+    ],
+    "default": "Dome"
+  },
+  {
+    "id": "crown_height",
+    "label": "Crown height (mm)",
+    "section": "Crown",
+    "component": "All",
+    "type": "float",
+    "min": 45,
+    "max": 210,
+    "default": 105,
+    "step": 0.1
+  },
+  {
+    "id": "crown_width",
+    "label": "Crown width (%)",
+    "section": "Crown",
+    "component": "All",
+    "type": "float",
+    "min": 90,
+    "max": 150,
+    "default": 104,
+    "step": 1
+  },
+  {
+    "id": "crown_taper",
+    "label": "Crown taper",
+    "section": "Crown",
+    "component": "Crown",
+    "type": "float",
+    "min": 0,
+    "max": 0.85,
+    "default": 0.15,
+    "step": 0.01
+  },
+  {
+    "id": "roundness",
+    "label": "Crown roundness",
+    "section": "Crown",
+    "component": "Crown",
+    "type": "float",
+    "min": 0.2,
+    "max": 2,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "crown_curve",
+    "label": "Crown curvature",
+    "section": "Crown",
+    "component": "Crown",
+    "type": "float",
+    "min": -0.3,
+    "max": 0.5,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "fit_clearance",
+    "label": "Fit clearance (mm)",
+    "section": "Crown",
+    "component": "All",
+    "type": "float",
+    "min": 1,
+    "max": 25,
+    "default": 5,
+    "step": 0.1
+  },
+  {
+    "id": "tilt",
+    "label": "Hat tilt (degrees)",
+    "section": "Crown",
+    "component": "All",
+    "type": "float",
+    "min": -25,
+    "max": 25,
+    "default": 0,
+    "step": 1
+  },
+  {
+    "id": "brim_width",
+    "label": "Brim width (mm)",
+    "section": "Brim",
+    "component": "Brim",
+    "type": "float",
+    "min": 0,
+    "max": 140,
+    "default": 45,
+    "step": 0.1
+  },
+  {
+    "id": "brim_angle",
+    "label": "Brim angle (degrees)",
+    "section": "Brim",
+    "component": "Brim",
+    "type": "float",
+    "min": -50,
+    "max": 50,
+    "default": 0,
+    "step": 1
+  },
+  {
+    "id": "brim_curve",
+    "label": "Brim curl",
+    "section": "Brim",
+    "component": "Brim",
+    "type": "float",
+    "min": -1,
+    "max": 1,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "front_bias",
+    "label": "Front / back reach",
+    "section": "Brim",
+    "component": "Brim",
+    "type": "float",
+    "min": -0.8,
+    "max": 0.8,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "brim_thickness",
+    "label": "Brim thickness (mm)",
+    "section": "Brim",
+    "component": "Brim",
+    "type": "float",
+    "min": 1,
+    "max": 8,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "band_width",
+    "label": "Band width (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 2,
+    "max": 45,
+    "default": 12,
+    "step": 0.1
+  },
+  {
+    "id": "band_height",
+    "label": "Band height (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 0,
+    "max": 90,
+    "default": 12,
+    "step": 0.1
+  },
+  {
+    "id": "panel_count",
+    "label": "Crown panel count",
+    "section": "Details",
+    "component": "Seams",
+    "type": "float",
+    "min": 4,
+    "max": 12,
+    "default": 6,
+    "step": 1
+  },
+  {
+    "id": "seam_strength",
+    "label": "Seam thickness (mm)",
+    "section": "Details",
+    "component": "Seams",
+    "type": "float",
+    "min": 0.2,
+    "max": 2,
+    "default": 0.5,
+    "step": 0.1
+  },
+  {
+    "id": "fold_depth",
+    "label": "Fabric fold depth (mm)",
+    "section": "Details",
+    "component": "Crown",
+    "type": "float",
+    "min": 0,
+    "max": 8,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "brim",
+    "label": "Brim / visor",
+    "section": "Components",
+    "component": "Brim",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "band",
+    "label": "Crown band",
+    "section": "Components",
+    "component": "Band",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "seams",
+    "label": "Panel seams",
+    "section": "Components",
+    "component": "Seams",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "button",
+    "label": "Top button",
+    "section": "Components",
+    "component": "Button",
+    "type": "bool",
+    "default": false
+  }
+]

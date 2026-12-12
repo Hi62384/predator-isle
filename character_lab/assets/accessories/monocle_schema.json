@@ -1,0 +1,645 @@
+[
+  {
+    "id": "frame_shape",
+    "label": "Frame profile",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "enum",
+    "options": [
+      "Round",
+      "Oval",
+      "Rectangle",
+      "Square",
+      "Aviator",
+      "Cat-eye",
+      "Browline",
+      "Wayfarer",
+      "Custom"
+    ],
+    "default": "Round"
+  },
+  {
+    "id": "custom_profile",
+    "label": "Custom frame outline",
+    "section": "Frame",
+    "component": "All",
+    "type": "profile",
+    "default": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "id": "blend_shape",
+    "label": "Blend toward",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "enum",
+    "options": [
+      "Round",
+      "Oval",
+      "Rectangle",
+      "Square",
+      "Aviator",
+      "Cat-eye",
+      "Browline",
+      "Wayfarer"
+    ],
+    "default": "Rectangle"
+  },
+  {
+    "id": "shape_blend",
+    "label": "Profile blend",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "frame_width",
+    "label": "Overall width (%)",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 70,
+    "max": 150,
+    "default": 100,
+    "step": 1
+  },
+  {
+    "id": "frame_height",
+    "label": "Overall height (%)",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 60,
+    "max": 160,
+    "default": 100,
+    "step": 1
+  },
+  {
+    "id": "frame_depth",
+    "label": "Frame depth (mm)",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": -8,
+    "max": 15,
+    "default": 0,
+    "step": 0.5
+  },
+  {
+    "id": "frame_thickness",
+    "label": "Rim thickness (mm)",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 0.5,
+    "max": 5,
+    "default": 1.6,
+    "step": 0.1
+  },
+  {
+    "id": "frame_curvature",
+    "label": "Wrap curvature (mm)",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 0,
+    "max": 18,
+    "default": 2,
+    "step": 0.5
+  },
+  {
+    "id": "corner_roundness",
+    "label": "Corner roundness",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.45,
+    "step": 0.01
+  },
+  {
+    "id": "upper_curve",
+    "label": "Upper contour",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": -1,
+    "max": 1,
+    "default": 0,
+    "step": 0.02
+  },
+  {
+    "id": "lower_curve",
+    "label": "Lower contour",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": -1,
+    "max": 1,
+    "default": 0,
+    "step": 0.02
+  },
+  {
+    "id": "rim_coverage",
+    "label": "Rim coverage",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "lens_spacing",
+    "label": "Lens spacing (mm)",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "float",
+    "min": -8,
+    "max": 18,
+    "default": 0,
+    "step": 0.5
+  },
+  {
+    "id": "rim_profile",
+    "label": "Rim cross-section",
+    "section": "Frame",
+    "component": "Frame",
+    "type": "enum",
+    "options": [
+      "Round",
+      "Flat",
+      "Squared"
+    ],
+    "default": "Round"
+  },
+  {
+    "id": "lens_shape",
+    "label": "Lens shape",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "enum",
+    "options": [
+      "Follow frame",
+      "Round",
+      "Oval",
+      "Rectangle",
+      "Aviator"
+    ],
+    "default": "Follow frame"
+  },
+  {
+    "id": "lens_width",
+    "label": "Lens width (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 28,
+    "max": 70,
+    "default": 50,
+    "step": 0.5
+  },
+  {
+    "id": "lens_height",
+    "label": "Lens height (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 16,
+    "max": 60,
+    "default": 36,
+    "step": 0.5
+  },
+  {
+    "id": "lens_curvature",
+    "label": "Lens curvature (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 8,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "lens_thickness",
+    "label": "Lens thickness (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0.3,
+    "max": 4,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "lens_inset",
+    "label": "Lens inset (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": -3,
+    "max": 5,
+    "default": 0.5,
+    "step": 0.1
+  },
+  {
+    "id": "lens_tint",
+    "label": "Lens tint",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.1,
+    "step": 0.01
+  },
+  {
+    "id": "lens_transparency",
+    "label": "Transparency",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.95,
+    "step": 0.01
+  },
+  {
+    "id": "lens_roughness",
+    "label": "Lens roughness",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0.03,
+    "max": 0.7,
+    "default": 0.09,
+    "step": 0.01
+  },
+  {
+    "id": "lens_reflectivity",
+    "label": "Reflectivity",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.4,
+    "step": 0.01
+  },
+  {
+    "id": "gradient_tint",
+    "label": "Gradient tint",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "bridge_shape",
+    "label": "Bridge construction",
+    "section": "Bridge",
+    "component": "Bridge",
+    "type": "enum",
+    "options": [
+      "Arched",
+      "Keyhole",
+      "Straight"
+    ],
+    "default": "Arched"
+  },
+  {
+    "id": "bridge_width",
+    "label": "Bridge span profile (%)",
+    "section": "Bridge",
+    "component": "Bridge",
+    "type": "float",
+    "min": 35,
+    "max": 150,
+    "default": 100,
+    "step": 1
+  },
+  {
+    "id": "bridge_height",
+    "label": "Bridge height (mm)",
+    "section": "Bridge",
+    "component": "Bridge",
+    "type": "float",
+    "min": -5,
+    "max": 16,
+    "default": 5,
+    "step": 0.5
+  },
+  {
+    "id": "bridge_curve",
+    "label": "Bridge curvature",
+    "section": "Bridge",
+    "component": "Bridge",
+    "type": "float",
+    "min": -1,
+    "max": 1,
+    "default": 0.3,
+    "step": 0.02
+  },
+  {
+    "id": "bridge_thickness",
+    "label": "Bridge thickness (mm)",
+    "section": "Bridge",
+    "component": "Bridge",
+    "type": "float",
+    "min": 0.5,
+    "max": 4,
+    "default": 1.2,
+    "step": 0.1
+  },
+  {
+    "id": "bridge_position",
+    "label": "Bridge position (mm)",
+    "section": "Bridge",
+    "component": "Bridge",
+    "type": "float",
+    "min": -10,
+    "max": 10,
+    "default": 2,
+    "step": 0.5
+  },
+  {
+    "id": "temple_length",
+    "label": "Temple length (%)",
+    "section": "Temples",
+    "component": "Temples",
+    "type": "float",
+    "min": 75,
+    "max": 125,
+    "default": 100,
+    "step": 1
+  },
+  {
+    "id": "temple_thickness",
+    "label": "Temple thickness (mm)",
+    "section": "Temples",
+    "component": "Temples",
+    "type": "float",
+    "min": 0.6,
+    "max": 5,
+    "default": 1.5,
+    "step": 0.1
+  },
+  {
+    "id": "temple_curve",
+    "label": "Temple curvature (mm)",
+    "section": "Temples",
+    "component": "Temples",
+    "type": "float",
+    "min": 0,
+    "max": 15,
+    "default": 5,
+    "step": 0.5
+  },
+  {
+    "id": "hinge_position",
+    "label": "Hinge height (mm)",
+    "section": "Temples",
+    "component": "Temples",
+    "type": "float",
+    "min": -8,
+    "max": 12,
+    "default": 3,
+    "step": 0.5
+  },
+  {
+    "id": "temple_angle",
+    "label": "Temple angle (degrees)",
+    "section": "Temples",
+    "component": "Temples",
+    "type": "float",
+    "min": -12,
+    "max": 12,
+    "default": 0,
+    "step": 1
+  },
+  {
+    "id": "ear_hook",
+    "label": "Ear-hook curvature",
+    "section": "Temples",
+    "component": "Temples",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.7,
+    "step": 0.02
+  },
+  {
+    "id": "tip_thickness",
+    "label": "Tip thickness (mm)",
+    "section": "Temple tips",
+    "component": "Tips",
+    "type": "float",
+    "min": 1,
+    "max": 7,
+    "default": 2.2,
+    "step": 0.1
+  },
+  {
+    "id": "lenses",
+    "label": "Lenses",
+    "section": "Components",
+    "component": "Lenses",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "temples",
+    "label": "Temple arms",
+    "section": "Components",
+    "component": "Temples",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "nose_pads",
+    "label": "Nose pads",
+    "section": "Components",
+    "component": "Pads",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "brow_bar",
+    "label": "Brow bar",
+    "section": "Components",
+    "component": "Accents",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "double_bridge",
+    "label": "Double bridge",
+    "section": "Components",
+    "component": "Bridge",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "rim_accents",
+    "label": "Rim accents",
+    "section": "Components",
+    "component": "Accents",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "side_panels",
+    "label": "Side panels",
+    "section": "Components",
+    "component": "Accents",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "chain_enabled",
+    "label": "Retaining chain",
+    "type": "bool",
+    "default": false,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_style",
+    "label": "Chain construction",
+    "type": "enum",
+    "options": [
+      "Linked",
+      "Cord"
+    ],
+    "default": "Linked",
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_length",
+    "label": "Chain length (mm)",
+    "type": "float",
+    "default": 280,
+    "min": 120,
+    "max": 600,
+    "step": 0.1,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_link",
+    "label": "Link length (mm)",
+    "type": "float",
+    "default": 4,
+    "min": 2,
+    "max": 10,
+    "step": 0.1,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_wire",
+    "label": "Wire / cord diameter (mm)",
+    "type": "float",
+    "default": 0.7,
+    "min": 0.3,
+    "max": 2,
+    "step": 0.1,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_attach",
+    "label": "Rim attachment angle (degrees)",
+    "type": "float",
+    "default": -45,
+    "min": -170,
+    "max": 170,
+    "step": 0.1,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_spread",
+    "label": "Chest attachment offset (mm)",
+    "type": "float",
+    "default": 65,
+    "min": 25,
+    "max": 120,
+    "step": 0.1,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "chain_height",
+    "label": "Chest attachment height (mm)",
+    "type": "float",
+    "default": 80,
+    "min": 20,
+    "max": 180,
+    "step": 0.1,
+    "section": "Retaining chain",
+    "component": "Chain"
+  },
+  {
+    "id": "hinges",
+    "label": "Hinge barrels",
+    "type": "bool",
+    "default": true,
+    "section": "Hinges",
+    "component": "Hinges"
+  },
+  {
+    "id": "hinge_size",
+    "label": "Hinge height (mm)",
+    "type": "float",
+    "default": 5.0,
+    "min": 2.0,
+    "max": 10.0,
+    "step": 0.1,
+    "section": "Hinges",
+    "component": "Hinges"
+  },
+  {
+    "id": "tip_profile",
+    "label": "Tip cross-section",
+    "type": "enum",
+    "options": [
+      "Flat",
+      "Round",
+      "Tapered"
+    ],
+    "default": "Flat",
+    "section": "Temple tips",
+    "component": "Tips"
+  },
+  {
+    "id": "tip_taper",
+    "label": "Tip taper",
+    "type": "float",
+    "default": 0.6,
+    "min": 0.0,
+    "max": 0.9,
+    "step": 0.01,
+    "section": "Temple tips",
+    "component": "Tips"
+  }
+]
