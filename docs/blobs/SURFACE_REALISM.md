@@ -73,3 +73,27 @@ remains unchanged. The renderer also captures the largest material-finished
 attachment insertion when the viewpoint is usable and reports permanent liquid
 fringe coverage across the rendered population. See Godot 4.6 Environment and
 Sky documentation for the IBL mechanism.
+
+## Interactive Blob Lab
+
+Open `res://scenes/labs/blob_lab.tscn` (F6 in the Godot editor). The same
+surface generator and shader batches used in the game are used by the lab.
+The lab starts in **Reference / wet studio**, using the same HDR reflection
+recipe as the validation capture. Neutral studio, daylight and other presets
+remain available. The lab uses native viewport scale and restores the previous
+gameplay scaling when it exits. Lighting changes never turn an early geometry
+pass into the full material pass.
+
+The left inspection panel provides shader-only live wetness, roughness,
+microdetail and translucency sliders, plus Restore generated materials. The
+right generation panel still controls authored DNA (including wetness-driven
+geometry and effects); use Grow with these settings for actual regeneration.
+New specimens initialize the live controls from their own generated DNA.
+Inspect blended attachment root pauses in exact rest pose and focuses an actual
+published material-matched attachment, rather than a nominal body center.
+The exact rest and strain toggles persist through regeneration. Counts for
+permanent mucus and matched collar vertices describe the current specimen.
+
+The surface-realism branch also incorporates the full main tree at 534d06c;
+no blob source conflicts were present. The approved 40-seed generator and its
+budgets are unchanged by this lab integration.

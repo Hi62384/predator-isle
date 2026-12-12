@@ -67,5 +67,5 @@ label_settings = SubResource("TitleText")
 [node name="Help" type="Label" parent="UI"]
 offset_left = 24.0
 offset_top = 55.0
-text = "Hierarchical anatomy · Biological profiles · Deformable surface circulation\nRight-drag: orbit  |  Middle-drag: pan  |  Wheel: zoom  |  F: frame  R: reset  1/2/3: views"
+text = "Surface realism · Reference studio · Live material comparison\nRight-drag: orbit  |  Middle-drag: pan  |  Wheel: zoom  |  F: frame  R: reset  1/2/3: views"
 label_settings = SubResource("HelpText")

@@ -9,6 +9,7 @@ on:
       - 'shaders/blob_*.gdshaderinc'
       - 'tools/csharp/Blob*Checks.cs'
       - 'tools/csharp/blob_visual_checks.tscn'
+      - 'scenes/labs/blob_lab.tscn'
       - '.github/workflows/blob-visual-validation.yml'
   workflow_dispatch:
     inputs:
