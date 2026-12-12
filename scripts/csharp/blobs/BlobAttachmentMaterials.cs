@@ -55,27 +55,26 @@ public partial class BlobOrganismPipeline
                     // projection can reference either the body or a module.
                     // Use the actual closest triangle, not a nominal feature.
                     BlobSurfaceAttachments support=shell;
-                    using var baseSeat=shell.nearest(point);
+                    float searchDistance=width*.6f+(float)Size*.003f;
+                    using var baseSeat=shell.NearestWithin(point,searchDistance);
                     float distance=baseSeat.Count>0?baseSeat["distance"].AsSingle():float.PositiveInfinity;
                     foreach(int candidate in new[]{owner,module,parent})
                     {
                         var idx=Index(candidate,id);if(idx is null)continue;
-                        using var projected=idx.nearest(point);
+                        using var projected=idx.NearestWithin(point,searchDistance);
                         if(projected.Count==0)continue;
                         float d=projected["distance"].AsSingle();
                         if(d<distance||d<=distance+(float)Size*.0001f&&(candidate==owner||candidate==module))
                         {distance=d;support=idx;}
                     }
-                    if(distance>width*.6f+(float)Size*.003f)return;
-                    using var exact=support.nearest(point);
-                    if(exact.Count==0)return;
+                    if(distance>searchDistance)return;
                     for(int i=0;i<vertices.Length;i++)
                     {
                         float t=mechanics[i*4+3];if(ending)t=1-t;
                         if(t>.40f||vertices[i].DistanceSquaredTo(point)>width*width*9)continue;
                         // Per-vertex sampling across the visible collar
                         // preserves color and blended anatomy around its rim.
-                        using var hit=support.nearest(vertices[i]);
+                        using var hit=support.NearestWithin(vertices[i],width*1.1f);
                         if(hit.Count==0)continue;
                         float d=hit["distance"].AsSingle();
                         float gain=(1-Smooth01(.04f,.38f,t))*(1-Smooth01(width*.10f,width*1.1f,d));

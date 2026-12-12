@@ -623,7 +623,7 @@ public partial class BlobVisualChecks : Node
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
         using var sheet=Image.CreateEmpty(wide?2560:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
-        var textureLease=BlobTissueLibrary.Acquire();
+        var textureLease=BlobTissueLibrary.Acquire();var microLease=BlobTissueLibrary.AcquireMicro();
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
@@ -772,6 +772,7 @@ public partial class BlobVisualChecks : Node
             // reports completion. Do not defer its deletion to engine teardown.
             viewport.Free();
             if(textureLease is not null)BlobTissueLibrary.Release();
+            if(microLease is not null)BlobTissueLibrary.ReleaseMicro();
         }
         await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);

@@ -28,11 +28,17 @@ public partial class BlobSurfaceAttachments : RefCounted
             for(int z=low.Z;z<=high.Z;z++)for(int y=low.Y;y<=high.Y;y++)for(int x=low.X;x<=high.X;x++){var key=new Vector3I(x,y,z);if(!_buckets.TryGetValue(key,out var bucket))_buckets[key]=bucket=new List<int>();bucket.Add(triangle);}
         }
     }
-    public D nearest(Vector3 point)
+    public D nearest(Vector3 point)=>Nearest(point,float.PositiveInfinity);
+    // The collar pass needs a local hit, not the closest triangle on an
+    // unrelated body across the scene. A bounded query has the same exact
+    // answer when within range and can certify an empty result early.
+    internal D NearestWithin(Vector3 point,float maximumDistance)
+        =>Nearest(point,Math.Max(0,maximumDistance));
+    private D Nearest(Vector3 point,float maximumDistance)
     {
-        if(!point.IsFinite()||_indices.Length<3)return new D();
+        if(!point.IsFinite()||float.IsNaN(maximumDistance)||_indices.Length<3)return new D();
         float width=(float)cell;var key=(Vector3I)(point/width).Floor();
-        _visited.Clear();float best=float.PositiveInfinity;int chosen=-1;var nearest=Vector3.Zero;
+        _visited.Clear();float best=maximumDistance*maximumDistance;int chosen=-1;var nearest=Vector3.Zero;
         void Consider(int triangle)
         {
             if(!_visited.Add(triangle))return;
@@ -41,7 +47,7 @@ public partial class BlobSurfaceAttachments : RefCounted
             var outside=(a.Min(b).Min(c)-point).Max(point-a.Max(b).Max(c)).Max(Vector3.Zero);
             if(outside.LengthSquared()>best)return;
             var q=_closest_triangle(point,a,b,c);float distance=point.DistanceSquaredTo(q);
-            if(distance<best||distance==best&&triangle<chosen){best=distance;chosen=triangle;nearest=q;}
+            if(distance<best||distance==best&&(chosen<0||triangle<chosen)){best=distance;chosen=triangle;nearest=q;}
         }
         bool certified=false;
         for(int radius=0;radius<=5;radius++)
@@ -55,7 +61,7 @@ public partial class BlobSurfaceAttachments : RefCounted
             var upper=((Vector3)key+Vector3.One*(radius+1))*width;
             var d=(point-lower).Min(upper-point);
             float minimum=Math.Min(d.X,Math.Min(d.Y,d.Z));
-            if(chosen>=0&&best<=minimum*minimum){certified=true;break;}
+            if(float.IsFinite(best)&&best<minimum*minimum){certified=true;break;}
         }
         // A distant or sparse candidate must not silently choose a wrong seat.
         if(!certified)for(int triangle=0;triangle<_indices.Length;triangle+=3)Consider(triangle);

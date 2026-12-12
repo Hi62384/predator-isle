@@ -67,7 +67,8 @@ struct TissueCoat {float coverage;float pooling;float roughness;float tint;};
 TissueCoat tissue_coat(TissueSample film,float local_wet,float sheltered,float interior){
 	TissueCoat c;
 	float hydration=clamp(hydration_level,0.0,1.0);
-	float wetness=smoothstep(0.0,.63,hydration);
+	// Monotonic across the entire control range, including .63 to 1.
+	float wetness=1.0-pow(1.0-hydration,2.65);
 	float river=smoothstep(.12,.78,film.pattern);
 	float basin=smoothstep(.29,.78,film.pigment);
 	// Continuous thin film with much thicker irregular rivulets and menisci.

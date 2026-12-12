@@ -53,3 +53,15 @@ case; flexible motion retains its original length and phase. The original
 assertion remains, with seed and feature diagnostics. Additional checks
 verify liquid fringe support membership, root burial, translucent material,
 complete inherited motion metadata and CPU deformation agreement over time.
+
+## Surface allocation refinement
+
+The fringe builder reserves 144 triangles per intended strand (12 rings,
+6 sides, closed ends) within the unchanged 16,500 triangle cap, scaled by
+existing detail controls. This prevents detailed specimens from exhausting
+the entire budget before dripping tissue is attempted. Geometry validity and
+actual support checks still take priority over a count. Bounded collar queries
+certify nearby hits or empty results, instead of scanning distant irrelevant
+triangles, and are tested against the existing exact query. The gallery
+holds the shared micro atlas lease across specimens. The dielectric hydration
+response is monotonic through the full 0–1 control range.

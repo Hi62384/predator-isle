@@ -13,6 +13,7 @@ internal static class BlobMaterialChecks
     {
         CheckMicroAtlas(require);
         CheckMixture(require);
+        CheckBoundedSeat(require);
         var patterns=suppliedPatterns??BlobTissueLibrary.Build();
         int n=BlobTissueLibrary.Resolution,count=n*n;
         require(patterns.Sum(p=>(long)p.Length)<=6*1024*1024,"Shared tissue atlas exceeded its fixed CPU pixel budget");
@@ -80,6 +81,31 @@ internal static class BlobMaterialChecks
         require(seam.Primary==sample.Primary&&seam.Secondary==sample.Secondary,"A fully seated root retained its unrelated material");
         var blend=BlobMaterialMix.Blend(a,a2,b,b2,.5f);
         require(Math.Abs(blend.Secondary.Y-.5f)<.00001f&&Math.Abs(blend.Primary.Y-.55f)<.00001f,"Transition material lost its intermediate mixture");
+    }
+    private static void CheckBoundedSeat(Action<bool,string> require)
+    {
+        using var data=new Godot.Collections.Dictionary
+        {
+            ["vertices"]=new[]{Vector3.Zero,Vector3.Right,Vector3.Up},
+            ["normals"]=new[]{Vector3.Back,Vector3.Back,Vector3.Back},
+            ["indices"]=new[]{0,1,2},
+            ["feature_ids"]=new[]{0,0,0},
+            ["colors"]=new[]{Colors.White,Colors.White,Colors.White},
+            ["uvs"]=new[]{new Vector2(0,.5f),new Vector2(3,.7f),new Vector2(3,.6f)},
+            ["uvs2"]=new[]{new Vector2(3,.25f),new Vector2(0,.25f),new Vector2(0,.5f)}
+        };
+        using var surface=new BlobSurfaceAttachments();surface.configure(data,1);
+        foreach(var point in new[]{new Vector3(.2f,.2f,.1f),new Vector3(-.04f,.7f,0),new Vector3(.7f,.7f,-.1f),new Vector3(4,3,2)})
+        {
+            using var exact=surface.nearest(point);
+            float distance=exact["distance"].AsSingle();
+            using var within=surface.NearestWithin(point,distance+.001f);
+            require(within.Count>0&&within["triangle"].AsInt32()==exact["triangle"].AsInt32()&&
+                within["point"].AsVector3().DistanceTo(exact["point"].AsVector3())<.00001f&&
+                within["material_uv2"].AsVector2()==exact["material_uv2"].AsVector2(),"Bounded collar query changed the exact supporting material");
+            using var outside=surface.NearestWithin(point,distance*.5f);
+            require(outside.Count==0,"Bounded collar query accepted a distant support");
+        }
     }
     private static void CheckMicroAtlas(Action<bool,string> require)
     {

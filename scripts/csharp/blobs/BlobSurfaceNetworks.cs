@@ -25,6 +25,12 @@ public partial class BlobOrganismPipeline
         int target=Math.Clamp((int)Math.Round((quality==0?66:92)*Math.Min(1,N(Controls,"fibers"))*
             Math.Min(1,N(Controls,"detail"))*Math.Min(1,N(Controls,"combinations"))),0,NetworkLimit);
         if(target<4)return;
+        // Reserve the exact maximum cost of a 12-ring, six-sided closed
+        // fringe tube (144 triangles) before large supports use the budget.
+        // Lower detail/fiber controls retain proportionately fewer strands.
+        int reservedFringe=materials&&N(dna,"wetness")>.18&&N(Controls,"detail")>.15
+            ?Math.Min(quality==0?8:12,target/5):0;
+        int activeTriangleLimit=NetworkTriangleLimit-reservedFringe*144;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*982451653UL+10909UL)};
         float R(float a,float b)=>random.RandfRange(a,b);
         var shell=new BlobModuleProjection.Source(body);
@@ -60,7 +66,7 @@ public partial class BlobOrganismPipeline
         }
         foreach(var candidate in hosts)
         {
-            if(Cancelled()||total>=target||triangles>=NetworkTriangleLimit||groups>=10)break;
+            if(Cancelled()||total>=target||triangles>=activeTriangleLimit||groups>=10)break;
             var host=candidate.Feature;int owner=host["id"].AsInt32();var center=V(host,"center");var radii=V(host,"radii");
             if(usedHosts.Any(p=>p.DistanceSquaredTo(center)<size*size*.052f))continue;
             var normal=V(host,"direction").Normalized();
@@ -101,7 +107,7 @@ public partial class BlobOrganismPipeline
             if(roots.Count<2)continue;
             usedHosts.Add(center);groups++;
             var sideways=Vector3.Up.Cross(frame.Z).Normalized();if(sideways.LengthSquared()<.1f)sideways=frame.X;
-            for(int i=0;i<roots.Count&&total<target&&triangles<NetworkTriangleLimit;i++)
+            for(int i=0;i<roots.Count&&total<target&&triangles<activeTriangleLimit;i++)
             {
                 if(Cancelled())return;var root=roots[i];
                 bool drape=i%5==0;bool crown=!drape&&i%6==2&&N(Controls,"branches")>.15&&N(Controls,"tentacles")>.15;
@@ -231,7 +237,7 @@ public partial class BlobOrganismPipeline
             // Nearby exposed structures share both tendons and thin,
             // persistent mucus bridges. Both ends use the continuous body
             // field: a wet bridge must never flutter off either support.
-            for(int i=0;i+1<roots.Count&&total<target&&triangles<NetworkTriangleLimit;i+=2)
+            for(int i=0;i+1<roots.Count&&total<target&&triangles<activeTriangleLimit;i+=2)
             {
                 var a=roots[i];int best=-1;float distance=float.PositiveInfinity;
                 for(int j=i+1;j<roots.Count;j++)
@@ -261,15 +267,16 @@ public partial class BlobOrganismPipeline
         // A separate, small close-detail allocation adds permanent strings of
         // viscous material to the already generated tissue. It does not alter
         // the seeded body plan or displace the main network's geometry.
-        if(materials&&N(dna,"wetness")>.18&&N(Controls,"detail")>.15)
+        activeTriangleLimit=NetworkTriangleLimit;
+        if(reservedFringe>0)
         {
-            int extra=Math.Min(quality==0?8:12,NetworkLimit-total);
+            int extra=Math.Min(reservedFringe,NetworkLimit-total);
             target=Math.Min(NetworkLimit,Math.Max(target,total+extra));
             GrowLiquidFringe(extra);
         }
         void GrowLiquidFringe(int extra)
         {
-            if(extra<=0||triangles>=NetworkTriangleLimit)return;
+            if(extra<=0||triangles>=activeTriangleLimit)return;
             var candidates=new List<(D Feature,NetworkSeat Seat,float Score)>();
             foreach(var raw in output)
             {
@@ -303,7 +310,7 @@ public partial class BlobOrganismPipeline
             var bounds=new Aabb(shell.Vertices[0],Vector3.Zero);foreach(var v in shell.Vertices)bounds=bounds.Expand(v);
             foreach(var candidate in candidates)
             {
-                if(Cancelled()||built>=extra||total>=target||triangles>=NetworkTriangleLimit)break;
+                if(Cancelled()||built>=extra||total>=target||triangles>=activeTriangleLimit)break;
                 var seat=candidate.Seat;
                 if(used.Any(q=>q.DistanceSquaredTo(seat.Point)<size*size*.012f))continue;
                 var outward=new Vector3(seat.Normal.X,0,seat.Normal.Z).Normalized();
@@ -548,7 +555,7 @@ public partial class BlobOrganismPipeline
             float angle0=R(0,MathF.Tau);
             int count=Math.Clamp((int)Math.Round((quality==0?6:9)*Math.Min(1,N(Controls,"membranes"))),0,VeilLimit);
             int sectors=10,veils=0,coverLimit=Math.Min(target*3/4,72);
-            for(int sector=0;sector<sectors&&total<coverLimit&&triangles<NetworkTriangleLimit;sector++)
+            for(int sector=0;sector<sectors&&total<coverLimit&&triangles<activeTriangleLimit;sector++)
             {
                 if(Cancelled())return;
                 float angle=angle0+sector*2.399963f;
@@ -646,7 +653,7 @@ public partial class BlobOrganismPipeline
                         var mesh=BuildSurfaceVeil(positions,seats,thickness,feature,materials,size);
                         if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Invalid surface veil";continue;}
                         var ids=mesh["indices"].AsInt32Array();var vertices=mesh["vertices"].AsVector3Array();
-                        if(triangles+ids.Length/3>NetworkTriangleLimit){mesh.Dispose();feature["omitted"]=true;break;}
+                        if(triangles+ids.Length/3>activeTriangleLimit){mesh.Dispose();feature["omitted"]=true;break;}
                         var box=new Aabb(vertices[0],Vector3.Zero);foreach(var p in vertices)box=box.Expand(p);
                         feature["bounds"]=box;feature["network_triangles"]=ids.Length/3;
                         output.Add(new D{["feature"]=feature,["mesh"]=mesh});triangles+=ids.Length/3;total++;veils++;
@@ -804,7 +811,7 @@ public partial class BlobOrganismPipeline
         }
         D? AddNetwork(D host,NetworkSeat start,NetworkSeat? end,Vector3[] points,float[] widths,string kind,string tissue,bool flexible,D? motionParent=null,Vector3[]? otherRail=null,int otherSupport=-1,Vector4? openingPlane=null)
         {
-            if(total>=target||total>=NetworkLimit||triangles>=NetworkTriangleLimit)return null;
+            if(total>=target||total>=NetworkLimit||triangles>=activeTriangleLimit)return null;
             float startBurial=widths[0]*.88f,endBurial=widths[^1]*.85f;
             if(otherRail is null)
             {
@@ -844,7 +851,7 @@ public partial class BlobOrganismPipeline
             if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Unsuitable web rails";return null;}
             Integrity.orient(mesh);Integrity.recompute_normals(mesh);
             var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();var ids=mesh["indices"].AsInt32Array();
-            if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>240||triangles+ids.Length/3>NetworkTriangleLimit)
+            if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>240||triangles+ids.Length/3>activeTriangleLimit)
             {feature["omitted"]=true;feature["omission_reason"]="Invalid or over-budget surface network";mesh.Dispose();return null;}
             // Smooth normals at the buried transition, and match material
             // at both ends of the connecting tendons.
