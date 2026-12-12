@@ -107,6 +107,10 @@ internal static class OceanSurfaceChecks
             !ChunkTerrain.UseOpaqueFarOcean(3900,false)&&!ChunkTerrain.UseOpaqueFarOcean(3599,true)&&
             !ChunkTerrain.UseOpaqueFarOcean(300,false)&&!ChunkTerrain.UseOpaqueFarOcean(float.NaN,true),
             "Opaque aerial ocean did not respect the coastal depth fade and altitude hysteresis.");
+        require(ChunkTerrain.OceanIntervalsForAltitude(2,0)==256&&ChunkTerrain.OceanIntervalsForAltitude(35,256)==256&&
+            ChunkTerrain.OceanIntervalsForAltitude(35,128)==128&&ChunkTerrain.OceanIntervalsForAltitude(135,256)==128&&
+            ChunkTerrain.OceanIntervalsForAltitude(338,128)==0&&ChunkTerrain.OceanIntervalsForAltitude(260,0)==0,
+            "Near-player ocean mesh tier/altitude hysteresis failed.");
         var coastDetail=ChunkTerrain.BindOceanDetail(coast);
         var openDetail=ChunkTerrain.BindOceanDetail(open);
         require(coastDetail is not null&&openDetail==coastDetail,

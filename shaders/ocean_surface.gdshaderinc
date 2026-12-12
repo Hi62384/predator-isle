@@ -5,30 +5,41 @@ uniform vec3 shallow_color : source_color = vec3(0.105, 0.37, 0.35);
 uniform vec3 deep_color : source_color = vec3(0.026, 0.105, 0.18);
 #include "res://shaders/ocean_wave_field.gdshaderinc"
 #include "res://shaders/ocean_shore_field.gdshaderinc"
+#include "res://shaders/ocean_foam_structure.gdshaderinc"
 uniform float water_roughness = 0.20;
 uniform float ocean_span = 0.0;
+uniform float ocean_grid_intervals = 256.0;
 uniform sampler2D ocean_detail_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool ocean_detail_enabled = false;
 varying vec3 world_position;
 // x = actual vertical displacement, yz = world-space slope. Interpolated
 // only in the dense part of the grid; both height and slope fade to zero
 // before the large outer triangles. No high-frequency vertex aliasing.
-varying vec3 ocean_geometry;
+varying vec4 ocean_geometry;
 varying float ocean_geometry_weight;
+varying float ocean_chop_weight;
 
-// Redistribute the same 128 intervals: 1m knots within +/-32m, 2m
-// knots out to +/-64m, and 16 coarse intervals per outer side. With
-// the 2m snapped origin, both inner lattices remain world-aligned.
-// Small non-production spans still map monotonically.
+// World-aligned, graded near mesh: 0.25m to 16m, 0.5m to 40m,
+// 2m to 64m, then four horizon intervals per side. The 128-interval
+// middle-altitude tier retains the old one/two-metre lattice. Both snap
+// on the original two-metre world grid; there are no separate tiled meshes.
 float ocean_grid_axis(float value){
     float half_span=ocean_span*.5;
-    float u=clamp(abs(value)/half_span,0.0,1.0);
-    float core=min(32.0,half_span*.25);
-    float middle=min(64.0,half_span*.75);
+    float u=clamp(abs(value)/max(half_span,.001),0.0,1.0);
     float mapped;
-    if(u<=.5)mapped=u*core*2.0;
-    else if(u<=.75)mapped=mix(core,middle,(u-.5)*4.0);
-    else mapped=mix(middle,half_span,(u-.75)*4.0);
+    if(ocean_grid_intervals>192.0){
+        float scale=min(1.0,half_span/128.0);
+        float core=16.0*scale,middle=40.0*scale,outer=64.0*scale;
+        if(u<=.5)mapped=u*core*2.0;
+        else if(u<=.875)mapped=mix(core,middle,(u-.5)/.375);
+        else if(u<=.96875)mapped=mix(middle,outer,(u-.875)/.09375);
+        else mapped=mix(outer,half_span,(u-.96875)/.03125);
+    }else{
+        float core=min(32.0,half_span*.25),middle=min(64.0,half_span*.75);
+        if(u<=.5)mapped=u*core*2.0;
+        else if(u<=.75)mapped=mix(core,middle,(u-.5)*4.0);
+        else mapped=mix(middle,half_span,(u-.75)*4.0);
+    }
     return sign(value)*mapped;
 }
 // The surf-zone gravity wave bends with the actual signed coastline, not
@@ -38,14 +49,20 @@ float ocean_coast_blend(float offshore,float depth,vec2 gradient){
     return smoothstep(.03,.30,depth)*(1.0-smoothstep(3.0,8.0,depth))*
         (1.0-smoothstep(26.0,52.0,offshore))*smoothstep(.15,.45,length(gradient));
 }
-vec3 ocean_coast_wave(vec2 p,float t,float offshore,vec2 gradient){
+vec4 ocean_coast_wave(vec2 p,float t,float offshore,float depth,vec2 gradient){
     vec2 n=normalize(gradient);
     float phase=6.2831853*(ocean_shore_phase(p,t)+offshore*.10)-1.20;
-    float c=cos(phase);
-    float envelope=.70*mix(.38,1.0,ocean_shore_group(p,t));
-    // Phase gradient points offshore; constant-phase motion is shoreward.
-    vec2 slope=-6.2831853*sin(phase)*(1.0+.46*c)*(.10*n+ocean_shore_phase_gradient(p));
-    return envelope*vec3(c+.23*(c*c-.5),slope);
+    float c=cos(phase),s=sin(phase);
+    // Steepen the crest as it shoals, while flattening the trough. The
+    // harmonic changes actual displacement, not just its painted foam.
+    float shoal=1.0-smoothstep(1.0,5.5,depth);
+    float harmonic=mix(.15,.36,shoal);
+    float envelope=mix(.56,.92,shoal)*mix(.40,1.0,ocean_shore_group(p,t));
+    vec2 k=6.2831853*(.10*n+ocean_shore_phase_gradient(p));
+    float shape=c+harmonic*(c*c-.5)+.035*cos(3.0*phase);
+    float first=-s*(1.0+2.0*harmonic*c)-.105*sin(3.0*phase);
+    float compression=c*(1.0+2.0*harmonic*c)-2.0*harmonic*s*s+.315*cos(3.0*phase);
+    return envelope*vec4(shape,first*k,compression*dot(k,k));
 }
 vec2 ocean_world_gradient(vec2 dx,vec2 dy,float value_dx,float value_dy){
     float det=dx.x*dy.y-dx.y*dy.x;
@@ -58,8 +75,9 @@ void vertex(){
         VERTEX.z=ocean_grid_axis(VERTEX.z);
     }
     world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
-    ocean_geometry=vec3(0.0);
+    ocean_geometry=vec4(0.0);
     ocean_geometry_weight=0.0;
+    ocean_chop_weight=0.0;
     if(ocean_span>0.0 && wave_height>0.0){
         float edge=max(abs(VERTEX.x),abs(VERTEX.z));
         float altitude=abs(CAMERA_POSITION_WORLD.y-world_position.y);
@@ -69,14 +87,17 @@ void vertex(){
             vec2 p=world_position.xz;
             float t=ocean_time(),amp=clamp(wave_height,0.0,5.0);
             vec4 shore=ocean_shore_sample(p);
-            vec3 swell=ocean_swell(p,t);
+            vec4 swell=ocean_swell(p,t);
+            float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
+            ocean_chop_weight=chop*fade;
+            if(chop>.001)swell+=ocean_chop(p,t,.25)*chop;
             // Two additional atlas taps only for shallow connected vertices.
             if(shore.a>.99&&shore.r>0.03&&shore.r<8.0&&shore.g<0.0&&shore.g>-52.0){
                 vec4 sx=ocean_shore_sample(p+vec2(2.0,0.0)),sz=ocean_shore_sample(p+vec2(0.0,2.0));
                 if(sx.a>.99&&sz.a>.99&&sx.g<=6.0&&sz.g<=6.0){
                     vec2 gradient=(shore.g-vec2(sx.g,sz.g))*.5;
                     float blend=ocean_coast_blend(-shore.g,shore.r,gradient);
-                    if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,gradient),blend);
+                    if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,shore.r,gradient),blend);
                 }
             }
             ocean_geometry=swell*amp*fade*ocean_shore_vertex_fade(shore,amp);
@@ -84,7 +105,9 @@ void vertex(){
             // a core grid interval so adjacent vertices cannot fold over.
             // Use the rendered horizontal position for cave/shore lookup,
             // but keep the canonical sea level in world_position.y.
-            VERTEX.xz+=clamp(ocean_geometry.yz*.72,vec2(-.24),vec2(.24));
+            // Clamp crest compression on the dense lattice; no folding of adjacent vertices.
+            float horizontal_limit=ocean_grid_intervals>192.0?.105:.24;
+            VERTEX.xz+=clamp(ocean_geometry.yz*.60,vec2(-horizontal_limit),vec2(horizontal_limit));
             world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
             VERTEX.y+=ocean_geometry.x;
         }
@@ -124,7 +147,7 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
         const float fine_scale=1.0/2.13;
         vec4 fine=textureGrad(ocean_detail_map,rotation*p*fine_scale+vec2(-.036,.023)*time,
             rotation*dx*fine_scale,rotation*dy*fine_scale);
-        slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.026*fine_fade;
+        slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.054*fine_fade;
         // Fine foam breaks up broad patches without exposing a tiled web.
         lace=clamp(lace+(fine.b-.5)*.40*fine_fade,0.0,1.0);
     }
@@ -133,44 +156,43 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
 
 // Height and slope use the same spectral state, even above the geometry
 // fade. Whitecaps therefore survive aerial views rather than vanish abruptly.
-vec3 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offshore,float depth,vec2 offshore_gradient){
+vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offshore,float depth,vec2 offshore_gradient){
     float shore=mix(1.0,smoothstep(.08,2.8,shore_field.r),shore_field.a);
     float geometry_resolved=1.0-smoothstep(1.5,6.0,footprint);
-    vec3 surface=ocean_geometry*geometry_resolved;
+    vec4 surface=ocean_geometry*geometry_resolved;
     float distant=1.0-ocean_geometry_weight*geometry_resolved;
     if(distant>.001 && wave_height>0.0 && footprint<23.0){
         vec2 p=world_position.xz;
         float t=ocean_time(),amp=clamp(wave_height,0.0,5.0);
-        vec3 swell=ocean_swell_low(p,t,footprint);
+        vec4 swell=ocean_swell_low(p,t,footprint);
         float blend=ocean_coast_blend(offshore,depth,offshore_gradient)*(1.0-smoothstep(1.0,3.5,footprint));
         if(blend>.001){
-            vec3 coast=ocean_coast_wave(p,t,offshore,offshore_gradient);
+            vec4 coast=ocean_coast_wave(p,t,offshore,depth,offshore_gradient);
             float safe=min(shore,max(depth,0.0)*.45/max(amp*1.2,.001));
             swell=mix(swell*shore,coast*safe,blend);
         }else swell*=shore;
         surface+=swell*amp*distant;
     }
-    surface.yz+=detail.xy*clamp(wave_height,0.0,2.0)*mix(.22,1.0,shore);
+    float unresolved_chop=(1.0-ocean_chop_weight*geometry_resolved)*(1.0-smoothstep(.14,.48,footprint));
+    if(unresolved_chop>.001&&wave_height>0.0)
+        surface+=ocean_chop(world_position.xz,ocean_time(),footprint)*unresolved_chop*shore*clamp(wave_height,0.0,2.0);
+    surface.yz+=detail.xy*clamp(wave_height,0.0,2.0)*mix(.28,1.0,shore);
     return surface;
 }
-float ocean_whitecaps(vec4 detail,vec3 surface,float distance_to_eye,float footprint){
+float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footprint){
     if(wave_height<=0.0)return 0.0;
-    float fade=(1.0-smoothstep(550.0,2200.0,distance_to_eye))*(1.0-smoothstep(.65,4.0,footprint));
-    float crest=smoothstep(.24,.62,surface.x/max(wave_height,.001));
-    float patches=smoothstep(.40,.73,detail.w)*smoothstep(.26,.63,detail.z);
-    return crest*patches*fade*.79;
-}
-// A lace/rim signal from a fine-scale smooth coverage texture, not a tiled
-// white noise overlay. Only the resolved near-surf band pays for one extra tap.
-float ocean_foam_lace(vec2 p,float t,vec2 dx,vec2 dy,float footprint,vec4 detail){
-    if(!ocean_detail_enabled||footprint>.36)return detail.z;
-    const mat2 rotation=mat2(vec2(.616,.788),vec2(-.788,.616));
-    const float scale=1.0/3.43;
-    vec2 warped=p+detail.xy*1.9;
-    vec4 fine=textureGrad(ocean_detail_map,rotation*warped*scale+vec2(-.051,.023)*t,rotation*dx*scale,rotation*dy*scale);
-    float ridge=1.0-smoothstep(.018,.145,abs(fine.b-.52));
-    float lace=max(ridge*.90,smoothstep(.61,.89,fine.b)*.74);
-    return mix(lace,detail.z,smoothstep(.075,.36,footprint));
+    float fade=(1.0-smoothstep(850.0,2600.0,distance_to_eye))*(1.0-smoothstep(.85,5.0,footprint));
+    float amp=max(wave_height,.001);
+    // Foam nucleates only at positive, compressed crests; the old white
+    // texture stamped on top of any tall swell is deliberately removed.
+    float compression=surface.w/amp;
+    float crest=smoothstep(.16,.34,surface.x/amp);
+    float energy=smoothstep(.032,.094,compression)*crest*
+        smoothstep(.28,.69,detail.w)*fade;
+    if(energy<.002)return 0.0;
+    float lace=ocean_foam_web(world_position.xz,ocean_time(),footprint,.60);
+    float fresh=smoothstep(.28,.66,energy);
+    return energy*mix(lace*.84,.78+.22*lace,fresh);
 }
 float ocean_fresnel(vec3 normal,vec3 view){
     float f=1.0-clamp(dot(normal,view),0.0,1.0);
@@ -188,6 +210,6 @@ float ocean_surface_roughness(float foam,float footprint,float distance_to_eye){
     // Gradually broaden highlights as the unresolved normal distribution
     // becomes subpixel; avoid a hard shiny/matte ring around the player.
     float unresolved=max(smoothstep(.08,1.8,footprint),smoothstep(240.0,1800.0,distance_to_eye));
-    float base=clamp(water_roughness*.78+unresolved*.10,.105,.85);
+    float base=clamp(water_roughness*.64+unresolved*.10,.095,.85);
     return mix(base,.77,foam);
 }

@@ -14,7 +14,7 @@ void fragment(){
     vec2 gradient=ocean_world_gradient(dx,dy,dFdx(-shore_field.g),dFdy(-shore_field.g));
     if(dry_cave_ground(world_position))discard;
     if(shore_field.a>.99&&shore_field.g>6.0)discard;
-    vec3 surface=ocean_surface_state(detail,footprint,shore_field,max(-shore_field.g,0.0),shore_field.r,gradient);
+    vec4 surface=ocean_surface_state(detail,footprint,shore_field,max(-shore_field.g,0.0),shore_field.r,gradient);
     vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);

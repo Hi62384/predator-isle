@@ -86,7 +86,7 @@ void fragment(){
     float depth=max(0.0,mix(bottom.x,shore_field.r,shore_field.a*smoothstep(.3,2.0,bottom.z)));
     float offshore=mix(depth/clamp(length(depth_gradient),.07,.65),max(-shore_field.g,0.0),shore_field.a);
     vec2 offshore_gradient=mix(depth_gradient/clamp(length(depth_gradient),.07,.65),signed_gradient,shore_field.a);
-    vec3 surface=ocean_surface_state(detail,footprint,shore_field,offshore,depth,offshore_gradient);
+    vec4 surface=ocean_surface_state(detail,footprint,shore_field,offshore,depth,offshore_gradient);
     vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
@@ -97,7 +97,7 @@ void fragment(){
         // In grazing views the opaque hit may be many metres beyond the
         // visible surface point. Do not paint that distant beach onto water.
         float locality=1.0-smoothstep(8.0,25.0,bottom.z);
-        float lace=ocean_foam_lace(p,t,dx,dy,footprint,detail);
+        float lace=ocean_foam_web(p,t,footprint,.75);
         shore_foam=ocean_surf(p,depth,offshore,t,detail,lace,footprint,depth_span)*coast_detail*locality;
     }
     float absorption=1.0-exp(-depth*.19);
