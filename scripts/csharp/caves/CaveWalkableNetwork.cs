@@ -49,6 +49,8 @@ public partial class CaveNetwork
         // Compact branching caves, long fracture passages and chamber chains
         // use different reach lengths, vertical changes and turn envelopes.
         int layout=(int)(R(80997)*3);
+        double deepDraw=R(84400);
+        bool deepNetwork=deepDraw<.30;
         D Room(Vector2 p,double desiredFloor,int index)
         {
             if(!Inside(p)||!double.IsFinite(desiredFloor))return new();
@@ -82,10 +84,20 @@ public partial class CaveNetwork
                     // chamber must fit the sampled terrain and stay above
                     // the same protected floor and closed-rock cap.
                     double lottery=R(82380+index*7);
-                    double radius=lottery<.34?25+R(82381+index*7)*11:
-                        lottery<.65?17+R(82381+index*7)*9:Number(room,"chamber_radius");
-                    double ceiling=lottery<.34?24+R(82382+index*7)*12:
-                        lottery<.65?18+R(82382+index*7)*10:Number(room,"chamber_height");
+                    // Some junctions are only modest widened passages, not
+                    // another chamber. Preserve the larger, rarer spaces.
+                    double radius=lottery<.27?25+R(82381+index*7)*11:
+                        lottery<.55?17+R(82381+index*7)*9:Number(room,"chamber_radius");
+                    double ceiling=lottery<.27?24+R(82382+index*7)*12:
+                        lottery<.55?18+R(82382+index*7)*10:Number(room,"chamber_height");
+                    if(lottery>=.68)
+                    {
+                        radius=Math.Max(half_width+1,5+R(82383+index*7)*2.5);
+                        ceiling=5.5+R(82384+index*7)*2.0;
+                        room["chamber_radius"]=radius;
+                        room["chamber_height"]=ceiling;
+                        room["headroom"]=Math.Min(headroom,ceiling);
+                    }
                     double cap=double.PositiveInfinity;
                     if(Inside(p,(float)radius+12))
                     {
@@ -313,13 +325,15 @@ public partial class CaveNetwork
                 // Alternating level corridors and grade-limited connections
                 // allow winding support strips to remain at the same height.
                 // Deep backbones retain their full intended descent.
-                double drop=!deep&&attempt>=10?Math.Min(descent,6):
-                    !deep&&attempt<8&&R(82470+index*13)<.48?0:descent;
+                bool pursueDepth=!branch&&deepNetwork&&Number(parent,"local_depth_m")<230;
+                double drop=deep&&attempt>=8?descent*.68:
+                    !deep&&attempt>=10?Math.Min(descent,pursueDepth?16:6):
+                    !deep&&!pursueDepth&&attempt<8&&R(82470+index*13)<.48?0:descent;
                 // Distinct regional topology: short forked reaches, long
                 // fault reaches or a chain of medium passages. Retain the
                 // conservative original fallback for difficult terrain.
-                double baseRun=deep?320:attempt>=10?96:branch?100:layout==0?115:layout==1?220:145;
-                double spread=deep?140:attempt>=10?35:layout==1?150:layout==0?100:125;
+                double baseRun=deep?(attempt>=8?215:320):attempt>=10?96:branch?100:layout==0?115:layout==1?220:145;
+                double spread=deep?(attempt>=8?65:140):attempt>=10?35:layout==1?150:layout==0?100:125;
                 float length=(float)(Math.Max(baseRun,Math.Abs(drop)/(grade*.8)+flat_radius*2+12)
                     +R(82500+index*17+attempt)*spread);
                 var q=p+axis*length;if(!Inside(q,60))continue;
@@ -353,6 +367,8 @@ public partial class CaveNetwork
             double turn=(R(84100+i)-.5)*(layout==0?2.6:layout==1?1.2:2.0);
             double descent=layout==2?((i%3==1)?-4-R(84200+i)*8:14+R(84200+i)*18):
                 5+R(84200+i)*23;
+            if(deepNetwork&&Number(previous,"local_depth_m")<230)
+                descent=Math.Max(descent,19+R(84250+i)*11);
             var next=Extend(previous,heading+turn,nodes.Count,descent,false);
             if(next.Count==0)break;
             var delta=next["point"].AsVector3()-previous["point"].AsVector3();heading=Math.Atan2(delta.Z,delta.X);
@@ -367,19 +383,40 @@ public partial class CaveNetwork
             if(next.Count==0){complete(Empty());yield break;}
             spine.Add(next);previous=next;
         }
-        // A small cohort keeps growing downward across vertically separated
-        // levels. This uses the same slope admission and world-depth bounds
-        // instead of a shaft or a required jump. Stop at a bounded budget.
-        if(R(84400)<.10)
+        // The winding planner deliberately admits some level reaches.
+        // Budget an independent descending branch so that level passage
+        // diversity cannot quietly erase deep explorable systems. Choose by
+        // geology and existing overburden, never by a CI fixture coordinate.
+        var deepest=spine.OrderByDescending(n=>Number(n,"local_depth_m")).First();
+        bool depthOpportunity=Number(deepest,"local_depth_m")>=95&&deepDraw<.88;
+        if(deepNetwork||depthOpportunity)
         {
-            int deeper=12+(int)(R(84401)*16);
-            for(int i=0;i<deeper;i++)
+            previous=deepest;
+            int deeper=deepDraw<.10?12+(int)(R(84401)*16):8;
+            double targetCover=deepDraw<.10?double.PositiveInfinity:260+R(84402)*70;
+            for(int i=0;i<deeper&&Number(previous,"local_depth_m")<targetCover;i++)
             {
                 yield return "walkable-deep-backbone";
                 var at=Xz(previous["point"].AsVector3());var toward=center-at;
                 if(!Inside(at+Dir(heading)*400,90)&&toward.LengthSquared()>1)
                     heading=Math.Atan2(toward.Y,toward.X);
-                var next=Extend(previous,heading+(R(84500+i)-.5)*1.1,nodes.Count,32+R(84600+i)*13,false,true);
+                double drop=32+R(84600+i)*13;
+                var next=Extend(previous,heading+(R(84500+i)-.5)*1.1,nodes.Count,drop,false,true);
+                if(next.Count==0)
+                {
+                    // A blocked full-length ramp is not a reason to abandon
+                    // depth. Retry a smaller descent from a nearby alternate
+                    // connected anchor, still through the exact same solver.
+                    foreach(var alternative in spine.Where(n=>n["id"].AsString()!=previous["id"].AsString())
+                        .OrderBy(n=>n["point"].AsVector3().Y).Take(2))
+                    {
+                        var p=Xz(alternative["point"].AsVector3());var inward=center-p;
+                        double angle=inward.LengthSquared()>1?Math.Atan2(inward.Y,inward.X):heading;
+                        var candidate=Extend(alternative,angle,nodes.Count,drop*.70,false,true);
+                        if(candidate.Count==0)continue;
+                        previous=alternative;next=candidate;break;
+                    }
+                }
                 if(next.Count==0)break;
                 var delta=next["point"].AsVector3()-previous["point"].AsVector3();heading=Math.Atan2(delta.Z,delta.X);
                 previous=next;spine.Add(next);

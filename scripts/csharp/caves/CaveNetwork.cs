@@ -82,7 +82,8 @@ public partial class CaveNetwork : RefCounted
         Vector2? passageSize=null,CaveNaturalRouting.Plan? planned=null)
     {
         var path = planned?.Stations??curve(controls); float[] cover = System.Array.Empty<float>();
-        double width=passageSize?.X??(float)half_width,room=passageSize?.Y??(float)headroom;
+        double width=passageSize.HasValue?passageSize.Value.X:half_width,
+            room=passageSize.HasValue?passageSize.Value.Y:headroom;
         double startFlat=planned?.FlatStart??(entry?0:flat_radius),endFlat=planned?.FlatEnd??end_flat_radius;
         if (entry)
         { double length = 0; var distances = new double[path.Length]; for (int i = 1; i < path.Length; i++) { length += path[i].DistanceTo(path[i - 1]); distances[i] = length; } cover = new float[path.Length]; for (int i = 0; i < path.Length; i++) cover[i] = (float)Smooth(0, .75, distances[i] / length); }

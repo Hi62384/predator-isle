@@ -60,7 +60,7 @@ jobs:
             if ! find "$folder" -name '*-depth-view-*.png' -print -quit | grep -q .; then failed=1; fi
             # Real game viewport at the same field-validated eye. Keep all
             # cases including failures; no concept art or selected replacements.
-            if [ "$view" = vault ] || [ "$view" = gallery ]; then
+            if [ "$view" = vault ] || [ "$view" = gallery ] || [ "$view" = connector ]; then
               eye="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["camera_eye_world_metres"])))' "$folder/evidence.json")" || { failed=1; continue; }
               look="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["walking_view_direction"])))' "$folder/evidence.json")" || { failed=1; continue; }
               LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --resolution 960x540 --path . --audio-driver Dummy res://tools/csharp/cave_live_inspection.tscn -- capture-only seed="${{ matrix.seed }}" region="${{ matrix.region }}" eye="$eye" look="$look" capture-dir="$folder/live" 2>&1 | tee "$folder/live.log" || failed=1
@@ -78,3 +78,117 @@ jobs:
             data/csharp_check_live-inspection-*_latest.json
           if-no-files-found: warn
           retention-days: 14
+
+  fixed-cohort:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and import the actual Godot runtime
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ENGINE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Capture independently scheduled production cave regions
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -uo pipefail
+          # Fixed identities chosen before seeing the new output. Retain
+          # invalid or flooded regions in the report instead of replacing
+          # them with visually convenient caves.
+          cases=(
+            '73921 -1,0' '73921 0,0' '73921 1,0' '73921 -1,1'
+            '73921 0,1' '73921 1,1' '73921 -2,-1' '73921 -2,0'
+            '73921 2,0' '73921 -2,1' '73921 0,2' '73921 1,2'
+            '73921 2,2' '2092322397 7,-3' '1895931209 -7,5' '1747082241 -5,6'
+            '17 0,0' '17 1,0' '17 -1,0' '17 0,1'
+            '104746 0,0' '104746 1,0' '104746 -1,0' '104746 0,1'
+          )
+          failed=0
+          root="$RUNNER_TEMP/fixed-cave-cohort"
+          mkdir -p "$root"
+          for index in $(seq "$((SHARD*6))" "$((SHARD*6+5))"); do
+            read -r seed region <<< "${cases[$index]}"
+            folder="$root/case-$index"
+            mkdir -p "$folder"
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior cases=1 max-cells=8 seed="$seed" region="$region" revision="$GITHUB_SHA" output="$folder" >"$folder/export.log" 2>&1 || { failed=1; continue; }
+            if ! python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["cases"][0].get("valid") else 1)' "$folder/evidence.json"; then
+              continue
+            fi
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_render.tscn -- input="$folder" output="$folder" cases=1 >"$folder/render.log" 2>&1 || { failed=1; continue; }
+            if ! find "$folder" -name '*-depth-view-*.png' -print -quit | grep -q .; then failed=1; fi
+            # A separate connector sample is not allowed to replace the
+            # ordinary fixed landmark. Both are retained as evidence.
+            connector="$folder/connector"
+            mkdir -p "$connector"
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior cases=1 max-cells=8 seed="$seed" region="$region" walkable-view=connector revision="$GITHUB_SHA" output="$connector" >"$connector/export.log" 2>&1 || { failed=1; continue; }
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_render.tscn -- input="$connector" output="$connector" cases=1 >"$connector/render.log" 2>&1 || failed=1
+            eye="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["camera_eye_world_metres"])))' "$connector/evidence.json")" || { failed=1; continue; }
+            look="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["walking_view_direction"])))' "$connector/evidence.json")" || { failed=1; continue; }
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --resolution 960x540 --path . --audio-driver Dummy res://tools/csharp/cave_live_inspection.tscn -- capture-only seed="$seed" region="$region" eye="$eye" look="$look" capture-dir="$connector/live" >"$connector/live.log" 2>&1 || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixed-cave-cohort-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/fixed-cave-cohort/**/*.png
+            ${{ runner.temp }}/fixed-cave-cohort/**/*.json
+            ${{ runner.temp }}/fixed-cave-cohort/**/*.log
+          if-no-files-found: error
+          retention-days: 14
+  cohort-coverage:
+    runs-on: ubuntu-24.04
+    needs: fixed-cohort
+    if: always() && !cancelled()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fixed-cave-cohort-*
+          path: cohort
+          merge-multiple: true
+      - name: Verify at least sixteen actual distinct systems without replacement
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          roots = sorted(pathlib.Path("cohort").glob("case-*/evidence.json"))
+          admitted = []
+          for path in roots:
+              case = json.loads(path.read_text())["cases"][0]
+              if not case.get("valid"):
+                  print("Rejected", case["seed"], case["region"], case.get("reason"))
+                  continue
+              if (case.get("interior_camera_valid") and case.get("triangles", 0) > 0
+                      and list(path.parent.glob("*-depth-view-*.png"))):
+                  connector = path.parent / "connector"
+                  if not (connector / "evidence.json").is_file():
+                      continue
+                  cc = json.loads((connector / "evidence.json").read_text())["cases"][0]
+                  if cc.get("interior_camera_valid") and cc.get("triangles", 0) > 0 and list(connector.glob("*-depth-view-*.png")) and list((connector / "live").rglob("*.png")):
+                      admitted.append((case["seed"], tuple(case["region"])))
+          print("Scheduled:", len(roots), "distinct measured and captured systems:", len(set(admitted)))
+          assert len(roots) == 24, "Incomplete fixed cohort; do not hide missing results"
+          assert len(set(admitted)) >= 16, "Fewer than sixteen actual cave systems with interior, connector and live evidence"
+          PY

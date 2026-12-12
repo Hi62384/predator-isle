@@ -28,9 +28,6 @@ internal static class CaveWalkingMorphology
         // Do not enlarge the open trench, the transition, or its immediate
         // seam halo. The exact previously admitted surface remains intact.
         int first=Flag(edge,"entrance")?Math.Clamp(Int(edge,"natural_entry_station",points.Length)+5,0,points.Length-1):0;
-        int phase=(int)(CaveGeology.Hash((long)MathF.Floor(points[0].X),(long)MathF.Floor(points[0].Y),
-            (long)MathF.Floor(points[0].Z),seed)*3);
-        int ordinal=0;
         for(int i=first;i+4<points.Length&&result.Count<MaximumVolumesPerEdge;)
         {
             var start=points[i];
@@ -48,11 +45,13 @@ internal static class CaveWalkingMorphology
             if(tangent.LengthSquared()<1){i=end;continue;}
             tangent=tangent.Normalized();
             var side=new Vector3(-tangent.Z,0,tangent.X)*(R(2)<.5?1:-1);
-            int form=(phase+ordinal++)%3;
+            // Choose morphology independently rather than cycle through the
+            // same repeating fissure/gallery/vault sequence on every reach.
+            int form=Math.Min(2,(int)(R(9)*3));
             // Skip occasional bands entirely; they are the narrow connections
             // between larger voids, not another decorative displacement.
-            int next=Math.Min(points.Length-1,end+3+(int)(R(8)*8));
-            if(R(3)<.25){i=next;continue;}
+            int next=Math.Min(points.Length-1,end+5+(int)(R(8)*10));
+            if(R(3)<.30){i=next;continue;}
             float span=Math.Min(34,new Vector2(points[end].X-start.X,points[end].Z-start.Z).Length());
             float radius=form==0?Math.Max(width+1,6+(float)R(4)*3):
                 form==1?Math.Max(width+4,12+(float)R(4)*8):Math.Max(width+5,15+(float)R(4)*9);
@@ -80,13 +79,13 @@ internal static class CaveWalkingMorphology
             }
             float rise=form==0?Math.Min(5,radius*.5f):form==2?Math.Min(3,radius*.2f):.6f;
             float ceiling=(float)Math.Min(requested,available-rise-.4);
-            if(ceiling<Math.Max(room+1,7)){i=end;continue;}
+            if(ceiling<Math.Max(room+1,7)){i=next;continue;}
             int primitive=form==1?0:4;
             float vertical=primitive==4?ceiling*.5f:ceiling;
             a.Y=p.Y+.2f+(primitive==4?vertical:0);
             b.Y=a.Y+rise;
             int style=primitive==4?0:10; // existing irregular ordinary arch, not a new support
-            if(!CaveField.FitsSpatialIndex(a,b,new Vector2(radius,vertical),primitive,style)){i=end;continue;}
+            if(!CaveField.FitsSpatialIndex(a,b,new Vector2(radius,vertical),primitive,style)){i=next;continue;}
             result.Add(new D{
                 ["shape"]=form==0?"fissure":form==1?"gallery":"vault",
                 ["a"]=a,["b"]=b,["radius"]=radius,["height"]=vertical,["primitive"]=primitive,["style"]=style,

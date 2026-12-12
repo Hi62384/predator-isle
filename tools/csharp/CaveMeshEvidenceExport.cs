@@ -215,11 +215,26 @@ public partial class CaveMeshEvidenceExport : Node
             }
             else if(walkingView=="connector")
             {
-                var edge=edges.FirstOrDefault(e=>!e["entrance"].AsBool());
-                if(edge is not null)
+                // Sample fixed stations in each admitted natural passage,
+                // not the centre of whichever huge cavity overlaps a route.
+                // Preserve the first physically supported, low ceiling view.
+                foreach(var edge in edges.Where(e=>!e["entrance"].AsBool()))
                 {
-                    var ps=edge["points"].AsVector3Array();int at=ps.Length/2;
-                    floor=ps[at];look=(ps[Math.Min(at+1,ps.Length-1)]-ps[Math.Max(0,at-1)]).Normalized();
+                    var ps=edge["points"].AsVector3Array();
+                    for(int at=3;at<ps.Length-3;at+=3)
+                    {
+                        var p=ps[at];
+                        if(field.sample(p+Vector3.Up*1.7f)>=-.2||
+                            field.sample(p-Vector3.Up*.2f)<0||
+                            field.sample(p+Vector3.Up*.2f)>=0||
+                            field.sample(p+Vector3.Up*6.5f)<0)continue;
+                        floor=p;look=(ps[at+1]-ps[at-1]).Normalized();
+                        record["connector_edge_from"]=edge["from"];
+                        record["connector_edge_to"]=edge["to"];
+                        record["connector_station"]=at;
+                        break;
+                    }
+                    if(floor.IsFinite())break;
                 }
             }
             else
