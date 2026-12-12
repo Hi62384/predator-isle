@@ -24,13 +24,17 @@ public partial class BlobVisualChecks : Node
         try
         {
             var args=OS.GetCmdlineUserArgs();
-            if(!args.Contains("render-only"))
+            if(args.Contains("lab-integration"))await CheckInteractiveLab();
+            else
             {
-                CheckBlueprintsAndFields();
-                CheckGeneratedMeshes();
-                BlobRuntimeChecks.Run(this,Require);
+                if(!args.Contains("render-only"))
+                {
+                    CheckBlueprintsAndFields();
+                    CheckGeneratedMeshes();
+                    BlobRuntimeChecks.Run(this,Require);
+                }
+                if(!args.Contains("geometry-only"))await CheckRendered();
             }
-            if(!args.Contains("geometry-only"))await CheckRendered();
             GD.Print($"Blob appearance checks passed: {checks}");
             GetTree().CallDeferred(SceneTree.MethodName.Quit,0);
         }
@@ -632,6 +636,106 @@ public partial class BlobVisualChecks : Node
             }
             viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
         }
+    }
+    // Exercise the actual interactive scene, including the asynchronous
+    // workshop and UI signals that the isolated render fixture removes.
+    private async Task CheckInteractiveLab()
+    {
+        Require(DisplayServer.GetName()!="headless","Interactive lab validation requires a renderer");
+        Require(DirAccess.MakeDirRecursiveAbsolute("res://data/blob-visual-validation")==Error.Ok,"Could not create lab evidence directory");
+        var viewport=new SubViewport{Size=new Vector2I(1280,720),OwnWorld3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always,Scaling3DScale=.8f};
+        AddChild(viewport);
+        var lab=GD.Load<PackedScene>("res://scenes/labs/blob_lab.tscn").Instantiate<Node3D>();
+        var workshop=lab.GetNode<BlobWorkshop>("Workshop");
+        var camera=lab.GetNode<BlobLabCamera>("Camera");
+        viewport.AddChild(lab);
+        T Widget<T>(string name) where T:Node=>lab.FindChild(name,true,false) as T??throw new InvalidOperationException("Missing lab control "+name);
+        async Task<BlobOrganism> WaitForBlob(BlobOrganism? previous,long seed)
+        {
+            ulong start=Time.GetTicksMsec();
+            while(Time.GetTicksMsec()-start<90000)
+            {
+                var creature=workshop.creature;
+                if(GodotObject.IsInstanceValid(creature)&&!ReferenceEquals(previous,creature)&&creature!.anatomy.Count>0)
+                {
+                    Require(creature.anatomy["dna"].AsGodotDictionary()["seed"].AsInt64()==seed,"Interactive lab published the wrong seed");
+                    return creature;
+                }
+                if(workshop.status.Text.Contains("failed",StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(workshop.status.Text);
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            throw new InvalidOperationException("Interactive lab generation timed out: "+workshop.status.Text);
+        }
+        void ChooseLighting(int index)
+        {
+            var choice=Widget<OptionButton>("BlobLabLighting");choice.Selected=index;
+            choice.EmitSignal(OptionButton.SignalName.ItemSelected,(long)index);
+            Require(workshop.lighting_preset==index,"Lighting selection did not reach the workshop");
+        }
+        void MaterialValue(BlobOrganism actor,string uniform,float value)
+        {
+            Require(actor.materials.Count>0&&actor.materials.All(m=>Math.Abs(m.GetShaderParameter(uniform).AsSingle()-value)<.0001f),
+                $"Interactive lab did not apply {uniform} across every real render batch");
+        }
+        try
+        {
+            var rest=Widget<CheckButton>("Inspect_Exact_rest_mesh");rest.ButtonPressed=true;
+            var actor=await WaitForBlob(null,22);
+            Require(Math.Abs(viewport.Scaling3DScale-1)<.001f,"The lab is still using reduced gameplay render resolution");
+            Require(actor.rest_pose_enabled&&!actor.simulation_enabled,"Rest inspection selection was lost during first generation");
+            Require(workshop.lighting_preset==6&&Widget<OptionButton>("BlobLabLighting").Selected==6,"The reference lighting preset was not selected by default");
+            var environment=lab.GetNode<WorldEnvironment>("Environment").Environment;
+            Require(environment.Sky?.SkyMaterial is PanoramaSkyMaterial,"Interactive reference studio lacks the actual HDR panorama");
+            var floor=lab.GetNode<MeshInstance3D>("Floor");
+            Require(floor.MaterialOverride is StandardMaterial3D,"Reference studio has no wet reflective floor");
+            BlobMaterialChecks.CheckRuntimeBindings(actor,Require);
+            var controls=actor.anatomy["dna"].AsGodotDictionary()["controls"].AsGodotDictionary();
+            float wetness=controls["wetness"].AsSingle(),micro=controls["microdetail"].AsSingle();
+            Widget<HSlider>("Preview_wetness").Value=0;MaterialValue(actor,"hydration_level",0);
+            Widget<HSlider>("Preview_microdetail").Value=0;MaterialValue(actor,"microdetail",0);
+            Require(controls["wetness"].AsSingle()==wetness&&controls["microdetail"].AsSingle()==micro,"Live shader preview modified the authored DNA");
+            Widget<Button>("ResetSurfacePreview").EmitSignal(Button.SignalName.Pressed);
+            MaterialValue(actor,"hydration_level",wetness);MaterialValue(actor,"microdetail",micro);
+            ChooseLighting(5);
+            Require(actor.materials.All(m=>!m.GetShaderParameter("tissue_enabled").AsBool()),"Clay mode did not disable tissue rendering");
+            ChooseLighting(0);
+            Require(floor.MaterialOverride is ShaderMaterial&&environment.Sky?.SkyMaterial is ProceduralSkyMaterial,"Neutral studio did not restore its original floor and reflections");
+            Require(actor.materials.All(m=>m.GetShaderParameter("tissue_enabled").AsBool()),"Leaving clay mode did not restore the completed material pass");
+            ChooseLighting(6);
+            var feature=actor.anatomy["appendages"].AsGodotArray()
+                .Select(raw=>raw.AsGodotDictionary()["feature"].AsGodotDictionary())
+                .Where(q=>q.ContainsKey("surface_finish_vertices")&&q.ContainsKey("surface_attachment"))
+                .OrderByDescending(q=>q["radii"].AsVector3().X).FirstOrDefault();
+            Require(feature is not null,"Lab fixture has no finished root to inspect");
+            Widget<Button>("InspectSurfaceRoot").EmitSignal(Button.SignalName.Pressed);
+            var seat=feature!["surface_attachment"].AsGodotDictionary();
+            Require(actor.rest_pose_enabled&&camera.focus.DistanceTo(actor.body.ToGlobal(seat["point"].AsVector3()))<.001f&&Math.Abs(camera.HOffset)<.001f,
+                "Attachment inspector did not frame the actual rest-pose root");
+            await Capture(viewport,"lab-surface-inspection");
+            // Early geometry passes remain untextured when lighting is changed.
+            workshop.quality=0;workshop.last_pass=6;workshop.seed_value=23;workshop.generate();
+            var draft=await WaitForBlob(actor,23);
+            Require(draft.rest_pose_enabled&&!draft.simulation_enabled,"Regeneration lost the exact rest toggle");
+            Require(draft.materials.All(m=>!m.GetShaderParameter("tissue_enabled").AsBool()),"Reference lighting enabled materials in an early generation pass");
+            ChooseLighting(0);ChooseLighting(6);
+            Require(draft.materials.All(m=>!m.GetShaderParameter("tissue_enabled").AsBool()),"Lighting switch bypassed early-pass material isolation");
+            workshop.last_pass=7;workshop.generate();
+            var complete=await WaitForBlob(draft,23);
+            Require(complete.rest_pose_enabled&&complete.materials.All(m=>m.GetShaderParameter("tissue_enabled").AsBool()),"Full regeneration did not restore finished materials in rest mode");
+            Require(complete.anatomy["appendages"].AsGodotArray().Any(raw=>raw.AsGodotDictionary()["feature"].AsGodotDictionary().TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool()),
+                "Interactive lab did not use the new permanent mucus generator");
+            BlobMaterialChecks.CheckRuntimeBindings(complete,Require);
+            await Capture(viewport,"lab-regenerated");
+        }
+        finally
+        {
+            lab.Free();
+            Require(Math.Abs(viewport.Scaling3DScale-.8f)<.001f,"Exiting the lab did not restore the previous gameplay resolution scale");
+            await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+            viewport.Free();
+        }
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
     }
     private async Task CheckRendered()
     {

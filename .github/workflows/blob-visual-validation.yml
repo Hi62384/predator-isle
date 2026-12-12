@@ -59,6 +59,14 @@ jobs:
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
       - name: Import Godot assets
         run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-blob-import.log
+      - name: Verify actual interactive Blob Lab regeneration and material controls
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          mkdir -p data/blob-visual-validation
+          xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 res://tools/csharp/blob_visual_checks.tscn -- lab-integration 2>&1 | tee data/blob-visual-validation/lab-integration.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/lab-integration.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/lab-integration.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Check procedural diversity, final topology, budget, face relief and deformation
         timeout-minutes: 8
         run: |

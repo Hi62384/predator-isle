@@ -97,3 +97,11 @@ permanent mucus and matched collar vertices describe the current specimen.
 The surface-realism branch also incorporates the full main tree at 534d06c;
 no blob source conflicts were present. The approved 40-seed generator and its
 budgets are unchanged by this lab integration.
+
+The integrated CI smoke fixture loads the actual interactive scene, waits for
+its background generation, exercises real UI signals, compares material values
+on all batches, switches reference/neutral/clay lighting, focuses a real root,
+and regenerates both early and final passes. Scene-local lighting/floor resources
+prevent inspection settings leaking into other scene instances. Lab exit must
+restore the previous viewport scale. The existing geometry and both renderer
+checks continue to run after the focused integration test.

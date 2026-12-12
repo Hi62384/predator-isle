@@ -19,10 +19,10 @@ public partial class BlobWorkshop
     private Label? surfaceSummary;
     private static readonly (string Label,string Control,string Uniform,double Max)[] SurfacePreviews=
     {
-        ("Live wetness","wetness","hydration_level",1),
+        ("Live wetness","wetness","hydration_level",2),
         ("Live roughness","roughness","roughness_scale",2),
         ("Live microdetail","microdetail","microdetail",2),
-        ("Live translucency","translucency","translucency",1)
+        ("Live translucency","translucency","translucency",2)
     };
     private void SurfacePreviewControls(Control rows)
     {
@@ -60,7 +60,7 @@ public partial class BlobWorkshop
             if(runtimeWidgets.TryGetValue(field.Label,out var widget)&&widget is HSlider slider)
             {
                 slider.Value=Math.Clamp(value,0,(float)field.Max);
-                value=(float)slider.Value;
+                // Restore the exact authored value even if the display step rounds it.
             }
             foreach(var mat in creature.materials)mat.SetShaderParameter(field.Uniform,value);
         }

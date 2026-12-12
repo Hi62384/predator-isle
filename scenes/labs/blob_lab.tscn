@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://shaders/blob_lab_floor.gdshader" id="3"]
 
 [sub_resource type="Environment" id="Environment"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.13, 0.145, 0.15, 1)
 ambient_light_source = 3
@@ -17,6 +18,7 @@ tonemap_mode = 2
 size = Vector2(200, 200)
 
 [sub_resource type="ShaderMaterial" id="FloorMaterial"]
+resource_local_to_scene = true
 shader = ExtResource("3")
 
 [sub_resource type="StyleBoxFlat" id="TitlePanel"]
