@@ -31,6 +31,8 @@ public partial class BlobWorkshop : Node3D
     private readonly Dictionary<string,Control> controlWidgets=new(),runtimeWidgets=new();
     private OptionButton modeSelector=null!;
     private string completedStatus="";
+    private float previousLabScale=1;
+    private bool labScaleChanged;
     private static readonly string[] PassNames={"Mass composition","Weight-bearing anatomy","Primary biology","Organic integration","Regional geometry","Connected anatomy","Tissue materials"};
     private bool HasCreature=>IsInstanceValid(creature)&&!creature!.IsQueuedForDeletion();
     public override void _Ready()
@@ -41,7 +43,11 @@ public partial class BlobWorkshop : Node3D
         var buttons=new HBoxContainer();stack.AddChild(buttons);Button(buttons,"Previous seed",()=>{seed_value--;generate();});Button(buttons,"Next seed",()=>{seed_value++;generate();});Button(buttons,"Next gait",ToggleMode);
         var passes=new OptionButton();foreach(string label in PassNames)passes.AddItem(label);passes.Selected=6;passes.ItemSelected+=i=>{last_pass=(int)i+1;generate();};buttons.AddChild(passes);buildWidgets.Add(passes);
         var mode=new OptionButton();var modes=new[]{"auto"}.Concat(Blueprint.MODES.Select(v=>v.AsString())).ToArray();foreach(string value in modes)mode.AddItem(value=="auto"?"DNA movement":value.Capitalize());mode.ItemSelected+=i=>{requested_mode=modes[(int)i];generate();};buttons.AddChild(mode);buildWidgets.Add(mode);
-        Button(buttons,"Surface markers",()=>{if(HasCreature)creature!.debug_circulation=!creature.debug_circulation;});Lighting(0);InspectionControls(ui);Controls(ui);generate();
+        Button(buttons,"Surface markers",()=>{if(HasCreature){creature!.debug_circulation=!creature.debug_circulation;creature.UpdateUniforms();}});
+        // Laboratory close-ups use native viewport resolution, regardless
+        // of the gameplay graphics setting. Restore it when leaving the lab.
+        previousLabScale=GetViewport().Scaling3DScale;GetViewport().Scaling3DScale=1;labScaleChanged=true;
+        Lighting(ReferenceLighting);InspectionControls(ui);Controls(ui);generate();
     }
     private void Button(Control parent,string title,Action action){var button=new Button{Text=title};button.Pressed+=action;parent.AddChild(button);buildWidgets.Add(button);}
     public void generate()
@@ -68,8 +74,8 @@ public partial class BlobWorkshop : Node3D
         try{AddChild(candidate);candidate.GlobalPosition=pending_position;candidate.terrain=terrain;candidate.ground_height=pending_position.Y;candidate.configure(result);candidate.GlobalPosition=pending_position;candidate.speed=laboratory?((Godot.Range)runtimeWidgets["Travel speed"]).Value:.65;}
         catch(Exception error){candidate.QueueFree();status.Text=$"Organism setup failed; previous creature retained: {error.Message}";return;}
         creature=candidate;creature.Visible=true;previous?.QueueFree();
-        if(laboratory){creature.playback_rate=((Godot.Range)runtimeWidgets["Playback rate"]).Value;creature.solver.idle_enabled=((BaseButton)runtimeWidgets["Idle tissue"]).ButtonPressed;creature.solver.secondary_enabled=((BaseButton)runtimeWidgets["Secondary chains"]).ButtonPressed;creature.gait_enabled=((BaseButton)runtimeWidgets["Contact gait"]).ButtonPressed;creature.effects_enabled=((BaseButton)runtimeWidgets["Biological effects"]).ButtonPressed;creature.biological_audio_enabled=((BaseButton)runtimeWidgets["Biological audio"]).ButtonPressed;creature.debug_features=((BaseButton)runtimeWidgets["Feature colors"]).ButtonPressed;creature.debug_contacts=((BaseButton)runtimeWidgets["Contact / cage debug"]).ButtonPressed;modeSelector.Selected=Blueprint.MODES.IndexOf(creature.Get("locomotion").AsString());Lighting(lighting_preset);}
-        creature.travel_enabled=true;if(laboratory&&camera is BlobLabCamera labCamera){labCamera.frame_creature(result,creature.solver.height);labCamera.follow_actor(creature);}var dna=result["dna"].AsGodotDictionary();var stats=result["statistics"].AsGodotDictionary();bool cached=result.TryGetValue("cache_hit",out var hit)&&hit.AsBool();completedStatus=$"Seed {seed_value} · {creature.Get("locomotion").AsString()} / {dna["profile"].AsString()} / {dna["body_plan"].AsString()} · {stats["triangles"].AsInt32():N0} tris (LOD {stats["lod_medium_triangles"].AsInt32():N0}/{stats["lod_far_triangles"].AsInt32():N0}) · {(cached?"cache load":"fresh")}: {elapsed:F2} s · build {stats["generation_ms"].AsDouble()/1000:F2} s";status.Text=completedStatus+"  |  B: grow  Shift+B: seed  M: mode  X: clear";
+        if(laboratory){creature.playback_rate=((Godot.Range)runtimeWidgets["Playback rate"]).Value;creature.solver.idle_enabled=((BaseButton)runtimeWidgets["Idle tissue"]).ButtonPressed;creature.solver.secondary_enabled=((BaseButton)runtimeWidgets["Secondary chains"]).ButtonPressed;creature.gait_enabled=((BaseButton)runtimeWidgets["Contact gait"]).ButtonPressed;creature.effects_enabled=((BaseButton)runtimeWidgets["Biological effects"]).ButtonPressed;creature.biological_audio_enabled=((BaseButton)runtimeWidgets["Biological audio"]).ButtonPressed;creature.debug_features=((BaseButton)runtimeWidgets["Feature colors"]).ButtonPressed;creature.debug_regions=((BaseButton)runtimeWidgets["Material regions"]).ButtonPressed;creature.debug_contacts=((BaseButton)runtimeWidgets["Contact / cage debug"]).ButtonPressed;modeSelector.Selected=Blueprint.MODES.IndexOf(creature.Get("locomotion").AsString());creature.rest_pose_enabled=((BaseButton)runtimeWidgets["Exact rest mesh"]).ButtonPressed;creature.debug_strain=((BaseButton)runtimeWidgets["Strain colors"]).ButtonPressed;if(creature.rest_pose_enabled)creature.simulation_enabled=false;ResetSurfacePreview();creature.UpdateUniforms();}
+        creature.travel_enabled=true;if(laboratory&&camera is BlobLabCamera labCamera){labCamera.frame_creature(result,creature.rest_pose_enabled?creature.rest_height:creature.solver.height);labCamera.follow_actor(creature);}var dna=result["dna"].AsGodotDictionary();var stats=result["statistics"].AsGodotDictionary();bool cached=result.TryGetValue("cache_hit",out var hit)&&hit.AsBool();completedStatus=$"Seed {seed_value} · {creature.Get("locomotion").AsString()} / {dna["profile"].AsString()} / {dna["body_plan"].AsString()} · {stats["triangles"].AsInt32():N0} tris (LOD {stats["lod_medium_triangles"].AsInt32():N0}/{stats["lod_far_triangles"].AsInt32():N0}) · {(cached?"cache load":"fresh")}: {elapsed:F2} s · build {stats["generation_ms"].AsDouble()/1000:F2} s";status.Text=completedStatus+"  |  B: grow  Shift+B: seed  M: mode  X: clear";
     }
     private void ToggleMode()
     {
@@ -80,7 +86,7 @@ public partial class BlobWorkshop : Node3D
         if (GetParent().GetNodeOrNull<PredatorIsle.Player.FreeCamera>("FreeCamera")?.ModalOpen == true) return;
         if(input is not InputEventKey key||!key.Pressed||key.Echo)return;switch(key.PhysicalKeycode){case Key.B:if(worker is not null)return;if(key.ShiftPressed)seed_value++;generate();break;case Key.M:ToggleMode();break;case Key.X:job?.cancel();if(HasCreature)creature!.QueueFree();break;case Key.Escape:if(worker is not null)job?.cancel();break;}
     }
-    public override void _ExitTree(){if(worker is null)return;job?.cancel();try{worker.GetAwaiter().GetResult();}catch(Exception error){GD.PushWarning($"Cancelled organism worker: {error.Message}");}finally{worker=null;}}
+    public override void _ExitTree(){if(labScaleChanged){GetViewport().Scaling3DScale=previousLabScale;labScaleChanged=false;}if(worker is null)return;job?.cancel();try{worker.GetAwaiter().GetResult();}catch(Exception error){GD.PushWarning($"Cancelled organism worker: {error.Message}");}finally{worker=null;}}
     private void Controls(CanvasLayer ui)
     {
         var panel=new PanelContainer();panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);panel.Position=new Vector2(-310,105);panel.CustomMinimumSize=new Vector2(294,465);ui.AddChild(panel);var scroll=new ScrollContainer{CustomMinimumSize=new Vector2(294,465)};panel.AddChild(scroll);var rows=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};scroll.AddChild(rows);

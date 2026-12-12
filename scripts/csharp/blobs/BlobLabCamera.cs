@@ -33,8 +33,8 @@ public partial class BlobLabCamera : Camera3D
         {
             switch(key.PhysicalKeycode)
             {
-                case Key.F:focus=home_focus;distance=home_distance;break;
-                case Key.R:focus=home_focus;distance=home_distance;angle=.6;pitch=.3;break;
+                case Key.F:focus=home_focus;distance=home_distance;HOffset=.5f;break;
+                case Key.R:focus=home_focus;distance=home_distance;angle=.6;pitch=.3;HOffset=.5f;break;
                 case Key.Key1:angle=0;pitch=0;break;
                 case Key.Key2:angle=Math.PI*.5;pitch=0;break;
                 case Key.Key3:pitch=1.48;break;
@@ -71,6 +71,17 @@ public partial class BlobLabCamera : Camera3D
         var feature=anatomy["features"].AsGodotArray()[id].AsGodotDictionary();
         distance=Math.Max(.8,feature["radii"].AsVector3().Length()*4.0);
         if(feature["feature_type"].AsString()=="embedded_face")FaceDirection(feature["direction"].AsVector3(),.08);
+        UpdateView();
+    }
+    internal void focus_surface_root(BlobOrganism actor,D feature)
+    {
+        // The lab switches to exact rest pose before invoking this view,
+        // so the point is the actual published surface, not a guessed center.
+        var seat=feature["surface_attachment"].AsGodotDictionary();
+        focus=actor.body.ToGlobal(seat["point"].AsVector3());
+        var outward=(actor.body.GlobalBasis*seat["normal"].AsVector3()).Normalized();
+        if(outward.IsFinite()&&outward.LengthSquared()>.1f)FaceDirection(outward,.08);
+        HOffset=0;distance=Math.Max(.8,feature["radii"].AsVector3().X*7);
         UpdateView();
     }
     private void FaceDirection(Vector3 normal,double offset)

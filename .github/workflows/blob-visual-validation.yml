@@ -2,15 +2,21 @@ name: Blob appearance and mesh validation
 
 on:
   push:
-    branches: [dev/blob-visual-diversity, dev/blob-amalgamation]
+    branches: [dev/blob-visual-diversity, dev/blob-amalgamation, dev/blob-biological-surfaces, dev/blob-connected-tissue-overhaul, dev/blob-surface-realism]
     paths:
       - 'scripts/csharp/blobs/**'
       - 'shaders/blob_*.gdshader'
       - 'shaders/blob_*.gdshaderinc'
       - 'tools/csharp/Blob*Checks.cs'
       - 'tools/csharp/blob_visual_checks.tscn'
+      - 'scenes/labs/blob_lab.tscn'
       - '.github/workflows/blob-visual-validation.yml'
   workflow_dispatch:
+    inputs:
+      reference_gallery:
+        description: Render the 40-seed reference comparison at draft quality
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +27,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 50
     env:
       DOTNET_ROLL_FORWARD: LatestMinor
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -34,7 +40,7 @@ jobs:
       - name: Install Godot 4.6.1 .NET and software renderer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq unzip xvfb libgl1-mesa-dri
+          sudo apt-get install -y -qq unzip xvfb libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
           mkdir -p .tools/godot-ci
           curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d .tools/godot-ci
@@ -53,6 +59,14 @@ jobs:
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
       - name: Import Godot assets
         run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-blob-import.log
+      - name: Verify actual interactive Blob Lab regeneration and material controls
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          mkdir -p data/blob-visual-validation
+          xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 res://tools/csharp/blob_visual_checks.tscn -- lab-integration 2>&1 | tee data/blob-visual-validation/lab-integration.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/lab-integration.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/lab-integration.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Check procedural diversity, final topology, budget, face relief and deformation
         timeout-minutes: 8
         run: |
@@ -68,6 +82,41 @@ jobs:
           xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only 2>&1 | tee data/blob-visual-validation/render.log
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Publish early visual review sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-preview
+          path: |
+            data/blob-visual-validation/seeds-23-32-contact-sheet.png
+            data/blob-visual-validation/seed-28-body.png
+            data/blob-visual-validation/seed-28-opposite-side.png
+            data/blob-visual-validation/seed-28-wet-macro.png
+            data/blob-visual-validation/seed-28-dry-macro.png
+            data/blob-visual-validation/seed-28-without-microdetail.png
+            data/blob-visual-validation/seed-28-studio-body.png
+            data/blob-visual-validation/seed-28-studio-macro.png
+          retention-days: 7
+          if-no-files-found: error
+      - name: Verify real Forward Plus materials and particle path
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' | head -n 1)"
+          test -n "$ICD"
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          printf '[threading]\nworker_pool/max_threads=2\n' > override.cfg
+          VK_DRIVER_FILES="$ICD" xvfb-run -a "$GODOT_BIN" --path . --render-thread safe --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only smoke-render 2>&1 | tee data/blob-visual-validation/vulkan-render.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/vulkan-render.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/vulkan-render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Render 40-seed comparison with the approved reference
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.reference_gallery) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[reference-gallery]')) }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only reference-gallery 2>&1 | tee data/blob-visual-validation/reference-gallery.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/reference-gallery.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/reference-gallery.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Upload numerical and rendered evidence
         if: always()
         uses: actions/upload-artifact@v4
