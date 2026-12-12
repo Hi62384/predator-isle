@@ -1,0 +1,91 @@
+name: Exact cave exterior and clear interior evidence
+on:
+  push:
+    branches: [dev/cave-exterior-evidence-80bcfec]
+    paths: ['.github/workflows/cave-exterior-inspection.yml']
+permissions:
+  contents: read
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 73921
+            region: '0,0'
+            case: whole-region
+          - seed: 2092322397
+            region: '7,-3'
+            case: whole-region
+          - seed: 73921
+            region: '0,0'
+            case: detail
+          - seed: 2092322397
+            region: '7,-3'
+            case: detail
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build evidence tools and unchanged generator
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ENGINE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Capture actual regional mesh from outside or clear interior perspectives
+        env:
+          SEED: ${{ matrix.seed }}
+          REGION: ${{ matrix.region }}
+          MODE: ${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/cave-inspection"
+          mkdir -p "$ROOT"
+          if [ "$MODE" = whole-region ]; then
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world cases=1 all-cells projection-only seed="$SEED" region="$REGION" revision=80bcfec86bcfb441d7d992f094524d31d1cd69cb output="$ROOT" 2>&1 | tee "$ROOT/export.log"
+            python3 - "$ROOT/evidence.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))["cases"][0]
+          assert d.get("complete_indexed_region_mesh") and d["triangles"]>0 and len(d["mesh_projections"])==4
+          print("Full generated region:",d["total_indexed_chunks"],"indexed cells,",d["triangles"],"actual triangles")
+          PY
+          else
+            for view in connector gallery vault room; do
+              FOLDER="$ROOT/$view"
+              mkdir -p "$FOLDER"
+              "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior clear-views cases=1 max-cells=27 seed="$SEED" region="$REGION" walkable-view="$view" revision=80bcfec86bcfb441d7d992f094524d31d1cd69cb output="$FOLDER" 2>&1 | tee "$FOLDER/export.log"
+              "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_render.tscn -- input="$FOLDER" output="$FOLDER" cases=1 2>&1 | tee "$FOLDER/render.log"
+              test -n "$(find "$FOLDER" -name '*-depth-view-*.png' -print -quit)"
+            done
+            FOLDER="$ROOT/local-exterior"
+            mkdir -p "$FOLDER"
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior projection-only max-cells=16 cases=1 seed="$SEED" region="$REGION" walkable-view=connector revision=80bcfec86bcfb441d7d992f094524d31d1cd69cb output="$FOLDER" 2>&1 | tee "$FOLDER/export.log"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cave-exterior-${{ matrix.seed }}-${{ matrix.case }}
+          path: |
+            ${{ runner.temp }}/cave-inspection/**/*.png
+            ${{ runner.temp }}/cave-inspection/**/*.json
+            ${{ runner.temp }}/cave-inspection/**/*.log
+          if-no-files-found: error
+          retention-days: 14

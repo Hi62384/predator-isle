@@ -21,12 +21,13 @@ internal sealed class CaveMeshEvidencePerspective
     private readonly float[] depth;
     private readonly byte[] rgb;
     private readonly string label;
+    private readonly bool inspectionLighting;
     private long submitted, rasterized;
 
     internal CaveMeshEvidencePerspective(Vector3 cameraEye, Vector3 direction, string view,
-        int imageWidth = 1020, int imageHeight = 670)
+        int imageWidth = 1020, int imageHeight = 670,bool inspectionLighting=false)
     {
-        eye = cameraEye; forward = direction.Normalized(); label = view;
+        eye = cameraEye; forward = direction.Normalized(); label = view;this.inspectionLighting=inspectionLighting;
         if (!eye.IsFinite() || !forward.IsFinite() || forward.LengthSquared() < .9f)
             throw new ArgumentException("Invalid evidence camera");
         width = Math.Clamp(imageWidth, 256, 2048); height = Math.Clamp(imageHeight, 256, 2048);
@@ -54,6 +55,14 @@ internal sealed class CaveMeshEvidencePerspective
         float lighting = Math.Clamp(.22f + .66f * Math.Abs(normal.Dot(towardEye.Normalized())) +
             .08f * Math.Abs(normal.Y), 0, 1);
         float fog = Math.Clamp(distance / 400, 0, .35f);
+        if(inspectionLighting)
+        {
+            // Keep dark distant surfaces distinguishable, without altering
+            // the geometry, depth or collision-source triangle positions.
+            var key=(towardEye.Normalized()*.55f+Vector3.Up*.45f-right*.25f).Normalized();
+            lighting=.34f+.56f*Math.Abs(normal.Dot(key))+.10f*Math.Abs(normal.Y);
+            fog=Math.Clamp(distance/180,0,.16f);
+        }
         byte grey = (byte)Math.Clamp(lighting * 230 * (1 - fog) + 170 * fog, 0, 255);
         Span<Vector3> clipped = stackalloc Vector3[4];
         int count = 0;

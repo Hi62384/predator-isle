@@ -66,7 +66,10 @@ internal sealed class CaveMeshEvidenceProjection
         int maxY = Math.Min(pixels - 1, (int)MathF.Ceiling(Math.Max(p.Y, Math.Max(q.Y, r.Y))));
         normal = normal.Normalized();
         var light = (towardCamera * .6f + up * .7f - right * .35f).Normalized();
-        byte grey = (byte)Math.Clamp(65 + 170 * Math.Abs(normal.Dot(light)), 0, 255);
+        // Shade the exterior of the excavated air volume; mesh normals
+        // normally face into the cave. This is a solid void-volume view.
+        float lit=Math.Clamp(.25f+.63f*Math.Abs(normal.Dot(light))+.12f*Math.Abs(normal.Y),0,1);
+        byte grey=(byte)Math.Clamp(lit*235,0,255);
         float inverse = 1 / area;
         for (int y = minY; y <= maxY; y++)
         for (int x = minX; x <= maxX; x++)
@@ -79,7 +82,8 @@ internal sealed class CaveMeshEvidenceProjection
             int index = y * pixels + x; float z = u * p.Z + v * q.Z + w * r.Z;
             if (z <= depth[index]) continue;
             depth[index] = z; int color = index * 3;
-            rgb[color] = rgb[color + 1] = rgb[color + 2] = grey;
+            rgb[color]=(byte)Math.Min(255,grey*1.04f);
+            rgb[color+1]=(byte)(grey*.96f);rgb[color+2]=(byte)(grey*.83f);
         }
     }
 
