@@ -145,7 +145,7 @@ public partial class BlobOrganismPipeline
                     points[j]=p;widths[j]=Math.Max(size*.0042f,r);
                 }
                 if(!ValidPath(points,radius))continue;
-                string kind=drape?"network_drape":crown?"network_crown":"slime_cord";
+                string kind=drape?"network_drape":crown?"network_crown":i%4==3&&N(dna,"wetness")>.25?"mucus_tether":"slime_cord";
                 string tissue=drape&&i%10==0?"membrane":crown&&i%3==0?"cartilage":"root";
                 var trunk=AddNetwork(host,root,null,points,widths,kind,tissue,true);
                 if(trunk is null||N(Controls,"branches")<.15||N(Controls,"tentacles")<.15||total>=target-1)continue;
@@ -316,7 +316,7 @@ public partial class BlobOrganismPipeline
                                 }
                                 profile[j]=Math.Max(size*.0027f,r*(1-.79f*t));
                             }
-                            if(ValidPath(cord,r))AddNetwork(host,anchor,null,cord,profile,"slime_cord","root",true);
+                            if(ValidPath(cord,r))AddNetwork(host,anchor,null,cord,profile,strand%2==0?"mucus_tether":"slime_cord","root",true);
                         }
                         break;
                     }
@@ -376,7 +376,8 @@ public partial class BlobOrganismPipeline
             int id=Growth.Path(kind,host["id"].AsInt32(),controls,widths[0],tissue,flexible?"drag":"coupled",6);
             var feature=features[id].AsGodotDictionary();
             feature["surface_network"]=true;feature["module_root"]=true;feature["module_seated"]=true;
-            feature["network_near_only"]=kind is "slime_cord" or "tissue_bridge" or "network_fork";feature["network_bridge"]=end.HasValue;
+            feature["network_near_only"]=kind is "slime_cord" or "tissue_bridge" or "network_fork" or "mucus_tether";feature["network_bridge"]=end.HasValue;
+            if(kind=="mucus_tether")feature["transparent_veil"]=true;
             if(motionParent is not null)feature["network_motion_owner"]=motionParent.TryGetValue("network_motion_owner",out var inherited)?inherited:motionParent["id"];
             if(otherRail is not null){feature["network_web"]=true;feature["network_supports"]=new A{host["id"],otherSupport};feature["transparent_veil"]=true;}
             feature["direction"]=start.Normal;feature["root_color"]=start.Color;feature["root_tissue"]=start.Tissue;
@@ -408,6 +409,16 @@ public partial class BlobOrganismPipeline
                         if(materials){colors[i]=colors[i].Lerp(finish.Color,fade);uv2[i]=new Vector2(finish.Tissue,fade);}
                     }
                 }
+            }
+            if(kind=="mucus_tether")
+            {
+                var uv=mesh["uvs"].AsVector2Array();
+                for(int i=0;i<v.Length;i++)
+                {
+                    float t=mechanic[i*4+3];uv[i]=new Vector2(3,.88f-.30f*t);
+                    if(materials)colors[i]=colors[i].Lerp(new Color(.043f,.039f,.046f),.62f*(float)Smooth(0,.3,t));
+                }
+                mesh["uvs"]=uv;
             }
             mesh["normals"]=n;mesh["colors"]=colors;mesh["uvs2"]=uv2;
             var bounds=new Aabb(v[0],Vector3.Zero);foreach(var p in v)bounds=bounds.Expand(p);

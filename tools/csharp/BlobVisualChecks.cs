@@ -348,6 +348,75 @@ public partial class BlobVisualChecks : Node
         Require(image.SavePng("res://data/blob-visual-validation/"+filename+".png")==Error.Ok,"Could not save rendered blob evidence");
         if(sheet is not null&&slot>=0){image.Resize(320,240,Image.Interpolation.Lanczos);if(image.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);int columns=sheet.GetWidth()/320;sheet.BlitRect(image,new Rect2I(0,0,320,240),new Vector2I(slot%columns*320,slot/columns*240));}
     }
+    // Test the GPU-generated body silhouette itself, not the much weaker
+    // assertion that some pixels changed when an actor was visible.
+    private async Task CheckGpuBodyPose(SubViewport viewport,Node3D lab,BlobOrganism actor)
+    {
+        var floor=lab.GetNode<MeshInstance3D>("Floor");
+        var shell=actor.render_instances[0];var material=(ShaderMaterial)shell.MaterialOverride;
+        string original=actor.locomotion;
+        bool[] visibility=actor.render_instances.Select(m=>m.Visible).ToArray();
+        bool effects=actor.effects_enabled;bool floorVisible=floor.Visible;
+        actor.SetPhysicsProcess(false);actor.SetProcess(false);actor.simulation_enabled=false;actor.effects_enabled=false;
+        floor.Visible=false;
+        for(int i=1;i<actor.render_instances.Count;i++)actor.render_instances[i].Visible=false;
+        material.SetShaderParameter("debug_pose_mask",true);
+        try
+        {
+            async Task<(int Total,int Largest)> Mask(string label)
+            {
+                for(int i=0;i<2;i++)
+                {
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                }
+                using var image=viewport.GetTexture().GetImage();
+                int width=image.GetWidth()/3,height=image.GetHeight()/3;
+                var occupied=new bool[width*height];int count=0;
+                for(int y=0;y<height;y++)for(int x=0;x<width;x++)
+                {
+                    var p=image.GetPixel(x*3,y*3);
+                    if(p.R+p.G+p.B>1.95f&&Math.Min(p.R,Math.Min(p.G,p.B))>.54f){occupied[y*width+x]=true;count++;}
+                }
+                int largest=0;var queue=new Queue<int>();
+                for(int i=0;i<occupied.Length;i++)
+                {
+                    if(!occupied[i])continue;occupied[i]=false;queue.Enqueue(i);int area=0;
+                    while(queue.Count>0)
+                    {
+                        int current=queue.Dequeue();area++;
+                        int x=current%width,y=current/width;
+                        void Visit(int j){if(!occupied[j])return;occupied[j]=false;queue.Enqueue(j);}
+                        if(x>0)Visit(current-1);if(x+1<width)Visit(current+1);
+                        if(y>0)Visit(current-width);if(y+1<height)Visit(current+width);
+                    }
+                    largest=Math.Max(largest,area);
+                }
+                string renderer=RenderingServer.GetCurrentRenderingMethod();
+                GD.Print($"BLOB_POSE_MASK {renderer} {label} pixels={count} largest={largest}");
+                Require(image.SavePng($"res://data/blob-visual-validation/{renderer}-seed-28-{label}-mask.png")==Error.Ok,"Pose mask evidence could not be saved");
+                return (count,largest);
+            }
+            actor.rest_pose_enabled=true;actor.UpdateUniforms();
+            var rest=await Mask("rest");Require(rest.Total>=100&&rest.Largest>=80,"Rest body GPU mask is empty");
+            actor.rest_pose_enabled=false;actor.set_locomotion("contractile");
+            for(int sample=0;sample<3;sample++)
+            {
+                for(int step=0;step<18;step++)actor.simulate(1.0/60);
+                actor.UpdateUniforms();
+                var live=await Mask("pose-"+sample);
+                Require(live.Total>=rest.Total*.58&&live.Largest>=rest.Largest*.53,"Animated GPU shell disappears or fragments despite finite CPU geometry");
+                Require((double)live.Largest/live.Total>=(double)rest.Largest/rest.Total*.72,"Animated GPU shell breaks into disconnected regions");
+            }
+        }
+        finally
+        {
+            material.SetShaderParameter("debug_pose_mask",false);
+            for(int i=0;i<actor.render_instances.Count;i++)actor.render_instances[i].Visible=visibility[i];
+            floor.Visible=floorVisible;actor.rest_pose_enabled=true;actor.effects_enabled=effects;actor.set_locomotion(original);
+            actor.UpdateUniforms();actor.SetPhysicsProcess(true);actor.SetProcess(true);
+        }
+    }
     private async Task CheckRendered()
     {
         Require(DisplayServer.GetName()!="headless","Rendered test requires a graphics device");
@@ -369,13 +438,14 @@ public partial class BlobVisualChecks : Node
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
                 using var data=Generate(item.Item1,!wide&&(item.Item3<0||item.Item2=="mimic")?1:0,options,item.Item3<0?"auto":"contractile");
+                if(item.Item3<0){var metrics=data["statistics"].AsGodotDictionary();Require(metrics["network_count"].AsInt32()>=12,$"Ordinary render seed {item.Item1} lacks connective coverage");Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");}
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
                 lab.AddChild(actor);
                 try
                 {
                     actor.configure(data);
                     Require(actor.materials.All(m=>m.GetShaderParameter("tissue_maps_ready").AsBool()),"Rendered material did not receive the shared mipmapped tissue library");
-                    if(data["statistics"].AsGodotDictionary()["veil_count"].AsInt32()>0)Require(actor.render_instances.Any(x=>x.Name=="TranslucentBiologicalVeils"&&x.MaterialOverride is ShaderMaterial m&&m.Shader.ResourcePath.EndsWith("/blob_veil.gdshader",StringComparison.Ordinal)),"Transparent sheet geometry did not reach its real render batch");
+                    if(data["statistics"].AsGodotDictionary()["veil_count"].AsInt32()>0)Require(actor.render_instances.Any(x=>x.Name=="TranslucentBiologicalVeils"&&x.MaterialOverride is ShaderMaterial m&&m.Shader?.ResourcePath.EndsWith("/blob_veil.gdshader",StringComparison.Ordinal)==true),"Transparent sheet geometry did not reach its real render batch");
                     var body=data["body"].AsGodotDictionary();var vertices=body["vertices"].AsVector3Array();
                     var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var v in vertices)bounds=bounds.Expand(v);
                     foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
@@ -405,6 +475,7 @@ public partial class BlobVisualChecks : Node
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
                     await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
+                    if(!wide&&item.Item3<0&&item.Item1==28)await CheckGpuBodyPose(viewport,lab,actor);
                     if(!wide&&item.Item3<0&&item.Item1 is 23 or 28 or 31)
                     {
                         // A second view documents the back and sides, not
@@ -448,7 +519,7 @@ public partial class BlobVisualChecks : Node
                         actor.UpdateUniforms();camera.Size=wholeBodySize;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                         for(int frame=0;frame<18;frame++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,item.Item2+"-live-wetness");
-                        Require(actor.DetachedSalivaCount<=12&&actor.SalivaFilamentSegments<=60,"Live mucus exceeded its allocation");
+                        Require(actor.DetachedSalivaCount<=16&&actor.SalivaFilamentSegments<=90,"Live mucus exceeded its allocation");
                     }
                     if(item.Item3<0&&item.Item1==26)
                     {
@@ -457,9 +528,9 @@ public partial class BlobVisualChecks : Node
                         for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,"seed-26-animated");
                         var anchors=BlobLivingEffects.SelectAnchors(data);
-                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=4,"Biological effects were not created within the per-blob budget");
+                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=6,"Biological effects were not created within the per-blob budget");
                         foreach(var node in actor.body.GetChildren().OfType<MeshInstance3D>())Require(node.Mesh is not SphereMesh,"A legacy spherical biological particle survived");
-                        Require(actor.DetachedSalivaCount<=12&&actor.SalivaFilamentSegments<=60,"Fluid drops or strand segments exceeded the per-blob budget");
+                        Require(actor.DetachedSalivaCount<=16&&actor.SalivaFilamentSegments<=90,"Fluid drops or strand segments exceeded the per-blob budget");
                         // A controlled displacement on the real actor exercises the
                         // contact observer, pooled particles, marks and audio. It is
                         // a flat-lab fixture, not a terrain locomotion benchmark.

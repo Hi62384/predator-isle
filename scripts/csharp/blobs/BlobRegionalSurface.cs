@@ -38,7 +38,7 @@ internal sealed class BlobRegionalSurface
                 "embedded_face"=>new(.18f,0,.05f,.65f),
                 "limb_socket" or "muscle_shoulder" or "vine_socket" or "stalk_socket" or "tissue_graft" or "structural_muscle_band"=>new(.36f,0,0,1),
                 "vascular_trunk" or "vascular_branch"=>new(1,0,0,.1f),
-                "hanging_tissue" or "slime_cord" or "tissue_bridge" or "network_fork" or "network_crown" or "network_web" or "network_drape" or "surface_veil"=>new(.30f,0,0,.95f),
+                "hanging_tissue" or "slime_cord" or "mucus_tether" or "tissue_bridge" or "network_fork" or "network_crown" or "network_web" or "network_drape" or "surface_veil"=>new(.30f,0,0,.95f),
                 _=>Vector4.Zero
             };
             if(f.TryGetValue("vascular_island",out var vascular)&&vascular.AsBool())weight=new Vector4(1,weight.Y,weight.Z,Math.Max(weight.W,.18f));
@@ -47,7 +47,7 @@ internal sealed class BlobRegionalSurface
             // At an actual opening preserve the broad rim field, while
             // thin decorative tendrils affect only their insertion.
             float factor=kind=="porous_mantle"?1.52f:kind is "lattice_opening" or "recess"?1.32f:kind=="boil_nodule"?2.15f:1.24f;
-            r=r*factor+Vector3.One*size*(kind is "slime_cord" or "tissue_bridge" or "network_fork" or "network_crown" or "network_web" or "network_drape" or "surface_veil"?.025f:.065f);
+            r=r*factor+Vector3.One*size*(kind is "slime_cord" or "mucus_tether" or "tissue_bridge" or "network_fork" or "network_crown" or "network_web" or "network_drape" or "surface_veil"?.025f:.065f);
             var center=f["center"].AsVector3();
             if(f.TryGetValue("surface_attachment",out var seat))center=seat.AsGodotDictionary()["point"].AsVector3();
             var inverse=f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity;

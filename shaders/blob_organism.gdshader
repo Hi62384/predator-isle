@@ -13,6 +13,7 @@ uniform bool biology_idle = true;
 uniform float detail_quality = 1.0;
 uniform float translucency = .5;
 uniform bool debug_regions = false;
+uniform bool debug_pose_mask = false;
 varying vec3 tissue_position;
 varying vec3 tissue_rest_normal;
 varying vec4 regional_fields;
@@ -178,4 +179,5 @@ void fragment() {
 	if(debug_strain)ALBEDO=mix(vec3(.1,.6,.3),vec3(.9,.12,.05),clamp(strain_heat*2.0,0.0,1.0));
 	if(debug_features)ALBEDO=.25+.65*fract(vec3(UV.x*.37,UV.x*.61,UV.x*.83));
 	if(debug_circulation)ALBEDO=mix(vec3(.12,.23,.15),vec3(.85,.48,.12),smoothstep(.45,.55,debug_band));
+	if(debug_pose_mask){ALBEDO=vec3(1.0);EMISSION=vec3(1.0);AO=1.0;ROUGHNESS=1.0;SPECULAR=0.0;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);}
 }
