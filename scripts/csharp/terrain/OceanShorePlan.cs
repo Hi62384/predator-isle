@@ -12,7 +12,7 @@ internal sealed class OceanShorePlan
     internal const int GridSide=19;
     internal const float Step=4f;
     internal const float Radius=36f;
-    internal readonly record struct Anchor(Vector2 Position,Vector2 Shoreward,float Width,float Strength,float Phase);
+    internal readonly record struct Anchor(Vector2 Position,Vector2 Shoreward,float Width,float Strength,float Phase,float Speed=1.55f);
     private readonly record struct Candidate(Anchor Anchor,float DistanceSquared);
     private readonly float[] heights=new float[GridSide*GridSide];
     private readonly List<Candidate> candidates=new(GridSide*GridSide);
@@ -70,13 +70,15 @@ internal sealed class OceanShorePlan
             Vector2 normal=gradient/slope;
             Vector2 approach=OceanShoreField.Approach(center,normal);
             Vector2 tangent=new(approach.Y,-approach.X);
+            float group=.5f+.5f*MathF.Sin(center.Dot(new Vector2(.063f,.027f)));
+            float width=Mathf.Lerp(9f+3.5f*group,6.5f,Mathf.SmoothStep(.18f,.65f,slope));
             // Check the whole bounded sheet/spray footprint. No effect is
             // allowed in excluded cave columns or unsupported terrain.
             bool valid=true;
             for(int along=-1;along<=1;along++)
             {
-                Vector2 line=center+tangent*(along*4f);
-                float offshore=Sample(line-approach*4.5f),shore=Sample(line+approach*4.5f);
+                Vector2 line=center+tangent*(along*width*.5f);
+                float offshore=Sample(line-approach*6f),shore=Sample(line+approach*5f);
                 float middle=Sample(line);
                 if(!float.IsFinite(offshore)||!float.IsFinite(shore)||!float.IsFinite(middle)||
                     offshore>target+.45f||shore<offshore+.10f||middle>sea+.1f)
@@ -86,8 +88,8 @@ internal sealed class OceanShorePlan
             float strength=Math.Clamp((slope-.025f)/.28f,0,1);
             float phase=OceanShoreField.PhaseOffset(center)+.10f*1.25f/Math.Max(slope,.07f);
             phase-=MathF.Floor(phase);
-            float group=.5f+.5f*MathF.Sin(center.Dot(new Vector2(.063f,.027f)));
-            candidates.Add(new(new(center,approach,6.2f+1.5f*group,strength*(.7f+.3f*group),phase),distance));
+            float speed=Math.Clamp(.155f/Math.Max(.03f,(normal*.10f-OceanShoreField.PhaseGradient(center)).Length()),1f,2.4f);
+            candidates.Add(new(new(center,approach,width,strength*(.7f+.3f*group),phase,speed),distance));
         }
         candidates.Sort(static (a,b)=>
         {
@@ -100,7 +102,7 @@ internal sealed class OceanShorePlan
         {
             bool separated=true;
             for(int i=0;i<Count;i++)
-                if(anchors[i].Position.DistanceSquaredTo(candidate.Anchor.Position)<5.3f*5.3f)
+                if(anchors[i].Position.DistanceTo(candidate.Anchor.Position)<.72f*(anchors[i].Width+candidate.Anchor.Width)*.5f)
                 {separated=false;break;}
             if(!separated)continue;
             anchors[Count++]=candidate.Anchor;

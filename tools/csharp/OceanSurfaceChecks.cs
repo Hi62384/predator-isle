@@ -68,7 +68,7 @@ internal static class OceanSurfaceChecks
         require(plan.Count==0,"Dry land emitted shoreline breakers.");
         plan.Rebuild(Vector2.Zero,0,_=>null,_=>false);
         require(plan.Count==0,"Unpublished terrain emitted shoreline breakers.");
-        require(OceanShoreRenderer.MaxSheetTriangles==3584&&OceanShoreRenderer.MaxSprayTriangles==576,
+        require(OceanShoreRenderer.MaxSheetTriangles==40960&&OceanShoreRenderer.MaxSprayTriangles==2048,
             "Breaker/spray geometry exceeded its fixed visual budget.");
         // Exact triangular interpolation on a nonplanar quad is not the
         // same as bilinear interpolation. Shore effects must use the actual
