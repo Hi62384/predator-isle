@@ -131,15 +131,15 @@ internal sealed partial class BlobAnatomicalGrowth
             var sites=new System.Collections.Generic.List<(Vector2 Point,float Radius)>();
             for(int i=0;i<count;i++)
             {
-                double angle=(i-1)*Math.Tau/Math.Max(1,count-1)+parent*.37+R(-.14,.14),spread=i==0?R(.025,.10):R(.48,.57);
+                double angle=(i-1)*Math.Tau/Math.Max(1,count-1)+parent*.37+R(-.14,.14),spread=i==0?R(.025,.10):R(.52,.64);
                 double u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));
                 var direction=(frame*Vec(u*.24,v*.24,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);
-                double radius=Math.Min(r.X,r.Y)*R(i==0?.22:.135,i==0?.28:.215);
+                double radius=Math.Min(r.X,r.Y)*R(i==0?.26:.115,i==0?.35:.245);
                 float normalized=(float)(radius/Math.Min(r.X,r.Y));
                 var q=new Vector2((float)u,(float)v);
                 if(sites.Any(s=>s.Point.DistanceTo(q)<(s.Radius+normalized)*1.13f))continue;
                 if(g.features.Any(value=>{var face=value.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.35;}))continue;
-                int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.75,1.18),r.Z*.80),"cavity",true);
+                int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.71,1.29),r.Z*.88),"cavity",true);
                 F(id)["direction"]=direction;g._orient(id,direction);sites.Add((q,normalized));
             }
         }

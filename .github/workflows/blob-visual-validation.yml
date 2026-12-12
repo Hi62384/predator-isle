@@ -86,7 +86,7 @@ jobs:
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/vulkan-render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/vulkan-render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Render 40-seed comparison with the approved reference
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reference_gallery }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.reference_gallery) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[reference-gallery]')) }}
         timeout-minutes: 12
         run: |
           set -euo pipefail

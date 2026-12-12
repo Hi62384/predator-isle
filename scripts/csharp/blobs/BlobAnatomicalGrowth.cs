@@ -269,7 +269,7 @@ internal sealed partial class BlobAnatomicalGrowth
     // the existing face, body and locomotion choices.
     private void GrowBoilIslands()
     {
-        if(N(controls,"sacs")<.05||N(controls,"detail")<.15||S(dna,"profile")=="smooth_mimic")return;
+        if(N(controls,"detail")<.15||S(dna,"profile")=="smooth_mimic"||B(dna,"explicit_roll"))return;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*15485863UL+9277UL)};
         int islands=0,vascularIslands=0;
         foreach(var value in g.features.Duplicate())
@@ -281,7 +281,7 @@ internal sealed partial class BlobAnatomicalGrowth
             {
                 host["vascular_island"]=true;vascularIslands++;continue;
             }
-            if(islands>=3||random.Randf()>(kind=="inflated_sac"?.27f:.58f))continue;
+            if(N(controls,"sacs")<.05||islands>=3||random.Randf()>(kind=="inflated_sac"?.27f:.58f))continue;
             var frame=Frame(n);float extent=Math.Min(r.X,r.Y);
             int count=random.RandiRange(4,7);
             for(int j=0;j<count;j++)

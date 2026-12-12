@@ -103,7 +103,8 @@ void fragment() {
 		pores=tissue_sample(p,w,4.0,.82,px,py);
 		micro_pores=tissue_sample(p,w,8.0,1.12,px,py);
 	}
-	if(outer>.05&&rich>.01){
+	float wet_detail=smoothstep(.16,.45,detail_quality);
+	if(outer>.05&&wet_detail>.01){
 		vec3 stream_scale=vec3(1.35,.48,1.35);
 		film=tissue_sample(p*stream_scale,w,9.0,1.08,px*stream_scale,py*stream_scale);
 		bruise_map=tissue_sample(p,w,10.0,.78,px,py);
@@ -112,7 +113,7 @@ void fragment() {
 	if(inner>.025&&rich>.01)mucosa=tissue_sample(p,w,6.0,1.15,px,py);
 	if(scar_w>.025&&rich>.01)scar=tissue_sample(p,w,7.0,.79,px,py);
 	float veins=smooth_sac.pattern*vascular*rich*(1.0-pit_w*.90)*(1.0-inner);
-	float pore_scale=smoothstep(.27,.75,bruise_map.pigment);
+	float pore_scale=mix(.50,smoothstep(.27,.75,bruise_map.pigment),wet_detail);
 	float large_pits=pores.pattern*pit_w*rich*pore_scale;
 	float fine_pits=micro_pores.pattern*pit_w*rich*(1.0-pore_scale*.88);
 	float pustules=boils.pattern*boil_w*rich;
@@ -134,9 +135,9 @@ void fragment() {
 	vec3 color=skin_w*leather+sac_w*swollen+membrane_w*thin+pit_w*spongy+boil_w*nodule+cord_w*fibrous+hard_w*cartilage+scar_w*scar_color+inner*lining+eye*vec3(.006,.004,.010);
 	color=mix(color,vec3(.010,.004,.013),veins*.86);
 	color=mix(color,vec3(.090,.058,.071),pustules*.52);
-	color=mix(color,color*vec3(.54,.45,.60),bruise_map.pattern*.42*outer*(1.0-pit_w*.55));
+	color=mix(color,color*vec3(.54,.45,.60),bruise_map.pattern*.42*outer*(1.0-pit_w*.55)*wet_detail);
 	// A liquid film darkens the underlying material without erasing it.
-	float fluid_mask=clamp(film.pattern*(.27+.64*UV.y+cord_w*.23+regional_fields.w*.28)+pit_w*smoothstep(.62,.98,UV.y)*.38,0.0,1.0)*outer*rich;
+	float fluid_mask=clamp(film.pattern*(.27+.64*UV.y+cord_w*.23+regional_fields.w*.28)+pit_w*smoothstep(.62,.98,UV.y)*.38,0.0,1.0)*outer*wet_detail;
 	color*=1.0-fluid_mask*.27;
 	ALBEDO=color;
 	if(lens>.5){

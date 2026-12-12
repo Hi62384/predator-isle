@@ -184,7 +184,14 @@ public partial class BlobVisualChecks : Node
                 }
                 if(anatomical.TryGetValue("network_web",out var web)&&web.AsBool())Require(anatomical["network_supports"].AsGodotArray().Count==2&&anatomical["network_web_openings"].AsInt32()>=2,"Web lacks its two supports or perforated topology");
             }
-            if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest"){Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");Require(mesh["uvs"].AsVector2Array().Any(x=>(int)x.X==8),"Nest lacks cavity tissue");}
+            if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest")
+            {
+                Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");
+                Require(mesh["uvs"].AsVector2Array().Any(x=>(int)x.X==8),"Nest lacks cavity tissue");
+                var depths=anatomical["aperture_depths"].AsFloat32Array();var diameters=anatomical["aperture_diameters"].AsFloat32Array();
+                Require(depths.Length==diameters.Length&&depths.Length==anatomical["module_apertures"].AsInt32()&&depths.All(x=>float.IsFinite(x)&&x>0)&&diameters.All(x=>float.IsFinite(x)&&x>0),"Nest has invalid physical aperture measurements");
+                GD.Print($"BLOB_NEST seed={seed} apertures={depths.Length} diameters={diameters.Min():F3}..{diameters.Max():F3} depths={depths.Min():F3}..{depths.Max():F3}");
+            }
             if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
             Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
@@ -361,7 +368,22 @@ public partial class BlobVisualChecks : Node
                     foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
                     var target=actor.body.GlobalPosition+bounds.GetCenter();
                     var face=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(f=>f["feature_type"].AsString()=="embedded_face");
-                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();direction.Y=Math.Max(.16f,direction.Y);direction=direction.Normalized();
+                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();
+                    if(item.Item3<0)
+                    {
+                        // Ordinary blobs do not all have a front. Sample a
+                        // deterministic view of the dominant exterior zones,
+                        // rather than orienting every generation to its mouth.
+                        var zone=data["features"].AsGodotArray().Select(x=>x.AsGodotDictionary())
+                            .Where(x=>x["feature_type"].AsString() is "porous_mantle" or "inflated_sac")
+                            .OrderByDescending(x=>x["radii"].AsVector3().LengthSquared()).FirstOrDefault();
+                        if(zone is not null&&zone["direction"].AsVector3().LengthSquared()>.1f)
+                        {
+                            var n=zone["direction"].AsVector3().Normalized();float angle=(item.Item1%2==0?.48f:-.48f);
+                            direction=n.Rotated(Vector3.Up,angle);
+                        }
+                    }
+                    direction.Y=Math.Clamp(direction.Y,.16f,.40f);direction=direction.Normalized();
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                     var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;
@@ -369,6 +391,15 @@ public partial class BlobVisualChecks : Node
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
                     await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
+                    if(!wide&&item.Item3<0&&item.Item1 is 23 or 28 or 31)
+                    {
+                        // A second view documents the back and sides, not
+                        // just a single favorable angle of the creature.
+                        var original=camera.GlobalTransform;var reverse=direction.Rotated(Vector3.Up,MathF.PI*.74f);
+                        camera.Position=target+reverse*(bounds.Size.Length()+3);camera.LookAt(target);
+                        await Capture(viewport,item.Item2+"-opposite-side");
+                        camera.GlobalTransform=original;
+                    }
                     if(!wide)
                     {
                     if(face is not null&&item.Item2=="mimic")
@@ -393,6 +424,17 @@ public partial class BlobVisualChecks : Node
                             camera.Position=focus+normal*3.5f+Vector3.Up*.25f;camera.LookAt(focus);
                             await Capture(viewport,item.Item2+"-cavity-closeup");
                         }
+                    }
+                    if(item.Item3<0&&item.Item1 is 23 or 28 or 31)
+                    {
+                        // Static rest screenshots omit simulated mucus.
+                        // Capture the real native effect geometry at a
+                        // reproducible live playback interval as well.
+                        actor.rest_pose_enabled=false;actor.simulation_enabled=true;actor.effects_enabled=true;actor.biological_audio_enabled=false;
+                        actor.UpdateUniforms();camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                        for(int frame=0;frame<18;frame++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        await Capture(viewport,item.Item2+"-live-wetness");
+                        Require(actor.DetachedSalivaCount<=12&&actor.SalivaFilamentSegments<=60,"Live mucus exceeded its allocation");
                     }
                     if(item.Item3<0&&item.Item1==26)
                     {
