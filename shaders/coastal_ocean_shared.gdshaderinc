@@ -62,11 +62,7 @@ void fragment(){
     float footprint=max(length(dx),length(dy));
     float t=ocean_time(),distance_to_eye=length(VERTEX);
     vec4 detail=ocean_detail(p,t,dx,dy,distance_to_eye,footprint);
-    vec3 surface=ocean_surface_state(detail,footprint);
-    vec2 slope=surface.yz;
-    NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
-    float fresnel=ocean_fresnel(NORMAL,VIEW);
-    float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
+     float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
     vec3 bottom=vec3(80.0,80.0,80.0);
     if(coast_detail>0.0)
         bottom=ocean_bottom(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,VERTEX,world_position);
@@ -74,14 +70,13 @@ void fragment(){
     // have a large span, naturally suppressing unresolved contour foam.
     float depth_dx=dFdx(bottom.x),depth_dy=dFdy(bottom.x);
     float depth_span=max(abs(depth_dx),abs(depth_dy));
-    float det=dx.x*dy.y-dx.y*dy.x;
-    vec2 depth_gradient=vec2(0.0);
-    if(abs(det)>.000001)depth_gradient=vec2(depth_dx*dy.y-depth_dy*dx.y,dx.x*depth_dy-dy.x*depth_dx)/det;
+    vec2 depth_gradient=ocean_world_gradient(dx,dy,depth_dx,depth_dy);
+    vec4 shore_field=ocean_shore_sample(p);
+    vec2 signed_gradient=ocean_world_gradient(dx,dy,dFdx(-shore_field.g),dFdy(-shore_field.g));
     // Water above the mean coast is a thin beach film, rendered on the beach
     // itself. Peaks of the buried ocean must never reveal disconnected land
     // patches, including during a missing/refreshing coast atlas.
     if(dry_cave_ground(world_position)||bottom.x<-.005)discard;
-    vec4 shore_field=ocean_shore_sample(p);
     // Connectivity is independent of interpolated depth. A bilinear height
     // texel can disagree with the actual ground triangle near a basin rim;
     // testing depth first exposed thin disconnected water crescents there.
@@ -89,6 +84,12 @@ void fragment(){
     // the sentinel for an unreachable basin is always excluded.
     if(shore_field.a>.99&&shore_field.g>6.0)discard;
     float depth=max(0.0,mix(bottom.x,shore_field.r,shore_field.a*smoothstep(.3,2.0,bottom.z)));
+    float offshore=mix(depth/clamp(length(depth_gradient),.07,.65),max(-shore_field.g,0.0),shore_field.a);
+    vec2 offshore_gradient=mix(depth_gradient/clamp(length(depth_gradient),.07,.65),signed_gradient,shore_field.a);
+    vec3 surface=ocean_surface_state(detail,footprint,shore_field,offshore,depth,offshore_gradient);
+    vec2 slope=surface.yz;
+    NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
+    float fresnel=ocean_fresnel(NORMAL,VIEW);
     float edge_coverage=smoothstep(0.0,.055,max(bottom.x,0.0));
     edge_coverage*=mix(1.0,smoothstep(-.045,.10,shore_field.r),shore_field.a);
     float shore_foam=0.0;
@@ -96,7 +97,6 @@ void fragment(){
         // In grazing views the opaque hit may be many metres beyond the
         // visible surface point. Do not paint that distant beach onto water.
         float locality=1.0-smoothstep(8.0,25.0,bottom.z);
-        float offshore=mix(depth/clamp(length(depth_gradient),.07,.65),max(-shore_field.g,0.0),shore_field.a);
         float lace=ocean_foam_lace(p,t,dx,dy,footprint,detail);
         shore_foam=ocean_surf(p,depth,offshore,t,detail,lace,footprint,depth_span)*coast_detail*locality;
     }

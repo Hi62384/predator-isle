@@ -33,14 +33,13 @@ float ocean_shore_wave_fade(vec2 p){
     vec4 shore=ocean_shore_sample(p);
     return mix(1.0,smoothstep(.08,2.8,shore.r),shore.a);
 }
-float ocean_shore_vertex_fade(vec2 p,float amplitude){
+float ocean_shore_vertex_fade(vec4 shore,float amplitude){
     if(!ocean_shore_enabled)return ocean_shore_required?0.0:1.0;
-    vec4 shore=ocean_shore_sample(p);
     // Fine geometry is confined to +/-62m, inside this 160m atlas. Missing
     // published cells and an invalidated/teleported field keep a flat sea
     // until there is ground evidence, rather than lifting through dry land.
     // Bound crests and troughs to a fraction of local depth even when an
-    // inspector raises wave_height. The six-wave envelope is <1.2 metres.
+    // inspector raises wave_height. The shared spectrum/shore-wave envelope is <1.2 metres.
     float depth_limit=max(shore.r,0.0)*.45/max(amplitude*1.2,.001);
     return min(smoothstep(.08,2.8,shore.r),depth_limit)*shore.a*
         (1.0-smoothstep(.05,.75,shore.g));

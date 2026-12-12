@@ -63,7 +63,8 @@ void badlands_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,
  // When both pixel axes span a complete repeat and bump detail is off,
  // offset variants read the same fully minified material. Avoid the hash,
  // two offset calculations and redundant anisotropic texture reads.
- if(fine<=.001 && terrain_full_repeat(dx,dy)){s=badlands_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
+ float collapsed=(1.0-terrain_normal_fade(fine))*terrain_footprint_blend(dx,dy);
+ if(collapsed>=1.0){s=badlands_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  float k=field(world_uv*.09+vec2(19.3,67.1))*8.0,index=floor(k),blend=smoothstep(.1,.9,fract(k));
  // Exact endpoints omit their unused scan and offset calculation.
  vec4 first=vec4(0),second=vec4(0);
@@ -78,8 +79,10 @@ void badlands_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,
   second=badlands_texel(id,b,dx,dy);
   if(fine>.001)second_normal=unpack_normal(badlands_normal_texel(id,b,dx,dy));
  }
- s=mix(first,second,blend);t=vec3(0,0,1);
- if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);}
+ s=mix(first,second,blend);
+ if(collapsed>0.0)s=mix(s,badlands_texel(id,uv,dx,dy),collapsed);
+ t=vec3(0,0,1);
+ if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);t.xy*=terrain_normal_fade(fine);}
 }
 void badlands_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient,vec3 material_origin){
  metres=max(round(metres*4.0)*.25,.25);int period=int(round(metres*4.0));

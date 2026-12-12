@@ -2,7 +2,7 @@ name: Sky shoreline and hands regression
 
 on:
   push:
-    branches: [dev/sky-shore-hands-repair]
+    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul]
     paths:
       - 'scripts/csharp/**'
       - 'shaders/**'
@@ -28,7 +28,7 @@ jobs:
   render:
     name: Visual feedback (${{ matrix.renderer }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -117,6 +117,10 @@ jobs:
           grep -q 'player-hands-visual: PASS' data/visual-feedback/hands.log
           if grep -E 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed|ERROR:|Assertion failed|Parse Error' \
               data/visual-feedback/hands.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Verify continuous terrain material sampling
+        if: ${{ !cancelled() && matrix.renderer == 'gl_compatibility' }}
+        timeout-minutes: 5
+        run: xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-materials
       - name: Create compact review sheets
         if: always()
         run: /usr/bin/python3 tools/rendering/sky-contact-sheet.py "data/sky-validation/$PREDATOR_SKY_RENDERER"
@@ -136,6 +140,7 @@ jobs:
             data/csharp_check_player-movement_latest.json
             data/csharp_check_player-hands-visual_latest.json
             data/csharp_check_shoreline-field_latest.json
+            data/csharp_check_gpu-materials_latest.json
             .godot/csharp_checks/**/*.log
             .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/receipt.json

@@ -20,6 +20,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
     private Button apply = null!, resume = null!;
     private WorldWeather? weather;
     private HSlider? timeSlider;
+    private bool timeDragging;
     private CheckButton? freezeTime;
     private OptionButton? cycleSpeed;
     private static readonly float[] CycleSpeeds = { .25f, .5f, 1f, 2f, 5f, 10f, 60f };
@@ -34,14 +35,14 @@ public partial class GraphicsSettingsMenu : CanvasLayer
         if (weather is null || timeSlider is null) return;
         int minutes = (int)(weather.Hour * 60) % 1440;
         clockLabel.Text = $"WORLD TIME  {minutes / 60:00}:{minutes % 60:00}";
-        if (!timeSlider.HasFocus() || weather.TimeFrozen) timeSlider.SetValueNoSignal(weather.Hour);
+        if (!timeDragging) timeSlider.SetValueNoSignal(weather.Hour);
         freezeTime?.SetPressedNoSignal(weather.TimeFrozen);
         cycleSpeed?.Select(Array.IndexOf(CycleSpeeds, weather.DayCycleSpeed));
     }
 
     private void SetHour(double hour)
     {
-        weather?.SetWorldTime(hour);
+        weather?.SetWorldTime(hour, !timeDragging);
         SyncWorldTime();
     }
 
@@ -267,6 +268,8 @@ public partial class GraphicsSettingsMenu : CanvasLayer
             timeSlider = new HSlider { Name = "WorldTime", MinValue = 0, MaxValue = 23.99, Step = .01,
                 CustomMinimumSize = new Vector2(220, 30) };
             timeRow.AddChild(timeSlider);
+            timeSlider.DragStarted += () => timeDragging = true;
+            timeSlider.DragEnded += _ => { timeDragging = false; weather?.SetWorldTime(timeSlider.Value); };
             timeSlider.ValueChanged += SetHour;
             var timePresets = new HBoxContainer();
             foreach (var pair in new[] { ("Sunrise", 6d), ("Noon", 12d), ("Sunset", 18d), ("Midnight", 0d) })

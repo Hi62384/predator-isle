@@ -182,13 +182,17 @@ float mobile_cloud_exposure() {
 vec3 pack_mobile_cloud(vec4 cloud) {
     float exposure=mobile_cloud_exposure();
     float y=dot(cloud.rgb,vec3(0.2126,0.7152,0.0722))*exposure;
-    float rb=clamp((cloud.b-cloud.r)*exposure,-cloud.a,cloud.a);
-    return vec3(y,0.5*(cloud.a+rb),cloud.a);
+    // Additive atmospheric light can have zero cloud opacity. Encode
+    // chroma independently rather than forcing such light to gray.
+    float rb=clamp((cloud.b-cloud.r)*exposure,-1.0,1.0);
+    return vec3(y,0.5+0.5*rb,cloud.a);
 }
 vec4 unpack_mobile_cloud(vec3 packed_cloud) {
     float alpha=clamp(packed_cloud.b,0.0,1.0);
-    float rb=clamp(2.0*packed_cloud.g-alpha,-alpha,alpha);
-    float red=packed_cloud.r-0.4298*rb;
+    // Clamp to the feasible luminance range, including exact clear sky.
+    float y=max(packed_cloud.r,0.0);
+    float rb=clamp(2.0*packed_cloud.g-1.0,-y/0.5702,y/0.4298);
+    float red=y-0.4298*rb;
     vec3 rgb=max(vec3(red,red+0.5*rb,red+rb),vec3(0.0));
     return vec4(rgb/mobile_cloud_exposure(),alpha);
 }

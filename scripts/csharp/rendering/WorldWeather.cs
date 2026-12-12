@@ -56,7 +56,7 @@ public partial class WorldWeather : Node
     }
 
     // Unlike PreviewTime, the in-game control leaves weather processing alive.
-    internal void SetWorldTime(double hour)
+    internal void SetWorldTime(double hour, bool refreshRadiance = true)
     {
         if (!double.IsFinite(hour)) return;
         clock.SetHour(hour);
@@ -65,7 +65,7 @@ public partial class WorldWeather : Node
         PublishView();
         ApplyVisual(sample);
         ApplyLighting(sample);
-        ApplyRadiance(sample);
+        if (refreshRadiance) ApplyRadiance(sample);
         ApplyMeteor(default);
     }
     internal bool HasRenderSky => material is not null && environment.Sky != null;
