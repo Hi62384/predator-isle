@@ -23,10 +23,13 @@ internal sealed partial class BlobAnatomicalGrowth
         }
         GrowSurfaceGrafts();
         GrowTissueFringes();
-        if(N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
+        if(N(controls,"membranes")>.05&&N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
         {
             using var webRandom=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*86028121UL+9349UL)};
-            float angle=webRandom.RandfRange(0,MathF.Tau);
+            int webCount=S(dna,"profile")=="membranous"&&N(controls,"membranes")>.65?2:1;
+            for(int web=0;web<webCount;web++)
+            {
+            float angle=webRandom.RandfRange(0,MathF.Tau)+web*2.4f;
             var normal=Vec(Math.Cos(angle),webRandom.RandfRange(.38f,.92f),Math.Sin(angle)).Normalized();
             var frame=Frame(normal);var basis=g._surface(normal)*.95f;var supports=new A();
             bool prominent=S(dna,"profile")=="membranous";
@@ -43,6 +46,7 @@ internal sealed partial class BlobAnatomicalGrowth
             int id=Feature("supported_membrane",supports[0].AsInt32(),6,basis,Vector3.One*(float)size*.4f,"membrane");
             var sheet=F(id);sheet["sheet"]=true;sheet["points"]=new A{F(supports[0].AsInt32())["points"].AsGodotArray()[0],F(supports[1].AsInt32())["points"].AsGodotArray()[0]};
             sheet["support_ids"]=supports;sheet["web_notch"]=webRandom.RandfRange(.24f,.37f);sheet["web_holes"]=prominent||webRandom.Randf()<.4f;
+            }
         }
     }
     private void Face(D host)

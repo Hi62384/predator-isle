@@ -72,7 +72,13 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     internal void Development()
     {
-        var r=V(dna,"core_radii");string plan=S(dna,"body_plan");int contacts=Is(plan,"elongated","sagging")?3:1;for(int i=0;i<contacts;i++){double z=contacts>1?((double)i/Math.Max(contacts-1,1)-.5)*r.Z*1.1:0;Feature("belly_contact",0,2,Vec(0,-r.Y*.72,z),Vec(r.X*.68,r.Y*.28,r.Z*(contacts>1?.35:.68)),"belly");}if(Is(plan,"tower","muscular"))foreach(double side in new[]{-1.0,1.0})Feature("weight_buttress",0,2,Vec(r.X*.55*side,-r.Y*.5,0),Vec(r.X*.48,r.Y*.6,r.Z*.65),"leg");
+        var r=V(dna,"core_radii");string plan=S(dna,"body_plan");bool weighted=N(controls,"combinations")>.15&&S(dna,"profile")!="smooth_mimic"&&S(dna,"locomotion")!="roll";
+        int contacts=Is(plan,"elongated","sagging")?3:1;
+        for(int i=0;i<contacts;i++)
+        {
+            double z=contacts>1?((double)i/Math.Max(contacts-1,1)-.5)*r.Z*1.1:0;
+            Feature("belly_contact",0,2,Vec(0,-r.Y*(weighted?.79:.72),z),Vec(r.X*(weighted?.77:.68),r.Y*(weighted?.36:.28),r.Z*(contacts>1?.39:.72)),"belly");
+        }if(Is(plan,"tower","muscular"))foreach(double side in new[]{-1.0,1.0})Feature("weight_buttress",0,2,Vec(r.X*.55*side,-r.Y*.5,0),Vec(r.X*.48,r.Y*.6,r.Z*.65),"leg");
     }
     internal void Primary()
     {
@@ -151,6 +157,14 @@ internal sealed partial class BlobAnatomicalGrowth
             faces=Math.Clamp(Math.Max(faces,Math.Max(minimum,N(weights,"face")>.65?1:0)),0,N(controls,"faces")<.65?1:4);
         }
         else faces=0;
+        if(territories.Active&&!Is(S(dna,"profile"),"mimic","smooth_mimic")&&N(weights,"face")<.54)
+        {
+            // Some amorphous specimens are entirely faceless. Others carry
+            // several masks; avoid assigning an obvious mouth to every blob.
+            ulong variant=unchecked((ulong)dna["seed"].AsInt64()*11400714819323198485UL);
+            if((variant>>31)%7==0)faces=0;
+            else if((variant>>31)%7==1)faces=Math.Min(faces,1);
+        }
         double faceAzimuth=R(0,Math.Tau);
         for(int i=0;i<faces;i++)
         {

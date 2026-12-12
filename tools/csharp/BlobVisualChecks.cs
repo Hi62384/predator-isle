@@ -172,6 +172,17 @@ public partial class BlobVisualChecks : Node
                 Require(point.IsFinite()&&(point-seat["point"].AsVector3()).Dot(seat["normal"].AsVector3())<0,"Connective root is not buried");
                 Require(mesh["indices"].AsInt32Array().Length/3<=240,"Small connective anatomy exceeds local detail budget");
                 if(anatomical["network_bridge"].AsBool())Require(anatomical.ContainsKey("end_attachment")&&anatomical["flexibility"].AsSingle()==0,"Bridge has an independently moving attached end");
+                if(anatomical.TryGetValue("network_motion_owner",out var motion))
+                {
+                    var source=data["appendages"].AsGodotArray().Select(x=>x.AsGodotDictionary()).FirstOrDefault(x=>x["feature"].AsGodotDictionary()["id"].AsInt32()==motion.AsInt32());
+                    Require(source is not null,"Branch motion references an omitted network parent");
+                    if(source is not null)
+                    {
+                        var parentMesh=source["mesh"].AsGodotDictionary();var pb=parentMesh["binds"].AsFloat32Array();var pa=parentMesh["anchors"].AsFloat32Array();
+                        Require(binds[1]==pb[1]&&binds[2]==pb[2]&&binds[3]==pb[3]&&anchors.Take(4).SequenceEqual(pa.Take(4)),"Branch or membrane does not share its parent's deformation field");
+                    }
+                }
+                if(anatomical.TryGetValue("network_web",out var web)&&web.AsBool())Require(anatomical["network_supports"].AsGodotArray().Count==2&&anatomical["network_web_openings"].AsInt32()>=2,"Web lacks its two supports or perforated topology");
             }
             if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest"){Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");Require(mesh["uvs"].AsVector2Array().Any(x=>(int)x.X==8),"Nest lacks cavity tissue");}
             if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
@@ -242,11 +253,17 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();networks+=specimen["statistics"].AsGodotDictionary()["network_count"].AsInt32();
+            foreach(var entry in specimen["appendages"].AsGodotArray())
+            {
+                var part=entry.AsGodotDictionary()["feature"].AsGodotDictionary();
+                if(part["feature_type"].AsString()=="network_fork")forks++;
+                if(part["feature_type"].AsString()=="network_web")networkWebs++;
+            }
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString() is "cavity" or "nest")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
             seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
@@ -262,6 +279,8 @@ public partial class BlobVisualChecks : Node
         Require(seatedFringes>=3,"The default population lacks actual module-seated hanging tissue");
         Require(structuralBands>=8,"Default population lacks fused structural muscle composition");
         Require(networks>=55,"Default population lacks densely seated secondary connective anatomy");
+        Require(forks>=8,"Default population lacks connected branching tissue");
+        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs}");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
@@ -382,9 +401,9 @@ public partial class BlobVisualChecks : Node
                         for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,"seed-26-animated");
                         var anchors=BlobLivingEffects.SelectAnchors(data);
-                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=3,"Biological effects were not created within the per-blob budget");
+                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=4,"Biological effects were not created within the per-blob budget");
                         foreach(var node in actor.body.GetChildren().OfType<MeshInstance3D>())Require(node.Mesh is not SphereMesh,"A legacy spherical biological particle survived");
-                        Require(actor.DetachedSalivaCount<=8&&actor.SalivaFilamentSegments<=45,"Fluid drops or strand segments exceeded the per-blob budget");
+                        Require(actor.DetachedSalivaCount<=12&&actor.SalivaFilamentSegments<=60,"Fluid drops or strand segments exceeded the per-blob budget");
                         // A controlled displacement on the real actor exercises the
                         // contact observer, pooled particles, marks and audio. It is
                         // a flat-lab fixture, not a terrain locomotion benchmark.

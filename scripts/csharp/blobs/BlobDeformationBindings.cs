@@ -73,10 +73,13 @@ public partial class BlobDeformationBindings : RefCounted
         if(Flag(feature,"surface_network"))
         {
             int g=ancestor(featureId,features,groups)+1;float length=0;
-            var points=feature["points"].AsGodotArray();
+            int motionOwner=feature.TryGetValue("network_motion_owner",out var motionId)?motionId.AsInt32():featureId;
+            if(motionOwner<0||motionOwner>featureId)throw new ArgumentException("Invalid connective tissue motion ancestor.");
+            var motionFeature=features[motionOwner].AsGodotDictionary();
+            var points=motionFeature["points"].AsGodotArray();
             for(int j=1;j<points.Count;j++)length+=points[j-1].AsVector3().DistanceTo(points[j].AsVector3());
-            var root=feature["center"].AsVector3();float flex=feature["flexibility"].AsSingle();
-            float phaseValue=(float)(featureId*.61803398875-Math.Floor(featureId*.61803398875));
+            var root=motionFeature["center"].AsVector3();float flex=motionFeature["flexibility"].AsSingle();
+            float phaseValue=(float)(motionOwner*.61803398875-Math.Floor(motionOwner*.61803398875));
             for(int i=0;i<vertices.Length;i++)
             {
                 int j=i*4;binds[j]=g;binds[j+2]=flex>.01f?.8f:.4f;

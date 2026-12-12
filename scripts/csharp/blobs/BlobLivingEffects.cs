@@ -10,7 +10,7 @@ namespace PredatorIsle.Blobs;
 /// renderer; only the atmospheric particles use native particle simulation.</summary>
 internal sealed class BlobLivingEffects
 {
-    private const int GlobalEmitterLimit=24,PerBlobLimit=3,DropLimit=8,Segments=5,MaxFilaments=3;
+    private const int GlobalEmitterLimit=32,PerBlobLimit=4,DropLimit=12,Segments=5,MaxFilaments=3;
     private static int liveEmitters;
     internal readonly record struct Anchor(Vector3 Rest,bool Vapor,int Owner,Vector3 Normal,Vector4 Bind=default,Vector4 MotionAnchor=default)
     {
@@ -105,7 +105,7 @@ internal sealed class BlobLivingEffects
             {
                 var item=raw.AsGodotDictionary();var feature=item["feature"].AsGodotDictionary();
                 if(feature.TryGetValue("module_kind",out var k))Add(item["mesh"].AsGodotDictionary(),k.AsString()=="face",true,k.AsString() is "nest" or "cavity");
-                if(feature["feature_type"].AsString()=="slime_cord")
+                if(feature["feature_type"].AsString() is "slime_cord" or "network_fork" or "network_drape")
                 {
                     var mesh=item["mesh"].AsGodotDictionary();var positions=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();var attached=mesh["anchors"].AsFloat32Array();var mechanics=mesh["mechanics"].AsFloat32Array();
                     for(int i=0;i<positions.Length;i++)
@@ -126,8 +126,8 @@ internal sealed class BlobLivingEffects
         if(mouths.Count>0)result.Add(mouths[0].Anchor);
         if(pores.Count>0)result.Add(pores[0].Anchor);
         if(cordTip is Anchor tip&&result.Count<PerBlobLimit)result.Add(tip);
-        else if(mouths.Count>1)result.Add(mouths[1].Anchor);
-        else if(pores.Count>1)result.Add(pores[1].Anchor);
+        if(result.Count<PerBlobLimit&&mouths.Count>1)result.Add(mouths[1].Anchor);
+        else if(result.Count<PerBlobLimit&&pores.Count>1)result.Add(pores[1].Anchor);
         return result;
     }
     internal void Update(float distance)
@@ -184,13 +184,13 @@ internal sealed class BlobLivingEffects
             using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*MaxFilaments,VisibleInstanceCount=0};
             dropCloud=new MultiMeshInstance3D{Name="BiologicalSaliva",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
             using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
-            using var thread=new CylinderMesh{BottomRadius=.0058f,TopRadius=.0034f,Height=1,RadialSegments=7,Rings=1,Material=material};
+            using var thread=new CylinderMesh{BottomRadius=.0065f,TopRadius=.0037f,Height=1,RadialSegments=7,Rings=1,Material=material};
             using var strands=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=thread,InstanceCount=PerBlobLimit*MaxFilaments*Segments,VisibleInstanceCount=0};
             filamentCloud=new MultiMeshInstance3D{Name="BiologicalFilaments",Multimesh=strands,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(filamentCloud);
         }
         var sites=lipSites.TryGetValue(anchor.Owner,out var points)?points:new[]{anchor};
-        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=2.4+anchor.Owner%5*.37,
-            Length=.23f+(anchor.Owner%7)*.061f};
+        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=1.9+anchor.Owner%5*.37,
+            Length=.32f+(anchor.Owner%7)*.084f};
         Array.Fill(state.LastCycle,-1);drips.Add(state);
     }
     private void AnimateDrip(DripSource state,double phase,MultiMesh dropsMesh,MultiMesh strandsMesh,ref int tips,ref int segments)
