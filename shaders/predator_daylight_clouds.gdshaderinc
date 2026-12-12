@@ -55,7 +55,7 @@ float cloud_profile_average(float a,float b,float strat) {
 }
 
 float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float footprint,
-                             float start_altitude,float end_altitude) {
+                             float start_altitude,float midpoint_altitude,float end_altitude) {
     float altitude=cloud_altitude(p);
     if(max(altitude,max(start_altitude,end_altitude))<CLOUD_BASE ||
         min(altitude,min(start_altitude,end_altitude))>6.05)return 0.0;
@@ -72,11 +72,14 @@ float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float fo
     // planar bottom and a hard cutout from the 2D weather texture.
     float base_lift=0.20*(1.0-mask)+0.24*(1.0-noise.g)+0.08*field.g;
     float thickness=max(cloud_top(field,weather,mask)-CLOUD_BASE-base_lift,0.18);
-    float h=(altitude-CLOUD_BASE-base_lift)/thickness;
+    float hm=(midpoint_altitude-CLOUD_BASE-base_lift)/thickness;
     float h0=(start_altitude-CLOUD_BASE-base_lift)/thickness;
     float h1=(end_altitude-CLOUD_BASE-base_lift)/thickness;
     float strat=smoothstep(0.62,0.97,weather.x)*(1.0-smoothstep(0.32,0.72,field.g));
-    float profile=0.5*(cloud_profile_average(h0,h,strat)+cloud_profile_average(h,h1,strat));
+    // These are equal *geometric* half intervals. The noise/shadow sample
+    // may be jittered, but must not move the integration midpoint and give
+    // unequal lengths an incorrect equal weight (a source of cloud grain).
+    float profile=0.5*(cloud_profile_average(h0,hm,strat)+cloud_profile_average(hm,h1,strat));
     if(profile<0.004)return 0.0;
     // Contrast the actual 3D Perlin-Worley field; do not let a saturated
     // horizontal coverage mask turn the whole volume into an opaque plate.
@@ -91,7 +94,7 @@ float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float fo
 
 float cloud_density(vec3 p,vec4 weather,float lod,float detail,float footprint) {
     float altitude=cloud_altitude(p);
-    return cloud_density_interval(p,weather,lod,detail,footprint,altitude,altitude);
+    return cloud_density_interval(p,weather,lod,detail,footprint,altitude,altitude,altitude);
 }
 
 float cloud_light_depth(vec3 p,vec3 sun_dir,vec4 weather,float quality) {
@@ -183,6 +186,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     float transmission=1.0,visible_alpha=0.0;
     float alignment=clamp(dot(dir,light),-1.0,1.0);
     float start=interval.x;
+    float start_altitude=cloud_altitude(origin+dir*start);
     for(int i=0;i<72;i++) {
         if(i>=max_steps || transmission<0.012)break;
         float u=float(i+1)/float(max_steps);
@@ -190,7 +194,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float ds=finish-start;
         // Small, decorrelated offsets avoid a noisy random whole-cell shift.
         // Integral endpoints remain fixed regardless of the sample offset.
-        float offset=0.5+(fract(jitter+float(i)*0.618033989)-0.5)*0.22;
+        float offset=0.5+(fract(jitter+float(i)*0.618033989)-0.5)*0.06;
         float t=mix(start,finish,offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
@@ -203,9 +207,12 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float weather_footprint=max(ds*length(dir.xz)*0.65,pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
         float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.06,0.19,footprint));
+        float end_altitude=cloud_altitude(origin+dir*finish);
+        float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*0.5));
         float density=cloud_density_interval(p,weather,lod,detail,footprint,
-            cloud_altitude(origin+dir*start),cloud_altitude(origin+dir*finish));
+            start_altitude,midpoint_altitude,end_altitude);
         start=finish;
+        start_altitude=end_altitude;
         if(density<0.002)continue;
         float broad_light=max(smoothstep(0.18,0.40,footprint),smoothstep(10.0,20.0,t));
         float optical=0.0;

@@ -54,7 +54,6 @@ internal static class OceanAppearanceChecks
         var camera=new Camera3D{Current=true,Fov=72,Near=.08f,Far=14000,
             Position=new Vector3(0,2.2f,0)};
         world.AddChild(camera);
-        camera.LookAt(new Vector3(100,-1,0),Vector3.Up);
         var viewport=new SubViewport{Size=new Vector2I(960,540),OwnWorld3D=true,
             UseDebanding=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
         host.AddChild(viewport);
@@ -62,6 +61,7 @@ internal static class OceanAppearanceChecks
         {
             GraphicsOptions.Default.ApplyGraphics(viewport,environment,sun,renderer);
             viewport.AddChild(world);
+            camera.LookAt(new Vector3(100,-1,0),Vector3.Up);
             weather.SetProcess(false);
             weather.Preview(SkyWeather.PartlyCloudy);
             require(environment.Sky?.SkyMaterial is ShaderMaterial,

@@ -73,7 +73,9 @@ atmospheric_sky_material.tres on entering the scene.
   Its mip filtering averages X, Y and Z together. The earlier separate
   eight-stratum distant field has been removed: the same density model now
   covers overhead and grazing views. Each interval integrates its complete
-  vertical profile, and longer rays spend more of the bounded sample budget
+  vertical profile over two equal geometric halves, independent of the
+  jittered density sample; this avoids an unequal-interval weighting bias.
+  Longer rays spend more of the bounded sample budget
   near their entry point. Broad distant intervals use the volume mip chain
   and filtered weather instead of revealing camera-centred sampling shells.
   Erosion and jitter are restrained to keep visible cloud surfaces soft.
@@ -139,6 +141,23 @@ the CI evidence and emitted in bounded log chunks for visual review.
 Compare rendered images against the approved reference before calling
 the appearance final. Mesa software tests do not establish a hardware
 GPU frame-time budget or photorealism score.
+
+Reported cloud-edge fixtures include the original ground coordinate in four
+directions, both a low-angle 95-degree view and the approximately 36-degree
+upward pitch / default 75-degree FOV visible in the user's image. A bounded
+64-by-64 FFT classifier checks repeated mid-sky slices regardless of their
+orientation. It requires visible contrast, at least three cycles per tile,
+and excessive power concentrated in one opposed frequency pair. Smooth
+horizons and isolated broad cloud edges are negative controls; slanted and
+curved repeated bands are positive controls, run even without a renderer.
+The threshold is 0.92; calibration on the original striped screenshot was
+approximately 0.96, versus at most 0.85 on the repaired ground captures.
+Raw horizontal/vertical curvature remains logged for low-angle views, but
+its ratio is not a banding classifier: physical horizon foreshortening and
+filtering change that ratio even when absolute high-frequency contrast falls.
+Native low-angle and night captures also report six-frame median/maximum
+render timings as evidence, without claiming software-rendered FPS as a
+hardware performance guarantee.
 
 ## Compatibility resource lifetime
 Godot 4.6.1 GLES3 queues a dirty Sky pointer when its radiance size/material changes; its RID-free path does not remove a pending dirty-list entry. The renderer reports two 21,844-byte allocations for a 64-pixel RGBA8 mip chain (radiance and raw radiance). This matches the two repeated shutdown diagnostics on the combined ocean/sky PR. The runtime now holds a temporary native reference only until a completed render, including cancellation before the first frame. An interrupted process startup drains the remaining dirty work before releasing those references. The rendered sky test creates and frees detached and just-entered production sky worlds before the first draw, verifies the pending-reference lifecycle, and then retains every existing weather appearance assertion. The renderer leak/error gates remain unchanged. This is a source-supported targeted repair; clean CI exits are still required to verify it.

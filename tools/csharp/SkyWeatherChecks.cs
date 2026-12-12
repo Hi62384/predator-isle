@@ -21,6 +21,7 @@ public partial class SkyWeatherChecks : Node
             CheckGraphicsProfiles();
             CheckAtmosphereOptics();
             CheckCloudVolumeFiltering();
+            CheckBandingDetector();
             if (DisplayServer.GetName() == "headless") await CheckHeadlessWorldClock();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
             {
@@ -186,6 +187,39 @@ public partial class SkyWeatherChecks : Node
                     Require(volume[i] == 127 && volume[i + 1] == 127 && volume[i + 2] == 127 && volume[i + 3] == 255,
                         "Cloud footprint filtering retained voxel bands on axis " + axis);
             }
+        }
+    }
+
+    private void CheckBandingDetector()
+    {
+        const int width = 256, height = 192;
+        double[] Field(Func<int, int, double> sample)
+        {
+            var pixels = new double[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) pixels[y * width + x] = sample(x, y);
+            return pixels;
+        }
+        foreach (bool curved in new[] { false, true })
+        {
+            var bands = Field((x, y) => .35 + .055 * Math.Sin(2 * Math.PI
+                * (y + .35 * x + (curved ? .0007 * x * x : 0)) / 16));
+            var result = SkyBandingMetrics.Measure(bands, width, height);
+            GD.Print($"Banding detector {(curved ? "curved" : "slanted")} control: " +
+                $"coherence {result.Coherence:F4}, candidates {result.Candidates}");
+            Require(result.Candidates > 0 && result.Coherence > SkyBandingMetrics.MaximumCoherence,
+                "Cloud banding detector missed repeated " + (curved ? "curved" : "slanted") + " slices.");
+        }
+        foreach (bool cloud in new[] { false, true })
+        {
+            var smooth = Field((x, y) => .35 + (cloud
+                ? .28 * Math.Exp(-((x - 120.0) * (x - 120) / 1800 + (y - 80.0) * (y - 80) / 900))
+                : .16 * Math.Tanh((y - 96) * .024)));
+            var result = SkyBandingMetrics.Measure(smooth, width, height);
+            GD.Print($"Banding detector {(cloud ? "isolated cloud" : "smooth horizon")} control: " +
+                $"coherence {result.Coherence:F4}, candidates {result.Candidates}");
+            Require(result.Coherence < SkyBandingMetrics.MaximumCoherence,
+                "Cloud banding detector confused a broad " + (cloud ? "cloud edge" : "horizon") + " with repeated slices.");
         }
     }
 
@@ -622,9 +656,11 @@ public partial class SkyWeatherChecks : Node
                 }
                 RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
             }
-            // The report showed curved layers from a near-ground camera,
-            // not only the old flight fixture. Cover both sides of a wide
-            // field of view and retain the exact reported camera location.
+            // Keep low-angle, wide-FOV coverage, and also match the report's
+            // default 75-degree FOV / approximately 36-degree upward pitch.
+            // Its sliced lobes were well above the horizon. Distant cloud
+            // rows naturally foreshorten, so y/x curvature is diagnostic;
+            // repeated mid-sky slices are checked with a calibrated metric.
             camera.Position=new Vector3(18,38,86);
             camera.Fov=95;
             weather.PublishView();
@@ -638,11 +674,19 @@ public partial class SkyWeatherChecks : Node
                 GD.Print($"Reported ground direction {yaw:F0}: samples {metrics.Count}, "+
                     $"stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}, "+
                     $"ratio {metrics.Vertical/Math.Max(metrics.Horizontal,0.000001):F3}");
-                RequireVisual(metrics.Count>100 && (metrics.Vertical<.012 || metrics.Vertical<metrics.Horizontal*3.0),
-                    "Cloud layers remain visible at the edge of the reported ground view: "+yaw);
+                Require(metrics.Count>100,"Reported ground fixture missed the low sky.");
+                CheckCloudBanding(camera,edge,"wide ground direction "+yaw);
                 if(yaw==0)await MeasureRenderCost(viewport,directory,"ReportedCloudEdges");
             }
             camera.Fov=75;
+            foreach(float yaw in new[]{0f,90f,180f,270f})
+            {
+                float angle=Mathf.DegToRad(yaw),pitch=Mathf.DegToRad(36);
+                camera.LookAt(camera.GlobalPosition+new Vector3(MathF.Sin(angle)*MathF.Cos(pitch),
+                    MathF.Sin(pitch),-MathF.Cos(angle)*MathF.Cos(pitch)),Vector3.Up);
+                using var upward=await Capture(viewport,directory+$"/ReportedUpwardCloudEdges-{yaw:F0}.png");
+                CheckCloudBanding(camera,upward,"reported upward direction "+yaw);
+            }
             viewport.Size=new Vector2I(480,270);
             foreach(var (height,pitch) in new[]{(32f,.5f),(1700f,.25f),(5200f,-.42f)})
             {
@@ -878,6 +922,31 @@ public partial class SkyWeatherChecks : Node
             stripes++;
         }
         return(count,curtain/Math.Max(count,1),vertical/Math.Max(stripes,1),horizontal/Math.Max(stripes,1));
+    }
+
+    private void CheckCloudBanding(Camera3D camera,Image image,string label)
+    {
+        const int width=480;
+        int height=(int)Math.Round((double)image.GetHeight()*width/image.GetWidth());
+        using var reduced=(Image)image.Duplicate();
+        reduced.Resize(width,height,Image.Interpolation.Lanczos);
+        var luminance=new double[width*height];
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++)
+        {
+            var pixel=reduced.GetPixel(x,y);
+            luminance[y*width+x]=.2126*pixel.R+.7152*pixel.G+.0722*pixel.B;
+        }
+        float scale=(float)image.GetWidth()/width;
+        var metrics=SkyBandingMetrics.Measure(luminance,width,height,(x,y)=>
+        {
+            float elevation=camera.ProjectRayNormal(new Vector2(x*scale,y*scale)).Y;
+            return elevation>.25f && elevation<.85f;
+        });
+        GD.Print($"Cloud slice coherence {label}: {metrics.Coherence:F5}, "+
+            $"candidates {metrics.Candidates}, examined tiles {metrics.Tiles}");
+        Require(metrics.Tiles>10,"Cloud slice fixture missed the reported mid-sky view: "+label);
+        RequireVisual(metrics.Coherence<SkyBandingMetrics.MaximumCoherence,
+            "Coherent repeated cloud slices returned in "+label);
     }
 
     private static double Difference(Image a, Image b)

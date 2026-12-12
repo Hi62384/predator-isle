@@ -147,17 +147,20 @@ internal static class ShorelineRenderedChecks
             fieldImage.SetData(OceanShoreField.Side,OceanShoreField.Side,false,Image.Format.Rgbaf,field.Bytes);
             fieldTexture.Update(fieldImage);copied.SetShaderParameter("ocean_shore_time_override",5f);
             using var retreat=await Capture();
-            int animated=0,unrelated=0;
+            int animated=0,unrelated=0,submerged=0;
             for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
             {
                 if(Difference(advance.GetPixel(x,y),retreat.GetPixel(x,y))<.018f)continue;
                 Vector3 ray=camera.ProjectRayOrigin(new Vector2(x+.5f,y+.5f));
                 if(ray.X>=0&&ray.X<6) animated++;
                 if(ray.X>14)unrelated++;
+                if(ray.X<-5)submerged++;
             }
             string advancePath=Save(advance,"beach-runup"),retreatPath=Save(retreat,"beach-backwash");
             require(animated>30&&unrelated==0,
                 $"Actual copied beach material did not show localized runup/backwash: shore={animated},dry={unrelated}.");
+            require(submerged==0,
+                $"Beach swash painted moving foam onto fully submerged sand: seabed={submerged}.");
             water.Visible=true;coast.SetShaderParameter("ocean_time_override",5f);
             viewport.Size=new Vector2I(640,360);
             camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=70;
@@ -180,7 +183,7 @@ internal static class ShorelineRenderedChecks
             ground.MaterialOverride=null;
             return new D{["dry_water_pixels"]=dryLeaks,["isolated_pit_water_pixels"]=pitLeaks,
                 ["visible_sea_pixels"]=seaPixels,["beach_changed_pixels"]=animated,
-                ["unrelated_dry_changed_pixels"]=unrelated,["runup_capture"]=advancePath,
+                ["unrelated_dry_changed_pixels"]=unrelated,["submerged_sand_changed_pixels"]=submerged,["runup_capture"]=advancePath,
                 ["backwash_capture"]=retreatPath,["shore_capture"]=shorePath,["coverage_captures"]=coveragePaths,
                 ["shore_breaker_segments"]=shorePlan.Count,
                 ["scope"]="Production beach shader and original sand textures, live coast atlas, copied-material recentering, four wave phases and isolated below-sea basin coverage."};
