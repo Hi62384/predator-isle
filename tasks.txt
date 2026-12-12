@@ -25,7 +25,7 @@
 -------------------------------INVENTORY, AND CRAFTING SYSTEM
 -inventoryAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 -first person handsCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
--basic resources
+-basic resourcesCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 -procedural item maker
 -crafting menu and crafting items
 -holding and using items
@@ -49,7 +49,7 @@
 
 
 
---------------------------------ITEMS, HARVESTING, MONUMENTS, AND ENVIRONMENTAL OBJECTS
+--------------------------------HARVESTING, MONUMENTS, AND ENVIRONMENTAL OBJECTS
 -environmental objects spawning on terrain and caves
 -environmental object harvestable
 -procedural monument maker
@@ -108,3 +108,14 @@
 -saving characters
 -loading characters in the game
 -make characters work with multiplayer
+
+
+
+
+---------------------------------NPCS
+-npc working
+-npc clans and villages, and spawning
+-npc interaction, village interaction, reputation and stuff
+-npc quests
+-npc openai connection
+-npc personalities and clan personalities
