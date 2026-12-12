@@ -21,7 +21,7 @@ float beach_wet(){
  if(h<-.4)return beach_wetness;
  if(h>max(beach_intertidal,.9))return 0.0;
  vec4 shore=ocean_shore_sample(world_position.xz);
- vec3 swash=ocean_beach_swash(world_position.xz,ocean_shore_time(),shore,h);
+ vec3 swash=ocean_beach_film(world_position.xz,ocean_shore_time(),shore,h);
  // The field retains water after the front retreats (18s drying time),
  // instead of making all beach sand brighten and darken with a sine wave.
  return clamp(max(damp,swash.z)*beach_wetness,0.0,1.0);
@@ -111,13 +111,15 @@ void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  // Use the already sampled wet-sand material, no extra texture lookup.
  float film=wet*(1.0-smoothstep(.10,1.25,max(world_position.y-water_level,0.0)))*smoothstep(.68,.97,terrain_material_up(n));
  vec4 shore=ocean_shore_sample(world_position.xz);
- vec3 swash=ocean_beach_swash(world_position.xz,ocean_shore_time(),shore,world_position.y-water_level);
  float swash_detail=(1.0-smoothstep(65.0,130.0,view_distance))*smoothstep(.78,.98,terrain_material_up(n))*clamp(beach_swash*2.0,0.0,1.0);
+ vec3 swash=vec3(0.0);
+ if(swash_detail>.001)swash=ocean_beach_swash(world_position.xz,ocean_shore_time(),shore,world_position.y-water_level,max(length(dx.xz),length(dy.xz)));
  film=max(film,swash.x*swash_detail);
- color*=mix(1.0,.78,film);
- color=mix(color,vec3(.74,.81,.79),swash.y*swash_detail*.79);
- rough=mix(rough,.16,film);
- rough=mix(rough,.78,swash.y*swash_detail);
+ color*=mix(1.0,.73,film);
+ color=mix(color,vec3(.86,.90,.87),swash.y*swash_detail*.94);
+ rough=mix(rough,.27,wet);
+ rough=mix(rough,.115,swash.x*swash_detail);
+ rough=mix(rough,.77,swash.y*swash_detail);
  gradient=mix(ga,gb*.45,wet)*beach_normal_strength*mix(1.0,.65,film);
  mixture=mix(mix(id_color(0),id_color(2),coarse_weight),id_color(1),wet);
 }

@@ -40,20 +40,26 @@ vec3 ocean_bottom(vec2 screen_uv,mat4 inv_projection,mat4 inv_view,vec3 surface_
 // Travel toward the beach along signed shoreline distance, not a global
 // XZ direction. A bounded phase gradient varies the angle and arrival time.
 // Far outside the published field use a depth-gradient estimate instead.
-float ocean_surf(vec2 p,float depth,float offshore,float t,vec4 detail,float lace,float footprint,float depth_span){
-    float phase=6.2831853*(ocean_shore_phase(p,t)+offshore*0.10);
-    float crest=smoothstep(.36,.97,cos(phase-1.20));
-    float trail=smoothstep(-.38,.93,cos(phase-2.35));
-    float group=smoothstep(.16,.82,.53*detail.w+.47*ocean_shore_group(p,t));
-    float foam_patch=smoothstep(.20,.76,detail.z);
-    float breaker=crest*mix(.27,1.0,foam_patch)*mix(.10,1.0,group);
-    float wash=trail*lace*(.14+.66*group)*mix(.45,1.0,foam_patch);
-    float swash=(1.0-smoothstep(.02,.50,depth))*lace*
-        smoothstep(.05,.88,cos(phase-2.0))*(.28+.52*group);
+float ocean_surf(vec2 p,float depth,float offshore,float t,vec4 detail,vec2 gradient,float footprint,float depth_span){
+    // Age in cycles since the incoming physical crest. Foam stays with
+    // its parent wave, then stretches, spreads and thins in the bore.
+    float age=fract(ocean_shore_phase(p,t)+offshore*.10-1.20/6.2831853+1.0);
+    float crest_age=min(age,1.0-age);
+    float group=smoothstep(.12,.86,.32*detail.w+.68*ocean_shore_group(p,t));
+    float fresh=(1.0-smoothstep(.016,.092,crest_age))*group;
+    float trail=smoothstep(.035,.15,age)*(1.0-smoothstep(.28,.69,age))*group;
+    float depth_fade=(1.0-smoothstep(2.1,5.3,depth))*(1.0-smoothstep(38.0,64.0,offshore));
     float stability=1.0-smoothstep(.42,2.1,depth_span);
     float resolution=1.0-smoothstep(1.4,7.0,footprint);
-    float shore=(1.0-smoothstep(1.6,5.3,depth))*(1.0-smoothstep(38.0,64.0,offshore));
-    return clamp((max(breaker*.94,wash*.83)*shore+swash)*stability*resolution*coast_foam_strength,0.0,1.0);
+    float energy=max(fresh,trail)*depth_fade*stability*resolution;
+    if(energy<.003)return 0.0;
+    vec2 flow=length(gradient)>.05?-normalize(gradient):vec2(0.0);
+    vec2 q=p-flow*age*2.9;
+    float lace=ocean_foam_web(q,t,footprint,.28+.52*fresh);
+    // The rolling white crest contains densely packed bubbles; the wake
+    // is translucent water crossed by broken, expanding bubble walls.
+    float foam=fresh*(.35+.65*lace)+trail*lace*.85;
+    return clamp(foam*depth_fade*stability*resolution*coast_foam_strength,0.0,1.0);
 }
 
 void fragment(){
@@ -96,16 +102,16 @@ void fragment(){
     if(coast_detail>0.0 && depth<5.3 && coast_foam_strength>0.0){
         // In grazing views the opaque hit may be many metres beyond the
         // visible surface point. Do not paint that distant beach onto water.
-        float locality=1.0-smoothstep(8.0,25.0,bottom.z);
-        float lace=ocean_foam_web(p,t,footprint,.75);
-        shore_foam=ocean_surf(p,depth,offshore,t,detail,lace,footprint,depth_span)*coast_detail*locality;
+        float locality=mix(1.0-smoothstep(8.0,25.0,bottom.z),1.0,shore_field.a);
+        shore_foam=ocean_surf(p,depth,offshore,t,detail,offshore_gradient,footprint,depth_span)*coast_detail*locality;
     }
     float absorption=1.0-exp(-depth*.19);
     vec3 water_color=mix(shallow_color,deep_color,mix(1.0,absorption,coast_detail));
     float through_crest=smoothstep(.15,.7,surface.x/max(wave_height,.001))*(1.0-smoothstep(1.0,5.0,depth));
     water_color=mix(water_color,shallow_color*vec3(1.12,1.19,1.09),through_crest*.22);
     water_color=ocean_body_color(water_color,detail,fresnel,surface.x);
-    float foam=clamp(max(shore_foam,ocean_whitecaps(detail,surface,distance_to_eye,footprint)),0.0,1.0);
+    float offshore_cap=ocean_whitecaps(detail,surface,distance_to_eye,footprint)*smoothstep(1.8,5.6,depth);
+    float foam=clamp(max(shore_foam,offshore_cap),0.0,1.0);
     // Foam is bright but not emissive; lighting and shadowing still apply.
     ALBEDO=mix(water_color,vec3(.86,.91,.89),foam);
     ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);

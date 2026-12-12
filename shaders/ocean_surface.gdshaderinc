@@ -5,6 +5,7 @@ uniform vec3 shallow_color : source_color = vec3(0.105, 0.37, 0.35);
 uniform vec3 deep_color : source_color = vec3(0.026, 0.105, 0.18);
 #include "res://shaders/ocean_wave_field.gdshaderinc"
 #include "res://shaders/ocean_shore_field.gdshaderinc"
+#include "res://shaders/ocean_shore_wave.gdshaderinc"
 #include "res://shaders/ocean_foam_structure.gdshaderinc"
 uniform float water_roughness = 0.20;
 uniform float ocean_span = 0.0;
@@ -42,28 +43,6 @@ float ocean_grid_axis(float value){
     }
     return sign(value)*mapped;
 }
-// The surf-zone gravity wave bends with the actual signed coastline, not
-// just its foam overlay. Near geometry and the distant analytic normal use
-// this same phase, while the bounded lip mesh adds overturning white water.
-float ocean_coast_blend(float offshore,float depth,vec2 gradient){
-    return smoothstep(.03,.30,depth)*(1.0-smoothstep(3.0,8.0,depth))*
-        (1.0-smoothstep(26.0,52.0,offshore))*smoothstep(.15,.45,length(gradient));
-}
-vec4 ocean_coast_wave(vec2 p,float t,float offshore,float depth,vec2 gradient){
-    vec2 n=normalize(gradient);
-    float phase=6.2831853*(ocean_shore_phase(p,t)+offshore*.10)-1.20;
-    float c=cos(phase),s=sin(phase);
-    // Steepen the crest as it shoals, while flattening the trough. The
-    // harmonic changes actual displacement, not just its painted foam.
-    float shoal=1.0-smoothstep(1.0,5.5,depth);
-    float harmonic=mix(.15,.36,shoal);
-    float envelope=mix(.56,.92,shoal)*mix(.40,1.0,ocean_shore_group(p,t));
-    vec2 k=6.2831853*(.10*n+ocean_shore_phase_gradient(p));
-    float shape=c+harmonic*(c*c-.5)+.035*cos(3.0*phase);
-    float first=-s*(1.0+2.0*harmonic*c)-.105*sin(3.0*phase);
-    float compression=c*(1.0+2.0*harmonic*c)-2.0*harmonic*s*s+.315*cos(3.0*phase);
-    return envelope*vec4(shape,first*k,compression*dot(k,k));
-}
 vec2 ocean_world_gradient(vec2 dx,vec2 dy,float value_dx,float value_dy){
     float det=dx.x*dy.y-dx.y*dy.x;
     if(abs(det)<.000001)return vec2(0.0);
@@ -90,7 +69,7 @@ void vertex(){
             vec4 swell=ocean_swell(p,t);
             float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
             ocean_chop_weight=chop*fade;
-            if(chop>.001)swell+=ocean_chop(p,t,.25)*chop;
+            if(chop>.001){vec4 wavelet=ocean_chop(p,t,.25);wavelet.w*=.10;swell+=wavelet*chop;}
             // Two additional atlas taps only for shallow connected vertices.
             if(shore.a>.99&&shore.r>0.03&&shore.r<8.0&&shore.g<0.0&&shore.g>-52.0){
                 vec4 sx=ocean_shore_sample(p+vec2(2.0,0.0)),sz=ocean_shore_sample(p+vec2(0.0,2.0));
@@ -174,8 +153,11 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         surface+=swell*amp*distant;
     }
     float unresolved_chop=(1.0-ocean_chop_weight*geometry_resolved)*(1.0-smoothstep(.14,.48,footprint));
-    if(unresolved_chop>.001&&wave_height>0.0)
-        surface+=ocean_chop(world_position.xz,ocean_time(),footprint)*unresolved_chop*shore*clamp(wave_height,0.0,2.0);
+    if(unresolved_chop>.001&&wave_height>0.0){
+        vec4 wavelet=ocean_chop(world_position.xz,ocean_time(),footprint);
+        wavelet.w*=.10;
+        surface+=wavelet*unresolved_chop*shore*clamp(wave_height,0.0,2.0);
+    }
     surface.yz+=detail.xy*clamp(wave_height,0.0,2.0)*mix(.28,1.0,shore);
     return surface;
 }
