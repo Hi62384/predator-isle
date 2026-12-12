@@ -156,8 +156,10 @@ float field_value(int index){
         rock_noise(world/vec3(7.0,2.8,9.0),seed^52973u)),vec4(0.0),vec4(1.0));
     has_passage_noise=true;
    }
-   float side_distance=radius-shape.x-(.35+1.9*passage_noise.x*passage_noise.x+.55*passage_noise.z);
-   float roof_distance=y-(shape.y+shape.z)-(.4+1.6*passage_noise.y*passage_noise.y+.4*passage_noise.z);
+   float core_height=shape.y+shape.z;
+   float width_scale=clamp(shape.x/3.15,.35,1.0),height_scale=clamp(core_height/3.8,.50,1.0);
+   float side_distance=radius-shape.x-(.35+1.9*passage_noise.x*passage_noise.x+.55*passage_noise.z)*width_scale;
+   float roof_distance=y-core_height-(.4+1.6*passage_noise.y*passage_noise.y+.4*passage_noise.z)*height_scale;
    float bevel=.45+.65*passage_noise.w;
    float h=max(bevel-abs(side_distance-roof_distance),0.0);
    float surface=max(side_distance,roof_distance)+h*h/(4.0*bevel);

@@ -19,13 +19,13 @@ internal static class CaveNaturalRouting
         var p=(a+b)*.5f;
         double H(long salt)=>CaveGeology.Hash((long)Math.Floor(p.X),(long)Math.Floor(p.Y),(long)Math.Floor(p.Z),unchecked(seed+salt));
         double form=H(92041),variation=H(92042);
-        // This is the guaranteed core, not the final width or ceiling.
-        // A 2m production extraction must still resolve the solid floor and
-        // an air interval at arbitrary grid phases. True 1.5–3m passages
-        // require a conforming finer lattice, not simply smaller radii.
-        double w=form<.20?2.9+variation*.25:form<.75?3.0+variation*.65:
+        // Tight passages are preferentially level. Graded reaches retain
+        // more conservative widths and floor clearance until the same
+        // fine-grid collision proof can be extended to the steepest grades.
+        bool tight=form<.32&&Math.Abs(a.Y-b.Y)<.015;
+        double w=tight?1.30+variation*.35:form<.75?2.9+variation*.65:
             form<.91?4.0+variation*1.4:3.0+variation*.6;
-        double h=form<.20?3.8+variation*.20:form<.91?3.8+variation*.55:5.0+variation*1.0;
+        double h=tight?2.70+variation*.35:form<.91?3.65+variation*.55:5.0+variation*1.0;
         return new Vector2((float)Math.Min(width,w),(float)Math.Min(height,h));
     }
 

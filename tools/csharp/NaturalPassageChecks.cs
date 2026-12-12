@@ -77,6 +77,6 @@ internal static class NaturalPassageChecks
         return new D{["cross_sections"]=widths.Count,["min_width_m"]=widths.Min(),["max_width_m"]=widths.Max(),
             ["min_ceiling_m"]=heights.Min(),["max_ceiling_m"]=heights.Max(),["asymmetric_sections"]=asymmetric,
             ["interval_probes"]=boundChecks,["curved_ramp_departure_m"]=CaveNaturalRouting.LateralDeparture(trace),
-            ["collision_mesh"]=mesh};
+            ["collision_mesh"]=mesh,["adaptive_narrow_passage"]=AdaptivePassageChecks.Run(require)};
     }
 }

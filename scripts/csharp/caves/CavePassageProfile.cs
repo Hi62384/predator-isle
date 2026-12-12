@@ -34,8 +34,9 @@ internal static class CavePassageProfile
     // outside the guaranteed walking strip, without changing its collision.
     internal static double Distance(double radius,double y,Vector2 size,Noise n)
     {
-        double side=radius-size.X-(.35+1.9*n.Wall*n.Wall+.55*n.Detail);
-        double roof=y-size.Y-(.4+1.6*n.Roof*n.Roof+.4*n.Detail);
+        double widthScale=Math.Clamp(size.X/3.15,.35,1),heightScale=Math.Clamp(size.Y/3.8,.50,1);
+        double side=radius-size.X-(.35+1.9*n.Wall*n.Wall+.55*n.Detail)*widthScale;
+        double roof=y-size.Y-(.4+1.6*n.Roof*n.Roof+.4*n.Detail)*heightScale;
         double bevel=.45+.65*n.Joint;
         double h=Math.Max(bevel-Math.Abs(side-roof),0);
         double surface=Math.Max(side,roof)+h*h/(4*bevel);
@@ -50,6 +51,7 @@ internal static class CavePassageProfile
     internal static void Bounds(double radius,double y,Vector2 size,out double low,out double high)
     {
         low=Math.Max(-y,Math.Max(radius-size.X-MaximumWidthExpansion,y-size.Y-MaximumHeightExpansion))-.002;
-        high=Math.Max(MaximumFloorRelief-y,Math.Max(radius-size.X-.35,y-size.Y-.4)+.275)+.002;
+        double widthScale=Math.Clamp(size.X/3.15,.35,1),heightScale=Math.Clamp(size.Y/3.8,.50,1);
+        high=Math.Max(MaximumFloorRelief-y,Math.Max(radius-size.X-.35*widthScale,y-size.Y-.4*heightScale)+.275)+.002;
     }
 }

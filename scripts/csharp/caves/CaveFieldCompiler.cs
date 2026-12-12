@@ -235,7 +235,13 @@ internal static class CaveFieldCompiler
             bool surfaceBench=protectedPath&&Flag(edge,"entrance")&&benchCut>0;
             bool procedural=Flag(edge,"procedural_profile") && !protectedPath;
             double phase = Num(edge,"profile_phase");
-            if (f.BiomeFields.Count > 0) for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]);
+            double[]? stations=null;
+            if (f.BiomeFields.Count > 0)
+            {
+                stations=new double[points.Length];
+                for(int i=1;i<points.Length;i++)stations[i]=stations[i-1]+points[i-1].DistanceTo(points[i]);
+                if(stations.Length>0)length=stations[^1];
+            }
             // The path is the invariant walkable core, not the cave boundary.
             // Union sparse, independently oriented macro excavations with it.
             // Never add a second retained support or an open-surface feature.
@@ -255,10 +261,8 @@ internal static class CaveFieldCompiler
                 {
                     int startIndex=Math.Clamp(Int(shape,"start_station"),0,points.Length-1);
                     int endIndex=Math.Clamp(Int(shape,"end_station"),startIndex,points.Length-1);
-                    double begin=0,end=0;
-                    for(int j=1;j<=endIndex;j++)
-                    {end+=points[j-1].DistanceTo(points[j]);if(j==startIndex)begin=end;}
-                    f.bind_feature_biomes(f.Begins.Count-1,Text(edge,"from"),Text(edge,"to"),begin,end,length);
+                    f.bind_feature_biomes(f.Begins.Count-1,Text(edge,"from"),Text(edge,"to"),
+                        stations![startIndex],stations[endIndex],length);
                 }
             }
             for (int i = 0; i < points.Length - 1; i++)

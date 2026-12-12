@@ -31,6 +31,7 @@ public partial class CaveStreamFrontiers : RefCounted
         {
             bool caveOnly = volume.HasMethod("cave_sample");
             mesher.PrepareCrossings(volume, caveOnly);
+            var refinement=volume is CaveField nativeField?new CaveAdaptiveRefinement(nativeField):null;
             for (int face = 0; face < 6; face++)
             {
                 var direction = (Vector3)Directions[face]; var start = origin + direction.Max(Vector3.Zero) * 64;
@@ -59,7 +60,7 @@ public partial class CaveStreamFrontiers : RefCounted
                 for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++)
                 {
                     int a = x + y * 33;
-                    Emit(a, a + 1, a + 34); Emit(a, a + 34, a + 33);
+                    EmitFace(a,a+1,a+34);EmitFace(a,a+34,a+33);
                 }
                 if (vertices.Count == 0) continue;
                 var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max); arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
@@ -70,6 +71,55 @@ public partial class CaveStreamFrontiers : RefCounted
                     arrays[(int)Mesh.ArrayType.Normal] = normals; arrays[(int)Mesh.ArrayType.Color] = colors;
                 }
                 result[face] = arrays;
+                void EmitFace(int a,int b,int c)
+                {
+                    if(refinement is not {Enabled:true})
+                    {Emit(a,b,c);return;}
+                    var p=points[a];var q=points[b];var r=points[c];
+                    if(!refinement.SplitEdge(p,q)&&!refinement.SplitEdge(q,r)&&!refinement.SplitEdge(r,p))
+                    {Emit(a,b,c);return;}
+                    Span<Vector3> triangles=stackalloc Vector3[12];
+                    int count=refinement.Face(p,q,r,triangles);
+                    for(int i=0;i<count;i++)EmitFine(triangles[i*3],triangles[i*3+1],triangles[i*3+2]);
+                }
+                void EmitFine(Vector3 a,Vector3 b,Vector3 c)
+                {
+                    Span<Vector3> p=stackalloc Vector3[3]{a,b,c};
+                    Span<float> value=stackalloc float[3];
+                    Span<float> cave=stackalloc float[3];
+                    Span<float> ground=stackalloc float[3];
+                    for(int i=0;i<3;i++)
+                    {
+                        cave[i]=(float)(portal is not null?portal.cave_sample(p[i]):
+                            volume is ICaveField native?native.Sample(p[i]):volume.Call("sample",p[i]).AsDouble());
+                        ground[i]=portalSurface?(float)(p[i].Y-portal!.surface_height(new Vector2(p[i].X,p[i].Z))):float.NegativeInfinity;
+                        value[i]=portalSurface?Math.Max(cave[i],ground[i]):cave[i];
+                    }
+                    Span<Vector3> polygon=stackalloc Vector3[6];int count=0;
+                    for(int i=0;i<3;i++)
+                    {
+                        int j=(i+1)%3;
+                        if(value[i]<0)polygon[count++]=p[i];
+                        if((value[i]<0)==(value[j]<0))continue;
+                        int inside=value[i]<0?i:j,outside=inside==i?j:i;
+                        var from=p[inside];var to=p[outside];var best=to;
+                        if(cave[outside]>=0)best=mesher.crossing(from,to,cave[inside],cave[outside]);
+                        if(portalSurface&&ground[outside]>=0)
+                        {
+                            var surface=from.Lerp(to,Math.Clamp(ground[inside]/(ground[inside]-ground[outside]),0,1));
+                            if(from.DistanceSquaredTo(surface)<from.DistanceSquaredTo(best))best=surface;
+                        }
+                        polygon[count++]=best;
+                    }
+                    for(int i=1;i<count-1;i++)
+                    {
+                        var first=polygon[0];var second=polygon[i];var third=polygon[i+1];
+                        var normal=(third-first).Cross(second-first);
+                        if(normal.LengthSquared()==0)continue;
+                        if(normal.Dot(inward)<0)(second,third)=(third,second);
+                        vertices.Add(first-origin);vertices.Add(second-origin);vertices.Add(third-origin);
+                    }
+                }
                 void Emit(int a, int b, int c)
                 {
                     if (values[a] >= 0 && values[b] >= 0 && values[c] >= 0) return;
