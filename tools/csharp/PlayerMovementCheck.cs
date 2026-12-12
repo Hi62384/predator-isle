@@ -224,6 +224,8 @@ public partial class PlayerMovementCheck : Node3D
         var hands = camera.GetNode<FirstPersonHands>("FirstPersonHands");
         hands.SetProcess(false);
         hands.Show();
+        // Red health bars otherwise count as skin when measuring a low pose.
+        camera.GetNode<PlayerInventoryHud>("PlayerInventory").Hide();
         var directory = "res://data/first-person-hands";
         Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory)) == Error.Ok,
             "Could not create visual evidence directory.");
@@ -237,7 +239,7 @@ public partial class PlayerMovementCheck : Node3D
             Require(image!.SavePng($"{directory}/{file}.png") == Error.Ok, "Could not save hand screenshot.");
             int width = image.GetWidth(), height = image.GetHeight(), left = 0, right = 0;
             int leftTop = height, rightTop = height, centralPixels = 0;
-            for (int y = height * 30 / 100; y < height * 92 / 100; y += 2)
+            for (int y = height * 30 / 100; y < height * 99 / 100; y += 2)
             for (int x = width / 16; x < width * 15 / 16; x += 2)
             {
                 Color pixel = image.GetPixel(x, y);
@@ -248,14 +250,12 @@ public partial class PlayerMovementCheck : Node3D
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
-            if (file is "idle-open" or "idle-breath")
-            {
-                Require(leftTop > height * .51f && leftTop < height * .91f &&
-                    rightTop > height * .51f && rightTop < height * .91f,
-                    "Idle hands are positioned too high or too low relative to the reference framing.");
-                Require(centralPixels < (left + right) * .06f,
-                    "The hands obscure the centre of the first-person view.");
-            }
+            float minimumTop = file.StartsWith("idle", StringComparison.Ordinal) ? .70f : .66f;
+            Require(leftTop > height * minimumTop && leftTop < height * .95f &&
+                rightTop > height * minimumTop && rightTop < height * .95f,
+                $"Hands must remain in the lower view during {file}: top={leftTop}/{rightTop}, height={height}.");
+            Require(centralPixels < (left + right) * .03f,
+                "The hands obscure the centre of the first-person view.");
             GD.Print($"Hand framing {file}: top = {leftTop}/{rightTop} of {height}, skin pixels = {left}/{right}.");
             return new Vector2I(left, right);
         }

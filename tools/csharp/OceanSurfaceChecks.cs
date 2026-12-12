@@ -48,6 +48,7 @@ internal static class OceanSurfaceChecks
 
     private static void CheckShorePlanner(Action<bool,string> require)
     {
+        ShorelineFieldChecks.Run(require);
         // Exercise the exact planner used by the live streamed ocean.
         var plan=new OceanShorePlan();
         static float? Slope(Vector2 p)=>-1.8f-p.X*.21255656f;
@@ -112,11 +113,11 @@ internal static class OceanSurfaceChecks
             "Ocean shaders did not share the imported packed detail texture.");
         using(var image=coastDetail!.GetImage())
         {
-            require(image.GetWidth()==256&&image.GetHeight()==256&&image.HasMipmaps(),
+            require(image.GetWidth()==512&&image.GetHeight()==512&&image.HasMipmaps(),
                 "Ocean detail texture lost its bounded size or mip filtering.");
             double foam=0,foamSquared=0,red=0,redSquared=0,green=0,greenSquared=0,macro=0,macroSquared=0;
             int count=0;
-            for(int y=0;y<256;y+=2)for(int x=0;x<256;x+=2)
+            for(int y=0;y<image.GetHeight();y+=4)for(int x=0;x<image.GetWidth();x+=4)
             {
                 var sample=image.GetPixel(x,y);
                 red+=sample.R;redSquared+=sample.R*sample.R;
@@ -130,7 +131,21 @@ internal static class OceanSurfaceChecks
                 Variance(red,redSquared)>.006&&Variance(green,greenSquared)>.006,
                 "Packed ocean slopes are biased, constant or missing.");
             require(Variance(foam,foamSquared)>.012&&Variance(macro,macroSquared)>.006,
-                "Packed foam veins or wave-group variation are missing.");
+                "Packed foam coverage or wave-group variation is missing.");
+            double adjacentEnergy=0,seamEnergy=0;
+            int gradientSamples=0;
+            for(int y=0;y<512;y++)for(int x=0;x<512;x++)
+            {
+                var a=image.GetPixel(x,y);var b=image.GetPixel((x+1)%512,y);var c=image.GetPixel(x,(y+1)%512);
+                adjacentEnergy+=Math.Pow(a.R-b.R,2)+Math.Pow(a.G-b.G,2)+Math.Pow(a.R-c.R,2)+Math.Pow(a.G-c.G,2);
+                gradientSamples+=4;
+                if(x==511)seamEnergy+=Math.Pow(a.R-b.R,2)+Math.Pow(a.G-b.G,2);
+                if(y==511)seamEnergy+=Math.Pow(a.R-c.R,2)+Math.Pow(a.G-c.G,2);
+            }
+            double adjacentRms=Math.Sqrt(adjacentEnergy/gradientSamples);
+            double seamRms=Math.Sqrt(seamEnergy/(512*4));
+            require(adjacentRms<.06&&seamRms<adjacentRms*1.65,
+                $"Ocean slopes contain pixel-scale noise or a wrapping seam: texel={adjacentRms},seam={seamRms}.");
         }
         using var plane=ChunkTerrain.CreateOceanPlane(coast,true);
         using var cheapPlane=ChunkTerrain.CreateOceanPlane(open,false);
@@ -423,9 +438,8 @@ internal static class OceanSurfaceChecks
             using var aerialWater=await Timings(true);
             RenderingServer.ViewportSetMeasureRenderTime(viewportRid,false);
 
-            // At 300m the actual geometry is flat. Verify the detail map
-            // still visibly contributes without relying on vertex motion,
-            // and record the remaining repetition at the first tile period.
+            // At 300m geometry is flat. Wind detail must remain subordinate
+            // to continuous animated swell normals, without a tiled lattice.
             ground.Visible=false;
             camera.Projection=Camera3D.ProjectionType.Orthogonal;
             camera.Size=160;
@@ -438,7 +452,7 @@ internal static class OceanSurfaceChecks
             coast.SetShaderParameter("ocean_detail_enabled",true);
             int detailPixels=0,detailSamples=0,repeated=0,repeatSamples=0;
             int width=aerialDetail.GetWidth(),height=aerialDetail.GetHeight();
-            int shift=Mathf.RoundToInt(39.7f/160f*height);
+            int shift=Mathf.RoundToInt(23.9f/160f*height);
             for(int y=8;y<height-8;y+=2)for(int x=8;x<width-8;x+=2)
             {
                 var pixel=aerialDetail.GetPixel(x,y);
@@ -453,6 +467,19 @@ internal static class OceanSurfaceChecks
             require(detailPixels>detailSamples/100,
                 $"Aerial ocean lost visible detail at the real rendering scale: {detailPixels}/{detailSamples}.");
             GD.Print($"OCEAN_AERIAL_DIAGNOSTICS detail={detailPixels}/{detailSamples},similar_at_primary_period={repeated}/{repeatSamples}");
+            coast.SetShaderParameter("ocean_detail_enabled",false);
+            coast.SetShaderParameter("ocean_time_override",4.8f);
+            using var farSwellNext=await Capture();
+            int farSwellAnimated=0,farSwellSamples=0;
+            for(int y=8;y<height-8;y+=2)for(int x=8;x<width-8;x+=2)
+            {
+                if(Difference(aerialFlat.GetPixel(x,y),farSwellNext.GetPixel(x,y))>.003f)farSwellAnimated++;
+                farSwellSamples++;
+            }
+            require(farSwellAnimated>farSwellSamples/6,
+                $"Ocean beyond the geometry fade lost resolved moving swells: {farSwellAnimated}/{farSwellSamples}.");
+            coast.SetShaderParameter("ocean_detail_enabled",true);
+            coast.SetShaderParameter("ocean_time_override",1.4f);
             // Exercise the real screen-color variant using a visibly marked
             // opaque bed. A strength toggle isolates the refractive composite
             // from wave geometry, foam and lighting changes.
@@ -543,7 +570,7 @@ internal static class OceanSurfaceChecks
             camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=72;camera.Far=750;
             camera.Position=new Vector3(-10.5f,2.2f,0);
             camera.LookAt(new Vector3(22,0,0),Vector3.Up);
-            coast.SetShaderParameter("ocean_time_override",3.54f);
+            coast.SetShaderParameter("ocean_time_override",1.35f);
             coast.SetShaderParameter("wave_height",1f);
             coast.SetShaderParameter("coast_foam_strength",.9f);
             using var flatShore=await Capture();
@@ -555,7 +582,7 @@ internal static class OceanSurfaceChecks
                     new OceanShorePlan.Anchor(new Vector2(-2.6f,0),Vector2.Left,7.3f,.9f,0),
                     new OceanShorePlan.Anchor(new Vector2(-2.6f,5.4f),Vector2.Left,7.3f,.9f,0)};
                 effects.Publish(Vector2.Zero,anchors,0);
-                effects.SetTimeOverride(3.54f);
+                effects.SetTimeOverride(1.35f);
                 effects.SetSprayVisible(false);
                 require(effects.ActiveSegments==anchors.Length&&effects.ActiveSpraySprites==0,
                     "Breaker instance count or spray disable failed.");
@@ -589,6 +616,9 @@ internal static class OceanSurfaceChecks
                     "Invalidated nearshore effects retained a live draw.");
             }
             finally{effects.Root.Free();}
+            viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled;
+            using var appearance=await OceanAppearanceChecks.Run(host,require);
+            using var terrainShore=await ShorelineRenderedChecks.Run(host,require);
             return new D
             {
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
@@ -602,12 +632,15 @@ internal static class OceanSurfaceChecks
                 ["mesh_vertices"]=(ChunkTerrain.OceanGridIntervals+1)*(ChunkTerrain.OceanGridIntervals+1),
                 ["mesh_triangles"]=ChunkTerrain.OceanGridIntervals*ChunkTerrain.OceanGridIntervals*2,
                 ["detail_asset_sha256"]=Godot.FileAccess.GetSha256("res://materials/ocean_detail.png"),
-                ["detail_texture_bytes_with_mips"]=349524,
+                ["detail_texture_bytes_with_mips"]=1398100,
+                ["far_swell_animated_samples"]=farSwellAnimated,["far_swell_total_samples"]=farSwellSamples,
                 ["aerial_visible_detail_samples"]=detailPixels,["aerial_total_samples"]=detailSamples,
                 ["aerial_similar_at_primary_tile_period"]=repeated,["aerial_period_samples"]=repeatSamples,
                 ["shore_capture"]=shoreFile,["aerial_capture"]=aerialFile,["high_altitude_capture"]=farFile,
                 ["refraction"]=refractionMeasurements,
                 ["nearshore_breakers"]=breakerMeasurements,
+                ["production_sky_water"]=appearance,
+                ["terrain_aware_shore"]=terrainShore,
                 ["shore_without_water"]=shoreBase,["shore_with_water"]=shoreWater,
                 ["aerial_without_water"]=aerialBase,["aerial_with_water"]=aerialWater,
                 ["scope"]="Native coverage and real-scale eye/aerial shader captures, with isolated viewport timings. Synthetic seabed and software renderer are not full-world art approval or hardware GPU performance evidence."

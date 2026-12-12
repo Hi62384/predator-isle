@@ -112,8 +112,8 @@ internal sealed class CloudOpticalField
         if(profile<.004f)return 0;
         float shape=(noise.X-.5f)*1.6f+.5f+(mask-.5f)*.32f-(1-profile)*.25f;
         var erosion=Volume(uvw*3+new Vector3(.31f,.17f,.57f));
-        shape-=(1-erosion.Y)*.23f*(1-Smooth(.62f,.94f,shape));
-        shape+=(erosion.Z-.5f)*.14f;
+        shape-=(1-erosion.Y)*.10f*(1-Smooth(.62f,.94f,shape));
+        shape+=(erosion.Z-.5f)*.035f;
         return Smooth(.29f,.78f,shape)*profile*mask*sample.CloudDensity;
     }
 }

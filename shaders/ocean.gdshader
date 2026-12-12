@@ -11,6 +11,8 @@ void fragment(){
     float distance_to_eye=length(VERTEX);
     vec4 detail=ocean_detail(p,ocean_time(),dx,dy,distance_to_eye,footprint);
     if(dry_cave_ground(world_position))discard;
+    vec4 shore_field=ocean_shore_sample(p);
+    if(shore_field.a>.99&&shore_field.g>6.0)discard;
     vec2 slope=ocean_surface_slope(detail,footprint);
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
