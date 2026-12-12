@@ -166,9 +166,9 @@ internal static class BlobNetworkChecks
                 var root=feature["surface_attachment"].AsGodotDictionary();
                 int owner=root["owner"].AsInt32();
                 require(networkMeshes.ContainsKey(owner)&&OnPublishedSupport(root),$"{label} has no real liquid fringe support");
-                var point=root["point"].AsVector3();var path=mesh["centerline"].AsVector3Array();
+                var point=root["point"].AsVector3();var fringePath=mesh["centerline"].AsVector3Array();
                 var expectedRoot=point-root["normal"].AsVector3()*root["burial"].AsSingle();
-                require(path[0].DistanceTo(expectedRoot)<=epsilon&&path[^1].Y<point.Y,$"{label} lost its buried root or gravity-draped shape");
+                require(fringePath[0].DistanceTo(expectedRoot)<=epsilon&&fringePath[^1].Y<point.Y,$"{label} lost its buried root or gravity-draped shape");
                 require(Flag(feature,"transparent_veil")&&BlobOrganism.IsNearDetail(feature)&&mesh["uvs"].AsVector2Array().All(q=>q.X==3),$"{label} is not bounded translucent mucus geometry");
                 var parent=networkMeshes[owner];
                 var pb=parent["binds"].AsFloat32Array();var pa=parent["anchors"].AsFloat32Array();
