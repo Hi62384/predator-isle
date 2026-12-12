@@ -36,8 +36,14 @@ internal static class BlobRuntimeChecks
             actor.solver.secondary_enabled=true;actor.solver.phase=previousPhase;
             foreach(string mode in new[]{"roll","vine","limb","contractile","peristaltic","drag","pulse","multicontact"})
             {
-                actor.set_locomotion(mode);for(int frame=0;frame<12;frame++)actor.simulate(1.0/60);
+                actor.rest_pose_enabled=true;actor.set_locomotion(mode);
+                require(Math.Abs(actor.body.Position.Y-actor.rest_height)<.0001,
+                    "The paused rest-pose inspector did not update its ground support: "+mode);
+                actor.rest_pose_enabled=false;for(int frame=0;frame<12;frame++)actor.simulate(1.0/60);
                 require(actor.GlobalTransform.IsFinite()&&double.IsFinite(actor.solver.height),"Blob pose became invalid: "+mode);
+                double restFloor=actor.rest_height+vertices.Min(v=>v.Y);
+                require(actor.solver.use_leg_support?restFloor>=.009:Math.Abs(restFloor-.01)<.0001,
+                    "Soft decorative anatomy lifted the body's rest support: "+mode);
                 foreach(var v in vertices.AsSpan(0,Math.Min(32,vertices.Length)))require(actor.solver.map_point(v).IsFinite(),"Blob deformation became invalid: "+mode);
             }
             // Debug anatomy is refreshed every physics frame, but its mesh

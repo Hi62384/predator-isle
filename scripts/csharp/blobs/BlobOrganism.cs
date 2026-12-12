@@ -264,6 +264,9 @@ public partial class BlobOrganism : CharacterBody3D
         if(mode=="creep")mode="limb";if(!solver.MODES.Contains(mode))return;gait_fallback_reason="";stallTime=0;string requested=mode;
         bool Reachable(D c,string kind,double fraction){var root=contacts._root(c);return c["kind"].AsString()==kind&&root.Y-contacts._terrain_target(root).Y<c["length"].AsDouble()*fraction;}
         bool legs=contacts.chains.Any(c=>Reachable(c.AsGodotDictionary(),"leg",.94)),vines=contacts.chains.Any(c=>Reachable(c.AsGodotDictionary(),"vine",.82));if(mode=="hybrid"&&solver.roll_safe)mode="roll";if(Is(mode,"roll","hybrid")&&!solver.roll_safe)mode=legs?"limb":vines?"vine":"contractile";if(mode=="limb"&&!legs)mode=vines?"vine":"contractile";if(Is(mode,"vine","drag")&&!vines)mode=legs?"limb":"contractile";if(mode=="multicontact"&&!(legs||vines))mode="peristaltic";if(mode!=requested)gait_fallback_reason=$"{requested.Capitalize()} is incompatible with this anatomy; using {mode}";solver.use_leg_support=mode=="limb";rest_height=solver.use_leg_support?limbRestHeight:shellRestHeight;if(mode!=locomotion){locomotion=mode;contacts.force_release=true;bodyGrips.Clear();}
+        // The rest-pose inspector deliberately stops physics. Reflect gait
+        // changes immediately instead of waiting for a simulation update.
+        if(rest_pose_enabled){var p=body.Position;p.Y=(float)rest_height;body.Position=p;}
     }
     private void DrawDebug()
     {

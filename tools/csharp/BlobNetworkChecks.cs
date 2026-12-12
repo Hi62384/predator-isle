@@ -1,0 +1,121 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PredatorIsle.Blobs;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+/// <summary>Checks the published connective mesh and support geometry, not just authored counts.</summary>
+internal static class BlobNetworkChecks
+{
+    private sealed record Support(Vector3[] Vertices,int[] Indices,Aabb Bounds);
+    private static bool Flag(D feature,string name)=>feature.TryGetValue(name,out var value)&&value.AsBool();
+    private static Support Capture(D mesh)
+    {
+        var vertices=mesh["vertices"].AsVector3Array();var box=new Aabb(vertices[0],Vector3.Zero);
+        foreach(var vertex in vertices)box=box.Expand(vertex);
+        return new Support(vertices,mesh["indices"].AsInt32Array(),box);
+    }
+
+    internal static void Check(D data,Action<bool,string> require)
+    {
+        var parts=data["appendages"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToArray();
+        var networks=parts.Where(part=>Flag(part["feature"].AsGodotDictionary(),"surface_network")).ToArray();
+        if(networks.Length==0)return;
+        var dna=data["dna"].AsGodotDictionary();float size=dna["size"].AsSingle(),epsilon=Math.Max(1e-5f,size*.00004f);
+        var body=data["body"].AsGodotDictionary();var surfaces=new List<Support>{Capture(body)};
+        var networkSupports=new Dictionary<int,Support>();
+        foreach(var part in parts)
+        {
+            var feature=part["feature"].AsGodotDictionary();var mesh=part["mesh"].AsGodotDictionary();
+            if(Flag(feature,"surface_network"))networkSupports.Add(feature["id"].AsInt32(),Capture(mesh));
+            else if(feature.TryGetValue("module_kind",out var kind)&&kind.AsString() is "face" or "nest" or "cavity")surfaces.Add(Capture(mesh));
+        }
+        using var closest=new BlobSurfaceAttachments();
+        bool OnSurface(Support support,Vector3 point)
+        {
+            if(!support.Bounds.Grow(epsilon).HasPoint(point))return false;
+            var vertices=support.Vertices;var indices=support.Indices;float tolerance=epsilon*epsilon;
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                var a=vertices[indices[i]];var b=vertices[indices[i+1]];var c=vertices[indices[i+2]];
+                var outside=(a.Min(b).Min(c)-point).Max(point-a.Max(b).Max(c)).Max(Vector3.Zero);
+                if(outside.LengthSquared()>tolerance)continue;
+                if(closest._closest_triangle(point,a,b,c).DistanceSquaredTo(point)<=tolerance)return true;
+            }
+            return false;
+        }
+        bool OnPublishedSupport(D seat)
+        {
+            var point=seat["point"].AsVector3();int owner=seat["owner"].AsInt32();
+            return networkSupports.TryGetValue(owner,out var support)?OnSurface(support,point):surfaces.Any(surface=>OnSurface(surface,point));
+        }
+        using var solver=new BlobSurfaceCirculation();solver.configure(dna,data["rig"].AsGodotDictionary(),body);
+        solver.compression=.13;solver.idle_shear=new Vector3(.008f,-.005f,.006f);
+        solver.pose_frame=new Basis(new Quaternion(new Vector3(.6f,0,.8f),.17f));
+        foreach(var part in networks)
+        {
+            var feature=part["feature"].AsGodotDictionary();var mesh=part["mesh"].AsGodotDictionary();
+            string label=$"Connective feature {feature["id"]}";
+            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString()=="rounded_openwork_v2")
+            {
+                var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
+                int holes=feature["network_aperture_count"].AsInt32();
+                var used=new HashSet<int>(indices);var edges=new HashSet<long>();var parent=Enumerable.Range(0,vertices.Length).ToArray();
+                int Root(int id){while(parent[id]!=id){parent[id]=parent[parent[id]];id=parent[id];}return id;}
+                void Edge(int a,int b){edges.Add(((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b));parent[Root(b)]=Root(a);}
+                for(int i=0;i<indices.Length;i+=3){Edge(indices[i],indices[i+1]);Edge(indices[i+1],indices[i+2]);Edge(indices[i+2],indices[i]);}
+                require(used.Select(Root).Distinct().Count()==1,$"{label} is disconnected membrane geometry");
+                require(used.Count-edges.Count+indices.Length/3==2-2*holes,$"{label} does not contain its reported through-openings");
+                var centers=feature["network_aperture_centers"].AsVector3Array();var radii=feature["network_aperture_radii"].AsFloat32Array();
+                var rings=feature["network_aperture_rings"].AsGodotArray();
+                require(holes is 2 or 3&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
+                int half=vertices.Length/2;
+                require(vertices.Length%2==0,$"{label} lost its paired thin layers");
+                var middle=Enumerable.Range(0,half).Select(i=>(vertices[i]+vertices[i+half])*.5f).ToArray();
+                for(int aperture=0;aperture<rings.Count;aperture++)
+                {
+                    var ring=rings[aperture].AsVector3Array();
+                    require(ring.Length==8&&ring.All(p=>p.IsFinite()&&middle.Any(q=>p.DistanceSquaredTo(q)<=epsilon*epsilon)),
+                        $"{label} aperture rim is not present in the published mesh");
+                    require(radii[aperture]>epsilon&&Math.Abs(ring.Max(p=>p.DistanceTo(centers[aperture]))-radii[aperture])<=epsilon,
+                        $"{label} aperture radius disagrees with the actual ring");
+                }
+                var uv=mesh["uvs"].AsVector2Array();
+                require(uv.All(value=>value.X==5&&value.Y>=.17f&&value.Y<=.97f)&&uv.Max(value=>value.Y)-uv.Min(value=>value.Y)>.10f,
+                    $"{label} lost variable membrane thickness attributes");
+                require(BlobOrganism.IsNearDetail(feature),$"{label} lost distance culling");
+            }
+            bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch"),mucus=Flag(feature,"persistent_tether");
+            if(!layered&&!mucus)continue;
+            require(Flag(feature,"network_bridge")&&feature.ContainsKey("end_attachment")&&feature["flexibility"].AsSingle()==0,
+                $"{label} can detach from its two supports");
+            var start=feature["surface_attachment"].AsGodotDictionary();var end=feature["end_attachment"].AsGodotDictionary();
+            require(OnPublishedSupport(start)&&OnPublishedSupport(end),$"{label} has a support outside the actual published mesh");
+            var path=mesh["centerline"].AsVector3Array();
+            var expectedStart=start["point"].AsVector3()-start["normal"].AsVector3()*start["burial"].AsSingle();
+            var expectedEnd=end["point"].AsVector3()-end["normal"].AsVector3()*end["burial"].AsSingle();
+            require(path[0].DistanceTo(expectedStart)<=epsilon&&path[^1].DistanceTo(expectedEnd)<=epsilon,
+                $"{label} ({feature["feature_type"]}) does not bury both published tube ends into its supports: start={path[0].DistanceTo(expectedStart):G5}, end={path[^1].DistanceTo(expectedEnd):G5}, tolerance={epsilon:G5}");
+            var binds=mesh["binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();var chains=mesh["chain_binds"].AsFloat32Array();
+            require(Enumerable.Range(0,binds.Length/4).All(i=>binds[i*4+2]<.7f)&&chains.All(value=>value==0),
+                $"{label} received an independent chain or tip motion");
+            var bind=new Vector4(binds[0],binds[1],binds[2],binds[3]);var anchor=new Vector4(anchors[0],anchors[1],anchors[2],anchors[3]);
+            foreach(double time in new[]{0.0,.7,2.3})
+            {
+                solver.phase=time;
+                foreach(var seat in new[]{start,end})
+                {
+                    var point=seat["point"].AsVector3();
+                    require(solver.MapSurfacePoint(point,bind,anchor).DistanceTo(solver.map_point(point))<=epsilon,
+                        $"{label} changes deformation at an attached end");
+                }
+            }
+            require(BlobOrganism.IsNearDetail(feature),$"{label} lost distance culling");
+            if(mucus)require(Flag(feature,"transparent_veil")&&mesh["uvs"].AsVector2Array().All(value=>value.X==3),
+                $"{label} no longer uses persistent liquid geometry");
+        }
+    }
+}

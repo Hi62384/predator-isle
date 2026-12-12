@@ -45,6 +45,8 @@ public partial class BlobVisualChecks : Node
         var patterns=BlobTissueLibrary.Build();Require(patterns.Length==BlobTissueLibrary.Layers&&patterns.All(p=>p.Length==BlobTissueLibrary.Resolution*BlobTissueLibrary.Resolution*4),"Tissue pattern array is incomplete");
         Require(patterns.Select(p=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(p))).Distinct().Count()==patterns.Length,"Tissue patterns are not independently authored");
         foreach(var pattern in patterns){int low=0,high=0;for(int i=0;i<pattern.Length;i+=4){if(pattern[i+2]<80)low++;if(pattern[i+2]>155)high++;}Require(low+high>pattern.Length/400,"Tissue pattern has no meaningful spatial contrast");}
+        BlobMaterialChecks.Run(Require,patterns);
+        BlobAnatomyChecks.Run(Require);
         // Deterministic, non-silent, bounded PCM for every biological sound.
         foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
         {
@@ -224,6 +226,7 @@ public partial class BlobVisualChecks : Node
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
         GD.Print($"BLOB_STAGES seed={seed} quality={quality} {timing}");
+        BlobNetworkChecks.Check(data,Require);
         GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} veils={stats["veil_count"]} ms={stats["generation_ms"]}");
         return data;
     }
@@ -421,6 +424,7 @@ public partial class BlobVisualChecks : Node
     private async Task CheckRendered()
     {
         Require(DisplayServer.GetName()!="headless","Rendered test requires a graphics device");
+        BlobMaterialChecks.CheckShaderControls(Require);
         Require(DirAccess.MakeDirRecursiveAbsolute("res://data/blob-visual-validation")==Error.Ok,"Could not create evidence directory");
         var viewport=new SubViewport{Size=new Vector2I(800,600),OwnWorld3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
         AddChild(viewport);

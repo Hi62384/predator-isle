@@ -111,10 +111,10 @@ internal sealed class BlobLivingEffects
                     var mesh=item["mesh"].AsGodotDictionary();var positions=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();var attached=mesh["anchors"].AsFloat32Array();var mechanics=mesh["mechanics"].AsFloat32Array();
                     Anchor? tip=null;float best=float.NegativeInfinity;
                     bool veil=feature["feature_type"].AsString() is "surface_veil" or "network_web";
+                    bool tether=feature.TryGetValue("persistent_tether",out var persistent)&&persistent.AsBool();
                     for(int i=0;i<positions.Length;i++)
                     {
                         int at=i*4;
-                        bool tether=feature.TryGetValue("persistent_tether",out var persistent)&&persistent.AsBool();
                         // Free strands drip from their tips; supported mucus
                         // bridges drip from their sagging middle. A fixed
                         // bridge still follows the continuous body map.

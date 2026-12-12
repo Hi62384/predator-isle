@@ -338,7 +338,7 @@ public partial class BlobOrganismPipeline
                         rib[^1]=ribEnd.Point-ribEnd.Normal*ribWidths[^1]*.85f;
                         if(ValidPath(rib,ribRadius)&&total<coverLimit)
                         {
-                            var tendon=AddNetwork(feature,ribStart,ribEnd,rib,ribWidths,"tissue_bridge","root",false,feature);
+                            var tendon=AddNetwork(feature,ribStart,ribEnd,rib,ribWidths,"tissue_bridge","root",false);
                             if(tendon is not null)tendon["feature"].AsGodotDictionary()["network_membrane_rib"]=true;
                         }
                         // Fine strands grow from the final exposed sheet
@@ -363,7 +363,9 @@ public partial class BlobOrganismPipeline
                                 }
                                 profile[j]=Math.Max(size*.0018f,r*(1-.82f*t));
                             }
-                            if(ValidPath(cord,r))AddNetwork(feature,anchor,null,cord,profile,strand%2==0?"mucus_tether":"slime_cord","root",true);
+                            // A short cord has no room for a motion-free
+                            // collar, so keep the complete strand coupled.
+                            if(ValidPath(cord,r))AddNetwork(feature,anchor,null,cord,profile,strand%2==0?"mucus_tether":"slime_cord","root",drop>=r*14);
                         }
                         break;
                     }
@@ -417,7 +419,7 @@ public partial class BlobOrganismPipeline
                         branch[^1]=endSeat.Point-endSeat.Normal*branchWidths[^1]*.85f;
                         if(branchValid&&ValidPath(branch,branchRadius))
                         {
-                            var child=AddNetwork(trunkFeature,startSeat,endSeat,branch,branchWidths,"network_fork","root",false,trunkFeature);
+                            var child=AddNetwork(trunkFeature,startSeat,endSeat,branch,branchWidths,"network_fork","root",false);
                             if(child is not null)child["feature"].AsGodotDictionary()["network_surface_branch"]=true;
                         }
                     }
@@ -446,9 +448,20 @@ public partial class BlobOrganismPipeline
         D? AddNetwork(D host,NetworkSeat start,NetworkSeat? end,Vector3[] points,float[] widths,string kind,string tissue,bool flexible,D? motionParent=null,Vector3[]? otherRail=null,int otherSupport=-1)
         {
             if(total>=target||total>=NetworkLimit||triangles>=NetworkTriangleLimit)return null;
+            float startBurial=widths[0]*.88f,endBurial=widths[^1]*.85f;
+            if(otherRail is null)
+            {
+                if(points.Length<2||widths.Length!=points.Length)return null;
+                // One authority seats the actual tube centerline and records
+                // its attachment. Callers must not disagree by using another
+                // burial fraction or the untapered radius at an endpoint.
+                points=(Vector3[])points.Clone();
+                points[0]=start.Point-start.Normal*startBurial;
+                if(end is NetworkSeat finish)points[^1]=finish.Point-finish.Normal*endBurial;
+            }
             // The normal growth feature schema remains the source of truth,
             // but the cheap, final-surface tube is constructed directly.
-            var controls=new A();if(otherRail is not null)controls.Add(start.Point-start.Normal*widths[0]*.88f);
+            var controls=new A();if(otherRail is not null)controls.Add(start.Point-start.Normal*startBurial);
             for(int i=0;i<points.Length;i+=3)controls.Add(points[i]);
             if(controls[^1].AsVector3()!=points[^1])controls.Add(points[^1]);
             int id=Growth.Path(kind,host["id"].AsInt32(),controls,widths[0],tissue,flexible?"drag":"coupled",6);
@@ -466,8 +479,8 @@ public partial class BlobOrganismPipeline
             feature["direction"]=start.Normal;feature["root_color"]=start.Color;feature["root_tissue"]=start.Tissue;
             feature["fringe_style"]=random.RandiRange(0,2);
             feature["flexibility"]=flexible?R(.28f,.68f):0.0;
-            feature["surface_attachment"]=new D{["point"]=start.Point,["normal"]=start.Normal,["triangle"]=start.Triangle,["owner"]=start.Owner,["burial"]=widths[0]*.88f};
-            if(end is NetworkSeat other)feature["end_attachment"]=new D{["point"]=other.Point,["normal"]=other.Normal,["triangle"]=other.Triangle,["owner"]=other.Owner,["burial"]=widths[^1]*.85f};
+            feature["surface_attachment"]=new D{["point"]=start.Point,["normal"]=start.Normal,["triangle"]=start.Triangle,["owner"]=start.Owner,["burial"]=startBurial};
+            if(end is NetworkSeat other)feature["end_attachment"]=new D{["point"]=other.Point,["normal"]=other.Normal,["triangle"]=other.Triangle,["owner"]=other.Owner,["burial"]=endBurial};
             using var curve=new D{["points"]=points,["radii"]=widths};
             var mesh=otherRail is null?Tube(curve,feature,materials):BuildNetworkWeb(points,otherRail,feature,materials,size,ground);
             if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Unsuitable web rails";return null;}

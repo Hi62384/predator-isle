@@ -53,6 +53,7 @@ internal sealed class BlobVisualField
                 "growth_nodule"=>style==2?2:1,_=>(Id%5==3?(style+Id%3+1)%6:style)};
             if(!detail||Subtract||Torus||Face.HasValue||points.Length>0||
                 !(Kind is "core" or "primary_mass" or "inflated_sac" or "satellite_sac" or "porous_mantle" or "growth_nodule" or "cartilage_plate" or "weight_buttress" or "belly_contact" or "limb_socket" or "vine_socket" or "muscle_shoulder" or "hanging_lobe"))Style=-1;
+            if(Kind=="vine_socket"&&!Flag(f,"assimilated_root"))Style=-1;
             Phase=dna["surface_phase"].AsVector3()+new Vector3(Id*.41f,Id*.73f,Id*.29f);
             Frequency=Math.Min(15*(float)dna["surface_scale"].AsDouble(),1.12f*Size/cell);
             float intensity=Math.Clamp((float)dna["detail_intensity"].AsDouble(),0,1.6f);
