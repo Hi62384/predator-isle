@@ -127,14 +127,14 @@ vec3 solar_disk(vec3 dir,vec3 sun_dir,vec4 weather,float km) {
     return vec3(16.0)*trans*disk*solar_visibility(sun_dir,weather);
 }
 
-vec3 solar_glow(vec3 dir,vec3 sun_dir,vec4 weather,float km) {
+vec3 solar_glow(vec3 dir,vec3 sun_dir,vec4 weather,float km,float core,float transmission) {
     float mu=max(dot(dir,sun_dir),0.0);
     vec3 trans=atmosphere_transmission(km,sun_dir.y);
     // A tight HDR aureole, a broad aerosol halo and a soft intermediate
     // shoulder. This analytic glare remains present in GLES3 without bloom.
     float haze=0.72+weather.y*1.4;
-    return trans*(pow(mu,13000.0)*2.7+pow(mu,1350.0)*0.68
-        +pow(mu,180.0)*0.22*haze+pow(mu,28.0)*0.040*haze)*solar_visibility(sun_dir,weather);
+    return trans*(pow(mu,13000.0)*2.7*core+(pow(mu,1350.0)*0.68
+        +pow(mu,180.0)*0.22*haze+pow(mu,28.0)*0.040*haze)*transmission)*solar_visibility(sun_dir,weather);
 }
 
 vec3 diffuse_sky_shoulder(vec3 c) {
@@ -177,17 +177,23 @@ int cloud_step_budget(float quality) {
 vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
                    vec3 solar_t,float day,float moon,float quality,float jitter,float pixel_cone) {
     float span=interval.y-interval.x;
-    int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))));
+    // Grazing rays viewed from within/above the cloud deck formerly shared
+    // the same long sampling strata as ground views. Spend a bounded extra
+    // budget there only; short vertical rays and normal ground views retain
+    // their original interval count.
+    float flight=smoothstep(.85,1.55,cloud_altitude(origin));
+    float extra=flight*smoothstep(2.0,8.0,span)*(quality<0.5?8.0:24.0);
+    int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))+extra));
     // Front-load only long paths. Near billows remain resolved while the
     // increasingly broad distant segments use the actual volume mip chain.
-    float curve=clamp(log2(max(span/(float(max_steps)*0.075),1.0))*0.75,0.001,3.2);
+    float curve=clamp(log2(max(span/(float(max_steps)*0.075),1.0))*mix(.75,.48,flight),0.001,3.2);
     float inverse_curve=1.0/(exp(curve)-1.0);
     vec3 accum=vec3(0.0);
     float transmission=1.0,visible_alpha=0.0;
     float alignment=clamp(dot(dir,light),-1.0,1.0);
     float start=interval.x;
     float start_altitude=cloud_altitude(origin+dir*start);
-    for(int i=0;i<72;i++) {
+    for(int i=0;i<96;i++) {
         if(i>=max_steps || transmission<0.012)break;
         float u=float(i+1)/float(max_steps);
         float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
@@ -199,13 +205,13 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float t=mix(start,finish,offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
-        float footprint=max(ds*0.65,pixel_span);
+        float footprint=max(ds*mix(.65,.87,flight),pixel_span);
         // The weather map lies on a curved horizontal shell. Near the
         // horizon a pixel covers much more of that map than its transverse
         // ray cone: account for the grazing projection as well. A fixed
         // angular constant underfiltered wide-FOV and reduced-res views.
         float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),0.06);
-        float weather_footprint=max(ds*length(dir.xz)*0.65,pixel_span/shell_slope);
+        float weather_footprint=max(ds*length(dir.xz)*mix(.65,.85,flight),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
         float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.06,0.19,footprint));
         float end_altitude=cloud_altitude(origin+dir*finish);
@@ -213,7 +219,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         // Integrate the nonlinear weather/height density, not just its
         // vertical envelope. Two Gauss nodes remove the coherent radial
         // comb left by one point per interval, without another shadow ray.
-        float node=0.2113248654+sample_jitter*mix(0.055,0.24,smoothstep(0.15,1.0,ds));
+        float node=0.2113248654+sample_jitter*mix(0.055,mix(.24,.34,flight),smoothstep(0.15,1.0,ds));
         vec3 near_point=origin+dir*(start+ds*node);
         vec3 far_point=origin+dir*(start+ds*(1.0-node));
         float near_density=cloud_density_interval(near_point,weather,lod,detail,footprint,
@@ -224,6 +230,20 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float far_weight=far_density/max(near_density+far_density,0.000001);
         float source_density=mix(near_density,far_density,far_weight);
         t=mix(start+ds*node,start+ds*(1.0-node),far_weight);
+        // Broad strata in grazing flight views get a third quadrature node.
+        // A symmetric blend of the two-point and three-point integrals avoids
+        // popping at altitude/footprint boundaries; lighting still runs once.
+        float mid_weight=flight*smoothstep(.24,.68,ds)*.36;
+        if(mid_weight>.001){
+            float mid_t=mix(start,finish,.5+sample_jitter*.16);
+            float mid_density=cloud_density_interval(origin+dir*mid_t,weather,lod,detail,footprint,
+                start_altitude,midpoint_altitude,end_altitude);
+            float mixed=mix(density,mid_density,mid_weight);
+            float w=mid_density*mid_weight/max(mixed,.000001);
+            t=mix(t,mid_t,w);
+            source_density=mix(source_density,mid_density,w);
+            density=mixed;
+        }
         p=origin+dir*t;
         start=finish;
         start_altitude=end_altitude;
@@ -265,12 +285,48 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     return vec4(color*alpha*weather.w,alpha);
 }
 
+// Direct optical depth along the exact full-resolution solar ray. Only the
+// small angular aureole evaluates this density-only march; it cannot inherit
+// a bright hole from the upsampled half/quarter-resolution diffuse pass.
+float cloud_direct_solar_transmission(vec3 dir,vec4 weather){
+    if(weather.x<=.001)return 1.0;
+    vec3 origin=predator_sky_camera*.001;
+    origin.y=max(origin.y,.01);
+    vec2 hit=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
+    if(hit.y<=hit.x)return 1.0;
+    float span=hit.y-hit.x;
+    int steps=int(clamp(ceil(span/.095),12.0,48.0));
+    float ds=span/float(steps),optical=0.0;
+    float footprint=max(.045,ds*.6);
+    float lod=clamp(log2(max(ds*length(dir.xz)*16.0,1.0)),0.0,8.0);
+    for(int i=0;i<48;i++){
+        if(i>=steps||optical>6.0)break;
+        float a=hit.x+float(i)*ds,b=a+ds,m=(a+b)*.5;
+        float h0=cloud_altitude(origin+dir*a),hm=cloud_altitude(origin+dir*m),h1=cloud_altitude(origin+dir*b);
+        float d0=cloud_density_interval(origin+dir*(a+ds*.2113248654),weather,lod,1.0,footprint,h0,hm,h1);
+        float d1=cloud_density_interval(origin+dir*(a+ds*.7886751346),weather,lod,1.0,footprint,h0,hm,h1);
+        optical+=(d0+d1)*2.25*ds;
+    }
+    return exp(-optical);
+}
+
+// Cloud-shadow sampling through the cloud's depth rather than one projected
+// horizontal mask. Smooth penumbrae come from the angular footprint itself.
+float shaft_sun_visibility(vec3 p,vec3 light,vec4 weather,float lod){
+    vec2 lower=cloud_sphere(p,light,CLOUD_BASE+.30);
+    vec2 upper=cloud_sphere(p,light,CLOUD_BASE+1.20);
+    if(lower.y<=0.0||upper.y<=0.0)return 1.0;
+    float a=column_optical_depth((p+light*lower.y).xz,weather,lod);
+    float b=column_optical_depth((p+light*upper.y).xz,weather,lod+.32);
+    return exp(-mix(a,b,.38)/max(light.y,.16));
+}
+
 // Actual cloud-shadow sampling along the below-cloud atmospheric ray.
 // Broader column optical depths match the weather field and are stable at
 // distance. No arbitrary radial image, curtain, or horizon projection clamp.
 vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float quality,float day) {
     float align=dot(dir,sun_dir);
-    if(!sky_cloud_shafts||quality<0.5||sun_dir.y<0.055||dir.y<0.025||align<0.56||weather.z<0.35||cloud_altitude(origin)>CLOUD_BASE)return vec4(0.0);
+    if(!sky_cloud_shafts||quality<0.5||sun_dir.y<0.045||dir.y<0.035||align<0.52||weather.z<0.20||cloud_altitude(origin)>CLOUD_BASE)return vec4(0.0);
     vec2 base_hit=cloud_sphere(origin,dir,CLOUD_BASE);
     float length_ray=min(base_hit.y,15.0);
     if(length_ray<=0.0)return vec4(0.0);
@@ -282,20 +338,21 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
         if(i>=taps)break;
         float t=(float(i)+0.5)/float(taps)*length_ray;
         vec3 p=origin+dir*t;
-        float v=projected_cloud_transmission(p,sun_dir,weather,1.0);
+        float v=shaft_sun_visibility(p,sun_dir,weather,mix(.35,1.1,smoothstep(2.0,12.0,t)));
         float weight=exp(-max(cloud_altitude(p),0.0)/1.8)*exp(-t*0.04);
         visibility+=v*weight;weight_sum+=weight;
         minimum=min(minimum,v);maximum=max(maximum,v);
     }
     visibility/=max(weight_sum,0.0001);
     float edge_contrast=smoothstep(0.025,0.38,maximum-minimum);
-    float contrast=edge_contrast*smoothstep(0.01,0.10,visibility)*
-        (1.0-smoothstep(0.94,1.0,visibility));
+    float contrast=edge_contrast*smoothstep(0.035,0.58,visibility)*
+        (1.0-smoothstep(0.96,1.0,visibility));
     // Only rays crossing cloud-shadow edges can produce shafts. Uniform
     // clear or overcast columns cannot turn the horizon into a curtain.
-    float strength=smoothstep(0.025,0.19,dir.y)*smoothstep(0.56,0.92,align)*
-        pow(max(align,0.0),2.2)*contrast*(1.0-smoothstep(0.76,0.99,weather.x))*day;
-    float alpha=(1.0-exp(-length_ray*0.20))*strength*0.85;
+    float strength=smoothstep(0.045,0.24,dir.y)*smoothstep(0.52,0.90,align)*
+        pow(max(align,0.0),1.7)*contrast*(1.0-smoothstep(0.90,1.0,weather.x))*day*
+        smoothstep(.045,.12,sun_dir.y);
+    float alpha=(1.0-exp(-length_ray*0.25))*strength*1.6;
     vec3 solar_t=atmosphere_transmission(max(cloud_altitude(origin),0.0),sun_dir.y);
     vec3 scattering=mix(vec3(0.025,0.047,0.085),vec3(0.39,0.43,0.48)+solar_t*0.32,visibility);
     return vec4(scattering*alpha,alpha);
@@ -335,10 +392,13 @@ vec3 composite_predator_clouds(vec3 air,vec3 dir,vec4 weather,vec3 sun_dir,vec4 
     float km=max(cloud_altitude(predator_sky_camera*0.001),0.0);
     float transmission=1.0-clamp(clouds.a,0.0,1.0);
     vec3 diffuse=air*transmission+clouds.rgb;
-    vec3 glare=solar_glow(dir,sun_dir,weather,km);
-    // Do not clamp the solar aureole together with diffuse sky radiance.
-    // Transmission retains a defined disc and halo through thin clouds.
-    float core_visibility=transmission*transmission;
-    core_visibility*=1.0-smoothstep(0.48,0.83,clouds.a);
-    return diffuse_sky_shoulder(diffuse)+solar_disk(dir,sun_dir,weather,km)*core_visibility+glare*transmission;
+    // Dense cloud opacity extinguishes the HDR disk and its narrow glare,
+    // even if interpolated diffuse alpha leaks at a subpixel cloud edge.
+    float direct=transmission;
+    if(dot(dir,sun_dir)>.99965&&sun_dir.y>-.018)
+        direct=min(direct,cloud_direct_solar_transmission(dir,weather));
+    float core_visibility=direct*direct*direct*(1.0-smoothstep(.36,.79,1.0-direct));
+    if(!sky_direct_sun)core_visibility=0.0;
+    vec3 glare=solar_glow(dir,sun_dir,weather,km,core_visibility,transmission);
+    return diffuse_sky_shoulder(diffuse)+solar_disk(dir,sun_dir,weather,km)*core_visibility+glare;
 }

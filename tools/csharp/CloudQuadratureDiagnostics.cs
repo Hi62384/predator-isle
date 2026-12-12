@@ -70,18 +70,10 @@ public partial class SkyWeatherChecks
         balancedBudget75=ReplaceOnce(balancedBudget75,"quality<1.5?32:","quality<1.5?24:");
         string densityBlock = "float density=cloud_density_interval(p,weather,lod,detail,footprint,\n" +
             "            start_altitude,midpoint_altitude,end_altitude);";
-        string centroidBlock =
-            "vec3 near_point=origin+dir*(start+ds*0.2113248654);\n" +
-            "        vec3 far_point=origin+dir*(start+ds*0.7886751346);\n" +
-            "        float near_density=cloud_density_interval(near_point,weather,lod,detail,footprint,\n" +
-            "            start_altitude,midpoint_altitude,end_altitude);\n" +
-            "        float far_density=cloud_density_interval(far_point,weather,lod,detail,footprint,\n" +
-            "            start_altitude,midpoint_altitude,end_altitude);\n" +
-            "        float density=0.5*(near_density+far_density);\n" +
-            "        float far_weight=far_density/max(near_density+far_density,0.000001);\n" +
-            "        float source_density=mix(near_density,far_density,far_weight);\n" +
-            "        t=mix(start+ds*0.2113248654,start+ds*0.7886751346,far_weight);\n" +
-            "        p=origin+dir*t;";
+        int centroidStart=source.IndexOf("float node=0.2113248654+",StringComparison.Ordinal);
+        int centroidEnd=source.IndexOf("p=origin+dir*t;",centroidStart,StringComparison.Ordinal)+"p=origin+dir*t;".Length;
+        if(centroidStart<0||centroidEnd<=centroidStart)throw new InvalidOperationException("Cloud quadrature source block missing.");
+        string centroidBlock=source[centroidStart..centroidEnd];
         // Reconstruct the old point integrator only in this fixture. Keeping
         // it as a rendered negative control proves that future gates still
         // detect the original mechanism, without shipping legacy branches.
@@ -93,9 +85,9 @@ public partial class SkyWeatherChecks
             "return textureLod(cloud_volume_filtered,uvw+vec3(0.5/32.0),lod).rgb;",
             "return vec3(0.68156,0.50454,0.50556);");
         string dense = ReplaceOnce(midpoint,
-            "int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))));",
+            "int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))+extra));",
             "int max_steps=int(clamp(ceil(span/0.020),1.0,160.0));");
-        dense = ReplaceOnce(dense, "for(int i=0;i<72;i++)", "for(int i=0;i<160;i++)");
+        dense = ReplaceOnce(dense, "for(int i=0;i<96;i++)", "for(int i=0;i<160;i++)");
         string lightBlock = "float optical=0.0;\n" +
             "        if(broad_light<0.999)optical=cloud_light_depth(p,light,weather,quality);\n" +
             "        if(broad_light>0.001)optical=mix(optical,\n" +

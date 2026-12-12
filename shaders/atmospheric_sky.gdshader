@@ -19,6 +19,8 @@ global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 u
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
+// Test-only toggle of the direct HDR core, not cloud illumination or diffuse glare.
+uniform bool sky_direct_sun = true;
 // Diagnostics only, default off; compare identical integration budgets with
 // and without the native low-resolution render target.
 uniform bool sky_debug_cloud_alpha = false;
