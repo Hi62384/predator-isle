@@ -337,6 +337,17 @@ public partial class SkyWeatherChecks : Node
             Require(Math.Abs(weather.Hour - hour - 1.2) < .001, "Headless day/night clock stopped advancing.");
             for(int i=0;i<300;i++)weather._Process(1);
             Require(weather.CurrentSample!=startingWeather,"Headless weather stopped advancing its deterministic cycle");
+            weather.SetWorldTime(12);
+            weather.SetDayCycle(true, 5f);
+            Require(Math.Abs(weather.Hour-12)<.001, "Manual time did not update the clock.");
+            weather._Process(60);
+            Require(Math.Abs(weather.Hour-12)<.001, "Frozen solar clock moved.");
+            weather.SetDayCycle(false, 10f);
+            weather._Process(2);
+            Require(Math.Abs(weather.Hour-12.4)<.001, "Solar rate is not independent of real time.");
+            weather.SetWorldTime(23.9);
+            weather._Process(2);
+            Require(Math.Abs(weather.Hour-.3)<.001, "Manual time/rate failed to wrap midnight.");
             Require(env.Sky is null&&weather.RadianceWrites==0,"Headless weather updates allocated render resources");
         }
         finally
@@ -396,6 +407,19 @@ public partial class SkyWeatherChecks : Node
             camera._PhysicsProcess(1);
             Require(camera.move_speed == originalSpeed && camera.Flying && camera.GlobalPosition == position,
                 "Menu leaked input to the flight camera.");
+            var time = (HSlider)menu.FindChild("WorldTime", true, false);
+            var freeze = (CheckButton)menu.FindChild("FreezeWorldTime", true, false);
+            var rate = (OptionButton)menu.FindChild("DayCycleSpeed", true, false);
+            var weather = world.GetNode<WorldWeather>("Weather");
+            time.Value = 12;
+            Require(Math.Abs(weather.Hour-12)<.02, "Time slider did not seek immediately.");
+            freeze.ButtonPressed = true;
+            Require(weather.TimeFrozen, "Freeze control did not stop the solar clock.");
+            rate.Select(4);
+            rate.EmitSignal(OptionButton.SignalName.ItemSelected, 4L);
+            Require(weather.DayCycleSpeed == 5f, "Rate selection did not reach the live clock.");
+            freeze.ButtonPressed = false;
+            Require(!weather.TimeFrozen, "Unfreeze control did not resume the clock.");
             var quality = (HSlider)menu.FindChild("GraphicsPreset", true, false);
             quality.Value = 0;
             Require(menu.Draft.PresetIndex == 0 && menu.Applied.PresetIndex == 1,

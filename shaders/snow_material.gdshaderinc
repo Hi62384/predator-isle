@@ -52,7 +52,7 @@ void snow_projected(int id,vec2 uv,vec2 dx,vec2 dy,float fine,out vec4 surface,o
   if(fine>.001)second_normal=unpack_normal(textureGrad(snow_normals,vec3(b,float(id)),dx,dy).rg);
  }
  surface=mix(first,second,blend);t=vec3(0,0,1);
- if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.3);}
+ if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.3);t.xy*=terrain_normal_fade(fine);}
 }
 void snow_sample(int id,vec3 p,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient){
  surface=vec4(0);gradient=vec3(0);

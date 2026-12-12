@@ -1,6 +1,7 @@
 #ifndef OCEAN_SHORE_FIELD
 #define OCEAN_SHORE_FIELD
 #include "res://shaders/ocean_presentation_time.gdshaderinc"
+#include "res://shaders/ocean_shore_phase.gdshaderinc"
 // World-aligned, published-terrain-only data. A single 81x81 RGBA float
 // texture is shared by water and beach; no screen-space terrain guessing.
 uniform sampler2D ocean_shore_map : filter_linear,repeat_disable;
@@ -44,15 +45,6 @@ float ocean_shore_vertex_fade(vec2 p,float amplitude){
     return min(smoothstep(.08,2.8,shore.r),depth_limit)*shore.a*
         (1.0-smoothstep(.05,.75,shore.g));
 }
-float ocean_shore_phase_offset(vec2 p){
-    return .65*sin(dot(p,vec2(.043,.031)))+.42*sin(dot(p,vec2(-.028,.047)))+.12*sin(dot(p,vec2(.072,-.052)));
-}
-float ocean_shore_phase(vec2 p,float t){
-    return fract(t*.155+ocean_shore_phase_offset(p));
-}
-float ocean_shore_group(vec2 p,float t){
-    return .5+.29*sin(dot(p,vec2(.031,.019))-t*.061)+.21*sin(dot(p,vec2(-.047,.028))+t*.043);
-}
 float ocean_runup_reach(vec2 p,float t){
     float phase=ocean_shore_phase(p,t);
     float front=phase<.34?smoothstep(0.0,.34,phase):1.0-smoothstep(.34,1.0,phase);
@@ -65,7 +57,7 @@ vec3 ocean_beach_swash(vec2 p,float t,vec4 shore,float above_sea){
     float reachable=shore.a*(1.0-smoothstep(5.2,6.0,shore.g))*
         (1.0-smoothstep(.55,.85,max(above_sea,0.0)));
     float reach=ocean_runup_reach(p,t);
-    // Connected sea texels all have zero land distance. They retain wet
+    // Connected sea texels have negative signed distance. They retain wet
     // sand, but must not receive a second moving foam layer on the seabed.
     float surface=smoothstep(-.24,-.02,above_sea);
     float land_distance=max(shore.g,0.0);

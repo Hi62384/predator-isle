@@ -1,4 +1,5 @@
 #include "res://shaders/ocean_wave_field.gdshaderinc"
+#include "res://shaders/ocean_shore_phase.gdshaderinc"
 
 // The sheet is a parametric, overturning cross-section, not a height map.
 // Its final arc changes horizontal direction after PI/2. A synchronized
@@ -16,7 +17,7 @@ float breaker_curl(float phase){
     return smoothstep(.30,.60,phase)*(1.0-smoothstep(.75,.96,phase));
 }
 float breaker_packet(vec2 anchor,float t){
-    float group=.5+.5*sin(dot(anchor,vec2(.031,.019))-t*.061);
+    float group=ocean_shore_group(anchor,t);
     // Sheltered gaps remain between traveling wave groups. Neighboring
     // sections are coherent, but the whole beach never curls at once.
     return smoothstep(.13,.64,group)*mix(.68,1.0,.5+.5*sin(dot(anchor,vec2(.057,-.022))));

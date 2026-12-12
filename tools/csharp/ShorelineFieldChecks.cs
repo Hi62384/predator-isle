@@ -59,13 +59,13 @@ internal static class ShorelineFieldChecks
             "Absent published ground invented a connected shoreline.");
 
         field.Rebuild(Vector2.Zero,0,2,.5f,Beach,_=>false);
-        float before=Channel(Vector2.Zero,2);
+        float before=Channel(new Vector2(2,0),2);
         field.Rebuild(new Vector2(4,0),0,6,.5f,Beach,_=>false);
-        float retained=Channel(Vector2.Zero,2);
+        float retained=Channel(new Vector2(2,0),2);
         require(before>.65f&&retained>=before*.96f&&retained<=before+.001f,
             "Wet sand immediately dried or moved with the camera when a wave receded.");
         field.Rebuild(new Vector2(4,0),0,6,18,Beach,_=>false);
-        require(Channel(Vector2.Zero,2)<retained*.40f,
+        require(Channel(new Vector2(2,0),2)<retained*.40f,
             "Retained beach wetness did not decay after the drying interval.");
         field.SetEnabled(false);
         require(field.Values[3]==0,"Invalidated coast field left cloned chunk materials enabled.");

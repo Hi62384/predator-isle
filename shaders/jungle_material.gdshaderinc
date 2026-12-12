@@ -22,7 +22,8 @@ void jungle_projected(int id,vec2 uv,vec2 dx,vec2 dy,float fine,out vec4 surface
  // When both pixel axes span a complete repeat and bump detail is off,
  // offset variants read the same fully minified material. Avoid the hash,
  // two offset calculations and redundant anisotropic texture reads.
- if(fine<=.001 && terrain_full_repeat(dx,dy)){surface=textureGrad(jungle_colors,vec3(uv,float(id)),dx,dy);t=vec3(0,0,1);return;}
+ float collapsed=(1.0-terrain_normal_fade(fine))*terrain_footprint_blend(dx,dy);
+ if(collapsed>=1.0){surface=textureGrad(jungle_colors,vec3(uv,float(id)),dx,dy);t=vec3(0,0,1);return;}
  float k=field(uv*.19+vec2(63.7,11.3))*8.0;
  float index=floor(k),blend=smoothstep(.1,.9,fract(k));
  // Exact endpoints omit their unused scan and offset calculation.
@@ -38,8 +39,10 @@ void jungle_projected(int id,vec2 uv,vec2 dx,vec2 dy,float fine,out vec4 surface
   second=textureGrad(jungle_colors,vec3(b,float(id)),dx,dy);
   if(fine>.001)second_normal=unpack_normal(textureGrad(jungle_normals,vec3(b,float(id)),dx,dy).rg);
  }
- surface=mix(first,second,blend);t=vec3(0,0,1);
- if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);}
+ surface=mix(first,second,blend);
+ if(collapsed>0.0)surface=mix(surface,textureGrad(jungle_colors,vec3(uv,float(id)),dx,dy),collapsed);
+ t=vec3(0,0,1);
+ if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);t.xy*=terrain_normal_fade(fine);}
 }
 void jungle_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient){
  vec3 p=world_position/max(metres,.1);dx/=max(metres,.1);dy/=max(metres,.1);

@@ -30,7 +30,8 @@ void beach_plane(int id,vec2 uv,vec2 wp,vec2 dx,vec2 dy,float fine,out vec4 s,ou
  // When both pixel axes span a complete repeat and bump detail is off,
  // offset variants read the same fully minified material. Avoid the hash,
  // two offset calculations and redundant anisotropic texture reads.
- if(fine<=.001 && terrain_full_repeat(dx,dy)){s=textureGrad(beach_colors,vec3(uv,float(id)),dx,dy);t=vec3(0,0,1);return;}
+ float collapsed=(1.0-terrain_normal_fade(fine))*terrain_footprint_blend(dx,dy);
+ if(collapsed>=1.0){s=textureGrad(beach_colors,vec3(uv,float(id)),dx,dy);t=vec3(0,0,1);return;}
  float index=field(wp*.08+vec2(53,91))*8.0;
  float cell=floor(index),blend=smoothstep(.1,.9,fract(index));
  // Exact endpoints omit their unused scan and offset calculation.
@@ -46,8 +47,10 @@ void beach_plane(int id,vec2 uv,vec2 wp,vec2 dx,vec2 dy,float fine,out vec4 s,ou
   second=textureGrad(beach_colors,vec3(b,float(id)),dx,dy);
   if(fine>.001)second_normal=unpack_normal(textureGrad(beach_normals,vec3(b,float(id)),dx,dy).rg);
  }
- s=mix(first,second,blend);t=vec3(0,0,1);
- if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.4);}
+ s=mix(first,second,blend);
+ if(collapsed>0.0)s=mix(s,textureGrad(beach_colors,vec3(uv,float(id)),dx,dy),collapsed);
+ t=vec3(0,0,1);
+ if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.4);t.xy*=terrain_normal_fade(fine);}
 }
 void beach_sample(int id,float metres,float angle,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 s,out vec3 g,vec3 material_origin){
  metres=max(round(metres*4.0)*.25,.25);
@@ -78,13 +81,19 @@ void beach_sample(int id,float metres,float angle,vec3 dx,vec3 dy,vec3 projectio
 void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mixture,vec3 material_origin){
  float wet=beach_wet(),region=beach_control.y*15.0,angle=beach_angle();
  float coarse=(1.0-smoothstep(.5,1.5,abs(region-14.0))+.4*(1.0-smoothstep(.5,1.5,abs(region-1.0))))*beach_coarse;
- int dry=coarse>.2?2:0;float ripple=beach_ripples*(1.0-wet)*(1.0-smoothstep(.12,.3,1.0-terrain_material_up(n)));
- vec4 a=textureLod(beach_colors,vec3(.5,.5,float(dry)),8.0),b=vec4(0);
+ float coarse_weight=smoothstep(.10,.32,coarse);float ripple=beach_ripples*(1.0-wet)*(1.0-smoothstep(.12,.3,1.0-terrain_material_up(n)));
+ vec4 dry_fine=vec4(0),dry_coarse=vec4(0),b=vec4(0);
+ if(terrain_sample_first(coarse_weight))dry_fine=textureLod(beach_colors,vec3(.5,.5,0),8.0);
+ if(terrain_sample_second(coarse_weight))dry_coarse=textureLod(beach_colors,vec3(.5,.5,2),8.0);
+ vec4 a=mix(dry_fine,dry_coarse,coarse_weight);
  if(terrain_sample_second(wet))b=textureLod(beach_colors,vec3(.5,.5,1),8.0);vec3 ga=vec3(0),gb=vec3(0);
  // Fine sand layers converge to their existing material averages in the distance.
  float detail=1.0-smoothstep(55.0,280.0,view_distance);
  if(detail>.001){
-  vec4 sa,sb;beach_sample(dry,beach_metres,angle,dx,dy,projection,n,fine,sa,ga,material_origin);
+  vec4 sa=vec4(0),sc=vec4(0),sb;vec3 gc=vec3(0);
+  if(terrain_sample_first(coarse_weight))beach_sample(0,beach_metres,angle,dx,dy,projection,n,fine,sa,ga,material_origin);
+  if(terrain_sample_second(coarse_weight))beach_sample(2,beach_metres,angle,dx,dy,projection,n,fine,sc,gc,material_origin);
+  sa=mix(sa,sc,coarse_weight);ga=mix(ga,gc,coarse_weight);
   // Compacted wet photograph is not merely darkened dry sand.
   sb=vec4(0);
   if(terrain_sample_second(wet))beach_sample(1,1.75,angle+1.5708,dx,dy,projection,n,fine,sb,gb,material_origin);
@@ -110,7 +119,7 @@ void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  rough=mix(rough,.16,film);
  rough=mix(rough,.78,swash.y*swash_detail);
  gradient=mix(ga,gb*.45,wet)*beach_normal_strength*mix(1.0,.65,film);
- mixture=mix(id_color(dry),id_color(1),wet);
+ mixture=mix(mix(id_color(0),id_color(2),coarse_weight),id_color(1),wet);
 }
 vec3 beach_debug(vec3 n,vec3 mapped,vec3 mixture){
  int mode=debug_view-200;float h=world_position.y-water_level;

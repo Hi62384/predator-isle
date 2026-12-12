@@ -292,7 +292,7 @@ public partial class PlayerMovementCheck : Node3D
         hud.Show();
         for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using (var hudImage = GetViewport().GetTexture().GetImage())
-            Require(hudImage.SavePng($"{directory}/hands-with-hud.png") == Error.Ok, "Could not capture actual hand/HUD framing.");
+            Require(hudImage is not null && hudImage.SavePng($"{directory}/hands-with-hud.png") == Error.Ok, "Could not capture actual hand/HUD framing.");
         return new D
         {
             ["open_skin_pixels"] = open, ["near_wall_skin_pixels"] = blocked,
