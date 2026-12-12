@@ -184,7 +184,13 @@ public partial class ChunkTerrain
         if(ringLayout is null||columns.Count==0)return false;
         double size=ringLayout.BaseSize;
         if(size>64||64%size!=0)return false;
-        int span=(int)(64/size);
+        foreach(var cell in CaveRimCells(columns,(int)(64/size)))
+            if(SurfaceAt(cell) is null)return false;
+        return true;
+    }
+
+    private static IEnumerable<Vector2I> CaveRimCells(Godot.Collections.Dictionary columns,int span)
+    {
         foreach(var raw in columns.Keys)
         {
             var column=raw.AsVector2I();
@@ -192,14 +198,27 @@ public partial class ChunkTerrain
             {
                 if(columns.ContainsKey(column+side))continue;
                 for(int i=0;i<span;i++)
-                {
-                    var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
+                    yield return new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
                         column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
-                    if(SurfaceAt(cell) is null)return false;
-                }
             }
         }
-        return true;
+    }
+
+    // The publication gate uses displayed coverage, not merely a generated
+    // mesh. Resolve just the missing external cells to their canonical owner
+    // in the current request; neither the interior nor already-drawn rim
+    // requires an additional urgent terrain product.
+    internal void CollectMissingEntranceRimOwners(Godot.Collections.Dictionary columns,
+        TerrainRingLayout.Plan requested,HashSet<Vector3I> owners)
+    {
+        double size=requested.BaseSize;
+        if(size<=0||size>64||64%size!=0)return;
+        foreach(var cell in CaveRimCells(columns,(int)(64/size)))
+        {
+            if(SurfaceAt(cell) is not null)continue;
+            if(requested.Owner((cell.X+.5)*size,(cell.Y+.5)*size) is {} owner)
+                owners.Add(owner.Key);
+        }
     }
 
     // Coarse ground is sufficient to keep a mouth covered during loading,

@@ -246,6 +246,7 @@ jobs:
           path: |
             data/csharp_check_*_latest.json
             data/csharp_runner_latest.json
+            .godot/ocean_captures/*.png
             data/ci-godot-import*.log
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json

@@ -20,6 +20,15 @@ public partial class RuntimeShutdownBarrier:Node
 {
     private bool entered,exiting;
     internal int DrainCount{get;private set;}
+    private Terrain.TerrainSurfaceMaterialTemplate? terrainMaterialTemplate;
+    internal Terrain.TerrainSurfaceMaterialTemplate? CurrentTerrainMaterialTemplate=>terrainMaterialTemplate;
+
+    internal Terrain.TerrainSurfaceMaterialTemplate GetTerrainMaterialTemplate()
+    {
+        if(!entered||exiting||OS.GetThreadCallerId()!=OS.GetMainThreadId())
+            throw new InvalidOperationException("Terrain material sources require an active main-thread runtime.");
+        return terrainMaterialTemplate??=new Terrain.TerrainSurfaceMaterialTemplate();
+    }
 
     // In Godot 4.6.1's GLES3 backend, setting Sky radiance size/material queues
     // a native Sky pointer; freeing the Sky before the renderer drains that
@@ -84,6 +93,9 @@ public partial class RuntimeShutdownBarrier:Node
         // Release the fixed saved configuration's native references while
         // the servers can still free their resources. Its private holder is
         // idempotent, including the subsequent managed unload callback.
+        // The finite immutable material graph survives scene restarts, but
+        // its native references must be released before renderer shutdown.
+        terrainMaterialTemplate?.Dispose();terrainMaterialTemplate=null;
         Terrain.TerrainSavedConfiguration.ReleaseAtProcessExit();
         // First drain unreachable wrappers and native container references.
         // Their finalizers may release the last native ref of a script object,

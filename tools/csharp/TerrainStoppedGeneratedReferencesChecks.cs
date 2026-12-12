@@ -16,7 +16,8 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
     private static readonly string[] resourceNames = {
         "_terrain_material", "_swamp_water_material", "_cliff_array", "_settings_snapshot",
         "flightMask", "flightTexture", "middleMask", "middleTexture", "seamMaterial",
-        "oceanLand", "oceanLandTexture", "oceanLookup", "oceanLookupTexture"
+        "oceanLand", "oceanLandTexture", "oceanLookup", "oceanLookupTexture",
+        "oceanBaseMaterial", "oceanRefractedMaterial", "oceanFarMaterial"
     };
     private static readonly string[] dictionaryNames = {
         "_lod_materials", "_cliff_uniform_cache", "_ground_uniform_cache",
@@ -31,6 +32,9 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
     private readonly HashSet<ulong> identities = new();
     private readonly List<(string Name, Func<bool> Preserved)> borrowed = new();
     private readonly List<string> observed = new();
+    private readonly List<D> nodeSnapshots = new();
+    private Expression? nodeIdentity;
+    private int capturedNodeEntries;
 
     private TerrainStoppedGeneratedReferencesChecks(ChunkTerrain terrain) { host = terrain; }
 
@@ -76,9 +80,11 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
             if (value.AsGodotObject() is Resource material) Borrow("actual LOD material", material);
         foreach (var material in terrain._feature_materials) Borrow("actual feature material", material);
         foreach (var material in terrain._extension_materials) Borrow("actual extension material", material);
-        KeepNodeMap("ring staging", (D)Read("ringNext")!,require);
-        KeepNodeMap("active terrain owners",terrain._active_chunks,require);
-        KeepNodeMap("detached terrain staging",terrain._staged,require);
+        VerifyFreedNodeIdentity(require);
+        KeepNodeDictionary("ring staging", (D)Read("ringNext")!, require);
+        KeepNodeDictionary("independent ring staging", (D)Read("ringIndependentNext")!, require);
+        KeepNodeDictionary("staged owners", terrain._staged, require);
+        KeepNodeDictionary("published owners", terrain._active_chunks, require);
         KeepDictionary("ocean pending columns", (D)Read("oceanCavePending")!);
         foreach (DictionaryEntry entry in (IDictionary)Read("previousEntranceSupports")!)
             if (entry.Value is ValueTuple<D, D> support)
@@ -96,39 +102,104 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
         }
     }
 
-    // Scene-owned Nodes, unlike the borrowed Resource controls below,
-    // must die when the world is freed. Godot serializes dead object
-    // Variants differently from live instance IDs, so byte equality across
-    // Node destruction is not a dictionary mutation proof. Check exact
-    // membership and each original node's actual lifetime instead.
-    private void KeepNodeMap(string name,D dictionary,Action<bool,string> require)
+    // Godot 4.6.1 marshalls.cpp encodes an invalid Object variant as NIL.
+    // is_same compares its stored ObjectID even after Node.Free. Use the
+    // native utility via Expression, not an unsafe managed Variant layout.
+    private bool SameIdentity(Variant a, Variant b)
+    {
+        if(nodeIdentity is null)
+        {
+            nodeIdentity=new Expression();
+            if(nodeIdentity.Parse("is_same(a, b)",new[]{"a","b"})!=Error.Ok)
+                throw new InvalidOperationException("Cannot parse Godot identity comparison: "+nodeIdentity.GetErrorText());
+        }
+        using var arguments=new A{a,b};
+        using var result=nodeIdentity.Execute(arguments);
+        if(nodeIdentity.HasExecuteFailed()||result.VariantType!=Variant.Type.Bool)
+            throw new InvalidOperationException("Godot identity comparison failed: "+nodeIdentity.GetErrorText());
+        return result.AsBool();
+    }
+
+    private bool NodeMapPreserved(D dictionary,D snapshot)
+    {
+        if(dictionary.Count!=snapshot.Count)return false;
+        using var keys=(A)snapshot.Keys;
+        for(int i=0;i<keys.Count;i++)
+        {
+            using var key=keys[i];
+            if(!dictionary.TryGetValue(key,out var value))return false;
+            using(value)
+            using(var expected=snapshot[key])
+                if(!SameIdentity(value,expected))return false;
+        }
+        return true;
+    }
+
+    private void VerifyFreedNodeIdentity(Action<bool,string> require)
+    {
+        // Positive and negative controls independent of which streaming
+        // phase happens to be active at the real-world interruption.
+        var first=new Node();var second=new Node();
+        try
+        {
+            using var original=new D{[Vector3I.Zero]=first,[Vector3I.One]=second};
+            using var snapshot=original.Duplicate();
+            using var firstRef=original[Vector3I.Zero];
+            using var secondRef=original[Vector3I.One];
+            byte[] liveBytes=GD.VarToBytes(original);
+            require(NodeMapPreserved(original,snapshot)&&!SameIdentity(firstRef,secondRef),
+                "Node identity fixture did not distinguish distinct live references.");
+            first.Free();second.Free();
+            require(!GodotObject.IsInstanceValid(first)&&!GodotObject.IsInstanceValid(second)&&
+                !liveBytes.AsSpan().SequenceEqual(GD.VarToBytes(original)),
+                "Node identity fixture did not reproduce the engine's freed-object serialization change.");
+            require(NodeMapPreserved(original,snapshot)&&!SameIdentity(firstRef,secondRef)&&
+                !SameIdentity(firstRef,default),
+                "Freed node references must retain their exact identities, not compare as interchangeable nulls.");
+            original[Vector3I.Zero]=secondRef;original[Vector3I.One]=firstRef;
+            require(!NodeMapPreserved(original,snapshot),
+                "Node map stop probe accepted swapped freed object identities.");
+            original[Vector3I.Zero]=firstRef;original[Vector3I.One]=secondRef;
+            original[Vector3I.Zero]=default(Variant);
+            require(!NodeMapPreserved(original,snapshot),
+                "Node map stop probe accepted replacing a freed reference with nil.");
+            original.Clear();
+            require(!NodeMapPreserved(original,snapshot),
+                "Node map stop probe accepted a cleared borrowed dictionary.");
+        }
+        finally
+        {
+            if(GodotObject.IsInstanceValid(first))first.Free();
+            if(GodotObject.IsInstanceValid(second))second.Free();
+        }
+    }
+
+    private void KeepNodeDictionary(string name,D dictionary,Action<bool,string> require)
     {
         nativeOwner!.Add(dictionary);
-        var entries=dictionary.Select(pair=>(Key:pair.Key.AsVector3I(),
-            Node:pair.Value.AsGodotObject() as Node)).ToArray();
-        require(entries.All(entry=>GodotObject.IsInstanceValid(entry.Node)),
-            "The live "+name+" contains a missing or freed owner");
-        observed.Add(name+" entries="+entries.Length);
-        borrowed.Add((name,()=>
+        var snapshot=dictionary.Duplicate();
+        nodeSnapshots.Add(snapshot);
+        capturedNodeEntries+=snapshot.Count;
+        using var values=(A)snapshot.Values;
+        for(int i=0;i<values.Count;i++)
         {
-            if(dictionary.Count!=entries.Length)return false;
-            foreach(var entry in entries)
-            {
-                if(GodotObject.IsInstanceValid(entry.Node)||!dictionary.TryGetValue(entry.Key,out var value))return false;
-                using(value)
-                {
-                    if(value.VariantType==Variant.Type.Nil)continue;
-                    if(value.VariantType!=Variant.Type.Object||GodotObject.IsInstanceValid(value.AsGodotObject()))return false;
-                }
-            }
-            return true;
-        }));
+            using var value=values[i];
+            var node=value.AsGodotObject() as MeshInstance3D;
+            require(GodotObject.IsInstanceValid(node),
+                "Expected a live mesh owner before stopping "+name);
+            borrowed.Add((name+" scene node retirement",()=>!GodotObject.IsInstanceValid(node)));
+            if(node?.Mesh is Mesh mesh)Borrow(name+" mesh",mesh);
+            if(node?.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield")?.Shape is Shape3D shape)
+                Borrow(name+" shape",shape);
+        }
+        borrowed.Add((name+" entries",()=>NodeMapPreserved(dictionary,snapshot)));
     }
 
     private void KeepDictionary(string name, D dictionary)
     {
         nativeOwner!.Add(dictionary);
-        // VarToBytes defaults to object IDs, not full object/property serialization.
+        // Resource/value dictionaries still require byte-exact preservation.
+        // Non-refcounted scene-node maps use KeepNodeDictionary instead.
         byte[] bytes = GD.VarToBytes(dictionary);
         borrowed.Add((name, () => bytes.AsSpan().SequenceEqual(GD.VarToBytes(dictionary))));
     }
@@ -186,13 +257,15 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
             !(bool)Read("oceanCavePendingReady")! && !(bool)Read("oceanCaveNeedsRefresh")!,
             "Stopped terrain retains ocean atlas columns, samples, slots or pending work");
         require(((IDictionary)Read("previousEntranceSupports")!).Count == 0 &&
-            ((D)Read("ringNext")!).Count == 0&&host!._active_chunks.Count==0&&host._staged.Count==0,
+            ((D)Read("ringNext")!).Count == 0 && ((D)Read("ringIndependentNext")!).Count==0 &&
+            host!._staged.Count==0&&host._active_chunks.Count==0,
             "Stopped terrain retains borrowed entrance/staging holders");
         require(Read("_water") is null && Read("previewSeams") is null && Read("ringDebugMap") is null,
             "Stopped terrain retains generated scene-node aliases");
         foreach (var item in borrowed) require(item.Preserved(), "Terminal terrain release modified or disposed borrowed " + item.Name);
         return new D { ["observed_generated_resource_fields"] = observed.ToArray(), ["retained_resource_controls"] = identities.Count,
             ["borrowed_controls"] = borrowed.Count, ["checked_before_existing_gc"] = true,
+            ["borrowed_node_map_entries"]=capturedNodeEntries,["freed_node_identity_controls"]=true,
             ["scope"] = "Actual saved-world setup and stop with the managed terrain wrapper plus original resource/collection aliases held. Verifies terminal reference release and surviving borrowed products; optional ocean/seam/mesh/shape fields are covered only when observed. Does not establish exit139 causality." };
     }
 
@@ -201,6 +274,13 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
         if (nativeOwner is null) return;
         var releasing = nativeOwner; nativeOwner = null;
         try { releasing.Dispose(); }
-        finally { borrowed.Clear(); identities.Clear(); observed.Clear(); host = null; }
+        finally
+        {
+            borrowed.Clear();
+            foreach(var snapshot in nodeSnapshots)snapshot.Dispose();
+            nodeSnapshots.Clear();
+            nodeIdentity?.Dispose();nodeIdentity=null;
+            identities.Clear(); observed.Clear(); host = null;
+        }
     }
 }

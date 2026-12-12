@@ -96,7 +96,12 @@ void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  vec3 mineral=mix(vec3(1.02,.82,.56),vec3(1.0,.96,.82),pale);
  color=mix(a.rgb,b.rgb,wet)*beach_gain*mineral*(1.0+macro+lee*.06);
  rough=clamp(mix(a.a,b.a*.65,wet),.32,.96);
- gradient=mix(ga,gb*.45,wet)*beach_normal_strength;
+ // Water film is concentrated on gently sloped, low intertidal sand.
+ // Use the already sampled wet-sand material, no extra texture lookup.
+ float film=wet*(1.0-smoothstep(.10,1.25,max(world_position.y-water_level,0.0)))*smoothstep(.68,.97,terrain_material_up(n));
+ color*=mix(1.0,.78,film);
+ rough=mix(rough,.16,film);
+ gradient=mix(ga,gb*.45,wet)*beach_normal_strength*mix(1.0,.65,film);
  mixture=mix(id_color(dry),id_color(1),wet);
 }
 vec3 beach_debug(vec3 n,vec3 mapped,vec3 mixture){
