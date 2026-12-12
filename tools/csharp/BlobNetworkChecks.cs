@@ -161,6 +161,28 @@ internal static class BlobNetworkChecks
                         $"{label} collapsed back onto its supporting rails instead of spanning the masses");
                 }
             }
+            if(Flag(feature,"surface_liquid_fringe"))
+            {
+                var root=feature["surface_attachment"].AsGodotDictionary();
+                int owner=root["owner"].AsInt32();
+                require(networkMeshes.ContainsKey(owner)&&OnPublishedSupport(root),$"{label} has no real liquid fringe support");
+                var point=root["point"].AsVector3();var path=mesh["centerline"].AsVector3Array();
+                var expectedRoot=point-root["normal"].AsVector3()*root["burial"].AsSingle();
+                require(path[0].DistanceTo(expectedRoot)<=epsilon&&path[^1].Y<point.Y,$"{label} lost its buried root or gravity-draped shape");
+                require(Flag(feature,"transparent_veil")&&BlobOrganism.IsNearDetail(feature)&&mesh["uvs"].AsVector2Array().All(q=>q.X==3),$"{label} is not bounded translucent mucus geometry");
+                var parent=networkMeshes[owner];
+                var pb=parent["binds"].AsFloat32Array();var pa=parent["anchors"].AsFloat32Array();
+                var cb=mesh["binds"].AsFloat32Array();var ca=mesh["anchors"].AsFloat32Array();
+                var parentBind=new Vector4(pb[0],pb[1],pb[2],pb[3]);var parentAnchor=new Vector4(pa[0],pa[1],pa[2],pa[3]);
+                var childBind=new Vector4(cb[0],cb[1],cb[2],cb[3]);var childAnchor=new Vector4(ca[0],ca[1],ca[2],ca[3]);
+                require(parentBind==childBind&&parentAnchor==childAnchor,$"{label} does not inherit the complete motion field of its actual support");
+                foreach(double time in new[]{0.0,.7,2.3})
+                {
+                    solver.phase=time;
+                    require(solver.MapSurfacePoint(point,parentBind,parentAnchor).DistanceTo(solver.MapSurfacePoint(point,childBind,childAnchor))<=epsilon,
+                        $"{label} slides off its real support during deformation");
+                }
+            }
             bool canopyArch=Flag(feature,"network_canopy_arch");
             bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch")||Flag(feature,"network_canopy_drop")||canopyArch,
                 mucus=Flag(feature,"persistent_tether"),crosslink=Flag(feature,"network_crosslink");

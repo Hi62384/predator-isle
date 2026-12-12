@@ -72,10 +72,15 @@ public partial class BlobDeformationBindings : RefCounted
         var feature=features[featureId].AsGodotDictionary();
         if(Flag(feature,"surface_network"))
         {
-            int g=ancestor(featureId,features,groups)+1;float length=0;
+            float length=0;
             int motionOwner=feature.TryGetValue("network_motion_owner",out var motionId)?motionId.AsInt32():featureId;
             if(motionOwner<0||motionOwner>featureId)throw new ArgumentException("Invalid connective tissue motion ancestor.");
             var motionFeature=features[motionOwner].AsGodotDictionary();
+            // A child of either a static sheet or a flexible strand must
+            // publish the parent's complete motion contract. The rest
+            // shader ignores a static anchor, but leaving per-piece anchors
+            // in that case makes attachment metadata inconsistent.
+            int g=ancestor(motionOwner,features,groups)+1;
             var points=motionFeature["points"].AsGodotArray();
             for(int j=1;j<points.Count;j++)length+=points[j-1].AsVector3().DistanceTo(points[j].AsVector3());
             var root=motionFeature["center"].AsVector3();float flex=motionFeature["flexibility"].AsSingle();
@@ -83,7 +88,8 @@ public partial class BlobDeformationBindings : RefCounted
             for(int i=0;i<vertices.Length;i++)
             {
                 int j=i*4;binds[j]=g;binds[j+2]=flex>.01f?.8f:.4f;
-                if(flex>.01f){binds[j+1]=Math.Max(.06f,length);binds[j+3]=phaseValue;anchors[j]=root.X;anchors[j+1]=root.Y;anchors[j+2]=root.Z;anchors[j+3]=flex;}
+                anchors[j]=root.X;anchors[j+1]=root.Y;anchors[j+2]=root.Z;anchors[j+3]=flex>.01f?flex:0;
+                if(flex>.01f){binds[j+1]=Math.Max(.06f,length);binds[j+3]=phaseValue;}
             }
             mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;mesh["anchors"]=anchors;return;
         }

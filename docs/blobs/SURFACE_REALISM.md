@@ -41,3 +41,15 @@ and Godot material/triplanar documentation
 (https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html).
 The shader and texture synthesis code are original to this project; no
 external assets or third-party shader code are imported.
+
+## First CI correction
+
+Run 48947478021 passed compilation and import but stopped on seed 81's
+network-motion inheritance assertion. New liquid fringes can grow on static
+veils as well as flexible cords. Previously the static branch of the binder
+left the appendage's own anchor data untouched. All network meshes now
+publish the resolved motion owner's anchor and group, including the static
+case; flexible motion retains its original length and phase. The original
+assertion remains, with seed and feature diagnostics. Additional checks
+verify liquid fringe support membership, root burial, translucent material,
+complete inherited motion metadata and CPU deformation agreement over time.

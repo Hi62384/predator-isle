@@ -230,7 +230,7 @@ public partial class BlobVisualChecks : Node
                     if(source is not null)
                     {
                         var parentMesh=source["mesh"].AsGodotDictionary();var pb=parentMesh["binds"].AsFloat32Array();var pa=parentMesh["anchors"].AsFloat32Array();
-                        Require(binds[1]==pb[1]&&binds[2]==pb[2]&&binds[3]==pb[3]&&anchors.Take(4).SequenceEqual(pa.Take(4)),"Branch or membrane does not share its parent's deformation field");
+                        Require(binds[1]==pb[1]&&binds[2]==pb[2]&&binds[3]==pb[3]&&anchors.Take(4).SequenceEqual(pa.Take(4)),$"Seed {seed} feature {anatomical["id"]} ({anatomical["feature_type"]}) does not share motion owner {motion.AsInt32()}'s deformation field");
                     }
                 }
                 if(anatomical["feature_type"].AsString()=="surface_veil")Require(anatomical["veil_openings"].AsInt32()>=2&&anatomical["transparent_veil"].AsBool()&&anatomical.ContainsKey("end_attachment"),"Surface veil lost its openwork topology or seated edges");
