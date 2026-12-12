@@ -17,6 +17,19 @@ internal sealed class BlobModuleProjection
         internal readonly int[] Indices,Owners;
         internal readonly Color[] Colors;
         internal readonly Vector2[] Uv,Uv2;
+        internal Source(IEnumerable<Source> parts)
+        {
+            var vertices=new List<Vector3>();var normals=new List<Vector3>();var indices=new List<int>();var owners=new List<int>();
+            var colors=new List<Color>();var uv=new List<Vector2>();var uv2=new List<Vector2>();
+            foreach(var part in parts)
+            {
+                int offset=vertices.Count;vertices.AddRange(part.Vertices);normals.AddRange(part.Normals);
+                owners.AddRange(part.Owners);colors.AddRange(part.Colors);uv.AddRange(part.Uv);uv2.AddRange(part.Uv2);
+                foreach(int index in part.Indices)indices.Add(index+offset);
+            }
+            Vertices=vertices.ToArray();Normals=normals.ToArray();Indices=indices.ToArray();Owners=owners.ToArray();
+            Colors=colors.ToArray();Uv=uv.ToArray();Uv2=uv2.ToArray();
+        }
         internal Source(D mesh)
         {
             Vertices=mesh["vertices"].AsVector3Array();Normals=mesh["normals"].AsVector3Array();

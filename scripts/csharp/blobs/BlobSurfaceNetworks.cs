@@ -14,14 +14,14 @@ namespace PredatorIsle.Blobs;
 /// None of these details enlarge the global extraction grid.</summary>
 public partial class BlobOrganismPipeline
 {
-    internal const int NetworkLimit=80,NetworkTriangleLimit=12600;
+    internal const int NetworkLimit=104,NetworkTriangleLimit=16500,VeilLimit=10;
     private readonly record struct NetworkSeat(Vector3 Point,Vector3 Normal,Color Color,int Tissue,int Triangle,int Owner);
     private void BuildSurfaceNetworks(D body,A output,bool materials)
     {
         if(B(dna,"soft_roller")||B(dna,"explicit_roll")||S(dna,"profile")=="smooth_mimic"||
             N(Controls,"fibers")<.15||N(Controls,"detail")<.15||N(Controls,"combinations")<.15)return;
         float size=(float)Size;int quality=dna["quality"].AsInt32();
-        int target=Math.Clamp((int)Math.Round((quality==0?45:68)*Math.Min(1,N(Controls,"fibers"))*
+        int target=Math.Clamp((int)Math.Round((quality==0?66:92)*Math.Min(1,N(Controls,"fibers"))*
             Math.Min(1,N(Controls,"detail"))*Math.Min(1,N(Controls,"combinations"))),0,NetworkLimit);
         if(target<4)return;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*982451653UL+10909UL)};
@@ -48,6 +48,14 @@ public partial class BlobOrganismPipeline
         hosts.Sort((a,b)=>b.Score.CompareTo(a.Score));
         var usedHosts=new List<Vector3>();var allRoots=new List<Vector3>();
         int total=0,triangles=0,groups=0;
+        // Reserve coverage for broad veils and draped strands BEFORE the
+        // individual host loop consumes its budget. A sparse body receives
+        // detail even when it has few nominated anatomical hosts.
+        if(N(Controls,"membranes")>.15||N(Controls,"fibers")>.35)
+        {
+            var covered=new BlobModuleProjection.Source(new[]{shell}.Concat(modules.Values));
+            GrowCoverage(covered);
+        }
         foreach(var candidate in hosts)
         {
             if(Cancelled()||total>=target||triangles>=NetworkTriangleLimit||groups>=10)break;
@@ -214,6 +222,132 @@ public partial class BlobOrganismPipeline
                 if(ValidPath(points,radius))AddNetwork(host,a,b,points,widths,"tissue_bridge","root",false);
             }
         }
+        void GrowCoverage(BlobModuleProjection.Source source)
+        {
+            // Eight deterministic sectors surround the actual visible
+            // geometry. Additional high points sample the crown of the
+            // mass; no camera-dependent or seed-specific placement.
+            var bounds=new Aabb(shell.Vertices[0],Vector3.Zero);foreach(var p in shell.Vertices)bounds=bounds.Expand(p);
+            var center=bounds.GetCenter();var extents=bounds.Size*.5f;
+            float angle0=R(0,MathF.Tau);
+            int count=Math.Clamp((int)Math.Round((quality==0?6:9)*Math.Min(1,N(Controls,"membranes"))),0,VeilLimit);
+            int sectors=10,veils=0,coverLimit=Math.Min(target/2,44);
+            for(int sector=0;sector<sectors&&total<coverLimit&&triangles<NetworkTriangleLimit;sector++)
+            {
+                if(Cancelled())return;
+                float angle=angle0+sector*2.399963f;
+                var normal=new Vector3(MathF.Cos(angle),sector>=8?.68f:R(.04f,.24f),MathF.Sin(angle)).Normalized();
+                var frame=Frame(normal);
+                var radii=new Vector3(Math.Max(size*.25f,extents.Dot(frame.X.Abs())),Math.Max(size*.25f,extents.Dot(frame.Y.Abs())),Math.Max(size*.25f,extents.Dot(frame.Z.Abs())));
+                var projection=new BlobModuleProjection(source,center,radii,frame);
+                bool SeatAt(Vector2 q,out NetworkSeat result)
+                {
+                    result=default;
+                    if(!projection.Sample(q,out var s)||s.Normal.Dot(frame.Z)<.08f||s.Tissue is 11 or 12)return false;
+                    var p=projection.World(new Vector3(q.X,q.Y,s.Z));
+                    if(p.Y<ground+size*.08f)return false;
+                    result=new NetworkSeat(p,s.Normal,s.Color,s.Tissue,s.Triangle,s.Owner);return true;
+                }
+                // Surface-following membrane patches with attached top
+                // edges and long scalloped, perforated, peeling lower edges.
+                if(veils<count)
+                {
+                    for(int attempt=0;attempt<4&&veils<count;attempt++)
+                    {
+                        float x=R(-.38f,.38f),y=R(.15f,.58f),span=R(.40f,.73f)*(1-attempt*.095f),length=R(.60f,1.07f)*(1-attempt*.10f);
+                        const int rows=7,cols=5,stride=cols+1;
+                        var seats=new NetworkSeat[(rows+1)*stride];var positions=new Vector3[seats.Length];var thickness=new float[seats.Length];
+                        bool valid=true;
+                        for(int row=0;row<=rows&&valid;row++)for(int col=0;col<=cols;col++)
+                        {
+                            float t=(float)row/rows,u=(float)col/cols,mid=4*u*(1-u),wave=MathF.Sin(t*MathF.PI);
+                            float width=span*(.74f+.25f*MathF.Sin(t*2.1f)+.11f*MathF.Sin(t*7+angle));
+                            var q=new Vector2(x+(u-.5f)*width+.08f*MathF.Sin(t*3.5f+angle)*t,y-length*t+.14f*t*t*MathF.Cos(u*MathF.Tau));
+                            if(!SeatAt(q,out var seat)||row==0&&seat.Tissue==8){valid=false;break;}
+                            int index=row*stride+col;seats[index]=seat;
+                            float sideFade=MathF.Sin(u*MathF.PI);
+                            float peel=sideFade*(.045f*wave+.12f*t*t)*size;
+                            // The top and side rails are buried. Between them
+                            // the sheet bridges surface depressions and carries
+                            // irregular tension folds and an exposed lower lip.
+                            float lift=peel+sideFade*wave*size*.028f*MathF.Sin(u*18+t*6+angle);
+                            float burial=size*.008f;
+                            positions[index]=seat.Point+seat.Normal*(lift-burial);
+                            thickness[index]=.21f+.65f*(1-sideFade)+.12f*MathF.Sin(u*9+t*8+angle);
+                        }
+                        if(!valid)continue;
+                        var start=seats[0];var end=seats[rows*stride+cols];
+                        float radius=size*.012f;
+                        var host=features[Math.Clamp(start.Owner,0,features.Count-1)].AsGodotDictionary();
+                        var root=start.Point-start.Normal*radius*.88f;
+                        int id=Growth.Path("surface_veil",host["id"].AsInt32(),new A{root,positions[rows/2*stride+cols/2],end.Point-end.Normal*radius*.85f},radius,"membrane","coupled",6);
+                        var feature=features[id].AsGodotDictionary();
+                        feature["surface_network"]=true;feature["module_root"]=true;feature["module_seated"]=true;feature["transparent_veil"]=true;
+                        feature["network_near_only"]=true;feature["network_bridge"]=true;feature["flexibility"]=0.0;feature["coverage_sector"]=sector;
+                        feature["root_color"]=start.Color;feature["root_tissue"]=start.Tissue;feature["direction"]=start.Normal;
+                        feature["surface_attachment"]=new D{["point"]=start.Point,["normal"]=start.Normal,["owner"]=start.Owner,["triangle"]=start.Triangle,["burial"]=radius*.88f};
+                        feature["end_attachment"]=new D{["point"]=end.Point,["normal"]=end.Normal,["owner"]=end.Owner,["triangle"]=end.Triangle,["burial"]=radius*.85f};
+                        var mesh=BuildSurfaceVeil(positions,seats,thickness,feature,materials,size);
+                        if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Invalid surface veil";continue;}
+                        var ids=mesh["indices"].AsInt32Array();var vertices=mesh["vertices"].AsVector3Array();
+                        if(triangles+ids.Length/3>NetworkTriangleLimit){mesh.Dispose();feature["omitted"]=true;break;}
+                        var box=new Aabb(vertices[0],Vector3.Zero);foreach(var p in vertices)box=box.Expand(p);
+                        feature["bounds"]=box;feature["network_triangles"]=ids.Length/3;
+                        output.Add(new D{["feature"]=feature,["mesh"]=mesh});triangles+=ids.Length/3;total++;veils++;
+                        // A veil's exposed lower lip feeds short threads
+                        // and longer drips that reach close to the ground.
+                        for(int strand=0;strand<3&&total<coverLimit;strand++)
+                        {
+                            int col=1+strand*2;var anchor=seats[rows*stride+col];
+                            var p=positions[rows*stride+col];
+                            // Use a real surface root rather than a free-
+                            // floating strand on the unsupported sheet tip.
+                            float r=size*R(.005f,.012f),drop=Math.Min(p.Y-ground-r*2,size*R(.24f,.64f));
+                            if(drop<size*.07f)continue;
+                            var cord=new Vector3[9];var profile=new float[9];
+                            cord[0]=anchor.Point-anchor.Normal*r*.88f;
+                            for(int j=0;j<cord.Length;j++)
+                            {
+                                float t=j/8f;
+                                if(j>0)
+                                {
+                                    var q=anchor.Point.Lerp(p,Math.Min(1,t*4))+Vector3.Down*drop*t+normal*(r*1.2f+size*.04f*t);
+                                    q.Y=Math.Max(q.Y,ground+r*2);cord[j]=q;
+                                }
+                                profile[j]=Math.Max(size*.0027f,r*(1-.79f*t));
+                            }
+                            if(ValidPath(cord,r))AddNetwork(host,anchor,null,cord,profile,"slime_cord","root",true);
+                        }
+                        break;
+                    }
+                }
+                // A separate surface-hugging vascular/tendon path crosses
+                // each sector. It joins real sampled endpoints and moves
+                // with the shell rather than sliding over the body.
+                if(total>=coverLimit)continue;
+                for(int attempt=0;attempt<3;attempt++)
+                {
+                    float x=R(-.38f,.38f),y=R(.12f,.58f),length=R(.47f,.90f);
+                    var path=new Vector3[11];var profile=new float[path.Length];var a=default(NetworkSeat);var b=default(NetworkSeat);
+                    float r=size*R(.010f,.026f);bool valid=true;
+                    for(int j=0;j<path.Length;j++)
+                    {
+                        float t=j/10f;var q=new Vector2(x+.14f*MathF.Sin(t*4.2f+angle)*MathF.Sin(t*MathF.PI),y-length*t);
+                        if(!SeatAt(q,out var site)||site.Tissue==8){valid=false;break;}
+                        if(j==0)a=site;if(j==path.Length-1)b=site;
+                        float bury=j==0||j==path.Length-1?-.88f:.65f+.40f*MathF.Sin(t*8+angle);
+                        path[j]=site.Point+site.Normal*r*bury;
+                        profile[j]=r*(.70f+.30f*MathF.Sin(t*MathF.PI));
+                    }
+                    if(!valid||!ValidPath(path,r))continue;
+                    // Match root/end burial to authored endpoint radii.
+                    path[0]=a.Point-a.Normal*profile[0]*.88f;path[^1]=b.Point-b.Normal*profile[^1]*.85f;
+                    var host=features[Math.Clamp(a.Owner,0,features.Count-1)].AsGodotDictionary();
+                    AddNetwork(host,a,b,path,profile,"tissue_bridge",sector%3==0&&N(Controls,"veins")>.15?"vein":"root",false);
+                    break;
+                }
+            }
+        }
         bool ValidPath(Vector3[] points,float radius)
         {
             float length=0;
@@ -244,7 +378,7 @@ public partial class BlobOrganismPipeline
             feature["surface_network"]=true;feature["module_root"]=true;feature["module_seated"]=true;
             feature["network_near_only"]=kind is "slime_cord" or "tissue_bridge" or "network_fork";feature["network_bridge"]=end.HasValue;
             if(motionParent is not null)feature["network_motion_owner"]=motionParent.TryGetValue("network_motion_owner",out var inherited)?inherited:motionParent["id"];
-            if(otherRail is not null){feature["network_web"]=true;feature["network_supports"]=new A{host["id"],otherSupport};}
+            if(otherRail is not null){feature["network_web"]=true;feature["network_supports"]=new A{host["id"],otherSupport};feature["transparent_veil"]=true;}
             feature["direction"]=start.Normal;feature["root_color"]=start.Color;feature["root_tissue"]=start.Tissue;
             feature["fringe_style"]=random.RandiRange(0,2);
             feature["flexibility"]=flexible?R(.28f,.68f):0.0;
@@ -280,6 +414,39 @@ public partial class BlobOrganismPipeline
             feature["bounds"]=bounds;feature["network_triangles"]=ids.Length/3;
             var result=new D{["feature"]=feature,["mesh"]=mesh};output.Add(result);total++;triangles+=ids.Length/3;return result;
         }
+    }
+    private D? BuildSurfaceVeil(Vector3[] positions,NetworkSeat[] seats,float[] thickness,D feature,bool materials,float size)
+    {
+        const int rows=7,cols=5,stride=cols+1,layerSize=(rows+1)*stride;
+        var mesh=new MeshBuffer();
+        for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++)for(int col=0;col<=cols;col++)
+        {
+            int i=row*stride+col;var seat=seats[i];
+            var normal=seat.Normal;
+            float t=(float)row/rows;
+            // Back/front remain distinct but the thin edge is almost
+            // invisible. The opaque tissue beneath is never erased.
+            var p=positions[i]+normal*(size*.0028f*(layer==0?1:-1));
+            AppendVertex(mesh,p,normal*(layer==0?1:-1),feature,t,materials);
+            mesh.Colors[^1]=materials?seat.Color.Lerp(TissueColor("membrane"),.52f):new Color(.36f,.32f,.26f);
+            mesh.Uvs[^1]=new Vector2(5,Math.Clamp(thickness[i],.12f,1));
+            mesh.Uvs2[^1]=new Vector2(5,0);
+        }
+        var edges=new Dictionary<long,(int A,int B,int Count)>();
+        void Edge(int a,int b){long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);if(edges.TryGetValue(key,out var e))edges[key]=(e.A,e.B,e.Count+1);else edges[key]=(a,b,1);}
+        void Tri(int a,int b,int c){mesh.Tri(a,b,c,a+layerSize,c+layerSize,b+layerSize);Edge(a,b);Edge(b,c);Edge(c,a);}
+        int holes=0,variant=feature["id"].AsInt32()%3;
+        for(int row=0;row<rows;row++)for(int col=0;col<cols;col++)
+        {
+            bool hole=(row==2&&col==1)||(row==4&&col==3)||(row==6&&col==1+variant);
+            if(hole){holes++;continue;}
+            int a=row*stride+col,b=a+1,c=a+stride,d=c+1;Tri(a,c,b);Tri(b,c,d);
+        }
+        foreach(var e in edges.Values)if(e.Count==1)mesh.Tri(e.B,e.A,e.A+layerSize,e.B,e.A+layerSize,e.B+layerSize);
+        var data=mesh.Finish();Integrity.orient(data);Integrity.recompute_normals(data);
+        if(!BlobLocalRefinement.ValidateClosed(data["vertices"].AsVector3Array(),data["indices"].AsInt32Array(),data["normals"].AsVector3Array())){data.Dispose();return null;}
+        feature["veil_openings"]=holes;
+        return data;
     }
     private D? BuildNetworkWeb(Vector3[] a,Vector3[] b,D feature,bool materials,float size)
     {

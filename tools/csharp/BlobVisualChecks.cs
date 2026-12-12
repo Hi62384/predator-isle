@@ -190,6 +190,7 @@ public partial class BlobVisualChecks : Node
                         Require(binds[1]==pb[1]&&binds[2]==pb[2]&&binds[3]==pb[3]&&anchors.Take(4).SequenceEqual(pa.Take(4)),"Branch or membrane does not share its parent's deformation field");
                     }
                 }
+                if(anatomical["feature_type"].AsString()=="surface_veil")Require(anatomical["veil_openings"].AsInt32()>=2&&anatomical["transparent_veil"].AsBool()&&anatomical.ContainsKey("end_attachment"),"Surface veil lost its openwork topology or seated edges");
                 if(anatomical.TryGetValue("network_web",out var web)&&web.AsBool())Require(anatomical["network_supports"].AsGodotArray().Count==2&&anatomical["network_web_openings"].AsInt32()>=2,"Web lacks its two supports or perforated topology");
             }
             if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest")
@@ -223,7 +224,7 @@ public partial class BlobVisualChecks : Node
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
         GD.Print($"BLOB_STAGES seed={seed} quality={quality} {timing}");
-        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} ms={stats["generation_ms"]}");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} veils={stats["veil_count"]} ms={stats["generation_ms"]}");
         return data;
     }
     private void CheckFace(D data)
@@ -268,11 +269,13 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,veils=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();networks+=specimen["statistics"].AsGodotDictionary()["network_count"].AsInt32();
+            var summary=specimen["statistics"].AsGodotDictionary();veils+=summary["veil_count"].AsInt32();
+            Require(summary["network_count"].AsInt32()>=12,$"Ordinary seed {seed} lacks minimum connective detail");
             foreach(var entry in specimen["appendages"].AsGodotArray())
             {
                 var part=entry.AsGodotDictionary()["feature"].AsGodotDictionary();
@@ -295,7 +298,8 @@ public partial class BlobVisualChecks : Node
         Require(structuralBands>=8,"Default population lacks fused structural muscle composition");
         Require(networks>=55,"Default population lacks densely seated secondary connective anatomy");
         Require(forks>=8,"Default population lacks connected branching tissue");
-        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs}");
+        Require(veils>=11,"Ordinary population lacks translucent surface coverage");
+        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs} veils={veils}");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
@@ -371,6 +375,7 @@ public partial class BlobVisualChecks : Node
                 {
                     actor.configure(data);
                     Require(actor.materials.All(m=>m.GetShaderParameter("tissue_maps_ready").AsBool()),"Rendered material did not receive the shared mipmapped tissue library");
+                    if(data["statistics"].AsGodotDictionary()["veil_count"].AsInt32()>0)Require(actor.render_instances.Any(x=>x.Name=="TranslucentBiologicalVeils"&&x.MaterialOverride is ShaderMaterial m&&m.Shader.ResourcePath.EndsWith("/blob_veil.gdshader",StringComparison.Ordinal)),"Transparent sheet geometry did not reach its real render batch");
                     var body=data["body"].AsGodotDictionary();var vertices=body["vertices"].AsVector3Array();
                     var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var v in vertices)bounds=bounds.Expand(v);
                     foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
