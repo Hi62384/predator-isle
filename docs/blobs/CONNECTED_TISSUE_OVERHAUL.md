@@ -121,5 +121,6 @@ renders the same 40 ordinary seeds as the reference comparison. Numerical
 checks establish structural and runtime invariants. Artistic fidelity still
 requires inspecting the actual images; no numeric similarity score is claimed.
 
-The verification results and evidence links are recorded in the implementation
-report after the checks complete.
+See [CONNECTED_TISSUE_VALIDATION.md](CONNECTED_TISSUE_VALIDATION.md) for the
+verified revision, CI results, rendered evidence, measured costs and remaining
+visual limitations.
