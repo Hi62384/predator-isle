@@ -29,10 +29,11 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int index=0;index<14;index++)
+            for(int index=0;index<15;index++)
             {
                 bool naturalPassage=index>=12;
                 bool adaptivePassage=index==13;
+                bool sculptedRock=index==14;
                 int style=naturalPassage?CavePassageProfile.Style:index>=9?8:index%8;
                 bool largeVolume=index==8,basal=index==11;
                 var key=new Vector3I(-2,style==0||basal?-16:-1,1);var origin=(Vector3)key*64;
@@ -74,6 +75,13 @@ internal static class CaveGpuLatticeChecks
                         require(field.append_feature(a,b,adaptivePassage?new Vector2(1.45f,2.8f):new Vector2(3.15f,3.8f),6,CavePassageProfile.Style),
                             "Natural passage GPU fixture rejected");
                     }
+                }
+                if(sculptedRock)
+                {
+                    require(field.append_feature(origin+new Vector3(20,16,25),origin+new Vector3(43,18,36),
+                        new Vector2(12,8),0,CavePassageProfile.RockStyle),"Sculpted rock arch GPU fixture rejected");
+                    require(field.append_feature(origin+new Vector3(18,25,30),origin+new Vector3(46,31,38),
+                        new Vector2(12,9),4,CavePassageProfile.RockStyle),"Sculpted rock volume GPU fixture rejected");
                 }
                 if(style==5)field.floor_relief["fixture"]=1.0;
                 if(style==6)field.precise_shores.Add(new D{["center"]=center,["radius"]=24.0});

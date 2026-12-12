@@ -320,7 +320,7 @@ public partial class CaveField : RefCounted, ICaveField
             out bool large,out long indexReferences)||SpatialReferences+indexReferences>2097152)return false;
         SpatialReferences+=indexReferences;
         var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind is 4 or 5 or 7?size.Y:size.Y * .6); ArchCenter.Add(kind is 4 or 5 or 7?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind is 4 or 5 or 7?size.Y:size.Y * .6));
-        int feature = Begins.Count; GeologicalSections.Add(default); Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 15));
+        int feature = Begins.Count; GeologicalSections.Add(default); Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)(style==CavePassageProfile.RockStyle&&kind is 0 or 2 or 4?style:Math.Clamp(style,0,15)));
         if (continuous_route_floors) { EndpointGrades.Add(double.PositiveInfinity); EndpointGrades.Add(double.PositiveInfinity); }
         foreach (var weights in BiomeFields.Values) weights.Add(Vector2.Zero);
 
@@ -364,6 +364,12 @@ public partial class CaveField : RefCounted, ICaveField
         float archHeight=kind is 4 or 5 or 7?size.Y:size.Y*.6f;
         if(CavePassageProfile.Applies(kind,style))
             return (float)Far+Math.Max(CavePassageProfile.MaximumWidthExpansion,CavePassageProfile.MaximumHeightExpansion)+.1f;
+        if(CavePassageProfile.RockArch(kind,style))
+            return (float)(Far+2*CaveFieldEvaluation.NaturalFilletWidth)+
+                1.5f*Math.Max(CavePassageProfile.MaximumWidthExpansion,CavePassageProfile.MaximumHeightExpansion)+.2f;
+        if(CavePassageProfile.RockVolume(kind,style))
+            return (float)(Far+2*CaveFieldEvaluation.NaturalFilletWidth+.2)*Math.Max(size.X,size.Y)/Math.Min(size.X,size.Y)
+                +CavePassageProfile.VolumeNoiseBound*Math.Max(size.X,size.Y);
         if(kind==6)
         {
             float aspect=Math.Max(size.X,archHeight)/Math.Min(size.X,archHeight);

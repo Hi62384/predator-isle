@@ -28,6 +28,7 @@ internal static class NaturalPassageChecks
                 "Low passage scalar feature rejected");
         var side=new Vector3(-delta.Z,0,delta.X).Normalized();
         var widths=new List<double>();var heights=new List<double>();int asymmetric=0,boundChecks=0;
+        int tapered=0;
         for(int i=2;i<points.Length-2;i++)
         {
             var p=points[i];
@@ -41,6 +42,11 @@ internal static class NaturalPassageChecks
             for(int m=8;m<=32;m++)
                 if(field.sample(p+Vector3.Up*(m*.25f))>=0){ceiling=m*.25;break;}
             widths.Add(left+right);heights.Add(ceiling);
+            // Test the actual side-wall geometry at two elevations. A
+            // rounded rectangle with a horizontal roof cannot pass merely
+            // by varying its width from one station to the next.
+            if(field.sample(p+side*(float)(right*.72)+Vector3.Up*(float)(ceiling*.88))>=0&&
+                field.sample(p+side*(float)(right*.72)+Vector3.Up*1.8f)<0)tapered++;
             if(Math.Abs(left-right)>=.4)asymmetric++;
             require(field.sample(p+Vector3.Up*.6f)<0&&field.sample(p+Vector3.Up*1.9f)<0&&
                 field.sample(p-Vector3.Up*.75f)>=0,"Low natural passage lost player capsule or floor");
@@ -59,6 +65,7 @@ internal static class NaturalPassageChecks
         require(heights.Max()-heights.Min()>=.50&&heights.Max()<6.5,
             "Ordinary passage ceiling is uniform or still train-tunnel height");
         require(asymmetric>=widths.Count*.20,"Passage walls still mirror each other");
+        require(tapered>=widths.Count*.35,"Ordinary passages still have rectangular roof sections");
         var edge=new D{["from"]="natural-profile-a",["to"]="natural-profile-b",["points"]=points,
             ["half_width"]=size.X,["headroom"]=size.Y,["entrance"]=false};
         var mesh=CaveTraversalMeshChecks.Run(field,new[]{edge},.2,require);
@@ -74,7 +81,16 @@ internal static class NaturalPassageChecks
         require(CaveNaturalRouting.LateralDeparture(trace)>=4&&
             CaveSupportClearance.Compatible(trace,3.15f,3.8f,.2),
             "Curved-ramp plan fell back to a line or broke actual support geometry");
-        return new D{["cross_sections"]=widths.Count,["min_width_m"]=widths.Min(),["max_width_m"]=widths.Max(),
+        var fault=CaveNaturalRouting.FaultChain(solver,new Vector2(100,150),new Vector2(620,210),20,0,
+            size,10,-1000,.14,26,73921,field.height);
+        require(fault is not null,"Feasible fault chain lost every intermediate bend");
+        var faultTrace=fault!["points"].AsVector3Array();
+        var local=CaveNaturalRouting.LocalStraightness(faultTrace);
+        require(local.Measured>0&&local.Straight<local.Measured*.80&&
+            CaveSupportClearance.Compatible(faultTrace,size.X,size.Y,.2),"Fault chain is still effectively straight or breaks protected floor");
+        return new D{["cross_sections"]=widths.Count,["tapered_sections"]=tapered,
+            ["fault_chain_local_straight_fraction"]=local.Straight/local.Measured,
+            ["min_width_m"]=widths.Min(),["max_width_m"]=widths.Max(),
             ["min_ceiling_m"]=heights.Min(),["max_ceiling_m"]=heights.Max(),["asymmetric_sections"]=asymmetric,
             ["interval_probes"]=boundChecks,["curved_ramp_departure_m"]=CaveNaturalRouting.LateralDeparture(trace),
             ["collision_mesh"]=mesh,["adaptive_narrow_passage"]=AdaptivePassageChecks.Run(require)};

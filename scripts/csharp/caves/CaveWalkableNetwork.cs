@@ -75,7 +75,12 @@ public partial class CaveNetwork
                     room["chamber_height"]=Math.Max(Number(room,"chamber_height"),15+R(82302+index*3)*3);
                 }
                 room["geological_seed"]=R(82100+index*3);
-                room["geological_bearing"]=R(82101+index*3)*Math.Tau;
+                room["natural_chamber"]=true;
+                var material=CaveGeology.At(point,seed_id);
+                var grain=new Vector2(material.Grain.X,material.Grain.Z);
+                room["geological_bearing"]=grain.LengthSquared()>.01f?
+                    Math.Atan2(grain.Y,grain.X)+(R(82101+index*3)-.5)*.9:
+                    R(82101+index*3)*Math.Tau;
                 room["geological_aspect"]=.35+R(82102+index*3)*.60;
                 if(index>1)
                 {
@@ -169,11 +174,23 @@ public partial class CaveNetwork
             double routeWidth=size.X,routeRoom=size.Y;
             double startFlat=entrance?0:flat_radius,endFlat=flat_radius;
             Vector2[] path;
+            D? fault=null;
             if(wander&&!entrance)
             {
-                var plan=CaveNaturalRouting.Create(control[0],control[^1],a.Y,b.Y,routeWidth,grade,flat_radius,seed_id);
-                if(plan is null)return new();
-                path=plan.Stations;startFlat=plan.FlatStart;endFlat=plan.FlatEnd;
+                if(Solver is RouteSolver routeSolver)
+                {
+                    fault=CaveNaturalRouting.FaultChain(routeSolver,control[0],control[^1],a.Y,b.Y,size,
+                        minimum_roof,CaveDepthLimit.Reserve(max_depth,Number(_active_context,"planning_depth_reserve")),
+                        grade,flat_radius,seed_id,cachedHeight,p=>Inside(p,24));
+                    if(fault is not null&&!CaveSupportClearance.Compatible(fault["points"].AsVector3Array(),size.X,size.Y,maximum_grade))fault=null;
+                }
+                if(fault is not null)path=Array.Empty<Vector2>();
+                else
+                {
+                    var plan=CaveNaturalRouting.Create(control[0],control[^1],a.Y,b.Y,routeWidth,grade,flat_radius,seed_id);
+                    if(plan is null)return new();
+                    path=plan.Stations;startFlat=plan.FlatStart;endFlat=plan.FlatEnd;
+                }
             }
             else if(entrance&&control.Length==2)
             {
@@ -207,10 +224,10 @@ public partial class CaveNetwork
                 }
             }
             double reserve=Number(_active_context,"planning_depth_reserve");
-            var solved=Solver is RouteSolver native?native.SolveWalking(path,cachedHeight,routeWidth,routeRoom,minimum_roof,
+            var solved=fault??(Solver is RouteSolver native?native.SolveWalking(path,cachedHeight,routeWidth,routeRoom,minimum_roof,
                 CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat):
                 Solver.Call("solve",path,height,routeWidth,routeRoom,minimum_roof,CaveDepthLimit.Reserve(max_depth,reserve),
-                    grade,a.Y,b.Y,cover,startFlat,endFlat).AsGodotDictionary();
+                    grade,a.Y,b.Y,cover,startFlat,endFlat).AsGodotDictionary());
             if(!Get(solved,"valid",false).AsBool())return new();
             var points=solved["points"].AsVector3Array();
             if(!CaveSupportClearance.Compatible(points,size.X,size.Y,maximum_grade))return new();
@@ -223,6 +240,7 @@ public partial class CaveNetwork
             // world-space passage scalar, not a noisy square arch.
             edge["walkable_relief"]=natural;
             edge["natural_passage"]=natural;
+            if(fault is not null)edge["fault_reaches"]=fault["fault_reaches"];
             if(!entrance)edge["winding_reach"]=CaveNaturalRouting.LateralDeparture(points)>=4;
             if(!supported_join(edge,edges))return new();
             if(entrance)

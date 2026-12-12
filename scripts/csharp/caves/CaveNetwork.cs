@@ -374,8 +374,20 @@ public partial class CaveNetwork : RefCounted
                 var plan=natural&&offset==0?CaveNaturalRouting.Create(p,q,start.Y,end.Y,size!.Value.X,
                     maximum_grade*.7,flat_radius,seed_id):null;
                 var controls=new[]{p,(p+q)*.5f+side*(float)offset,q};
-                var solved=route(pair.fromNode,pair.toNode,controls,false,reserve,flat_radius,size,plan);
-                if(plan is not null&&(solved.Count==0||
+                D? fault=null;
+                if(natural&&offset==0&&Solver is RouteSolver faultSolver)
+                {
+                    fault=CaveNaturalRouting.FaultChain(faultSolver,p,q,start.Y,end.Y,size!.Value,minimum_roof,
+                        CaveDepthLimit.Reserve(max_depth,reserve),maximum_grade*.7,flat_radius,seed_id,height);
+                    if(fault is not null&&!CaveSupportClearance.Compatible(fault["points"].AsVector3Array(),size.Value.X,size.Value.Y,maximum_grade))fault=null;
+                }
+                var solved=fault??route(pair.fromNode,pair.toNode,controls,false,reserve,flat_radius,size,plan);
+                if(fault is not null)
+                {
+                    solved["from"]=pair.fromNode["id"];solved["to"]=pair.toNode["id"];
+                    solved["half_width"]=size!.Value.X;solved["headroom"]=size.Value.Y;solved["entrance"]=false;
+                }
+                if(fault is null&&plan is not null&&(solved.Count==0||
                     !CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),size!.Value.X,size.Value.Y,maximum_grade)))
                     solved=route(pair.fromNode,pair.toNode,controls,false,reserve,flat_radius,size);
                 if(solved.Count==0)continue;

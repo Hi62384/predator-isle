@@ -35,6 +35,28 @@ vec3 rock_warp(vec3 p,uint seed,bool stratified){
                rock_noise(broad,seed^31337u)*13.0+medium*2.7-fine*.65,
                rock_noise(broad,seed^58153u)*13.0-medium*3.0+fine*.6);
 }
+vec4 local_rock_noise(vec3 world,uint seed){
+ return clamp(.5+.5*vec4(
+     rock_noise(world/vec3(13.0,3.8,19.0),seed^91831u),
+     rock_noise(world/vec3(15.0,6.0,11.0),seed^71029u),
+     rock_noise(world/3.1,seed^43177u),
+     rock_noise(world/vec3(5.4,2.6,8.3),seed^52973u)),vec4(0.0),vec4(1.0));
+}
+float local_aperture(float radius,float y,float width,float height,vec4 n,bool room){
+ float v=clamp(y/height,0.0,1.6);
+ float taper=.86+.14*smoothstep(0.0,.35,v)-.30*smoothstep(.48,1.15,v);
+ float width_scale=clamp(width/3.15,.35,room?1.5:1.0);
+ float height_scale=clamp(height/3.8,.50,room?1.5:1.0);
+ float extent=width*taper+(.10+2.15*n.x*n.x+.55*n.z)*width_scale;
+ float radial=min(1.0,radius/max(.1,extent));
+ float side=radius-extent;
+ float roof=y-height-(.20+1.65*n.y*n.y+.45*n.z)*height_scale+height*(.26+.40*n.w)*radial*radial;
+ float bevel=.18+.50*n.w,blend=max(bevel-abs(side-roof),0.0);
+ float floor_limit=room?clamp(height*.12,.55,2.6):.55;
+ float core=room?max(1.2,width*.22):max(.95,width*.86);
+ float relief=floor_limit*n.z*smoothstep(0.0,max(1.3,width*.38),radius-core);
+ return max(relief-y,max(side,roof)+blend*blend/(4.0*bevel));
+}
 float geological_minimum(float a,float b){
  float h=max(2.0-abs(a-b),0.0);
  return min(a,b)-h*h/8.0;
@@ -77,6 +99,7 @@ float field_value(int index){
  float closed_value=4.0,geological=1e20,second_geological=1e20,remnant=1e20,second_remnant=1e20,opening=4.0,natural_opening=1e20,second_natural_opening=1e20,support_rock=-1e20;
  vec3 deformed=vec3(0.0);bool has_deformed=false;
  vec4 passage_noise=vec4(0.0);bool has_passage_noise=false;
+ float sculpted=1e20,second_sculpted=1e20;
  float wall=sin(world.x*.71+sin(world.y*.23))*sin(world.z*.53+world.y*.41)*.12;
  for(int i=0;i<64;i++){
   if(i>=int(range.y))break;
@@ -85,7 +108,8 @@ float field_value(int index){
   int kind=int(a.w),raw_style=int(b.w),style=raw_style%8;
   if(kind==3)return 5.0;
   if(kind==4||kind==5||kind==7){
-   bool natural=raw_style>=8;
+   bool sculpted_volume=kind==4&&raw_style==16;
+   bool natural=raw_style>=8&&!sculpted_volume;
    if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.w),options.z>=2.0)-header.xyz;has_deformed=true;}
    vec3 scale=vec3(shape.x,shape.y,shape.x);
    vec3 q3=((natural?deformed:p)-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
@@ -113,7 +137,13 @@ float field_value(int index){
     distance=-geological_minimum(-distance,-(-fault-grades.w)*minimum);
    }
    distance+=wall;
-   if(kind==5){
+   if(sculpted_volume){
+    if(!has_passage_noise){passage_noise=local_rock_noise(world,uint(options.w));has_passage_noise=true;}
+    distance+=minimum*dot(passage_noise-vec4(.5),vec4(.32,.18,.12,.10));
+    if(distance<sculpted){second_sculpted=sculpted;sculpted=distance;}
+    else second_sculpted=min(second_sculpted,distance);
+   }
+   else if(kind==5){
     if(distance<remnant){second_remnant=remnant;remnant=distance;}
     else second_remnant=min(second_remnant,distance);
    }
@@ -146,26 +176,14 @@ float field_value(int index){
   if(kind==6)support_rock=max(support_rock,-max(radius-shape.x,max(y,-SUPPORT_THICKNESS-y)));
   // CavePassageProfile.Style. Preserve the exact CPU air bounds and
   // independent retained support; the six-vec4 packing is unchanged.
-  if(kind==6&&raw_style==15){
-   if(!has_passage_noise){
-    uint seed=uint(options.w);
-    passage_noise=clamp(.5+.5*vec4(
-        rock_noise(world/vec3(17.0,4.0,23.0),seed^91831u),
-        rock_noise(world/vec3(19.0,11.0,13.0),seed^71029u),
-        rock_noise(world/3.4,seed^43177u),
-        rock_noise(world/vec3(7.0,2.8,9.0),seed^52973u)),vec4(0.0),vec4(1.0));
-    has_passage_noise=true;
-   }
-   float core_height=shape.y+shape.z;
-   float width_scale=clamp(shape.x/3.15,.35,1.0),height_scale=clamp(core_height/3.8,.50,1.0);
-   float side_distance=radius-shape.x-(.35+1.9*passage_noise.x*passage_noise.x+.55*passage_noise.z)*width_scale;
-   float roof_distance=y-core_height-(.4+1.6*passage_noise.y*passage_noise.y+.4*passage_noise.z)*height_scale;
-   float bevel=.45+.65*passage_noise.w;
-   float h=max(bevel-abs(side_distance-roof_distance),0.0);
-   float surface=max(side_distance,roof_distance)+h*h/(4.0*bevel);
-   float t=clamp((radius-shape.x)/1.25,0.0,1.0);
-   float floor_relief=.5*passage_noise.z*t*t*(3.0-2.0*t);
-   closed_value=min(closed_value,max(floor_relief-y,surface));
+  bool rock_arch=(kind==0||kind==2)&&raw_style==16;
+  if((kind==6&&raw_style==15)||rock_arch){
+   if(!has_passage_noise){passage_noise=local_rock_noise(world,uint(options.w));has_passage_noise=true;}
+   float value=local_aperture(radius,y,shape.x,shape.y+shape.z,passage_noise,rock_arch);
+   if(rock_arch){
+    if(value<sculpted){second_sculpted=sculpted;sculpted=value;}
+    else second_sculpted=min(second_sculpted,value);
+   }else closed_value=min(closed_value,value);
    continue;
   }
   vec2 normalized=vec2(radius/shape.x,(y-shape.z)/shape.y);
@@ -214,6 +232,7 @@ float field_value(int index){
   natural_opening=max(natural_opening,basal);
  }
  opening=min(opening,natural_opening);
+ if(sculpted<1e19)closed_value=geological_minimum(closed_value,geological_minimum(sculpted,second_sculpted));
  closed_value=min(closed_value,geological);
  float result=4.0;
  if(min(closed_value,opening)<4.0&&column.z>0.5){

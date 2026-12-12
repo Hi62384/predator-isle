@@ -72,6 +72,54 @@ internal static class CaveFieldCompiler
         return true;
     }
 
+    // A chamber is no longer a spherical hub surrounded by a radial set of
+    // nearly identical blobs. Different geological forms grow along offset
+    // axes. The small anchor core is shared with the connected route only.
+    private static bool NaturalChamber(CaveField f,D node,Vector3 floor,float radius,float height)
+    {
+        double seed=Num(node,"geological_seed"),bearing=Num(node,"geological_bearing");
+        int salt=(int)(seed*2147483000);
+        double R(int i)=>CaveGeology.Hash(salt,i,731,9419);
+        string id=Text(node,"biome_parent",Text(node,"id"));
+        bool Add(Vector3 a,Vector3 b,Vector2 size,int kind)
+        {
+            if(!f.append_feature(a,b,size,kind,CavePassageProfile.RockStyle))return false;
+            if(f.BiomeFields.Count>0)f.bind_feature_biomes(f.Begins.Count-1,id,id,0,0,0);
+            return true;
+        }
+        float core=Math.Min(radius,Math.Max(3.8f,(float)Num(node,"half_width",4)+.6f));
+        float coreRoof=Math.Min(height,Math.Max(4.2f,(float)Num(node,"headroom",4)));
+        if(!Add(floor,floor,new Vector2(core,coreRoof),2))return false;
+        if(radius<9||height<8)return true; // irregular junction, not a room at every graph node
+        var axis=new Vector3((float)Math.Cos(bearing),0,(float)Math.Sin(bearing));
+        var side=new Vector3(-axis.Z,0,axis.X);
+        int form=Math.Min(3,(int)(R(1)*4));
+        // Distinct long fracture, bedding gallery, offset split chamber and
+        // low irregular hall. The apertures and dips are independent.
+        float half=radius*(form==0?.31f:form==1?.48f:form==2?.40f:.55f);
+        float reach=(radius-half)*(float)(.90+R(2)*.35);
+        var start=floor-axis*reach*(float)(.45+R(3)*.45);
+        var end=floor+axis*reach+side*(float)((R(4)-.5)*half);
+        float roomHeight=height*(form==1?.52f:form==0?.79f:.67f);
+        if(!Add(start,end,new Vector2(half,Math.Max(coreRoof,roomHeight)),0))return false;
+        // Oblique branches rise off the walkable floor, taper towards their
+        // ends and leave rock shelves rather than flattening the whole void.
+        int lobes=form==2?3:form==1?2:1+(int)(R(5)*3);
+        for(int i=0;i<lobes;i++)
+        {
+            double turn=bearing+(i==0?1:-1)*(.40+R(10+i)*1.7);
+            var direction=new Vector3((float)Math.Cos(turn),0,(float)Math.Sin(turn));
+            float width=radius*(float)(.22+R(20+i)*.19);
+            float vertical=height*(float)(form==0?.31+R(30+i)*.13:.17+R(30+i)*.15);
+            float run=(radius-width)*(float)(.66+R(40+i)*.50);
+            float rise=Math.Min(height-vertical,vertical+(float)R(50+i)*height*.28f);
+            var a=floor+axis*(float)((R(60+i)-.5)*reach*.7)+Vector3.Up*rise;
+            var b=floor+direction*run+Vector3.Up*Math.Min(height-vertical,rise+(float)(R(70+i)-.35)*height*.27f);
+            if(!Add(a,b,new Vector2(width,Math.Max(2.2f,vertical)),4))return false;
+        }
+        return true;
+    }
+
     internal static bool Compile(CaveField f, A regions, Callable surface, A extraEdges, D assignment)
     {
         f.clear(); f.height = surface;
@@ -182,7 +230,9 @@ internal static class CaveFieldCompiler
                 float radius=(float)Num(node,"chamber_radius"), roof=(float)Num(node,"chamber_height");
                 if(node.ContainsKey("geological_seed"))
                 {
-                    if(!ProceduralRoom(f,node,point,radius,roof,Int(node,"cross_section_style",style)))return Failed();
+                    bool natural=Flag(node,"natural_chamber")&&family is not (6 or 7);
+                    if(!(natural?NaturalChamber(f,node,point,radius,roof):
+                        ProceduralRoom(f,node,point,radius,roof,Int(node,"cross_section_style",style))))return Failed();
                     continue;
                 }
                 bool fractured=region.ContainsKey("cross_section_style") && node.ContainsKey("level") &&
@@ -254,7 +304,8 @@ internal static class CaveFieldCompiler
                 var a=shape["a"].AsVector3();var b=shape["b"].AsVector3();
                 var dimensions=new Vector2((float)Num(shape,"radius"),(float)Num(shape,"height"));
                 int kind=Int(shape,"primitive"),style=Int(shape,"style");
-                if(kind is not (0 or 4)||style<0||style>15||kind==4&&style>=8||
+                if(kind is not (0 or 4)||style<0||style>CavePassageProfile.RockStyle||
+                    kind==4&&style>=8&&style!=CavePassageProfile.RockStyle||
                     dimensions.X>CaveWalkingMorphology.MaximumRadius||dimensions.Y>CaveWalkingMorphology.MaximumRoofHeight||
                     !f.append_feature(a,b,dimensions,kind,style))return Failed();
                 if(f.BiomeFields.Count>0)

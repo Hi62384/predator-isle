@@ -18,7 +18,8 @@ internal static class CaveWalkableNetworkChecks
         var shapes=new System.Collections.Generic.HashSet<string>();
         var layouts=new System.Collections.Generic.HashSet<int>();
         double largestWidth=0,largestCeiling=0;
-        double curvedLength=0,interiorLength=0;
+        double curvedLength=0,interiorLength=0,localStraight=0,localMeasured=0;
+        int multiFault=0;
         int crossSections=0,lowCrossSections=0;
         double maxGrade=0;
         bool meshChecked=false;
@@ -121,6 +122,9 @@ internal static class CaveWalkableNetworkChecks
                 for(int j=1;j<trace.Length;j++)length+=trace[j-1].DistanceTo(trace[j]);
                 interiorLength+=length;
                 if(CaveNaturalRouting.LateralDeparture(trace)>=4)curvedLength+=length;
+                var local=CaveNaturalRouting.LocalStraightness(trace);
+                localStraight+=local.Straight;localMeasured+=local.Measured;
+                if(edge.ContainsKey("fault_reaches"))multiFault++;
                 for(int j=2;j<trace.Length-2;j+=2)
                 {
                     var p=trace[j];
@@ -240,6 +244,9 @@ internal static class CaveWalkableNetworkChecks
             $"Most interior reach length still follows straight corridors: {curvedLength/interiorLength:P1}");
         require(crossSections>0&&lowCrossSections>=crossSections*.50,
             $"Ordinary caves still dominated by high ceilings: {lowCrossSections}/{crossSections} low sections");
+        require(localMeasured>0&&localStraight/localMeasured<.70,
+            $"Local 50m windows remain predominantly straight: {localStraight/localMeasured:P1}");
+        require(multiFault>0,"No multi-reach descending fault route admitted");
         evidence.Add(NaturalPassageChecks.Run(require));
         require(macroVolumes>=admitted*3&&shapes.Count==3&&layouts.Count==3&&windingReaches>0&&wideChambers>0,
             "Cave generation collapsed to a uniform corridor/room template");
@@ -258,6 +265,7 @@ internal static class CaveWalkableNetworkChecks
             ["macro_volumes"]=macroVolumes,["morphology_types"]=shapes.Count,["region_layout_types"]=layouts.Count,
             ["winding_reaches"]=windingReaches,["wide_chambers"]=wideChambers,
             ["curved_reach_length_m"]=curvedLength,["interior_reach_length_m"]=interiorLength,
+            ["local_50m_straight_fraction"]=localStraight/Math.Max(localMeasured,1),["multi_fault_routes"]=multiFault,
             ["ordinary_ceiling_samples"]=crossSections,["ordinary_ceiling_at_most_6_5m"]=lowCrossSections,
             ["largest_measured_cross_section_width_m"]=largestWidth,["largest_measured_ceiling_m"]=largestCeiling,
             ["mesh_collision"]=evidence};

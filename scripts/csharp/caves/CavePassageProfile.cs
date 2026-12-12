@@ -4,54 +4,87 @@ using System;
 namespace PredatorIsle.Caves;
 
 /// <summary>
-/// A natural closed-passage scalar, distinct from the old circular/squared
-/// sweep. The support strip continues to own the grade and a minimum clearance
-/// envelope. Rock at each world position controls independent wall, ceiling,
-/// corner and peripheral-floor limits. No per-segment phase or station rings.
-/// Keep the CPU interval proof, bin bounds and GPU shader in sync.
+/// A bounded, world-space geological aperture. The visible section is not
+/// the old rounded rectangle: it has independently weathered flanks,
+/// tapered shoulders, asymmetric sloping ceilings and peripheral rock beds.
+/// Finite grade-safe supports remain independent of this air envelope.
+/// Style 16 is reserved for non-support natural chamber/erosion primitives.
 /// </summary>
 internal static class CavePassageProfile
 {
-    internal const int Style=15;
+    internal const int Style=15,RockStyle=16;
     internal const float MaximumWidthExpansion=2.8f,MaximumHeightExpansion=2.4f;
-    internal const float MaximumFloorRelief=.5f;
+    internal const float MaximumFloorRelief=.55f;
+    internal const float VolumeNoiseBound=.36f;
     internal static bool Applies(int kind,int style)=>kind==6&&style==Style;
+    internal static bool RockArch(int kind,int style)=>kind is 0 or 2&&style==RockStyle;
+    internal static bool RockVolume(int kind,int style)=>kind==4&&style==RockStyle;
+    internal static bool Aperture(int kind,int style)=>Applies(kind,style)||RockArch(kind,style);
 
     internal readonly record struct Noise(float Wall,float Roof,float Detail,float Joint);
     internal static Noise At(Vector3 p,uint seed)
     {
         float N(Vector3 q,uint salt)=>Math.Clamp(.5f+.5f*CaveGeologicalSurface.Noise(q,seed^salt),0,1);
-        // Different correlation lengths on each axis give bedding, broken
-        // side ledges and nonperiodic height changes. Opposite walls sample
-        // different points in the same field, not mirrored radial noise.
-        return new(N(p/new Vector3(17,4,23),91831u),
-            N(p/new Vector3(19,11,13),71029u),
-            N(p/3.4f,43177u),N(p/new Vector3(7,2.8f,9),52973u));
+        // Strong irregular bedding at 4–30m scales; broken rock at 2–5m.
+        // These independent world fields are shared by intersecting reaches.
+        // The geology does not restart at every graph station.
+        return new(N(p/new Vector3(13,3.8f,19),91831u),
+            N(p/new Vector3(15,6,11),71029u),
+            N(p/3.1f,43177u),N(p/new Vector3(5.4f,2.6f,8.3f),52973u));
+    }
+    private static double Smooth(double t)
+    {t=Math.Clamp(t,0,1);return t*t*(3-2*t);}
+    private static double Taper(double y,double height)
+    {
+        double v=Math.Clamp(y/height,0,1.6);
+        return .86+.14*Smooth(v/.35)-.30*Smooth((v-.48)/.67);
+    }
+    private static double WidthScale(Vector2 size,bool room)=>Math.Clamp(size.X/3.15,.35,room?1.5:1);
+    private static double HeightScale(Vector2 size,bool room)=>Math.Clamp(size.Y/3.8,.50,room?1.5:1);
+    private static double FloorLimit(Vector2 size,bool room)=>room?Math.Clamp(size.Y*.12,.55,2.6):MaximumFloorRelief;
+    private static double FloorMask(double radius,Vector2 size,bool room)
+    {
+        // A rough sloping shelf begins outside the protected player lanes.
+        // Large chambers have more independent floor relief than connectors.
+        double core=room?Math.Max(1.2,size.X*.22):Math.Max(.95,size.X*.86);
+        return Smooth((radius-core)/Math.Max(1.3,size.X*.38));
     }
 
-    // The exact finite support remains separate. These are air/rock
-    // boundaries only. A widened side shelf is free to have a rough floor
-    // outside the guaranteed walking strip, without changing its collision.
-    internal static double Distance(double radius,double y,Vector2 size,Noise n)
+    internal static double Distance(double radius,double y,Vector2 size,Noise n,bool room=false)
     {
-        double widthScale=Math.Clamp(size.X/3.15,.35,1),heightScale=Math.Clamp(size.Y/3.8,.50,1);
-        double side=radius-size.X-(.35+1.9*n.Wall*n.Wall+.55*n.Detail)*widthScale;
-        double roof=y-size.Y-(.4+1.6*n.Roof*n.Roof+.4*n.Detail)*heightScale;
-        double bevel=.45+.65*n.Joint;
-        double h=Math.Max(bevel-Math.Abs(side-roof),0);
-        double surface=Math.Max(side,roof)+h*h/(4*bevel);
-        double t=Math.Clamp((radius-size.X)/1.25,0,1);
-        double floor=MaximumFloorRelief*n.Detail*t*t*(3-2*t);
+        double baseWidth=size.X*Taper(y,size.Y);
+        double width=baseWidth+(.10+2.15*n.Wall*n.Wall+.55*n.Detail)*WidthScale(size,room);
+        double side=radius-width;
+        double radial=Math.Min(1,radius/Math.Max(.1,width));
+        // Real roof slope, not a flat cap with a tiny corner bevel.
+        // Low roof edges and irregular peaked/scalloped centers change the
+        // cross section along and around the entire passage.
+        double drop=size.Y*(.26+.40*n.Joint)*radial*radial;
+        double roof=y-size.Y-(.20+1.65*n.Roof*n.Roof+.45*n.Detail)*HeightScale(size,room)+drop;
+        double bevel=.18+.50*n.Joint;
+        double blend=Math.Max(bevel-Math.Abs(side-roof),0);
+        double surface=Math.Max(side,roof)+blend*blend/(4*bevel);
+        double floor=FloorLimit(size,room)*n.Detail*FloorMask(radius,size,room);
         return Math.Max(floor-y,surface);
     }
 
-    // Every term above is bounded. This interval is deliberately
-    // conservative, including a wider float margin than the legacy arch.
-    // In particular, roof and wall noise cannot change a certified sign.
-    internal static void Bounds(double radius,double y,Vector2 size,out double low,out double high)
+    internal static void Bounds(double radius,double y,Vector2 size,out double low,out double high,bool room=false)
     {
-        low=Math.Max(-y,Math.Max(radius-size.X-MaximumWidthExpansion,y-size.Y-MaximumHeightExpansion))-.002;
-        double widthScale=Math.Clamp(size.X/3.15,.35,1),heightScale=Math.Clamp(size.Y/3.8,.50,1);
-        high=Math.Max(MaximumFloorRelief-y,Math.Max(radius-size.X-.35*widthScale,y-size.Y-.4*heightScale)+.275)+.002;
+        double widthScale=WidthScale(size,room),heightScale=HeightScale(size,room);
+        double baseWidth=size.X*Taper(y,size.Y);
+        double narrow=baseWidth+.10*widthScale,wide=baseWidth+MaximumWidthExpansion*widthScale;
+        double near=Math.Min(1,radius/Math.Max(.1,wide)),far=Math.Min(1,radius/Math.Max(.1,narrow));
+        low=Math.Max(-y,Math.Max(radius-wide,y-size.Y-MaximumHeightExpansion*heightScale+
+            size.Y*.26*near*near))-.002;
+        high=Math.Max(FloorLimit(size,room)*FloorMask(radius,size,room)-y,
+            Math.Max(radius-narrow,y-size.Y-.20*heightScale+size.Y*.66*far*far)+.17)+.002;
     }
+
+    // Local volumetric distortion is proportional to the smaller aperture.
+    // Unlike the older large global warp it cannot move a chamber away from
+    // its guaranteed connecting floor. The signed, multi-scale field creates
+    // concave cuts and projecting ribs rather than merely inflating a sphere.
+    internal static double VolumeOffset(Vector2 size,Noise n)
+        =>Math.Min(size.X,size.Y)*(.32*(n.Wall-.5)+.18*(n.Roof-.5)+
+            .12*(n.Detail-.5)+.10*(n.Joint-.5));
 }

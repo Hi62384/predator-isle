@@ -45,6 +45,10 @@ internal static class CaveWalkingMorphology
             if(tangent.LengthSquared()<1){i=end;continue;}
             tangent=tangent.Normalized();
             var side=new Vector3(-tangent.Z,0,tangent.X)*(R(2)<.5?1:-1);
+            // The excavation follows local fracture/bedding orientation
+            // independently of the protected walking direction.
+            float turn=(float)((R(10)-.5)*1.7);
+            var grain=(tangent*MathF.Cos(turn)+side*MathF.Sin(turn)).Normalized();
             // Choose morphology independently rather than cycle through the
             // same repeating fissure/gallery/vault sequence on every reach.
             int form=Math.Min(2,(int)(R(9)*3));
@@ -61,10 +65,10 @@ internal static class CaveWalkingMorphology
             // A gallery crosses the path at an oblique angle and spreads into
             // one side. A fissure rises along a slanted joint. A vault has a
             // shorter, much broader independent dissolution axis.
-            Vector3 a=p,b=p;
-            if(form==0)b+=tangent*(span*.45f)+side*(radius*.35f);
-            else if(form==1)b+=tangent*(span*.32f)+side*(radius*.65f);
-            else b+=tangent*(span*.18f)+side*(radius*.46f);
+            Vector3 a=p-grain*(span*(float)(.12+R(11)*.16)),b=p;
+            if(form==0)b+=grain*(span*.66f)+side*(radius*.40f);
+            else if(form==1)b+=grain*(span*.75f)+side*(radius*.62f);
+            else b+=grain*(span*.52f)+side*(radius*.54f);
             // Measure the whole proposed envelope, not just the route's
             // centre. The scalar's existing closed-roof cap is an additional
             // exact constraint between these conservative terrain probes.
@@ -84,7 +88,7 @@ internal static class CaveWalkingMorphology
             float vertical=primitive==4?ceiling*.5f:ceiling;
             a.Y=p.Y+.2f+(primitive==4?vertical:0);
             b.Y=a.Y+rise;
-            int style=primitive==4?0:10; // existing irregular ordinary arch, not a new support
+            int style=CavePassageProfile.RockStyle; // locally weathered, blended rock volume
             if(!CaveField.FitsSpatialIndex(a,b,new Vector2(radius,vertical),primitive,style)){i=next;continue;}
             result.Add(new D{
                 ["shape"]=form==0?"fissure":form==1?"gallery":"vault",

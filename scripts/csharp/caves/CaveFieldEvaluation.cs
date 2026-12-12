@@ -55,7 +55,8 @@ internal static class CaveFieldEvaluation
         // Bound the complete CSG algebra: geological subtraction, ordinary
         // openings and protected support may share the same spatial bin.
         foreach(int feature in features)
-            if(f.Kinds[feature] is 5 or 6 or 7 || f.Kinds[feature]==4 && f.Styles[feature]>=8)
+            if(f.Kinds[feature] is 5 or 6 or 7 || f.Kinds[feature]==4 && f.Styles[feature]>=8||
+                CavePassageProfile.RockArch(f.Kinds[feature],f.Styles[feature]))
                 return CertifyGeologicalSign(f,point,ground,features);
         if(!double.IsFinite(ground))return false;
         double depth=ground-point.Y;
@@ -146,6 +147,7 @@ internal static class CaveFieldEvaluation
         const double margin=.0001;
         double low=Far,high=Far,rockLow=double.PositiveInfinity,rockHigh=double.PositiveInfinity,
             closedLow=Far,closedHigh=Far,openingLow=Far,openingHigh=Far,naturalOpeningLow=Far,naturalOpeningHigh=Far,support=double.NegativeInfinity;
+        double sculptedLow=double.PositiveInfinity,sculptedHigh=double.PositiveInfinity;
         bool floorReliefPossible=false;
         if(f.floor_relief.Count>0)
             foreach(int feature in features)
@@ -154,7 +156,15 @@ internal static class CaveFieldEvaluation
         {
             int kind=f.Kinds[feature];if(kind==3)return null;
             var a=f.Begins[feature];var b=f.Ends[feature];var size=f.Dimensions[feature];
-            bool natural=kind is 4 or 5 or 7 && f.Styles[feature]>=8;
+            bool sculptedVolume=CavePassageProfile.RockVolume(kind,f.Styles[feature]);
+            bool natural=kind is 4 or 5 or 7 && f.Styles[feature]>=8&&!sculptedVolume;
+            if(sculptedVolume)
+            {
+                double d=VolumeDistance(point,a,b,size);
+                double slack=Math.Min(size.X,size.Y)*CavePassageProfile.VolumeNoiseBound+.122;
+                sculptedLow=Math.Min(sculptedLow,d-slack);sculptedHigh=Math.Min(sculptedHigh,d+slack);
+                continue;
+            }
             if(kind is not (4 or 5 or 7))
             {
                 double radius,floor=a.Y;
@@ -172,10 +182,16 @@ internal static class CaveFieldEvaluation
                 }
                 double y=point.Y-floor;
                 if(kind==6)support=Math.Max(support,-Math.Max(radius-size.X,Math.Max(y,-SupportThickness-y)));
-                if(CavePassageProfile.Applies(kind,f.Styles[feature]))
+                if(CavePassageProfile.Aperture(kind,f.Styles[feature]))
                 {
-                    CavePassageProfile.Bounds(radius,y,size,out double passageLow,out double passageHigh);
-                    closedLow=Math.Min(closedLow,passageLow);closedHigh=Math.Min(closedHigh,passageHigh);
+                    bool room=CavePassageProfile.RockArch(kind,f.Styles[feature]);
+                    CavePassageProfile.Bounds(radius,y,size,out double passageLow,out double passageHigh,room);
+                    if(room)
+                    {
+                        if(kind==2&&floorReliefPossible)passageHigh=double.PositiveInfinity;
+                        sculptedLow=Math.Min(sculptedLow,passageLow);sculptedHigh=Math.Min(sculptedHigh,passageHigh);
+                    }
+                    else{closedLow=Math.Min(closedLow,passageLow);closedHigh=Math.Min(closedHigh,passageHigh);}
                     continue;
                 }
                 double radial=radius/size.X,vertical=(y-f.ArchCenter[feature])/f.ArchHeight[feature],scale=f.ArchScale[feature];
@@ -237,6 +253,13 @@ internal static class CaveFieldEvaluation
         {
             double material=CaveStratigraphy.RetainedDistance(point,f.GeologicalSeed);
             low=Math.Max(low,material);high=Math.Max(high,material);
+        }
+        if(double.IsFinite(sculptedLow))
+        {
+            // Two nearest sculpted cavities and the connector merge may
+            // lower the union by at most two bounded fillet offsets.
+            closedLow=Math.Min(closedLow,sculptedLow-NaturalFilletBound)-NaturalFilletBound;
+            closedHigh=Math.Min(closedHigh,sculptedHigh);
         }
         double depth=ground-point.Y,roof=f.minimum_roof-depth;
         closedLow=Math.Max(Math.Min(closedLow,low),roof);closedHigh=Math.Max(Math.Min(closedHigh,high),roof);
@@ -325,6 +348,14 @@ internal static class CaveFieldEvaluation
             retainedRock = double.NegativeInfinity, supportRock = double.NegativeInfinity;
         Vector3 deformed=default; bool hasDeformed=false;
         CavePassageProfile.Noise? passageNoise=null;
+        double sculpted=double.PositiveInfinity,secondSculpted=double.PositiveInfinity;
+        int sculptedOwner=-1;
+        void MergeSculpted(double distance,int feature)
+        {
+            if(distance<sculpted){secondSculpted=sculpted;sculptedOwner=feature*2;}
+            else secondSculpted=Math.Min(secondSculpted,distance);
+            sculpted=Math.Min(sculpted,distance);
+        }
         if (f.floor_relief.Count > 0)
             foreach (int feature in features)
                 if (f.Kinds[feature] == 2 && Math.Abs((double)point.Y - f.Begins[feature].Y) <= 5)
@@ -345,6 +376,15 @@ internal static class CaveFieldEvaluation
             }
             if(f.Kinds[feature] is 4 or 5 or 7)
             {
+                if(CavePassageProfile.RockVolume(f.Kinds[feature],f.Styles[feature]))
+                {
+                    double d=VolumeDistance(point,a,b,size)+wall;
+                    if(f.PruneDistantFeatures&&d-Math.Min(size.X,size.Y)*CavePassageProfile.VolumeNoiseBound>=
+                        Math.Max(closed,secondSculpted)+NaturalFilletWidth)continue;
+                    passageNoise??=CavePassageProfile.At(point,f.GeologicalSeed);
+                    MergeSculpted(d+CavePassageProfile.VolumeOffset(size,passageNoise.Value),feature);
+                    continue;
+                }
                 bool natural=f.Styles[feature]>=8;
                 if(natural && !hasDeformed){deformed=CaveGeologicalSurface.Warp(point,f.GeologicalSeed,f.StratigraphyEnabled);hasDeformed=true;}
                 double distance=VolumeDistance(natural?deformed:point,a,b,size,natural?f.GeologicalSections[feature]:default)+wall;
@@ -399,14 +439,23 @@ internal static class CaveFieldEvaluation
                 supportRock=Math.Max(supportRock,-stone);
             }
             int rawStyle = f.Styles[feature];
-            if(CavePassageProfile.Applies(f.Kinds[feature],rawStyle))
+            if(CavePassageProfile.Aperture(f.Kinds[feature],rawStyle))
             {
-                CavePassageProfile.Bounds(radius,y,size,out double lower,out _);
-                if(f.PruneDistantFeatures&&lower>=closed)continue;
+                bool room=CavePassageProfile.RockArch(f.Kinds[feature],rawStyle);
+                CavePassageProfile.Bounds(radius,y,size,out double lower,out _,room);
+                if(f.PruneDistantFeatures&&lower>=(room?Math.Max(closed,secondSculpted)+NaturalFilletWidth:closed))continue;
                 passageNoise??=CavePassageProfile.At(point,f.GeologicalSeed);
-                double passage=CavePassageProfile.Distance(radius,y,size,passageNoise.Value);
-                if(passage<closed)closedOwner=feature*2;
-                closed=Math.Min(closed,passage);
+                double passage=CavePassageProfile.Distance(radius,y,size,passageNoise.Value,room);
+                if(room)
+                {
+                    if(f.Kinds[feature]==2&&floorOffset>0)passage=Math.Max(passage,-y+floorOffset);
+                    MergeSculpted(passage,feature);
+                }
+                else
+                {
+                    if(passage<closed)closedOwner=feature*2;
+                    closed=Math.Min(closed,passage);
+                }
                 continue;
             }
             int style = rawStyle%8;
@@ -497,6 +546,12 @@ internal static class CaveFieldEvaluation
             naturalOpening=Math.Max(naturalOpening,basal);
         }
         if(naturalOpening<opening){opening=naturalOpening;openingOwner=naturalOpeningOwner;}
+        if(double.IsFinite(sculpted))
+        {
+            double joined=FilletMinimum(sculpted,secondSculpted);
+            if(joined<closed)closedOwner=sculptedOwner;
+            closed=FilletMinimum(closed,joined);
+        }
         if(geological<closed)closedOwner=geologicalOwner;
         closed=Math.Min(closed,geological);
         support=supportRock;supportController=supportOwner;

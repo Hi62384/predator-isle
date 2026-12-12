@@ -55,13 +55,13 @@ internal static class CaveNaturalRouting
                     (float)(start.Y+axis.Y*x+side.Y*lateral)));
             }
         }
-        double Amp(double run,int salt,double direction)=>direction*Math.Min(24,run*(.19+.10*H(salt)));
+        double Amp(double run,int salt,double direction)=>direction*Math.Min(22,run*(.18+.13*H(salt)));
         double sign=H(1)<.5?-1:1;
         if(dy<.015)
         {
             // Level routes can meander for their whole length. Unequal,
             // asymmetric lobes are generated rather than a periodic sine.
-            int bands=length>=185?3:2;
+            int bands=Math.Clamp((int)Math.Ceiling(length/(52+H(19)*32)),2,22);
             double x=0;
             for(int i=0;i<bands;i++)
             {
@@ -94,6 +94,102 @@ internal static class CaveNaturalRouting
         double total=Distance(0,stations.Count-1);
         if(total-flatStart-flatEnd<dy/grade+2)return null;
         return new Plan(stations.ToArray(),flatStart,flatEnd);
+    }
+
+    // A series of differently oriented fault reaches, each with its own
+    // level landing and independently solved ramp. This replaces the very
+    // long single central ramp where rock cover permits multiple bends.
+    // The caller still checks every support intersection and cross-link.
+    internal static Godot.Collections.Dictionary? FaultChain(RouteSolver solver,Vector2 start,Vector2 end,
+        double startY,double endY,Vector2 size,double roof,double depth,double grade,double flatRadius,
+        long seed,Callable surface,Func<Vector2,bool>? admitted=null)
+    {
+        double length=start.DistanceTo(end),dy=Math.Abs(endY-startY);
+        if(length<130||dy<.015||grade<=0)return null;
+        var axis=(end-start).Normalized();var side=axis.Orthogonal();
+        double collar=Math.Max(2*size.X+5,9);
+        int count=Math.Clamp((int)Math.Ceiling(length/86),2,14);
+        while(count>1&&length-2*flatRadius-2*collar*(count-1)<dy/grade*1.58+12)count--;
+        if(count<2)return null;
+        var anchors=new Vector2[count+1];anchors[0]=start;anchors[^1]=end;
+        double R(int salt)=>CaveGeology.Hash((long)Math.Floor(start.X),(long)Math.Floor(startY),
+            (long)Math.Floor(start.Y),unchecked(seed+salt*104729L));
+        double sign=R(820)<.5?-1:1;
+        for(int i=1;i<count;i++)
+        {
+            double station=(i+(R(821+i)-.5)*.35)*length/count;
+            float offset=(float)(sign*(i%2==0?-1:1)*Math.Min(31,length/count*(.18+.19*R(850+i))));
+            anchors[i]=start+axis*(float)station+side*offset;
+        }
+        var runs=new double[count];double useful=0;
+        for(int i=0;i<count;i++)
+        {
+            double first=i==0?flatRadius:collar,last=i==count-1?flatRadius:collar;
+            runs[i]=anchors[i].DistanceTo(anchors[i+1])-first-last;
+            if(runs[i]<12)return null;
+            useful+=runs[i];
+        }
+        if(useful<dy/grade*1.50+4)return null;
+        var points=new List<Vector3>();double progressed=0,minimumRoof=double.PositiveInfinity,maximumDepth=0,maximumGrade=0;
+        for(int i=0;i<count;i++)
+        {
+            var a=anchors[i];var b=anchors[i+1];
+            int segments=Math.Max(2,(int)Math.Ceiling(a.DistanceTo(b)/5.5));
+            var stations=new Vector2[segments+1];
+            for(int j=0;j<=segments;j++)
+            {
+                stations[j]=a.Lerp(b,j/(float)segments);
+                if(admitted is not null&&!admitted(stations[j]))return null;
+            }
+            double low=startY+(endY-startY)*progressed/useful;
+            progressed+=runs[i];
+            double high=i==count-1?endY:startY+(endY-startY)*progressed/useful;
+            // Share precisely represented endpoint heights between legs.
+            low=(float)low;high=(float)high;
+            var solved=solver.SolveWalking(stations,surface,size.X,size.Y,roof,depth,grade,
+                low,high,Array.Empty<float>(),i==0?flatRadius:collar,i==count-1?flatRadius:collar);
+            if(!solved["valid"].AsBool())return null;
+            var trace=solved["points"].AsVector3Array();
+            for(int j=i==0?0:1;j<trace.Length;j++)points.Add(trace[j]);
+            minimumRoof=Math.Min(minimumRoof,solved["minimum_measured_roof_m"].AsDouble());
+            maximumDepth=Math.Max(maximumDepth,solved["maximum_measured_depth_m"].AsDouble());
+            maximumGrade=Math.Max(maximumGrade,solved["maximum_grade"].AsDouble());
+        }
+        var result=points.ToArray();
+        return new Godot.Collections.Dictionary{["valid"]=true,["points"]=result,
+            ["minimum_measured_roof_m"]=minimumRoof,["maximum_measured_depth_m"]=maximumDepth,
+            ["maximum_grade"]=maximumGrade,["fault_reaches"]=count};
+    }
+
+    // Local straightness cannot be hidden by a single large detour across
+    // an otherwise ruler-straight kilometre. Measure equal-distance windows
+    // and their actual lateral departure from each chord.
+    internal static (double Straight,double Measured) LocalStraightness(Vector3[] points)
+    {
+        if(points.Length<3)return (0,0);
+        var sampled=new List<Vector3>{points[0]};
+        double distance=0,next=5;
+        for(int i=1;i<points.Length;i++)
+        {
+            var a=points[i-1];var b=points[i];
+            double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();
+            if(run<.001)continue;
+            while(next<=distance+run)
+            {sampled.Add(a.Lerp(b,(float)((next-distance)/run)));next+=5;}
+            distance+=run;
+        }
+        double straight=0,measured=0;
+        for(int i=0;i+10<sampled.Count;i+=5)
+        {
+            var a=sampled[i];var b=sampled[i+10];
+            var chord=new Vector2(b.X-a.X,b.Z-a.Z);
+            if(chord.LengthSquared()<.01)continue;
+            var side=chord.Normalized().Orthogonal();double departure=0;
+            for(int j=i+1;j<i+10;j++)
+                departure=Math.Max(departure,Math.Abs(new Vector2(sampled[j].X-a.X,sampled[j].Z-a.Z).Dot(side)));
+            measured+=25;if(departure<1.5)straight+=25;
+        }
+        return (straight,measured);
     }
 
     internal static double LateralDeparture(Vector3[] points)
