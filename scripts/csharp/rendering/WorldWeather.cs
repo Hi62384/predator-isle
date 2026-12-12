@@ -46,6 +46,28 @@ public partial class WorldWeather : Node
     internal int RadianceWrites { get; private set; }
     internal SkyWeatherSample CurrentSample => visualSample ?? cycle.Sample;
     internal double Hour => clock.Hour;
+    internal float DayCycleSpeed { get; private set; } = 1f;
+    internal bool TimeFrozen { get; private set; }
+
+    internal void SetDayCycle(bool frozen, float speed)
+    {
+        TimeFrozen = frozen;
+        DayCycleSpeed = float.IsFinite(speed) ? Math.Clamp(speed, .25f, 60f) : 1f;
+    }
+
+    // Unlike PreviewTime, the in-game control leaves weather processing alive.
+    internal void SetWorldTime(double hour)
+    {
+        if (!double.IsFinite(hour)) return;
+        clock.SetHour(hour);
+        lightElapsed = radianceElapsed = 0;
+        var sample = automatic_weather ? cycle.Sample : SkyWeatherSample.Preset(fixed_weather);
+        PublishView();
+        ApplyVisual(sample);
+        ApplyLighting(sample);
+        ApplyRadiance(sample);
+        ApplyMeteor(default);
+    }
     internal bool HasRenderSky => material is not null && environment.Sky != null;
     internal float CloudImmersion => cloudImmersion;
     internal CloudOpticalField? OpticalField => cloudField;
@@ -97,7 +119,7 @@ public partial class WorldWeather : Node
     {
         if (!double.IsFinite(delta) || delta <= 0) return;
         if (automatic_weather) cycle.Advance(delta * Math.Clamp(weather_time_scale, 0.1f, 20f));
-        if (automatic_day_night) clock.Advance(delta, Math.Clamp(day_length_seconds, 60f, 7200f));
+        if (automatic_day_night && !TimeFrozen) clock.Advance(delta * DayCycleSpeed, Math.Clamp(day_length_seconds, 60f, 7200f));
         var sample = automatic_weather ? cycle.Sample : SkyWeatherSample.Preset(fixed_weather);
         ApplyVisual(sample);
         if (material is not null)

@@ -56,7 +56,7 @@ float forearm_hair(vec3 p) {
 
 void fragment() {
     vec3 skin = texture(skin_albedo, UV).rgb;
-    skin *= vec3(0.93, 0.88, 0.82);
+    skin *= vec3(0.91, 0.88, 0.85);
     float hair = forearm_hair(skin_local);
     ALBEDO = mix(skin, skin * vec3(0.42, 0.36, 0.31), hair * 0.72);
     // Separate UV-aligned macro relief (dorsal veins, creases and wrist)
@@ -65,14 +65,14 @@ void fragment() {
     vec3 pores = texture(skin_micro_normal, UV * vec2(18.0, 27.0)).xyz * 2.0 - 1.0;
     float nail_area = smoothstep(0.37, 0.53, luminance(skin)) *
         (1.0 - smoothstep(-0.17, -0.115, skin_local.z));
-    vec3 relief = normalize(vec3(anatomical.xy * 0.92 + pores.xy * (0.36 - 0.25 * nail_area),
+    vec3 relief = normalize(vec3(anatomical.xy * 1.25 + pores.xy * (0.47 - 0.32 * nail_area),
         max(0.25, anatomical.z * pores.z)));
     NORMAL_MAP = relief * 0.5 + 0.5;
-    NORMAL_MAP_DEPTH = 0.92;
+    NORMAL_MAP_DEPTH = 1.0;
     // The original authored nail/pigmentation atlas remains the color
     // source; the smoother distal nail area has a tighter highlight.
     float pale = smoothstep(0.20, 0.46, luminance(skin));
-    ROUGHNESS = mix(mix(0.72, 0.53, pale), 0.39, nail_area * 0.72);
+    ROUGHNESS = mix(mix(0.65, 0.48, pale), 0.39, nail_area * 0.72);
     SPECULAR = mix(0.34, 0.46, nail_area);
     METALLIC = 0.0;
 }

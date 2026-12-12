@@ -225,7 +225,11 @@ public partial class PlayerMovementCheck : Node3D
         hands.SetProcess(false);
         hands.Show();
         // Red health bars otherwise count as skin when measuring a low pose.
-        camera.GetNode<PlayerInventoryHud>("PlayerInventory").Hide();
+        var hud = camera.GetNode<PlayerInventoryHud>("PlayerInventory");
+        var hotbar = hud.GetNode<Control>("InventoryRoot").FindChild("Hotbar", true, false) as Control
+            ?? throw new InvalidOperationException("Missing hotbar for framing validation.");
+        Rect2 hotbarBounds = hotbar.GetGlobalRect();
+        hud.Hide();
         var directory = "res://data/first-person-hands";
         Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory)) == Error.Ok,
             "Could not create visual evidence directory.");
@@ -238,7 +242,8 @@ public partial class PlayerMovementCheck : Node3D
             Require(image is not null && !image.IsEmpty(), "Rendered hand image is empty.");
             Require(image!.SavePng($"{directory}/{file}.png") == Error.Ok, "Could not save hand screenshot.");
             int width = image.GetWidth(), height = image.GetHeight(), left = 0, right = 0;
-            int leftTop = height, rightTop = height, centralPixels = 0;
+            int leftTop = height, rightTop = height, centralPixels = 0, hotbarPixels = 0;
+            Vector2 viewportSize = GetViewport().GetVisibleRect().Size;
             for (int y = height * 30 / 100; y < height * 99 / 100; y += 2)
             for (int x = width / 16; x < width * 15 / 16; x += 2)
             {
@@ -247,6 +252,7 @@ public partial class PlayerMovementCheck : Node3D
                 if (x < width / 2) { left++; leftTop = Math.Min(leftTop, y); }
                 else { right++; rightTop = Math.Min(rightTop, y); }
                 if (x > width * 46 / 100 && x < width * 54 / 100) centralPixels++;
+                if (hotbarBounds.HasPoint(new Vector2(x * viewportSize.X / width, y * viewportSize.Y / height))) hotbarPixels++;
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
@@ -256,6 +262,7 @@ public partial class PlayerMovementCheck : Node3D
                 $"Hands must remain in the lower view during {file}: top={leftTop}/{rightTop}, height={height}.");
             Require(centralPixels < (left + right) * .03f,
                 "The hands obscure the centre of the first-person view.");
+            Require(hotbarPixels < (left + right) * .025f, $"Hands overlap hotbar in {file}: {hotbarPixels} skin pixels.");
             GD.Print($"Hand framing {file}: top = {leftTop}/{rightTop} of {height}, skin pixels = {left}/{right}.");
             return new Vector2I(left, right);
         }
@@ -282,6 +289,10 @@ public partial class PlayerMovementCheck : Node3D
         await Capture("walking");
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.RunSpeed);
         await Capture("sprinting");
+        hud.Show();
+        for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using (var hudImage = GetViewport().GetTexture().GetImage())
+            Require(hudImage.SavePng($"{directory}/hands-with-hud.png") == Error.Ok, "Could not capture actual hand/HUD framing.");
         return new D
         {
             ["open_skin_pixels"] = open, ["near_wall_skin_pixels"] = blocked,

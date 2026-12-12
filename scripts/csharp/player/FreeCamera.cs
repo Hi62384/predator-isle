@@ -281,8 +281,8 @@ public partial class FreeCamera : Camera3D
         // Keep the existing movement hint clear of the bottom-center hotbar.
         if (inventory is not null)
         {
-            modeLabel.OffsetTop = -138;
-            modeLabel.OffsetBottom = -110;
+            modeLabel.OffsetTop = -172;
+            modeLabel.OffsetBottom = -144;
         }
         if (modeLabel.Text != text) modeLabel.Text = text;
     }

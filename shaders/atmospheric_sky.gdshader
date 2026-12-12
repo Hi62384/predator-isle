@@ -200,10 +200,10 @@ vec3 sky_deband(vec3 color,vec2 uv) {
     float noise=fract(52.9829189*fract(dot(pixel,vec2(0.06711056,0.00583715))))-0.5;
 #if CURRENT_RENDERER == RENDERER_MOBILE
     // Mobile stores linear color with a 0.5 scale in a 10-bit UNORM target.
-    color+=vec3(noise*(2.0/1023.0));
+    color+=vec3(noise*(3.0/1023.0));
 #else
     // About one display-code step after linear-to-sRGB conversion.
-    color+=noise*(0.0003+0.0065*sqrt(max(color,vec3(0.0))));
+    color+=noise*(0.0005+0.0085*sqrt(max(color,vec3(0.0))));
 #endif
     return max(color,vec3(0.0));
 }

@@ -19,6 +19,31 @@ public partial class GraphicsSettingsMenu : CanvasLayer
     private CheckButton fog = null!, bloom = null!, occlusion = null!, vsync = null!;
     private Button apply = null!, resume = null!;
     private WorldWeather? weather;
+    private HSlider? timeSlider;
+    private CheckButton? freezeTime;
+    private OptionButton? cycleSpeed;
+    private static readonly float[] CycleSpeeds = { .25f, .5f, 1f, 2f, 5f, 10f, 60f };
+
+    public override void _Process(double delta)
+    {
+        if (Visible && built && weather is not null) SyncWorldTime();
+    }
+
+    private void SyncWorldTime()
+    {
+        if (weather is null || timeSlider is null) return;
+        int minutes = (int)(weather.Hour * 60) % 1440;
+        clockLabel.Text = $"WORLD TIME  {minutes / 60:00}:{minutes % 60:00}";
+        if (!timeSlider.HasFocus() || weather.TimeFrozen) timeSlider.SetValueNoSignal(weather.Hour);
+        freezeTime?.SetPressedNoSignal(weather.TimeFrozen);
+        cycleSpeed?.Select(Array.IndexOf(CycleSpeeds, weather.DayCycleSpeed));
+    }
+
+    private void SetHour(double hour)
+    {
+        weather?.SetWorldTime(hour);
+        SyncWorldTime();
+    }
 
     internal bool IsOpen => Visible;
     internal GraphicsOptions Draft => draft;
@@ -72,11 +97,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
         Visible = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         Sync();
-        if (weather != null)
-        {
-            int minutes = (int)(weather.Hour * 60) % 1440;
-            clockLabel.Text = $"WORLD TIME  {minutes / 60:00}:{minutes % 60:00}";
-        }
+        SyncWorldTime();
         resume.GrabFocus();
     }
 
@@ -238,6 +259,33 @@ public partial class GraphicsSettingsMenu : CanvasLayer
         rows.AddThemeConstantOverride("separation", 8);
         scroll.AddChild(rows);
 
+        if (weather is not null)
+        {
+            var timeWeather = weather;
+            rows.AddChild(Text("WORLD TIME", 16, new Color(.54f, .79f, .72f)));
+            var timeRow = Row(rows, "Time of day", "Set the solar and lunar time immediately without restarting.");
+            timeSlider = new HSlider { Name = "WorldTime", MinValue = 0, MaxValue = 23.99, Step = .01,
+                CustomMinimumSize = new Vector2(220, 30) };
+            timeRow.AddChild(timeSlider);
+            timeSlider.ValueChanged += SetHour;
+            var timePresets = new HBoxContainer();
+            foreach (var pair in new[] { ("Sunrise", 6d), ("Noon", 12d), ("Sunset", 18d), ("Midnight", 0d) })
+            {
+                var button = new Button { Text = pair.Item1, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+                button.Pressed += () => SetHour(pair.Item2);
+                timePresets.AddChild(button);
+            }
+            rows.AddChild(timePresets);
+            freezeTime = Toggle(Row(rows, "Freeze time of day", "Weather and ocean animation continue."),
+                "FreezeWorldTime", value => timeWeather.SetDayCycle(value, timeWeather.DayCycleSpeed));
+            cycleSpeed = Choice(Row(rows, "Day/night speed", "Adjust the day/night rate independently of weather."),
+                "DayCycleSpeed", Array.ConvertAll(CycleSpeeds, value => $"{value:0.##}×"),
+                i => timeWeather.SetDayCycle(timeWeather.TimeFrozen, CycleSpeeds[i]));
+            var resetTime = new Button { Text = "Reset time controls" };
+            resetTime.Pressed += () => { timeWeather.SetDayCycle(false, 1f); SetHour(timeWeather.start_hour); };
+            rows.AddChild(resetTime);
+            rows.AddChild(new HSeparator());
+        }
         var scaleRow = Row(rows, "3D resolution", "Lower values reduce rendered pixels while keeping the interface sharp.");
         renderScale = new HSlider { Name = "RenderScale", MinValue = 50, MaxValue = 100, Step = 5,
             CustomMinimumSize = new Vector2(150, 30) };
