@@ -37,22 +37,23 @@ vec3 ocean_bottom(vec2 screen_uv,mat4 inv_projection,mat4 inv_view,vec3 surface_
 // Incoming packets move along depth contours, with world-space group delay
 // and quiet gaps along the coast. Foam is continuous advected coverage, not
 // the old closed cellular outlines or a global flashing shoreline ring.
-float ocean_surf(vec2 p,float depth,float t,vec4 detail,float footprint,float depth_span){
-    float phase=6.2831853*(ocean_shore_phase(p,t)+depth*.145+.055*(detail.w-.5));
-    float crest=smoothstep(.48,.985,cos(phase-1.20));
-    float trail=smoothstep(-.50,.93,cos(phase-2.35));
-    float group=smoothstep(.17,.86,.52*detail.w+.48*(.5+.5*sin(dot(p,vec2(.041,-.029))-t*.075)));
-    float foam_patch=smoothstep(.24,.79,detail.z);
-    float breaker=crest*mix(.22,1.0,foam_patch)*mix(.10,1.0,group);
-    float wash=trail*foam_patch*(.10+.38*group);
-    float swash=(1.0-smoothstep(.025,.42,depth))*mix(.10,.58,foam_patch)*
-        (.32+.68*smoothstep(.22,.87,cos(phase-2.0)));
-    // Suppress thin contour outlines at depth discontinuities and coarse
-    // distant geometry instead of drawing bright polygons offshore.
-    float stability=1.0-smoothstep(.38,1.75,depth_span);
+// Travel toward the beach along signed shoreline distance, not a global
+// XZ direction. A bounded phase gradient varies the angle and arrival time.
+// Far outside the published field use a depth-gradient estimate instead.
+float ocean_surf(vec2 p,float depth,float offshore,float t,vec4 detail,float lace,float footprint,float depth_span){
+    float phase=6.2831853*(ocean_shore_phase(p,t)+offshore*0.10);
+    float crest=smoothstep(.36,.97,cos(phase-1.20));
+    float trail=smoothstep(-.38,.93,cos(phase-2.35));
+    float group=smoothstep(.16,.82,.53*detail.w+.47*ocean_shore_group(p,t));
+    float foam_patch=smoothstep(.20,.76,detail.z);
+    float breaker=crest*mix(.27,1.0,foam_patch)*mix(.10,1.0,group);
+    float wash=trail*lace*(.14+.66*group)*mix(.45,1.0,foam_patch);
+    float swash=(1.0-smoothstep(.02,.50,depth))*lace*
+        smoothstep(.05,.88,cos(phase-2.0))*(.28+.52*group);
+    float stability=1.0-smoothstep(.42,2.1,depth_span);
     float resolution=1.0-smoothstep(1.4,7.0,footprint);
-    float shore=1.0-smoothstep(1.6,4.9,depth);
-    return clamp((max(breaker*.86,wash*.61)*shore+swash)*stability*resolution*coast_foam_strength,0.0,1.0);
+    float shore=(1.0-smoothstep(1.6,5.3,depth))*(1.0-smoothstep(38.0,64.0,offshore));
+    return clamp((max(breaker*.94,wash*.83)*shore+swash)*stability*resolution*coast_foam_strength,0.0,1.0);
 }
 
 void fragment(){
@@ -61,7 +62,8 @@ void fragment(){
     float footprint=max(length(dx),length(dy));
     float t=ocean_time(),distance_to_eye=length(VERTEX);
     vec4 detail=ocean_detail(p,t,dx,dy,distance_to_eye,footprint);
-    vec2 slope=ocean_surface_slope(detail,footprint);
+    vec3 surface=ocean_surface_state(detail,footprint);
+    vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
     float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
@@ -70,7 +72,11 @@ void fragment(){
         bottom=ocean_bottom(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,VERTEX,world_position);
     // Calculate derivatives before divergent discard. Clear/depth edges
     // have a large span, naturally suppressing unresolved contour foam.
-    float depth_span=max(abs(dFdx(bottom.x)),abs(dFdy(bottom.x)));
+    float depth_dx=dFdx(bottom.x),depth_dy=dFdy(bottom.x);
+    float depth_span=max(abs(depth_dx),abs(depth_dy));
+    float det=dx.x*dy.y-dx.y*dy.x;
+    vec2 depth_gradient=vec2(0.0);
+    if(abs(det)>.000001)depth_gradient=vec2(depth_dx*dy.y-depth_dy*dx.y,dx.x*depth_dy-dy.x*depth_dx)/det;
     // Water above the mean coast is a thin beach film, rendered on the beach
     // itself. Peaks of the buried ocean must never reveal disconnected land
     // patches, including during a missing/refreshing coast atlas.
@@ -83,26 +89,30 @@ void fragment(){
     // the sentinel for an unreachable basin is always excluded.
     if(shore_field.a>.99&&shore_field.g>6.0)discard;
     float depth=max(0.0,mix(bottom.x,shore_field.r,shore_field.a*smoothstep(.3,2.0,bottom.z)));
-    float edge_coverage=smoothstep(0.0,.095,max(bottom.x,0.0));
+    float edge_coverage=smoothstep(0.0,.055,max(bottom.x,0.0));
     edge_coverage*=mix(1.0,smoothstep(-.045,.10,shore_field.r),shore_field.a);
     float shore_foam=0.0;
-    if(coast_detail>0.0 && depth<4.9 && coast_foam_strength>0.0){
+    if(coast_detail>0.0 && depth<5.3 && coast_foam_strength>0.0){
         // In grazing views the opaque hit may be many metres beyond the
         // visible surface point. Do not paint that distant beach onto water.
         float locality=1.0-smoothstep(8.0,25.0,bottom.z);
-        shore_foam=ocean_surf(p,depth,t,detail,footprint,depth_span)*coast_detail*locality;
+        float offshore=mix(depth/clamp(length(depth_gradient),.07,.65),max(-shore_field.g,0.0),shore_field.a);
+        float lace=ocean_foam_lace(p,t,dx,dy,footprint,detail);
+        shore_foam=ocean_surf(p,depth,offshore,t,detail,lace,footprint,depth_span)*coast_detail*locality;
     }
-    float absorption=1.0-exp(-depth*.24);
+    float absorption=1.0-exp(-depth*.19);
     vec3 water_color=mix(shallow_color,deep_color,mix(1.0,absorption,coast_detail));
-    water_color=ocean_body_color(water_color,detail,fresnel);
-    float foam=clamp(max(shore_foam,ocean_whitecaps(detail,distance_to_eye,footprint)),0.0,1.0);
+    float through_crest=smoothstep(.15,.7,surface.x/max(wave_height,.001))*(1.0-smoothstep(1.0,5.0,depth));
+    water_color=mix(water_color,shallow_color*vec3(1.12,1.19,1.09),through_crest*.22);
+    water_color=ocean_body_color(water_color,detail,fresnel,surface.x);
+    float foam=clamp(max(shore_foam,ocean_whitecaps(detail,surface,distance_to_eye,footprint)),0.0,1.0);
     // Foam is bright but not emissive; lighting and shadowing still apply.
-    ALBEDO=mix(water_color,vec3(.78,.85,.83),foam);
+    ALBEDO=mix(water_color,vec3(.86,.91,.89),foam);
     ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);
     SPECULAR=.5*(1.0-.62*foam);
     // Beer-Lambert-style optical-path opacity. A thin sheet is transparent
     // enough to see the wet sand, a grazing or deep ray remains reflective.
-    float extinction=1.0-exp(-bottom.y*.27);
+    float extinction=1.0-exp(-bottom.y*.20);
     float opacity=mix(1.0,mix(.06,.98,extinction),coast_detail);
     opacity=mix(opacity,1.0,fresnel);
     ALPHA=mix(opacity,1.0,smoothstep(.0,.85,foam));

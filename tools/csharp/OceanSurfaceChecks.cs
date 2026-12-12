@@ -58,7 +58,7 @@ internal static class OceanSurfaceChecks
                 (OceanShorePlan.GridSide-1)*(OceanShorePlan.GridSide-1)*9,
             "Nearshore contour plan escaped its fixed segment/sample bounds.");
         foreach(var anchor in plan.Anchors)
-            require(anchor.Shoreward.Dot(Vector2.Left)>.99f&&Math.Abs(Slope(anchor.Position)!.Value+1.25f)<.02f,
+            require(anchor.Shoreward.Dot(Vector2.Left)>=.7070f&&Math.Abs(Slope(anchor.Position)!.Value+1.25f)<.02f,
                 "Breaker anchor did not follow the shallow contour toward land.");
         plan.Rebuild(Vector2.Zero,0,Slope,p=>Math.Abs(p.Y)<64);
         require(plan.Count==0,"Cave-excluded contour emitted breakers.");

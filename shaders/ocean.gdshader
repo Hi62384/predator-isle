@@ -13,11 +13,12 @@ void fragment(){
     if(dry_cave_ground(world_position))discard;
     vec4 shore_field=ocean_shore_sample(p);
     if(shore_field.a>.99&&shore_field.g>6.0)discard;
-    vec2 slope=ocean_surface_slope(detail,footprint);
+    vec3 surface=ocean_surface_state(detail,footprint);
+    vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
-    float foam=ocean_whitecaps(detail,distance_to_eye,footprint);
-    ALBEDO=mix(ocean_body_color(deep_color,detail,fresnel),vec3(.78,.85,.83),foam);
+    float foam=ocean_whitecaps(detail,surface,distance_to_eye,footprint);
+    ALBEDO=mix(ocean_body_color(deep_color,detail,fresnel,surface.x),vec3(.78,.85,.83),foam);
     ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);
     SPECULAR=.5*(1.0-.62*foam);
 }

@@ -44,14 +44,20 @@ float ocean_shore_vertex_fade(vec2 p,float amplitude){
     return min(smoothstep(.08,2.8,shore.r),depth_limit)*shore.a*
         (1.0-smoothstep(.05,.75,shore.g));
 }
+float ocean_shore_phase_offset(vec2 p){
+    return .65*sin(dot(p,vec2(.043,.031)))+.42*sin(dot(p,vec2(-.028,.047)))+.12*sin(dot(p,vec2(.072,-.052)));
+}
 float ocean_shore_phase(vec2 p,float t){
-    return fract(t*.155+dot(p,vec2(.0141,.0093))+.14*sin(dot(p,vec2(.023,-.031))));
+    return fract(t*.155+ocean_shore_phase_offset(p));
+}
+float ocean_shore_group(vec2 p,float t){
+    return .5+.29*sin(dot(p,vec2(.031,.019))-t*.061)+.21*sin(dot(p,vec2(-.047,.028))+t*.043);
 }
 float ocean_runup_reach(vec2 p,float t){
     float phase=ocean_shore_phase(p,t);
     float front=phase<.34?smoothstep(0.0,.34,phase):1.0-smoothstep(.34,1.0,phase);
-    float group=.5+.5*sin(dot(p,vec2(.031,.019))-t*.061);
-    return front*mix(1.6,4.2,group);
+    float group=ocean_shore_group(p,t);
+    return front*mix(1.6,4.8,group);
 }
 // Thin water is rendered on the actual beach surface, so it climbs and
 // retreats continuously without exposing the ocean mesh below dry land.
@@ -62,19 +68,22 @@ vec3 ocean_beach_swash(vec2 p,float t,vec4 shore,float above_sea){
     // Connected sea texels all have zero land distance. They retain wet
     // sand, but must not receive a second moving foam layer on the seabed.
     float surface=smoothstep(-.24,-.02,above_sea);
-    float film=(1.0-smoothstep(reach-.22,reach+.38,shore.g))*reachable*surface;
-    float front=(1.0-smoothstep(.13,.62,abs(shore.g-reach)))*reachable*surface;
+    float land_distance=max(shore.g,0.0);
+    float film=(1.0-smoothstep(reach-.12,reach+.36,land_distance))*reachable*surface;
+    float front=(1.0-smoothstep(.08,.40,abs(land_distance-reach)))*film;
     // Soft, world-advected patches at two broad scales. There is no positive
     // foam floor: quiet parts of a front remain clear water. Incommensurate
     // directions and slowly bent phases avoid parallel zigzags and cell rims.
     vec2 drift=p+vec2(-.26,.18)*t;
     float broad=sin(dot(drift,vec2(.27,.19))+1.7*sin(dot(drift,vec2(-.11,.16))));
     float patches=sin(dot(drift,vec2(1.19,-.77))+.6*sin(dot(drift,vec2(.42,.23))));
-    float breakup=smoothstep(.44,.70,.5+.31*broad+.19*patches);
+    float filament=sin(dot(drift,vec2(3.7,2.1))+1.9*sin(dot(drift,vec2(-1.4,2.8))));
+    float lace=1.0-smoothstep(.10,.42,abs(.55*patches+.45*filament));
+    float breakup=smoothstep(.28,.73,.5+.31*broad+.19*patches)*mix(.25,1.0,lace);
     float phase=ocean_shore_phase(p,t);
     float front_life=smoothstep(.025,.12,phase)*(1.0-smoothstep(.35,.76,phase));
     float retreat=smoothstep(.34,.58,phase)*(1.0-smoothstep(.62,.98,phase));
-    float foam=clamp((front*front_life*.88+film*retreat*.14)*breakup,0.0,.88);
+    float foam=clamp((front*front_life*.94+film*(.22*front_life+.28*retreat))*breakup,0.0,.94);
     return vec3(film,foam,max(shore.b,film)*reachable);
 }
 #endif

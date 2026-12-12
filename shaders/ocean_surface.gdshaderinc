@@ -66,62 +66,86 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
     if(!ocean_detail_enabled || distance_to_eye>=4800.0 || footprint>=9.0)
         return vec4(0.0,0.0,.42,.5);
     const float wide_scale=1.0/23.9;
-    vec4 wide=textureGrad(ocean_detail_map,p*wide_scale+vec2(-.017,-.009)*time,dx*wide_scale,dy*wide_scale);
+    // A slow, non-tile-period coordinate bend. Analytic derivatives follow
+    // the bend, so the perturbation cannot break mip filtering at distance.
+    vec2 kx=vec2(.016,.023),ky=vec2(-.019,.013);
+    float wx=dot(p,kx)+time*.027,wy=dot(p,ky)-time*.019;
+    vec2 warped=p+vec2(3.6*sin(wx),3.1*sin(wy));
+    vec2 wx_grad=3.6*cos(wx)*kx,wy_grad=3.1*cos(wy)*ky;
+    vec2 warp_dx=dx+vec2(dot(wx_grad,dx),dot(wy_grad,dx));
+    vec2 warp_dy=dy+vec2(dot(wx_grad,dy),dot(wy_grad,dy));
+    vec4 wide=textureGrad(ocean_detail_map,warped*wide_scale+vec2(-.017,-.009)*time,warp_dx*wide_scale,warp_dy*wide_scale);
     float broad_fade=(1.0-smoothstep(1600.0,4800.0,distance_to_eye))*(1.0-smoothstep(.8,9.0,footprint));
     // Rotated, unequal periods and velocities prevent lattice alignment.
     const mat2 cross_rotation=mat2(vec2(.438,.899),vec2(-.899,.438));
     const float cross_scale=1.0/37.7;
-    vec4 cross_wave=textureGrad(ocean_detail_map,cross_rotation*p*cross_scale+vec2(-.011,.006)*time+vec2(.31,.73),
-        cross_rotation*dx*cross_scale,cross_rotation*dy*cross_scale);
+    vec4 cross_wave=textureGrad(ocean_detail_map,cross_rotation*warped*cross_scale+vec2(-.011,.006)*time+vec2(.31,.73),
+        cross_rotation*warp_dx*cross_scale,cross_rotation*warp_dy*cross_scale);
     vec2 slope=((wide.rg*2.0-1.0)*.115+
         transpose(cross_rotation)*(cross_wave.rg*2.0-1.0)*.075)*broad_fade;
-    float lace=mix(wide.b,cross_wave.b,.37),group=mix(wide.a,cross_wave.a,.47);
+    float macro=.5+.25*sin(dot(p,vec2(.0073,.0091))-time*.019)+.25*sin(dot(p,vec2(-.012,.0057))+time*.013);
+    float lace=mix(wide.b,cross_wave.b,.43),group=mix(mix(wide.a,cross_wave.a,.47),macro,.48);
     float fine_fade=(1.0-smoothstep(24.0,140.0,distance_to_eye))*(1.0-smoothstep(.045,.32,footprint));
     if(fine_fade>.001){
         const mat2 rotation=mat2(vec2(.788,.616),vec2(-.616,.788));
-        const float fine_scale=1.0/2.73;
+        const float fine_scale=1.0/2.13;
         vec4 fine=textureGrad(ocean_detail_map,rotation*p*fine_scale+vec2(-.036,.023)*time,
             rotation*dx*fine_scale,rotation*dy*fine_scale);
         slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.026*fine_fade;
         // Fine foam breaks up broad patches without exposing a tiled web.
-        lace=clamp(lace+(fine.b-.5)*.22*fine_fade,0.0,1.0);
+        lace=clamp(lace+(fine.b-.5)*.40*fine_fade,0.0,1.0);
     }
     return vec4(slope,mix(lace,.42,smoothstep(.35,2.0,footprint)),mix(.5,group,broad_fade));
 }
 
-vec2 ocean_surface_slope(vec4 detail,float footprint){
+// Height and slope use the same spectral state, even above the geometry
+// fade. Whitecaps therefore survive aerial views rather than vanish abruptly.
+vec3 ocean_surface_state(vec4 detail,float footprint){
     float shore=ocean_shore_wave_fade(world_position.xz);
     float geometry_resolved=1.0-smoothstep(1.5,6.0,footprint);
-    vec2 slope=ocean_geometry.yz*geometry_resolved;
+    vec3 surface=ocean_geometry*geometry_resolved;
     float distant=1.0-ocean_geometry_weight*geometry_resolved;
-    if(distant>.001 && wave_height>0.0 && footprint<19.7)
-        slope+=ocean_swell_low(world_position.xz,ocean_time(),footprint).yz*
+    if(distant>.001 && wave_height>0.0 && footprint<23.0)
+        surface+=ocean_swell_low(world_position.xz,ocean_time(),footprint)*
             clamp(wave_height,0.0,5.0)*distant*shore;
-    return slope+detail.xy*clamp(wave_height,0.0,2.0)*mix(.22,1.0,shore);
+    surface.yz+=detail.xy*clamp(wave_height,0.0,2.0)*mix(.22,1.0,shore);
+    return surface;
 }
-float ocean_whitecaps(vec4 detail,float distance_to_eye,float footprint){
+float ocean_whitecaps(vec4 detail,vec3 surface,float distance_to_eye,float footprint){
     if(wave_height<=0.0)return 0.0;
-    float fade=(1.0-smoothstep(120.0,340.0,distance_to_eye))*(1.0-smoothstep(.35,2.0,footprint));
-    float crest=smoothstep(.43,.83,ocean_geometry.x/max(wave_height,.001));
-    float patches=smoothstep(.48,.74,detail.w)*smoothstep(.34,.72,detail.z);
-    return crest*patches*fade*.46;
+    float fade=(1.0-smoothstep(550.0,2200.0,distance_to_eye))*(1.0-smoothstep(.65,4.0,footprint));
+    float crest=smoothstep(.24,.62,surface.x/max(wave_height,.001));
+    float patches=smoothstep(.40,.73,detail.w)*smoothstep(.26,.63,detail.z);
+    return crest*patches*fade*.79;
+}
+// A lace/rim signal from a fine-scale smooth coverage texture, not a tiled
+// white noise overlay. Only the resolved near-surf band pays for one extra tap.
+float ocean_foam_lace(vec2 p,float t,vec2 dx,vec2 dy,float footprint,vec4 detail){
+    if(!ocean_detail_enabled||footprint>.36)return detail.z;
+    const mat2 rotation=mat2(vec2(.616,.788),vec2(-.788,.616));
+    const float scale=1.0/3.43;
+    vec2 warped=p+detail.xy*1.9;
+    vec4 fine=textureGrad(ocean_detail_map,rotation*warped*scale+vec2(-.051,.023)*t,rotation*dx*scale,rotation*dy*scale);
+    float ridge=1.0-smoothstep(.018,.145,abs(fine.b-.52));
+    float lace=max(ridge*.90,smoothstep(.61,.89,fine.b)*.74);
+    return mix(lace,detail.z,smoothstep(.075,.36,footprint));
 }
 float ocean_fresnel(vec3 normal,vec3 view){
     float f=1.0-clamp(dot(normal,view),0.0,1.0);
     return .0204+.9796*f*f*f*f*f;
 }
-vec3 ocean_body_color(vec3 color,vec4 detail,float fresnel){
+vec3 ocean_body_color(vec3 color,vec4 detail,float fresnel,float height){
     // Water's dark body absorbs light; the PBR specular lobe (including
     // the environment's sky radiance) supplies the grazing reflection.
     // No bright turquoise albedo boost at the horizon.
-    float variation=mix(.94,1.06,detail.w);
-    float crest_tint=smoothstep(.22,.78,ocean_geometry.x)*.055;
+    float variation=mix(.89,1.10,detail.w);
+    float crest_tint=smoothstep(.14,.58,height/max(wave_height,.001))*.15;
     return mix(color*variation,shallow_color,crest_tint)*(1.0-.22*fresnel);
 }
 float ocean_surface_roughness(float foam,float footprint,float distance_to_eye){
     // Gradually broaden highlights as the unresolved normal distribution
     // becomes subpixel; avoid a hard shiny/matte ring around the player.
     float unresolved=max(smoothstep(.08,1.8,footprint),smoothstep(240.0,1800.0,distance_to_eye));
-    float base=clamp(water_roughness+unresolved*.12,.12,.85);
+    float base=clamp(water_roughness*.78+unresolved*.10,.105,.85);
     return mix(base,.77,foam);
 }

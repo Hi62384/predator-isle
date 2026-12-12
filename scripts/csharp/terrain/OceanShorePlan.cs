@@ -68,14 +68,15 @@ internal sealed class OceanShorePlan
             float distance=center.DistanceSquaredTo(focus);
             if(distance>Radius*Radius)continue;
             Vector2 normal=gradient/slope;
-            Vector2 tangent=new(normal.Y,-normal.X);
+            Vector2 approach=OceanShoreField.Approach(center,normal);
+            Vector2 tangent=new(approach.Y,-approach.X);
             // Check the whole bounded sheet/spray footprint. No effect is
             // allowed in excluded cave columns or unsupported terrain.
             bool valid=true;
             for(int along=-1;along<=1;along++)
             {
                 Vector2 line=center+tangent*(along*4f);
-                float offshore=Sample(line-normal*4.5f),shore=Sample(line+normal*4.5f);
+                float offshore=Sample(line-approach*4.5f),shore=Sample(line+approach*4.5f);
                 float middle=Sample(line);
                 if(!float.IsFinite(offshore)||!float.IsFinite(shore)||!float.IsFinite(middle)||
                     offshore>target+.45f||shore<offshore+.10f||middle>sea+.1f)
@@ -83,11 +84,10 @@ internal sealed class OceanShorePlan
             }
             if(!valid)continue;
             float strength=Math.Clamp((slope-.025f)/.28f,0,1);
-            float phase=center.Dot(new Vector2(.0141f,.0093f))+
-                .14f*MathF.Sin(center.Dot(new Vector2(.023f,-.031f)));
+            float phase=OceanShoreField.PhaseOffset(center)+.10f*1.25f/Math.Max(slope,.07f);
             phase-=MathF.Floor(phase);
             float group=.5f+.5f*MathF.Sin(center.Dot(new Vector2(.063f,.027f)));
-            candidates.Add(new(new(center,normal,6.2f+1.5f*group,strength*(.7f+.3f*group),phase),distance));
+            candidates.Add(new(new(center,approach,6.2f+1.5f*group,strength*(.7f+.3f*group),phase),distance));
         }
         candidates.Sort(static (a,b)=>
         {
