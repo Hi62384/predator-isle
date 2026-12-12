@@ -116,10 +116,12 @@ void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  if(swash_detail>.001)swash=ocean_beach_swash(world_position.xz,ocean_shore_time(),shore,world_position.y-water_level,max(length(dx.xz),length(dy.xz)));
  film=max(film,swash.x*swash_detail);
  color*=mix(1.0,.73,film);
- color=mix(color,vec3(.86,.90,.87),swash.y*swash_detail*.94);
+ float overlay=ocean_film_overlay_weight(world_position.xz);
+ float fallback_foam=swash.y*swash_detail*(1.0-overlay);
+ color=mix(color,vec3(.86,.90,.87),fallback_foam*.94);
  rough=mix(rough,.27,wet);
- rough=mix(rough,.115,swash.x*swash_detail);
- rough=mix(rough,.77,swash.y*swash_detail);
+ rough=mix(rough,.115,swash.x*swash_detail*(1.0-overlay));
+ rough=mix(rough,.77,fallback_foam);
  gradient=mix(ga,gb*.45,wet)*beach_normal_strength*mix(1.0,.65,film);
  mixture=mix(mix(id_color(0),id_color(2),coarse_weight),id_color(1),wet);
 }

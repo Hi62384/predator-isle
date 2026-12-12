@@ -26,6 +26,7 @@ internal sealed class OceanShoreField
     internal Vector2 Origin{get;private set;}=Vector2.Inf;
     internal int Samples{get;private set;}
     internal int ConnectedLand{get;private set;}
+    internal bool FilmActive{get;private set;}
     internal ReadOnlySpan<float> Values=>values;
     internal byte[] Bytes=>bytes;
 
@@ -34,8 +35,35 @@ internal sealed class OceanShoreField
     // copies follow a recentered field without walking every rendered chunk.
     internal void SetEnabled(bool enabled)
     {
+        FilmActive=false;
         values[0]=Origin.X;values[1]=Origin.Y;values[2]=0;values[3]=enabled?1:0;
         Buffer.BlockCopy(values,0,bytes,0,bytes.Length);
+    }
+
+    // The spare header channel advertises the actual moving-water draw to
+    // copied beach materials. No per-chunk material traversal is needed.
+    internal bool SetFilmActive(bool active)
+    {
+        active=active&&values[3]>.5f;
+        if(FilmActive==active)return false;
+        FilmActive=active;values[2]=active?1f:0f;
+        Buffer.BlockCopy(values,0,bytes,0,4*sizeof(float));return true;
+    }
+    internal bool HasRunupNear(Vector2 focus,float radius)
+    {
+        if(!Origin.IsFinite()||ConnectedLand==0)return false;
+        Vector2 grid=(focus-Origin)/Step;
+        int x0=Math.Max(0,(int)MathF.Floor(grid.X-radius/Step)),x1=Math.Min(Side-1,(int)MathF.Ceiling(grid.X+radius/Step));
+        int z0=Math.Max(0,(int)MathF.Floor(grid.Y-radius/Step)),z1=Math.Min(Side-1,(int)MathF.Ceiling(grid.Y+radius/Step));
+        for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)
+        {
+            if(x==0&&z==0)continue;
+            int i=(x+z*Side)*4;
+            if(values[i+3]>.99f&&values[i]<=.025f&&values[i]>=-MaximumRunupHeight&&
+                values[i+1]>=0&&values[i+1]<MaximumRunupDistance&&
+                (Origin+new Vector2(x,z)*Step).DistanceSquaredTo(focus)<=radius*radius)return true;
+        }
+        return false;
     }
 
     // GPU parity: the spatial phase derivative is strictly smaller than
@@ -81,7 +109,7 @@ internal sealed class OceanShoreField
         for(int z=0;z<Side;z++)for(int x=0;x<Side;x++)
         {
             int oldX=x+shiftX,oldZ=z+shiftZ;
-            previousWetness[x+z*Side]=oldX>=0&&oldX<Side&&oldZ>=0&&oldZ<Side
+            previousWetness[x+z*Side]=oldX>=0&&oldX<Side&&oldZ>=0&&oldZ<Side&&(oldX!=0||oldZ!=0)
                 ?values[(oldX+oldZ*Side)*4+2]*decay:0;
         }
         Origin=next;

@@ -8,6 +8,7 @@ uniform vec3 deep_color : source_color = vec3(0.026, 0.105, 0.18);
 #include "res://shaders/ocean_shore_wave.gdshaderinc"
 #include "res://shaders/ocean_foam_structure.gdshaderinc"
 uniform float water_roughness = 0.20;
+uniform bool ocean_whitecaps_enabled=true;
 uniform float ocean_span = 0.0;
 uniform float ocean_grid_intervals = 256.0;
 uniform sampler2D ocean_detail_map : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -183,7 +184,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
     return surface;
 }
 float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footprint){
-    if(wave_height<=0.0)return 0.0;
+    if(wave_height<=0.0||!ocean_whitecaps_enabled)return 0.0;
     float amp=max(wave_height,.001),energy;
     if(ocean_spectrum_enabled){
         // Alpha is area-weighted crest/wake coverage, not signed curvature.

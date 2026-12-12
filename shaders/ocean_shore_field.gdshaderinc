@@ -63,6 +63,16 @@ vec4 ocean_shore_sample(vec2 p){
     value.a*=1.0-smoothstep(24.0,39.5,distance);
     return value;
 }
+// The terrain fallback and separate film share the same feathered draw
+// extent. The wet sand remains underneath, but moving white foam is not
+// painted a second time where the transparent film is present.
+float ocean_film_overlay_weight(vec2 p){
+    if(!ocean_shore_enabled)return 0.0;
+    vec4 header=texelFetch(ocean_shore_map,ivec2(0),0);
+    if(header.a<.5||header.b<.5)return 0.0;
+    float d=length(p-header.xy-vec2(80.0));
+    return 1.0-smoothstep(31.0,39.5,d);
+}
 float ocean_shore_wave_fade(vec2 p){
     vec4 shore=ocean_shore_sample(p);
     return mix(1.0,smoothstep(.08,2.8,shore.r),shore.a);

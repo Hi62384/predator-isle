@@ -183,21 +183,38 @@ internal static class ShorelineRenderedChecks
             require(shorePlan.Count>0,"The real beach contour did not admit any localized breaker sections.");
             var effects=new OceanShoreRenderer(viewport,coast,true);
             string shorePath;
+            int filmPixels=0;
+            var film=new OceanShoreFilmRenderer(viewport);
             try
             {
                 // Use the actual contour planner's widths, shoreward bases
                 // and world phases rather than equally timed fixture domes.
                 effects.Publish(shorePlan.Origin,shorePlan.Anchors,0);
                 effects.SetTimeOverride(5f);
+                require(field.HasRunupNear(Vector2.Zero,38f),"Connected beach did not admit the moving film.");
+                field.SetFilmActive(true);
+                fieldImage.SetData(OceanShoreField.Side,OceanShoreField.Side,false,Image.Format.Rgbaf,field.Bytes);
+                fieldTexture.Update(fieldImage);
+                film.Publish(field.Origin+Vector2.One*(OceanShoreField.Span*.5f),0,fieldTexture,1f);
+                film.SetTimeOverride(2f);
+                copied.SetShaderParameter("ocean_shore_time_override",2f);
+                film.Hide();using var withoutFilm=await Capture();
+                film.Show();using var withFilm=await Capture();
+                for(int y=0;y<withFilm.GetHeight();y++)for(int x=0;x<withFilm.GetWidth();x++)
+                    if(Difference(withFilm.GetPixel(x,y),withoutFilm.GetPixel(x,y))>.016f)filmPixels++;
+                require(filmPixels>20,"Depth-tested moving swash film contributed no visible pixels: "+filmPixels);
+                Save(withFilm,"shore-film-geometry");
+                film.SetTimeOverride(5f);copied.SetShaderParameter("ocean_shore_time_override",5f);
                 using var shore=await Capture();shorePath=Save(shore,"terrain-aware-shore");
             }
-            finally{effects.Root.Free();}
+            finally{film.Root.Free();effects.Root.Free();}
             ground.MaterialOverride=null;
             return new D{["dry_water_pixels"]=dryLeaks,["isolated_pit_water_pixels"]=pitLeaks,
                 ["visible_sea_pixels"]=seaPixels,["beach_changed_pixels"]=animated,
                 ["unrelated_dry_changed_pixels"]=unrelated,["submerged_sand_changed_pixels"]=submerged,["runup_capture"]=advancePath,
                 ["backwash_capture"]=retreatPath,["shore_capture"]=shorePath,["coverage_captures"]=coveragePaths,
-                ["shore_breaker_segments"]=shorePlan.Count,
+                ["shore_breaker_segments"]=shorePlan.Count,["moving_film_changed_pixels"]=filmPixels,
+                ["moving_film_triangles"]=OceanShoreFilmRenderer.TriangleBudget,
                 ["scope"]="Production beach shader and original sand textures, live coast atlas, copied-material recentering, four wave phases and isolated below-sea basin coverage."};
         }
         finally{viewport.Free();plane.Material=null;mesh.SurfaceSetMaterial(0,null);}

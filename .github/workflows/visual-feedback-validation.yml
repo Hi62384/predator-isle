@@ -2,11 +2,12 @@ name: Sky shoreline and hands regression
 
 on:
   push:
-    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity]
+    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity, dev/ocean-spectral-surf-refinement]
     paths:
       - 'scripts/csharp/**'
       - 'shaders/**'
       - 'materials/ocean_detail*'
+      - 'materials/ocean_spectral_*'
       - 'config/world/**'
       - 'project.godot'
       - 'assets/sky/**'

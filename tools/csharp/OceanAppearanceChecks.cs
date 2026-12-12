@@ -117,12 +117,15 @@ internal static class OceanAppearanceChecks
                 distant.SetShaderParameter("ocean_shore_required",true);
                 var plan=new OceanShorePlan();
                 var effects=new OceanShoreRenderer(world,oceanMaterial,true);
+                var film=new OceanShoreFilmRenderer(world);
                 var images=new Godot.Collections.Array<string>();
                 async Task Frame(string label,Vector3 eye,Vector3 target,float time,int intervals)
                 {
                     camera.Position=eye;camera.LookAt(target,Vector3.Up);
                     Vector2 focus=new(eye.X,eye.Z);
                     field.Rebuild(focus,0,time,.5f,p=>ReferenceHeight(p),_=>false);
+                    bool useFilm=eye.Y<22&&field.HasRunupNear(focus,38f);
+                    field.SetFilmActive(useFilm);
                     fieldImage.SetData(OceanShoreField.Side,OceanShoreField.Side,false,Image.Format.Rgbaf,field.Bytes);
                     fieldTexture.Update(fieldImage);
                     beach.SetShaderParameter("ocean_shore_time_override",time);
@@ -140,6 +143,8 @@ internal static class OceanAppearanceChecks
                         effects.Publish(plan.Origin,plan.Anchors,0);effects.SetTimeOverride(time);
                     }
                     else effects.Hide();
+                    if(useFilm){film.Publish(field.Origin+Vector2.One*(OceanShoreField.Span*.5f),0,fieldTexture,1f);film.SetTimeOverride(time);}
+                    else film.Hide();
                     images.Add(await Capture(label));
                 }
                 try
@@ -150,12 +155,12 @@ internal static class OceanAppearanceChecks
                     await Frame("reference-shore-player",groundEye,groundTarget,2.1f,256);
                     await Frame("reference-shore-advancing",groundEye,groundTarget,3.5f,256);
                     await Frame("reference-shore-backwash",groundEye,groundTarget,5.1f,256);
-                    await Frame("reference-shore-135m",new Vector3(38,135,-40),new Vector3(-130,0,18),3.5f,128);
-                    await Frame("reference-ocean-338m",new Vector3(-45,338,-25),new Vector3(-415,0,105),3.5f,128);
+                    await Frame("reference-shore-135m",new Vector3(38,135,-40),new Vector3(-365,0,55),3.5f,128);
+                    await Frame("reference-ocean-338m",new Vector3(-45,338,-25),new Vector3(-1240,0,150),3.5f,128);
                     return new D{["captures"]=images,["resolution"]="960x540",["render_scale"]=viewport.Scaling3DScale,
                         ["scope"]="Production ocean, terrain beach textures, atmosphere, direct light, sky reflection and GPU surf. Synthetic continuous curved coast at reference viewing heights; no claim of full island capture or hardware FPS."};
                 }
-                finally{effects.Root.Free();ground.Free();shoreMesh.SurfaceSetMaterial(0,null);plane.Material=oceanMaterial;}
+                finally{film.Root.Free();effects.Root.Free();ground.Free();shoreMesh.SurfaceSetMaterial(0,null);plane.Material=oceanMaterial;}
             }
             string eye=await Capture("production-sky-sea-level");
             camera.Position=new Vector3(0,4.5f,0);
@@ -183,7 +188,19 @@ internal static class OceanAppearanceChecks
         float coast=3.6f*MathF.Sin(p.Y*.037f)+1.4f*MathF.Sin(p.Y*.097f)+
             7.5f*MathF.Sin(p.Y*.009f);
         float d=p.X-coast;
-        if(d<0)return Math.Max(-80f,d*.115f-.00032f*d*d);
+        if(d<0)
+        {
+            float bed=Math.Max(-80f,d*.115f-.00032f*d*d);
+            // Submerged curved shoal in the synthetic reference fixture:
+            // verify offshore shallow-water breaking, not only a beach.
+            if(d< -35f)
+            {
+                float u=(d+140f+18f*MathF.Sin(p.Y*.018f))/47f,v=(p.Y-75f)/75f;
+                float shoal=-26f+24.5f*MathF.Exp(-u*u-v*v);
+                bed=Mathf.Lerp(bed,Math.Max(bed,shoal),Mathf.SmoothStep(35f,70f,-d));
+            }
+            return bed;
+        }
         float dunes=Mathf.SmoothStep(14,70,d)*(1.5f+.95f*MathF.Sin(p.Y*.063f)+.6f*MathF.Sin(p.X*.18f+p.Y*.039f));
         return Math.Min(22f,d*.115f)+dunes;
     }
