@@ -637,6 +637,7 @@ public partial class SkyWeatherChecks : Node
                 var metrics=HorizonArtifacts(camera,edge,edge);
                 RequireVisual(metrics.Count>100 && (metrics.Vertical<.012 || metrics.Vertical<metrics.Horizontal*3.0),
                     "Cloud layers remain visible at the edge of the reported ground view: "+yaw);
+                if(yaw==0)await MeasureRenderCost(viewport,directory,"ReportedCloudEdges");
             }
             camera.Fov=75;
             viewport.Size=new Vector2I(480,270);
@@ -714,6 +715,7 @@ public partial class SkyWeatherChecks : Node
             viewport.Size=new Vector2I(960,540);
             using(var nativeNight=await Capture(viewport,directory+"/ReportedNightClouds.png"))
             {
+                await MeasureRenderCost(viewport,directory,"ReportedNightClouds");
                 skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",true);
                 using var directNight=await Capture(viewport,directory+"/ReportedNightCloudsDirect.png");
                 skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",false);
@@ -781,6 +783,47 @@ public partial class SkyWeatherChecks : Node
             viewport.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private async Task MeasureRenderCost(SubViewport viewport,string directory,string label)
+    {
+        var rid=viewport.GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(rid,true);
+        double[] cpu=new double[6],gpu=new double[6];
+        try
+        {
+            // Let the native timestamp query pass through the renderer's
+            // in-flight frames before collecting the six measured frames.
+            for(int i=0;i<3;i++)
+            {
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            }
+            for(int i=0;i<cpu.Length;i++)
+            {
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                cpu[i]=RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid);
+                gpu[i]=RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
+            }
+        }
+        finally { RenderingServer.ViewportSetMeasureRenderTime(rid,false); }
+        var sortedCpu=(double[])cpu.Clone();var sortedGpu=(double[])gpu.Clone();
+        Array.Sort(sortedCpu);Array.Sort(sortedGpu);
+        double cpuMedian=(sortedCpu[2]+sortedCpu[3])*.5,gpuMedian=(sortedGpu[2]+sortedGpu[3])*.5;
+        GD.Print($"Sky render cost {label} ({viewport.Size.X}x{viewport.Size.Y}, six frames): "+
+            $"CPU median/max {cpuMedian:F3}/{sortedCpu[^1]:F3} ms; GPU median/max {gpuMedian:F3}/{sortedGpu[^1]:F3} ms.");
+        var evidence=new
+        {
+            view=label,renderer=RenderingServer.GetCurrentRenderingMethod(),adapter=RenderingServer.GetVideoAdapterName(),
+            width=viewport.Size.X,height=viewport.Size.Y,sky_quality=1,sample_frames=6,
+            cpu_ms=cpu,gpu_ms=gpu,cpu_median_ms=cpuMedian,cpu_max_ms=sortedCpu[^1],
+            gpu_median_ms=gpuMedian,gpu_max_ms=sortedGpu[^1],
+            cpu_timestamp_available=sortedCpu[^1]>0,gpu_timestamp_available=sortedGpu[^1]>0,
+            scope="Isolated production sky viewport; software CI measurements are not a hardware FPS guarantee."
+        };
+        await System.IO.File.WriteAllTextAsync(ProjectSettings.GlobalizePath(directory+"/Timing-"+label+".json"),
+            System.Text.Json.JsonSerializer.Serialize(evidence,new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
     }
 
     private async Task<Image> Capture(SubViewport viewport, string path)

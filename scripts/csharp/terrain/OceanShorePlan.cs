@@ -83,9 +83,11 @@ internal sealed class OceanShorePlan
             }
             if(!valid)continue;
             float strength=Math.Clamp((slope-.025f)/.28f,0,1);
-            float phase=center.Dot(new Vector2(.0127f,.0179f));
+            float phase=center.Dot(new Vector2(.0141f,.0093f))+
+                .14f*MathF.Sin(center.Dot(new Vector2(.023f,-.031f)));
             phase-=MathF.Floor(phase);
-            candidates.Add(new(new(center,normal,7.3f,strength,phase),distance));
+            float group=.5f+.5f*MathF.Sin(center.Dot(new Vector2(.063f,.027f)));
+            candidates.Add(new(new(center,normal,6.2f+1.5f*group,strength*(.7f+.3f*group),phase),distance));
         }
         candidates.Sort(static (a,b)=>
         {

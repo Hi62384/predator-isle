@@ -18,7 +18,7 @@ void vertex(){
     // Adjacent contour sections use coherent world-anchored phases.
     float phase=breaker_phase(t,INSTANCE_CUSTOM.x);
     float taper=smoothstep(0.0,.20,UV.x)*(1.0-smoothstep(.80,1.0,UV.x));
-    float local_phase=clamp(phase+(UV.x-.5)*.055,.0,1.0);
+    float local_phase=clamp(phase+(UV.x-.5)*.11,.0,1.0);
     float base=breaker_base(anchor.xz,t);
     vec2 profile=breaker_profile(UV.y,local_phase,INSTANCE_CUSTOM.y);
     // Fold/crest height tapers under the base sea at segment edges;
@@ -32,7 +32,7 @@ void vertex(){
     breaker_world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
     float fade=breaker_eye_fade(anchor,CAMERA_POSITION_WORLD);
     breaker_alpha=breaker_activity(phase)*taper*fade*smoothstep(.02,.21,UV.y)*
-        smoothstep(.04,.20,wave_height);
+        smoothstep(.04,.20,wave_height)*breaker_packet(anchor.xz,t);
     breaker_lip=smoothstep(.49,.90,UV.y)*breaker_curl(local_phase);
     breaker_foam=breaker_lip*smoothstep(.32,.60,local_phase);
 }
@@ -46,8 +46,9 @@ void fragment(){
     if(dot(n,VIEW)<0.0)n=-n;
     NORMAL=n;
     float grazing=pow(1.0-clamp(dot(n,VIEW),0.0,1.0),5.0);
-    float foam=clamp(breaker_foam*mix(.49,1.0,detail.b)+
-        breaker_lip*detail.b*.33,0.0,1.0);
+    float patches=smoothstep(.25,.78,detail.b);
+    float foam=clamp(breaker_foam*mix(.20,1.0,patches)+
+        breaker_lip*patches*.22,0.0,1.0);
     vec3 water=mix(deep_color,shallow_color,.68+breaker_lip*.22);
     ALBEDO=mix(water,vec3(.80,.88,.87),foam);
     ROUGHNESS=mix(clamp(water_roughness,.09,.7),.78,foam);

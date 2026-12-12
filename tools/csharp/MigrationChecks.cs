@@ -79,6 +79,14 @@ public partial class MigrationChecks : Node
                 GD.Print($"Cave entrance admission checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "shoreline-field") >= 0)
+            {
+                _mode="shoreline-field";
+                double scanMilliseconds=ShorelineFieldChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,new Godot.Collections.Dictionary{["maximum_scan_ms"]=scanMilliseconds});
+                GD.Print($"Connected shoreline field checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-surface") >= 0)
             {
                 _mode="ocean-surface";
