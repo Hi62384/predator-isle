@@ -59,6 +59,13 @@ jobs:
       - name: Verify baked startup maps match live deterministic generation
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
+      - name: Preserve independently verified current startup assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-walking-cave-startup-resources
+          path: data/caves/*.res
+          if-no-files-found: error
+          retention-days: 14
       - name: Run extended native cave graph and actual scalar-volume survey
         if: ${{ !cancelled() }}
         run: |

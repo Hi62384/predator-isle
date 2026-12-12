@@ -14,6 +14,7 @@ internal static class CaveWalkableNetworkChecks
     internal static D Run(Action<bool,string> require)
     {
         int admitted=0,flat=0,sloped=0,walkable=0,collapses=0,branches=0,scalarSamples=0;
+        int sculptedRooms=0,reliefSegments=0;
         double maxGrade=0;
         bool meshChecked=false;
         var evidence=new A();
@@ -59,6 +60,19 @@ internal static class CaveWalkableNetworkChecks
             walkable+=mouths.Length;collapses+=pits.Count;branches+=ordinary.Length;
             using var field=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
             Verify(field.compile(new A{region},surface),"Native scalar compilation failed");
+            // The previous tunnel-first graph was navigable but silently
+            // omitted the natural room and wall geometry. Assert that the
+            // production-shaped inputs actually select the scalar features.
+            var interiorNodes=nodes.Values.Where(n=>n["level"].AsInt32()>=0).ToArray();
+            Verify(interiorNodes.All(n=>n.ContainsKey("geological_seed")&&
+                n["chamber_radius"].AsDouble()<=24&&n["chamber_height"].AsDouble()<=18),
+                "Walking chambers lost their bounded irregular erosion profiles");
+            sculptedRooms+=interiorNodes.Length;
+            bool expectsRelief=ordinary.Any(e=>e["walkable_relief"].AsBool());
+            int actualRelief=Enumerable.Range(0,field.Kinds.Count).Count(k=>field.Kinds[k]==6&&field.Styles[k]==9);
+            Verify((actualRelief>0)==expectsRelief,"Protected interior wall relief missing from compiled scalar");
+            reliefSegments+=actualRelief;
+            Verify(mouths.All(e=>!e["walkable_relief"].AsBool()),"Surface mouth incorrectly expanded by interior relief");
             using var traversal=new CaveTraversalSurface(field,edges,Verify);
             foreach(var edge in edges)
             {
@@ -163,6 +177,7 @@ internal static class CaveWalkableNetworkChecks
             require(gentleRegion["entrances"].AsGodotArray().Count==1,"Strict grade lost its return entrance");
         }
         require(meshChecked&&scalarSamples>0&&branches>=admitted,"No actual traversable cave geometry tested");
+        require(sculptedRooms>0&&reliefSegments>0,"Natural walking-cave geometry was never exercised");
         require(walkable>=admitted&&collapses>0&&collapses<walkable*.35,
             "The fixed collapse-opportunity cohort must retain occasional openings without dominating walking entrances");
         using var flooded=new CaveNetwork{WalkableTunnelNetworks=true,activity=1};
@@ -171,6 +186,7 @@ internal static class CaveWalkableNetworkChecks
         require(!flooded.region(Vector2I.Zero)["valid"].AsBool(),"Flooded region published an unsafe walking entrance");
         return new D{["admitted_regions"]=admitted,["flat_regions"]=flat,["sloped_regions"]=sloped,
             ["walkable_mouths"]=walkable,["collapse_mouths"]=collapses,["interior_routes"]=branches,
-            ["max_centerline_grade"]=maxGrade,["scalar_capsule_samples"]=scalarSamples,["mesh_collision"]=evidence};
+            ["max_centerline_grade"]=maxGrade,["scalar_capsule_samples"]=scalarSamples,
+            ["sculpted_rooms"]=sculptedRooms,["relief_segments"]=reliefSegments,["mesh_collision"]=evidence};
     }
 }

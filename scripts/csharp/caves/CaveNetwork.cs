@@ -370,6 +370,8 @@ public partial class CaveNetwork : RefCounted
                     solved["geological_path"]=true;
                     solved["tunnel_first"]=true;
                     solved["traversal"]="walkable";
+                    solved["walkable_relief"]=geological_morphology&&
+                        Number(solved,"minimum_measured_roof_m")>=minimum_roof+4;
                     if(!CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),(float)half_width,(float)headroom,maximum_grade))continue;
                 }
                 if(!supported_join(solved,protectedEdges))continue;

@@ -221,6 +221,13 @@ internal static class CaveFieldCompiler
             // flat core at the two-metre collision resolution. Preserve the
             // former round profile for legacy geological regression fixtures.
             int walkingStyle=Flag(edge,"tunnel_first")?1:0;
+            // Style 9 is the same squared arch (style 1), with the existing
+            // bounded world-space ledge/recess field. It widens only above
+            // the floor and never removes the retained kind-6 support.
+            // Its CPU/GPU scalar and spatial bounds are already shared.
+            if(walkingStyle==1&&!Flag(edge,"entrance")&&Flag(edge,"walkable_relief")&&
+                Num(edge,"minimum_measured_roof_m")>=f.minimum_roof+4)
+                walkingStyle=9;
             double benchCut=Num(edge,"maximum_bench_cut_metres");
             if(!double.IsFinite(benchCut)||benchCut<0||benchCut>CaveGeologicalEntrance.MaximumBenchCutMetres)return Failed();
             bool surfaceBench=protectedPath&&Flag(edge,"entrance")&&benchCut>0;

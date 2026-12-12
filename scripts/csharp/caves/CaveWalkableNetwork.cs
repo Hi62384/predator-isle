@@ -57,6 +57,21 @@ public partial class CaveNetwork
             // solver reserves 18m of ceiling at its entire 24m footprint.
             room["chamber_radius"]=Math.Max(half_width+2,7+R(82000+index*3)*9);
             room["chamber_height"]=Math.Max(headroom,Math.Min(18,headroom+2+R(82001+index*3)*6));
+            if(chamber_variety&&geological_morphology)
+            {
+                // The room solver has already reserved an 18m roof and a
+                // 24m footprint. Use that envelope for irregular connected
+                // erosion sweeps, rather than a handful of identical lobes.
+                // Keep every mandatory anchor and its floor unchanged.
+                if(R(82300+index*3)<.30)
+                {
+                    room["chamber_radius"]=Math.Max(Number(room,"chamber_radius"),17+R(82301+index*3)*4);
+                    room["chamber_height"]=Math.Max(Number(room,"chamber_height"),15+R(82302+index*3)*3);
+                }
+                room["geological_seed"]=R(82100+index*3);
+                room["geological_bearing"]=R(82101+index*3)*Math.Tau;
+                room["geological_aspect"]=.35+R(82102+index*3)*.60;
+            }
             return room;
         }
         // SmoothStep has a maximum average rise of 1.125 times its
@@ -150,6 +165,11 @@ public partial class CaveNetwork
                 ["headroom"]=headroom,["entrance"]=entrance,["geological_path"]=true,["tunnel_first"]=true,["traversal"]="walkable",
                 ["maximum_grade"]=solved["maximum_grade"],["minimum_measured_roof_m"]=solved["minimum_measured_roof_m"],
                 ["maximum_measured_depth_m"]=solved["maximum_measured_depth_m"]};
+            // Preserve the squared walking core and add only bounded wall
+            // recesses in deeply buried reaches. The surface approach never
+            // receives this expansion, nor do marginal-roof passages.
+            edge["walkable_relief"]=geological_morphology&&!entrance&&
+                Number(edge,"minimum_measured_roof_m")>=minimum_roof+4;
             if(!supported_join(edge,edges))return new();
             if(entrance)
             {
