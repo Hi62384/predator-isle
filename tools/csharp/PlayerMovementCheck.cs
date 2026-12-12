@@ -399,6 +399,10 @@ public partial class PlayerMovementCheck : Node3D
             var anatomy = material.GetShaderParameter("skin_detail").AsGodotObject() as Texture2D;
             Require(anatomy is not null && anatomy.GetWidth()==1024 && anatomy.GetHeight()==1600,
                 "Anatomical vein, knuckle and nail masks were not bound.");
+            var epiNormal=material.GetShaderParameter("skin_epidermis_normal").AsGodotObject() as Texture2D;
+            var epiChannels=material.GetShaderParameter("skin_epidermis_channels").AsGodotObject() as Texture2D;
+            Require(epiNormal is not null&&epiNormal.GetWidth()==512&&epiChannels is not null&&epiChannels.GetWidth()==512,
+                "Correlated skin epidermal detail maps were not bound.");
             Require(surface.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
                 "First person surface casts unwanted world shadows.");
             GD.Print($"Authored arm {h}: {v.Length} vertices, {ix.Length / 3} triangles, {rig.GetBoneCount()} bones, " +

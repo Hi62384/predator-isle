@@ -326,7 +326,7 @@ float shaft_sun_visibility(vec3 p,vec3 light,vec4 weather,float lod){
 // distance. No arbitrary radial image, curtain, or horizon projection clamp.
 vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float quality,float day) {
     float align=dot(dir,sun_dir);
-    if(!sky_cloud_shafts||quality<0.5||sun_dir.y<0.045||dir.y<0.035||align<0.52||weather.z<0.20||cloud_altitude(origin)>CLOUD_BASE)return vec4(0.0);
+    if(!sky_cloud_shafts||quality<0.5||sun_dir.y<0.045||dir.y<0.105||align<0.52||weather.z<0.20||cloud_altitude(origin)>CLOUD_BASE)return vec4(0.0);
     vec2 base_hit=cloud_sphere(origin,dir,CLOUD_BASE);
     float length_ray=min(base_hit.y,15.0);
     if(length_ray<=0.0)return vec4(0.0);
@@ -347,12 +347,19 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
     float edge_contrast=smoothstep(0.025,0.38,maximum-minimum);
     float contrast=edge_contrast*smoothstep(0.035,0.58,visibility)*
         (1.0-smoothstep(0.96,1.0,visibility));
+    // A uniform column of lit or shadowed air must never become a ray.
+    // Concentrate the boost in bright channels adjacent to opaque shadows.
+    contrast*=mix(.55,1.0,smoothstep(.13,.64,maximum-minimum));
     // Only rays crossing cloud-shadow edges can produce shafts. Uniform
     // clear or overcast columns cannot turn the horizon into a curtain.
-    float strength=smoothstep(0.045,0.24,dir.y)*smoothstep(0.52,0.90,align)*
+    // Keep the near-horizontal ray free of shaft radiance; the long grazing
+    // path is dominated by the existing atmospheric haze. The cubic angular
+    // transition avoids a hard sheet at the lower boundary.
+    float horizon_gate=smoothstep(.12,.32,dir.y);
+    float strength=horizon_gate*horizon_gate*smoothstep(0.52,0.90,align)*
         pow(max(align,0.0),1.7)*contrast*(1.0-smoothstep(0.90,1.0,weather.x))*day*
         smoothstep(.045,.12,sun_dir.y);
-    float alpha=(1.0-exp(-length_ray*0.25))*strength*1.6;
+    float alpha=(1.0-exp(-length_ray*0.25))*strength*1.8;
     vec3 solar_t=atmosphere_transmission(max(cloud_altitude(origin),0.0),sun_dir.y);
     vec3 scattering=mix(vec3(0.025,0.047,0.085),vec3(0.39,0.43,0.48)+solar_t*0.32,visibility);
     return vec4(scattering*alpha,alpha);

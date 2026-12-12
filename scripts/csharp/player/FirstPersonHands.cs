@@ -91,6 +91,8 @@ public partial class FirstPersonHands : Node3D
         var anatomicalNormal = LoadNormalMap(AssetPath + asset + "_normal.png");
         var detail = LoadNormalMap(AssetPath + asset + "_detail.png",false);
         var microNormal = LoadNormalMap(AssetPath + "skin_micro_normal.png");
+        var epidermisNormal = LoadNormalMap(AssetPath + "skin_epidermis_normal.png");
+        var epidermisChannels = LoadNormalMap(AssetPath + "skin_epidermis_channels.png",false);
         var root = new Node3D { Name = name };
         AddChild(root);
         var model = packed.Instantiate<Node3D>();
@@ -104,6 +106,8 @@ public partial class FirstPersonHands : Node3D
         material.SetShaderParameter("skin_anatomical_normal", anatomicalNormal);
         material.SetShaderParameter("skin_detail", detail);
         material.SetShaderParameter("skin_micro_normal", microNormal);
+        material.SetShaderParameter("skin_epidermis_normal", epidermisNormal);
+        material.SetShaderParameter("skin_epidermis_channels", epidermisChannels);
         material.SetShaderParameter("hand_side", side);
         surface.MaterialOverride = material;
         surface.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;

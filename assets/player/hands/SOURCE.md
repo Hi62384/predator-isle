@@ -26,3 +26,7 @@ The existing MakeHuman CC0 arm topology was refined with position-only, sub-mill
 ## Reference-fidelity follow-up
 
 `node tools/rendering/bake-hand-anatomy.mjs` regenerates 1024×1600 tangent-space normal and RGB anatomical masks from the existing skinned geometry (without sculpting it again). Mask channels contain dorsal veins, knuckle/crease pigmentation and nail plate regions, anchored to joints and UV charts. A 256×256 pore tile is separately mip-filtered. Original photographic albedo imports losslessly. The relief is synthetic anatomy, not a new photographic scan. Approved pose and geometry remain unchanged.
+
+## Epidermal refinement
+
+`node tools/rendering/bake-skin-epidermis.mjs` creates the shared 512×512 periodic tangent normal and correlated cavity/pigment/roughness maps. They preserve the original photographic color and the existing UV-aligned anatomical relief; no rig, pose or mesh edits. This is synthetic microstructure, not a newly sourced scan. The shader bounds sharpening to resolved texture footprints and varies skin roughness and cavity together.

@@ -630,15 +630,47 @@ public partial class SkyWeatherChecks : Node
             // must disappear in an actually opaque cloud (not just globally
             // dimmed sun light). Use the native sky alpha and a core A/B.
             weather.Preview(SkyWeather.Overcast);
-            camera.Position=new Vector3(1254,32,828);
-            weather.PublishView();
-            camera.LookAt(camera.GlobalPosition+sun.GlobalTransform.Basis.Z,Vector3.Up);
+            // Rank actual integrated cloud-density paths, not a fixed camera
+            // coordinate whose solar ray may pass through a hole. Verify the
+            // selected candidate with rendered opacity on each backend.
+            var solarField=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");
+            var solarSample=SkyWeatherSample.Preset(SkyWeather.Overcast);
+            Vector3 coveredDirection=sun.GlobalTransform.Basis.Z.Normalized();
+            var candidates=new List<(Vector3 Position,float Depth)>();
+            for(int z=-8;z<=8;z++)for(int x=-8;x<=8;x++)
+            {
+                var pos=new Vector3(x*750,32,z*750);
+                float optical=0;
+                for(int k=0;k<64;k++)
+                {
+                    float distance=(k+.5f)*150f;
+                    optical+=solarField.DensityAt(pos+coveredDirection*distance,weather.WindOffset,solarSample)*.675f;
+                }
+                candidates.Add((pos,optical));
+            }
+            candidates.Sort((a,b)=>b.Depth.CompareTo(a.Depth));
             skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",true);
+            float bestOpacity=-1;Vector3 bestPosition=candidates[0].Position;
+            for(int i=0;i<Math.Min(12,candidates.Count);i++)
+            {
+                camera.Position=candidates[i].Position;
+                weather.PublishView();
+                camera.LookAt(camera.GlobalPosition+coveredDirection,Vector3.Up);
+                using var candidate=await Capture(viewport,directory+$"/CoveredSunCandidate-{i:00}.png");
+                int ax=candidate.GetWidth()/2,ay=candidate.GetHeight()/2;
+                float opacity=1f;
+                for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++)
+                    opacity=Math.Min(opacity,candidate.GetPixel(ax+x,ay+y).R);
+                if(opacity>bestOpacity){bestOpacity=opacity;bestPosition=camera.Position;}
+                if(opacity>.82f)break;
+            }
+            camera.Position=bestPosition;
+            weather.PublishView();
+            camera.LookAt(camera.GlobalPosition+coveredDirection,Vector3.Up);
             using(var alpha=await Capture(viewport,directory+"/CoveredSun-OpticalAlpha.png"))
             {
-                float centerAlpha=alpha.GetPixel(alpha.GetWidth()/2,alpha.GetHeight()/2).R;
-                GD.Print($"Covered solar center opacity: {centerAlpha:F4}");
-                RequireVisual(centerAlpha>.78f,"Solar occlusion fixture did not encounter a dense cloud.");
+                GD.Print($"Covered solar minimum center opacity: {bestOpacity:F4}");
+                RequireVisual(bestOpacity>.78f,"Solar occlusion fixture did not encounter a dense cloud.");
             }
             skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",false);
             using var coveredSun=await Capture(viewport,directory+"/CoveredSun.png");
