@@ -1,0 +1,77 @@
+name: Walkable cave before and after render evidence
+on:
+  push:
+    branches: [dev/cave-generation-render-evidence]
+    paths: ['.github/workflows/walkable-cave-render-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: before
+            revision: 7d1880b240104739e173cf760b37ead007027df9
+          - label: after
+            revision: 0e030fd7ff60741a64139b62bd887fed5d3af0a8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Godot and build pinned game revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ matrix.revision }}"
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ENGINE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Extract actual generated cave triangles and render interior perspectives
+        run: |
+          set -uo pipefail
+          failed=0
+          while IFS='|' read -r seed region; do
+            folder="$RUNNER_TEMP/cave-renders/${seed}_${region}"
+            mkdir -p "$folder"
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior cases=1 max-cells=16 seed="$seed" region="$region" revision="${{ matrix.revision }}" output="$folder" 2>&1 | tee "$folder/export.log" || { failed=1; continue; }
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_render.tscn -- input="$folder" output="$folder" cases=1 2>&1 | tee "$folder/render.log" || failed=1
+            if ! find "$folder" -name '*-depth-view-*.png' -print -quit | grep -q .; then
+              echo "No validated interior render in fixed case $seed/$region" | tee "$folder/no-render.txt"
+              failed=1
+            fi
+          done <<'CASES'
+          73921|0,0
+          2092322397|7,-3
+          CASES
+          exit "$failed"
+      - name: Preserve images and exact generator provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cave-renders-${{ matrix.label }}
+          path: |
+            ${{ runner.temp }}/cave-renders/**/*.png
+            ${{ runner.temp }}/cave-renders/**/*.json
+            ${{ runner.temp }}/cave-renders/**/*.log
+            ${{ runner.temp }}/cave-renders/**/*.txt
+          if-no-files-found: warn
+          retention-days: 14
