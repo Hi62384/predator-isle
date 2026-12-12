@@ -336,6 +336,9 @@ public partial class BlobOrganismPipeline
                 if(upperLift>size*1.34f||lowerLift>size*1.48f||upperLift<size*.10f||lowerLift<size*.10f)
                 continue;
                 float upperRadius=size*R(.041f,.061f),lowerRadius=upperRadius*R(.72f,.94f),phase=R(0,MathF.Tau);
+                float slingPhase=NetworkSheetNoise(seed,341+family*7)*MathF.Tau;
+                float sagCenter=.27f+.46f*NetworkSheetNoise(seed,342+family*7);
+                float sagDepth=size*(.18f+.12f*NetworkSheetNoise(seed,343+family*7));
                 var upper=new Vector3[20];var lower=new Vector3[20];var upperWidths=new float[20];var lowerWidths=new float[20];
                 for(int i=0;i<upper.Length;i++)
                 {
@@ -351,9 +354,32 @@ public partial class BlobOrganismPipeline
                         upper[i]+=normal*(size*.16f*sine);
                         lower[i]+=normal*(size*.23f*sine);
                     }
+                    else
+                    {
+                        // The lower border has its own hanging pocket and
+                        // peel instead of tracing a parallel second rail.
+                        float offset=(t-sagCenter)/.19f,peelOffset=(t-(1-sagCenter))/.26f;
+                        float pocket=MathF.Exp(-offset*offset)*sine;
+                        float desiredSag=size*.045f*sine*sine+sagDepth*pocket;
+                        var lowerBase=lowerLeft.Point.Lerp(lowerRight.Point,t)+exposure*(lowerLift*flat)+frame.X*(drift*.72f);
+                        float clearance=Math.Max(0,lowerBase.Y-ground-size*.07f);
+                        // Smoothly spend only available clearance; clipping a
+                        // deeper sag at the floor would create a flat bar.
+                        float hanging=desiredSag*clearance/(clearance+desiredSag+size*.0001f);
+                        lower[i]=lowerBase-Vector3.Up*hanging+normal*(size*.085f*sine*MathF.Exp(-peelOffset*peelOffset));
+                    }
                     upper[i].Y=Math.Max(upper[i].Y,ground+size*.045f);lower[i].Y=Math.Max(lower[i].Y,ground+size*.045f);
                     float collar=.43f+.57f*MathF.Pow(MathF.Abs(2*t-1),.72f);
                     upperWidths[i]=upperRadius*collar;lowerWidths[i]=lowerRadius*(collar+.05f*sine);
+                    if(!high)
+                    {
+                        upperWidths[i]*=1+.22f*sine*MathF.Sin(t*5.8f+slingPhase);
+                        float waist=(1-.36f*sine)*(1+.26f*sine*MathF.Sin(t*6.4f+slingPhase+1.7f));
+                        // Keep a physical collar around both membrane layers
+                        // while making the secondary ligament visibly finer.
+                        float minimum=size*.009f;
+                        lowerWidths[i]=minimum+(lowerWidths[i]-minimum)*waist;
+                    }
                 }
                 if(!ValidPath(upper,upperRadius)||!ValidPath(lower,lowerRadius))
                 continue;

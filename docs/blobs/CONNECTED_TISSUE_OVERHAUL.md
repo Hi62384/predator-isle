@@ -54,8 +54,11 @@ surface seats and sagging connections. A seeded minority receive one low
 asymmetric overhead web. The membranes have real openings beyond a measured
 support plane of the final solid shell. Each body receives at most two such
 families, and an incomplete family is withdrawn without leaving an isolated
-rib. This allocation replaces smaller secondary cords inside the existing
-network budget.
+rib. Side membranes have an independently sagging lower border, off-center
+peel and unequal, smoothly varying rib thickness. Ground clearance limits the
+sag continuously, while a minimum rib thickness contains both membrane layers.
+This allocation replaces smaller secondary cords inside the existing network
+budget.
 
 Rest support comes from the body, or actual supporting legs in limb locomotion.
 Decorative strands no longer lift the entire creature. Mucus bridge drips select
