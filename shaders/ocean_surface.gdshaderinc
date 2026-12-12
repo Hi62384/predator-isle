@@ -82,7 +82,7 @@ void vertex(){
                 if(sx.a>.99&&sz.a>.99&&sx.g<=6.0&&sz.g<=6.0){
                     vec2 gradient=(shore.g-vec2(sx.g,sz.g))*.5;
                     float blend=ocean_coast_blend(-shore.g,shore.r,gradient);
-                    if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,shore.r,gradient),blend);
+                    if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,shore.r,gradient),blend*.83);
                 }
             }
             float attenuation=ocean_shore_vertex_fade(shore,amp);

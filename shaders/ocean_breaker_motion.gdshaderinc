@@ -49,9 +49,10 @@ vec2 breaker_profile(float v,float phase,float strength,float speed){
 }
 vec3 breaker_local_vertex(float u,float v,float phase,float strength,float speed,vec2 along,float t){
     float taper=breaker_taper(u);
-    vec2 profile=breaker_profile(v,phase,strength,speed);
+    float local_strength=clamp(strength*.76+.22*ocean_shore_group(along,t)+.15*sin(dot(along,vec2(.82,.37))-t*.24),0.0,1.0);
+    vec2 profile=breaker_profile(v,phase,local_strength,speed);
     float crest=1.0-smoothstep(.07,.34,abs(v-.63));
-    float irregular=.047*sin(dot(along,vec2(2.1,-1.9))-t*1.3)+.024*sin(dot(along,vec2(-5.7,3.9))+t*2.7);
+    float irregular=.09*sin(dot(along,vec2(2.1,-1.9))-t*1.3)+.047*sin(dot(along,vec2(-5.7,3.9))+t*2.7)+.028*sin(dot(along,vec2(10.2,5.3))-t*4.1);
     float bend=.18*sin(dot(along,vec2(.63,.49))+.3*sin(t*.72));
     return vec3(u-.5,mix(-.28,profile.y+irregular*crest*breaker_activity(phase),taper),profile.x+bend*taper);
 }
@@ -67,7 +68,7 @@ vec4 breaker_surface(vec2 p,float t){
         if(sx.a>.99&&sz.a>.99&&sx.g<=6.0&&sz.g<=6.0){
             vec2 gradient=(shore.g-vec2(sx.g,sz.g))*.5;
             float blend=ocean_coast_blend(-shore.g,shore.r,gradient);
-            if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,shore.r,gradient),blend);
+            if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,shore.r,gradient),blend*.83);
         }
     }
     return swell*amp*attenuation;

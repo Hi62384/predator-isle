@@ -14,4 +14,10 @@ float ocean_shore_phase(vec2 p,float t){
 float ocean_shore_group(vec2 p,float t){
     return .5+.29*sin(dot(p,vec2(.031,.019))-t*.061)+.21*sin(dot(p,vec2(-.047,.028))+t*.043);
 }
+// A second incoming family with different speed and wavelength; its
+// phase gradient is .58 of the proven primary gradient, keeping oblique
+// approaches inside the same 45 degree shoreward bound.
+float ocean_secondary_shore_phase(vec2 p,float t,float offshore){
+    return 6.2831853*(t*.112+offshore*.071+.58*ocean_shore_phase_offset(p)+.37);
+}
 #endif

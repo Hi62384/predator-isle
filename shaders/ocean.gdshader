@@ -13,7 +13,7 @@ void fragment(){
     vec4 shore_field=ocean_shore_sample(p);
     vec2 gradient=ocean_world_gradient(dx,dy,dFdx(-shore_field.g),dFdy(-shore_field.g));
     if(dry_cave_ground(world_position))discard;
-    if(shore_field.a>.99&&shore_field.g>6.0)discard;
+    if(shore_field.g>5.0&&ocean_shore_blocked(p))discard;
     vec4 surface=ocean_surface_state(detail,footprint,shore_field,max(-shore_field.g,0.0),mix(80.0,shore_field.r,shore_field.a),gradient);
     vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
