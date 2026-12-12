@@ -635,6 +635,9 @@ public partial class SkyWeatherChecks : Node
                 camera.LookAt(camera.GlobalPosition+new Vector3(MathF.Sin(angle),pitch,-MathF.Cos(angle)),Vector3.Up);
                 using var edge=await Capture(viewport,directory+$"/ReportedCloudEdges-{yaw:F0}.png");
                 var metrics=HorizonArtifacts(camera,edge,edge);
+                GD.Print($"Reported ground direction {yaw:F0}: samples {metrics.Count}, "+
+                    $"stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}, "+
+                    $"ratio {metrics.Vertical/Math.Max(metrics.Horizontal,0.000001):F3}");
                 RequireVisual(metrics.Count>100 && (metrics.Vertical<.012 || metrics.Vertical<metrics.Horizontal*3.0),
                     "Cloud layers remain visible at the edge of the reported ground view: "+yaw);
                 if(yaw==0)await MeasureRenderCost(viewport,directory,"ReportedCloudEdges");

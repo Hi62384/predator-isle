@@ -8,6 +8,7 @@ on:
       - 'shaders/**'
       - 'materials/ocean_detail*'
       - 'config/world/**'
+      - 'project.godot'
       - 'assets/sky/**'
       - 'assets/player/hands/**'
       - 'tools/csharp/**'
@@ -81,6 +82,7 @@ jobs:
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement shoreline-field
           grep -q 'Atmospheric sky checks passed:' data/visual-feedback/weather.log
       - name: Render cloud horizons night gradients sun and moon
+        if: ${{ !cancelled() }}
         timeout-minutes: 9
         run: |
           set -euo pipefail

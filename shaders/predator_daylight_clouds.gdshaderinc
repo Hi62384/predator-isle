@@ -172,7 +172,7 @@ int cloud_step_budget(float quality) {
 }
 
 vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
-                   vec3 solar_t,float day,float moon,float quality,float jitter) {
+                   vec3 solar_t,float day,float moon,float quality,float jitter,float pixel_cone) {
     float span=interval.y-interval.x;
     int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))));
     // Front-load only long paths. Near billows remain resolved while the
@@ -193,8 +193,15 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float offset=0.5+(fract(jitter+float(i)*0.618033989)-0.5)*0.22;
         float t=mix(start,finish,offset);
         vec3 p=origin+dir*t;
-        float footprint=max(ds*0.65,t*0.0018);
-        float lod=clamp(log2(max(footprint*length(dir.xz)*16.0,1.0)),0.0,8.0);
+        float pixel_span=t*pixel_cone;
+        float footprint=max(ds*0.65,pixel_span);
+        // The weather map lies on a curved horizontal shell. Near the
+        // horizon a pixel covers much more of that map than its transverse
+        // ray cone: account for the grazing projection as well. A fixed
+        // angular constant underfiltered wide-FOV and reduced-res views.
+        float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),0.06);
+        float weather_footprint=max(ds*length(dir.xz)*0.65,pixel_span/shell_slope);
+        float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
         float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.06,0.19,footprint));
         float density=cloud_density_interval(p,weather,lod,detail,footprint,
             cloud_altitude(origin+dir*start),cloud_altitude(origin+dir*finish));
@@ -270,6 +277,8 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
 }
 
 vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv) {
+    // Evaluate derivatives outside varying ray/coverage control flow.
+    float pixel_cone=max(length(dFdx(dir)),length(dFdy(dir)));
     if(weather.x<=0.001)return vec4(0.0);
     vec3 origin=predator_sky_camera*0.001;
     origin.y=max(origin.y,0.01);
@@ -286,7 +295,7 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
         // one sample per pixel at every viewport size and quality tier.
         vec2 pixel=pixel_uv/max(fwidth(pixel_uv),vec2(0.000001));
         float jitter=textureLod(cloud_jitter_map,(floor(pixel)+0.5)/64.0,0.0).r;
-        low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter);
+        low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone);
     }
     vec4 result=low+high*(1.0-low.a);
     // When flying above the low deck, the nearer cirrus layer must be

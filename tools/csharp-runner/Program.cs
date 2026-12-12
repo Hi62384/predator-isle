@@ -151,7 +151,14 @@ foreach (string mode in modes)
     if (explicitScene||Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
     if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
-    else start.ArgumentList.Add("--headless");
+    else
+    {
+        start.ArgumentList.Add("--headless");
+        // A renderer matrix may also run numerical and movement checks.
+        // Keep its renderer assertion on rendered suites only; inheriting it
+        // here incorrectly rejects a deliberately headless engine instance.
+        start.Environment.Remove("PREDATOR_ISLE_TEST_RENDER_METHOD");
+    }
     if(explicitScene&&sceneMode.CapFrames){start.ArgumentList.Add("--max-fps");start.ArgumentList.Add("60");}
     // Explicitly select the renderer for renderer-specific migration suites.
     // The project setting is not the test contract and can change independently.

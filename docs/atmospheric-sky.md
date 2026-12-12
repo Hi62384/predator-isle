@@ -100,7 +100,11 @@ atmospheric_sky_material.tres on entering the scene.
   Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
   short intervals use fewer 75m strata. Weather and volume mip filtering,
   erosion suppression and light-depth approximation depend on the actual
-  integration footprint. Mobile stores low-resolution cloud opacity in a 10-bit RGB
+  integration footprint. Pixel footprints use derivatives of the actual eye
+  ray, including each subpass resolution and camera FOV. Weather-map mip
+  selection also accounts for the grazing projection onto the cloud shell,
+  preventing small distant coverage features from aliasing into horizontal
+  bands. Mobile stores low-resolution cloud opacity in a 10-bit RGB
   channel (rather than Godot's 2-bit alpha), with luminance and red/blue
   chroma reconstruction. A reversible, frame-constant night exposure assigns
   up to sixteen times more precision to low-light cloud luminance and chroma

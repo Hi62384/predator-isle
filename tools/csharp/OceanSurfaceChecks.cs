@@ -616,6 +616,8 @@ internal static class OceanSurfaceChecks
                     "Invalidated nearshore effects retained a live draw.");
             }
             finally{effects.Root.Free();}
+            viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled;
+            using var appearance=await OceanAppearanceChecks.Run(host,require);
             using var terrainShore=await ShorelineRenderedChecks.Run(host,require);
             return new D
             {
@@ -637,6 +639,7 @@ internal static class OceanSurfaceChecks
                 ["shore_capture"]=shoreFile,["aerial_capture"]=aerialFile,["high_altitude_capture"]=farFile,
                 ["refraction"]=refractionMeasurements,
                 ["nearshore_breakers"]=breakerMeasurements,
+                ["production_sky_water"]=appearance,
                 ["terrain_aware_shore"]=terrainShore,
                 ["shore_without_water"]=shoreBase,["shore_with_water"]=shoreWater,
                 ["aerial_without_water"]=aerialBase,["aerial_with_water"]=aerialWater,

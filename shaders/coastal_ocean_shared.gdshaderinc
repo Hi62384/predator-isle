@@ -76,7 +76,12 @@ void fragment(){
     // patches, including during a missing/refreshing coast atlas.
     if(dry_cave_ground(world_position)||bottom.x<-.005)discard;
     vec4 shore_field=ocean_shore_sample(p);
-    if(shore_field.a>.99&&shore_field.r>.025&&shore_field.g>1.0)discard;
+    // Connectivity is independent of interpolated depth. A bilinear height
+    // texel can disagree with the actual ground triangle near a basin rim;
+    // testing depth first exposed thin disconnected water crescents there.
+    // Distances through the six-metre runup band remain admissible, while
+    // the sentinel for an unreachable basin is always excluded.
+    if(shore_field.a>.99&&shore_field.g>6.0)discard;
     float depth=max(0.0,mix(bottom.x,shore_field.r,shore_field.a*smoothstep(.3,2.0,bottom.z)));
     float edge_coverage=smoothstep(0.0,.095,max(bottom.x,0.0));
     edge_coverage*=mix(1.0,smoothstep(-.045,.10,shore_field.r),shore_field.a);
