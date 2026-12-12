@@ -78,16 +78,20 @@ public partial class CaveNetwork : RefCounted
     public D route(D a, D b, Vector2[] controls, bool entry) => route(a, b, controls, entry, 0);
     public D route(D a, D b, Vector2[] controls, bool entry, double extra_depth_reserve)
         => route(a,b,controls,entry,extra_depth_reserve,flat_radius);
-    internal D route(D a,D b,Vector2[] controls,bool entry,double extra_depth_reserve,double end_flat_radius)
+    internal D route(D a,D b,Vector2[] controls,bool entry,double extra_depth_reserve,double end_flat_radius,
+        Vector2? passageSize=null,CaveNaturalRouting.Plan? planned=null)
     {
-        var path = curve(controls); float[] cover = System.Array.Empty<float>();
+        var path = planned?.Stations??curve(controls); float[] cover = System.Array.Empty<float>();
+        double width=passageSize.HasValue?passageSize.Value.X:half_width,
+            room=passageSize.HasValue?passageSize.Value.Y:headroom;
+        double startFlat=planned?.FlatStart??(entry?0:flat_radius),endFlat=planned?.FlatEnd??end_flat_radius;
         if (entry)
         { double length = 0; var distances = new double[path.Length]; for (int i = 1; i < path.Length; i++) { length += path[i].DistanceTo(path[i - 1]); distances[i] = length; } cover = new float[path.Length]; for (int i = 0; i < path.Length; i++) cover[i] = (float)Smooth(0, .75, distances[i] / length); }
         double reserve = Math.Max(extra_depth_reserve, Number(_active_context, "planning_depth_reserve"));
-        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, end_flat_radius)
-            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, end_flat_radius).AsGodotDictionary();
+        var solved = Solver is RouteSolver native ? native.solve(path, height, width, room, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, startFlat, endFlat)
+            : Solver.Call("solve", path, height, width, room, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, startFlat, endFlat).AsGodotDictionary();
         if (!solved["valid"].AsBool()) return new();
-        return new D { ["from"] = a["id"], ["to"] = b["id"], ["points"] = solved["points"], ["half_width"] = half_width, ["headroom"] = headroom, ["entrance"] = entry, ["maximum_grade"] = solved["maximum_grade"], ["minimum_measured_roof_m"] = solved["minimum_measured_roof_m"], ["maximum_measured_depth_m"] = solved["maximum_measured_depth_m"] };
+        return new D { ["from"] = a["id"], ["to"] = b["id"], ["points"] = solved["points"], ["half_width"] = width, ["headroom"] = room, ["entrance"] = entry, ["maximum_grade"] = solved["maximum_grade"], ["minimum_measured_roof_m"] = solved["minimum_measured_roof_m"], ["maximum_measured_depth_m"] = solved["maximum_measured_depth_m"] };
     }
     // Conservative whole-route bounds: a distant route cannot conflict with any
     // of its constituent segments. Keep the original pair and probe ordering
@@ -363,16 +367,33 @@ public partial class CaveNetwork : RefCounted
             var p=Xz(pair.fromNode["point"].AsVector3());var q=Xz(pair.toNode["point"].AsVector3());var side=(q-p).Orthogonal();
             foreach(double offset in new[]{0.0,.14,-.14})
             {
-                var solved=route(pair.fromNode,pair.toNode,new[]{p,(p+q)*.5f+side*(float)offset,q},false,reserve);
+                bool walking=Get(a,"tunnel_first",false).AsBool()&&Get(b,"tunnel_first",false).AsBool();
+                bool natural=walking&&geological_morphology;
+                var start=pair.fromNode["point"].AsVector3();var end=pair.toNode["point"].AsVector3();
+                Vector2? size=natural?CaveNaturalRouting.PassageSize(start,end,seed_id,half_width,headroom):null;
+                var plan=natural&&offset==0?CaveNaturalRouting.Create(p,q,start.Y,end.Y,size!.Value.X,
+                    maximum_grade*.7,flat_radius,seed_id):null;
+                var controls=new[]{p,(p+q)*.5f+side*(float)offset,q};
+                var solved=route(pair.fromNode,pair.toNode,controls,false,reserve,flat_radius,size,plan);
+                if(plan is not null&&(solved.Count==0||
+                    !CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),size!.Value.X,size.Value.Y,maximum_grade)))
+                    solved=route(pair.fromNode,pair.toNode,controls,false,reserve,flat_radius,size);
                 if(solved.Count==0)continue;
-                if(Get(a,"tunnel_first",false).AsBool()&&Get(b,"tunnel_first",false).AsBool())
+                if(walking)
                 {
                     solved["geological_path"]=true;
                     solved["tunnel_first"]=true;
                     solved["traversal"]="walkable";
-                    if(!CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),(float)half_width,(float)headroom,maximum_grade))continue;
+                    solved["walkable_relief"]=natural;
+                    solved["natural_passage"]=natural;
+                    var trace=solved["points"].AsVector3Array();
+                    solved["winding_reach"]=CaveNaturalRouting.LateralDeparture(trace)>=4;
+                    if(!CaveSupportClearance.Compatible(trace,(float)Number(solved,"half_width"),
+                        (float)Number(solved,"headroom"),maximum_grade))continue;
                 }
                 if(!supported_join(solved,protectedEdges))continue;
+                if(Get(solved,"tunnel_first",false).AsBool()&&geological_morphology)
+                    solved["walking_morphology"]=CaveWalkingMorphology.Build(solved,Height,seed_id,minimum_roof);
                 solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
                 if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
                 return solved;

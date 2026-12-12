@@ -29,9 +29,11 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int index=0;index<12;index++)
+            for(int index=0;index<14;index++)
             {
-                int style=index>=9?8:index%8;
+                bool naturalPassage=index>=12;
+                bool adaptivePassage=index==13;
+                int style=naturalPassage?CavePassageProfile.Style:index>=9?8:index%8;
                 bool largeVolume=index==8,basal=index==11;
                 var key=new Vector3I(-2,style==0||basal?-16:-1,1);var origin=(Vector3)key*64;
                 using var field=new PortalCaveField{include_surface_air=style==7,opening_rock_cover=style==7?0:6};
@@ -40,7 +42,7 @@ internal static class CaveGpuLatticeChecks
                 field.top_height=Callable.From<double,double,double>((x,z)=>origin.Y+57);
                 if(style==7)field.surface_columns[new Vector2I(key.X,key.Z)]=true;
                 var center=origin+new Vector3(largeVolume?-85:32,18,32);
-                if(!basal)
+                if(!basal&&!naturalPassage)
                 {
                     require(field.append_feature(center,center,(largeVolume?new Vector2(125,85):new Vector2(23,27)),2,style),
                         "Cave GPU fixture rejected its chamber");
@@ -50,7 +52,7 @@ internal static class CaveGpuLatticeChecks
                 if(style==0)
                     require(field.append_feature(origin+new Vector3(32,20,32),origin+new Vector3(32,52,32),new Vector2(6,7),4,style),
                         "Cave GPU fixture rejected vertical volumetric sweep");
-                if(index>=10)
+                if(index>=10&&!naturalPassage)
                 {
                     field.GeologicalSeed=CaveGeologicalSurface.FoldSeed(-73921);
                     require(field.append_feature(origin+new Vector3(6,29,12),origin+new Vector3(55,39,52),new Vector2(23,18),4,8),"Geological GPU void rejected");
@@ -62,11 +64,22 @@ internal static class CaveGpuLatticeChecks
                     require(field.append_feature(origin+new Vector3(34,14,31),origin+new Vector3(39,51,37),new Vector2(5,6),5,8),"Geological GPU overlapping retained rock rejected");
                     require(field.append_feature(origin+new Vector3(3,13,20),origin+new Vector3(61,13,20),new Vector2(4,8),6,0),"Geological GPU protected path rejected");
                 }
+                if(naturalPassage)
+                {
+                    field.GeologicalSeed=CaveGeologicalSurface.FoldSeed(-73921);
+                    for(int j=0;j<8;j++)
+                    {
+                        var a=origin+new Vector3(4+j*7,17.15f+j*.22f,19+j*2.7f);
+                        var b=origin+new Vector3(11+j*7,17.37f+j*.22f,21.7f+j*2.7f);
+                        require(field.append_feature(a,b,adaptivePassage?new Vector2(1.45f,2.8f):new Vector2(3.15f,3.8f),6,CavePassageProfile.Style),
+                            "Natural passage GPU fixture rejected");
+                    }
+                }
                 if(style==5)field.floor_relief["fixture"]=1.0;
                 if(style==6)field.precise_shores.Add(new D{["center"]=center,["radius"]=24.0});
                 using var cpu=new PortalCaveMesher{capture_boundary_values=true};
                 using var candidate=new PortalCaveMesher{capture_boundary_values=true,GpuLattice=gpu};
-                double step=style==7?2:4;
+                double step=style==7||naturalPassage?2:4;
                 var original=cpu.build(field,key,step);
                 var actual=await Task.Run(()=>candidate.build(field,key,step));
                 int cells=(int)(64/step);
@@ -76,6 +89,8 @@ internal static class CaveGpuLatticeChecks
                     "Cave GPU style "+style+" fell back or did not save any field samples: "+gpu.LastFailure);
                 require(original.Count>0&&GD.VarToBytes(original).SequenceEqual(GD.VarToBytes(actual)),
                     "Cave GPU screening changed exact mesh topology, crossings or normals for style "+style);
+                if(adaptivePassage)require(cpu.AdaptiveTetrahedra>0&&cpu.AdaptiveTetrahedra==candidate.AdaptiveTetrahedra,
+                    "GPU screening bypassed or changed adaptive narrow passage extraction");
                 require(GD.VarToBytes(cpu.boundary_values).SequenceEqual(GD.VarToBytes(candidate.boundary_values)),
                     "Cave GPU screening changed exact chunk frontier for style "+style);
                 cases.Add(new D{["style"]=style,["large_volume"]=largeVolume,["impermeable_basal_bed"]=basal,["gpu_samples"]=candidate.GpuLatticeSamples,

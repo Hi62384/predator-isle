@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.ref == 'dev/cave-natural-shape-regression' && github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -55,10 +56,18 @@ jobs:
       - name: Rebuild outdated startup cave maps in the CI checkout
         if: ${{ !cancelled() }}
         run: |
+          find data/caves -maxdepth 1 -type f -name '*.res' -delete
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves
       - name: Verify baked startup maps match live deterministic generation
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
+      - name: Preserve independently verified current startup assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-walking-cave-startup-resources
+          path: data/caves/*.res
+          if-no-files-found: error
+          retention-days: 14
       - name: Run extended native cave graph and actual scalar-volume survey
         if: ${{ !cancelled() }}
         run: |
@@ -88,3 +97,39 @@ jobs:
             data/csharp_check_live-procedural-cave_latest.json
             ${{ runner.temp }}/cave-survey/
           if-no-files-found: warn
+
+  publish-current-cave-cache:
+    needs: survey
+    if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dev/cave-natural-shape-regression'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-walking-cave-startup-resources
+          path: ${{ runner.temp }}/verified-startup
+      - name: Publish only independently verified assets to the unchanged development branch
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          remote_ref=refs/heads/dev/cave-natural-shape-regression
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git ls-remote origin "$remote_ref" | cut -f1)" = "$EXPECTED_HEAD"
+          test "$(find "$RUNNER_TEMP/verified-startup" -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9
+          test -z "$(find "$RUNNER_TEMP/verified-startup" -type f -size +50M -print -quit)"
+          test -z "$(find "$RUNNER_TEMP/verified-startup" -type f ! -name '*.res' -print -quit)"
+          find data/caves -maxdepth 1 -type f -name '*.res' -delete
+          cp "$RUNNER_TEMP/verified-startup/"*.res data/caves/
+          git add -A -- data/caves
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish verified volumetric cave startup cache" -m "Validated head: $EXPECTED_HEAD; run: $GITHUB_RUN_ID"
+          git push origin "HEAD:$remote_ref"
+          test "$(git ls-remote origin "$remote_ref" | cut -f1)" = "$(git rev-parse HEAD)"

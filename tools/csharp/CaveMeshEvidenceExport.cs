@@ -24,6 +24,7 @@ public partial class CaveMeshEvidenceExport : Node
     private string output = "user://cave-mesh-evidence", revision = "unspecified";
     private int start, count = 1, maximumCells = 27;
     private bool world, interior, fixedEye, ordinaryEye, floorEye, searchAir, surveySchedule, allCells, projectionOnly, formationAudit;
+    private string walkingView="";
     private long? explicitSeed;
     private Vector2I? explicitRegion;
     private Vector3? explicitAnchor;
@@ -47,6 +48,7 @@ public partial class CaveMeshEvidenceExport : Node
                 else if (arg == "all-cells") allCells = true;
                 else if (arg == "projection-only") projectionOnly = true;
                 else if (arg == "formation-audit") formationAudit = true;
+                else if (arg.StartsWith("walkable-view=")) { walkingView=arg[14..];interior=true; }
                 else if (arg.StartsWith("output=")) output = arg[7..];
                 else if (arg.StartsWith("revision=")) revision = arg[9..];
                 else if (arg.StartsWith("start=")) start = Math.Clamp(int.Parse(arg[6..]), 0, 100000);
@@ -63,6 +65,9 @@ public partial class CaveMeshEvidenceExport : Node
                         float.Parse(p[1], CultureInfo.InvariantCulture), float.Parse(p[2], CultureInfo.InvariantCulture));
                 }
             }
+            if(walkingView.Length>0&&(!world||explicitAnchor.HasValue||fixedEye||floorEye||ordinaryEye||
+                walkingView is not ("fissure" or "gallery" or "vault" or "room" or "connector")))
+                throw new ArgumentException("walkable-view requires a production region and one of fissure/gallery/vault/room/connector");
             if ((fixedEye || floorEye) && !explicitAnchor.HasValue)
                 throw new ArgumentException("fixed-eye/floor-eye require an explicit anchor=x,y,z");
             if (searchAir && (!ordinaryEye || fixedEye || floorEye))
@@ -197,7 +202,63 @@ public partial class CaveMeshEvidenceExport : Node
             record["selected_legacy_node_ordinal"] = ordinal;
         }
         record["anchor_selection"] = explicitAnchor.HasValue ? "explicit-coordinate" : "fixed-hash-ordinal";
-        if (floorEye)
+        if(walkingView.Length>0)
+        {
+            record["requested_walking_view"]=walkingView;
+            var edges=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
+            Vector3 floor=Vector3.Inf,look=Vector3.Forward;
+            if(walkingView=="room")
+            {
+                var nodes=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary())
+                    .Where(n=>n["level"].AsInt32()>=0&&n["chamber_radius"].AsDouble()>24).ToArray();
+                if(nodes.Length>0)floor=nodes[0]["point"].AsVector3();
+            }
+            else if(walkingView=="connector")
+            {
+                // Sample fixed stations in each admitted natural passage,
+                // not the centre of whichever huge cavity overlaps a route.
+                // Preserve the first physically supported, low ceiling view.
+                foreach(var edge in edges.Where(e=>!e["entrance"].AsBool()))
+                {
+                    var ps=edge["points"].AsVector3Array();
+                    for(int at=3;at<ps.Length-3;at+=3)
+                    {
+                        var p=ps[at];
+                        if(field.sample(p+Vector3.Up*1.7f)>=-.2||
+                            field.sample(p-Vector3.Up*.2f)<0||
+                            field.sample(p+Vector3.Up*.2f)>=0||
+                            field.sample(p+Vector3.Up*6.5f)<0)continue;
+                        floor=p;look=(ps[at+1]-ps[at-1]).Normalized();
+                        record["connector_edge_from"]=edge["from"];
+                        record["connector_edge_to"]=edge["to"];
+                        record["connector_station"]=at;
+                        break;
+                    }
+                    if(floor.IsFinite())break;
+                }
+            }
+            else
+            {
+                foreach(var edge in edges)
+                {
+                    if(!edge.TryGetValue("walking_morphology",out var value))continue;
+                    var candidate=value.AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(v=>v["shape"].AsString()==walkingView);
+                    if(candidate is null)continue;
+                    floor=candidate["anchor"].AsVector3();look=candidate["direction"].AsVector3();
+                    record["macro_shape"]=candidate.Duplicate();
+                    break;
+                }
+            }
+            if(!floor.IsFinite())throw new InvalidOperationException("Fixed production region lacks requested morphology: "+walkingView);
+            anchor=floor+Vector3.Up*1.7f;
+            bool supported=field.sample(anchor)<-.2&&field.sample(floor-Vector3.Up*.2f)>=0&&field.sample(floor+Vector3.Up*.2f)<0;
+            if(!supported)throw new InvalidOperationException("Requested morphology camera failed actual floor and air proof");
+            record["anchor_selection"]="first deterministic matching morphology in fixed region";
+            record["camera_eye_world_metres"]=Vec(anchor);record["camera_eye_signed_distance"]=field.sample(anchor);
+            record["interior_camera_valid"]=true;record["camera_floor_support_verified"]=true;
+            record["walking_view_direction"]=Vec(look);
+        }
+        else if (floorEye)
         {
             record["requested_camera_eye_world_metres"] = Vec(anchor);
             record["floor_search_metres"] = new A { anchor.Y - 32, anchor.Y + 32, .5 };

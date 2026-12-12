@@ -242,6 +242,32 @@ public partial class MigrationChecks : Node
                 GetTree().Quit();
                 return;
             }
+            // Distinguish an expected old layout from a corrupt current
+            // artifact. CI may regenerate obsolete assets, but must fail if
+            // a current identity has incorrect bytes or geometry.
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"startup-cave-identity-only")>=0)
+            {
+                var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+                try
+                {
+                    var terrain=world.GetNode<ChunkTerrain>("Terrain");
+                    using var worker=new CaveWorkload();
+                    Require(worker.configure(terrain.settings,terrain.cave_settings,terrain.world_seed,terrain.water_level),
+                        "Startup cache identity could not configure the saved production settings");
+                    string signature=worker.MapSignature();
+                    bool obsolete=false;
+                    for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+                    {
+                        var cell=new Vector2I(x,z);string path=CaveWorkload.StartupMapPath(cell);
+                        using var resource=ResourceLoader.Exists(path)?ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore):null;
+                        if(resource is null||resource.GetMeta("signature","").AsString()!=signature){obsolete=true;continue;}
+                        Require(worker.ReadStartupMap(cell) is not null,"Current startup cache has corrupt canonical bytes at "+cell);
+                    }
+                    GD.Print("STARTUP_CAVE_IDENTITY "+(obsolete?"STALE":"CURRENT")+" "+signature);
+                    GetTree().Quit(obsolete?3:0);return;
+                }
+                finally{world.Free();}
+            }
             bool bakeCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0;
             bool verifyBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"verify-startup-caves")>=0;
             bool probeBakedCave=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-bake-payload-probe")>=0;

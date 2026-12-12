@@ -21,6 +21,7 @@ internal sealed class CaveMeshRelaxation
     private readonly Dictionary<(int, int, int), int> _flatFaces = new();
     private readonly HashSet<int> _discardedFaces = new();
 
+    internal bool DeduplicateAllFaces {get;set;}
     public void Clear()
     {
         _byPosition.Clear();
@@ -46,7 +47,7 @@ internal sealed class CaveMeshRelaxation
         int first = Index(a), second = Index(b), third = Index(c);
         // Zeros on a lattice face can emit the same triangle from both sides.
         // Opposite winding here encloses no rock, so discard both copies.
-        if ((a.X == b.X && b.X == c.X && a.X % 2 == 0) ||
+        if (DeduplicateAllFaces || (a.X == b.X && b.X == c.X && a.X % 2 == 0) ||
             (a.Y == b.Y && b.Y == c.Y && a.Y % 2 == 0) ||
             (a.Z == b.Z && b.Z == c.Z && a.Z % 2 == 0))
         {

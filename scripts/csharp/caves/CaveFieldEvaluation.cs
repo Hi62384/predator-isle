@@ -172,6 +172,12 @@ internal static class CaveFieldEvaluation
                 }
                 double y=point.Y-floor;
                 if(kind==6)support=Math.Max(support,-Math.Max(radius-size.X,Math.Max(y,-SupportThickness-y)));
+                if(CavePassageProfile.Applies(kind,f.Styles[feature]))
+                {
+                    CavePassageProfile.Bounds(radius,y,size,out double passageLow,out double passageHigh);
+                    closedLow=Math.Min(closedLow,passageLow);closedHigh=Math.Min(closedHigh,passageHigh);
+                    continue;
+                }
                 double radial=radius/size.X,vertical=(y-f.ArchCenter[feature])/f.ArchHeight[feature],scale=f.ArchScale[feature];
                 if(!double.IsFinite(radial)||!double.IsFinite(vertical)||!double.IsFinite(scale)||scale<=0)return null;
                 int rawStyle=f.Styles[feature],style=rawStyle%8;
@@ -318,6 +324,7 @@ internal static class CaveFieldEvaluation
             naturalOpening=double.PositiveInfinity,secondNaturalOpening=double.PositiveInfinity,
             retainedRock = double.NegativeInfinity, supportRock = double.NegativeInfinity;
         Vector3 deformed=default; bool hasDeformed=false;
+        CavePassageProfile.Noise? passageNoise=null;
         if (f.floor_relief.Count > 0)
             foreach (int feature in features)
                 if (f.Kinds[feature] == 2 && Math.Abs((double)point.Y - f.Begins[feature].Y) <= 5)
@@ -392,6 +399,16 @@ internal static class CaveFieldEvaluation
                 supportRock=Math.Max(supportRock,-stone);
             }
             int rawStyle = f.Styles[feature];
+            if(CavePassageProfile.Applies(f.Kinds[feature],rawStyle))
+            {
+                CavePassageProfile.Bounds(radius,y,size,out double lower,out _);
+                if(f.PruneDistantFeatures&&lower>=closed)continue;
+                passageNoise??=CavePassageProfile.At(point,f.GeologicalSeed);
+                double passage=CavePassageProfile.Distance(radius,y,size,passageNoise.Value);
+                if(passage<closed)closedOwner=feature*2;
+                closed=Math.Min(closed,passage);
+                continue;
+            }
             int style = rawStyle%8;
             double deformationBound=rawStyle>=8?2.8*f.ArchScale[feature]/Math.Max(size.X,f.ArchHeight[feature]):0;
             double radial=radius/size.X,vertical=(y-f.ArchCenter[feature])/f.ArchHeight[feature];
