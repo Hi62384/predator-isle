@@ -70,6 +70,10 @@ public partial class WorldWeather : Node
             var source = atmosphere_material ?? GD.Load<ShaderMaterial>("res://config/world/atmospheric_sky_material.tres")
                 ?? throw new InvalidOperationException("World weather requires the atmospheric sky material.");
             material = (ShaderMaterial)source.Duplicate();
+            var atlas = source.GetShaderParameter("cloud_volume_atlas").AsGodotObject() as Texture2D
+                ?? throw new InvalidOperationException("World weather requires the baked cloud density atlas.");
+            using (var filteredVolume = CloudVolumeTexture.Create(atlas))
+                material.SetShaderParameter("cloud_volume_filtered", filteredVolume);
             // One CPU copy of the baked data, no per-frame GPU readbacks.
             cloudField = CloudOpticalField.FromMaterial(source);
             var sky = new Sky();

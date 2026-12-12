@@ -20,6 +20,7 @@ public partial class SkyWeatherChecks : Node
             CheckCelestialClock();
             CheckGraphicsProfiles();
             CheckAtmosphereOptics();
+            CheckCloudVolumeFiltering();
             if (DisplayServer.GetName() == "headless") await CheckHeadlessWorldClock();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
             {
@@ -159,6 +160,33 @@ public partial class SkyWeatherChecks : Node
             "Sunlight passed through the planet.");
         var haze = AtmosphereLightModel.HorizonTint(0, .75f);
         Require(float.IsFinite(haze.R) && haze.B > haze.R, "Aerial perspective lost blue atmospheric scattering.");
+    }
+
+    private void CheckCloudVolumeFiltering()
+    {
+        // Three independent voxel-scale stripe fields must converge to the
+        // same mean. A 2D-only filter would leave Z bands untouched.
+        for (int axis = 0; axis < 3; axis++)
+        {
+            const int size = 8;
+            byte[] volume = new byte[size * size * size * 4];
+            for (int z = 0; z < size; z++)
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int coordinate = axis == 0 ? x : axis == 1 ? y : z;
+                int index = ((z * size + y) * size + x) * 4;
+                for (int c = 0; c < 3; c++) volume[index + c] = (byte)((coordinate & 1) * 254);
+                volume[index + 3] = 255;
+            }
+            for (int extent = size; extent > 1; extent /= 2)
+            {
+                volume = CloudVolumeTexture.Downsample(volume, extent);
+                for (int i = 0; i < volume.Length; i += 4)
+                    Require(volume[i] == 127 && volume[i + 1] == 127 && volume[i + 2] == 127 && volume[i + 3] == 255,
+                        "Cloud footprint filtering retained voxel bands on axis " + axis);
+            }
+        }
     }
 
     private void CheckGraphicsProfiles()
@@ -415,6 +443,30 @@ public partial class SkyWeatherChecks : Node
                 Require(texture != null && texture.GetWidth()==w && texture.GetHeight()==h,
                     "Missing or incorrectly imported sky data: "+parameter);
             }
+            var densityVolume=skyMaterial.GetShaderParameter("cloud_volume_filtered").AsGodotObject() as Texture3D;
+            Require(densityVolume is not null && densityVolume.GetWidth()==32 && densityVolume.GetHeight()==32 &&
+                densityVolume.GetDepth()==32 && densityVolume.HasMipmaps(),
+                "Cloud renderer does not own its filtered 3D density field.");
+            // Validate the actual native upload, including Z slices at every
+            // mip. Godot's RD and GLES3 backends both require the complete
+            // mip slice array; setting the flag alone does not generate it.
+            var uploadedSlices=densityVolume!.GetData();
+            try
+            {
+                Require(uploadedSlices.Count==63,"The cloud GPU upload omitted 3D mip slices.");
+                int sliceIndex=0;
+                for(int extent=32;extent>=1;extent/=2)
+                for(int z=0;z<extent;z++)
+                {
+                    var slice=uploadedSlices[sliceIndex++];
+                    Require(slice.GetWidth()==extent && slice.GetHeight()==extent && !slice.IsEmpty(),
+                        "Cloud GPU mip dimensions do not match their density footprint.");
+                }
+                var coarse=uploadedSlices[62].GetPixel(0,0);
+                Require(coarse.R>.60f && coarse.R<.76f && coarse.G>.43f && coarse.G<.58f,
+                    "Cloud GPU mip chain lost the mean density field.");
+            }
+            finally { foreach(var slice in uploadedSlices) slice.Dispose(); }
             RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
 
             string directory = $"res://data/sky-validation/{renderer}";
@@ -570,6 +622,23 @@ public partial class SkyWeatherChecks : Node
                 }
                 RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
             }
+            // The report showed curved layers from a near-ground camera,
+            // not only the old flight fixture. Cover both sides of a wide
+            // field of view and retain the exact reported camera location.
+            camera.Position=new Vector3(18,38,86);
+            camera.Fov=95;
+            weather.PublishView();
+            weather.Preview(SkyWeather.PartlyCloudy);
+            foreach(var (yaw,pitch) in new[]{(0f,.22f),(90f,.22f),(180f,.22f),(270f,.22f)})
+            {
+                float angle=Mathf.DegToRad(yaw);
+                camera.LookAt(camera.GlobalPosition+new Vector3(MathF.Sin(angle),pitch,-MathF.Cos(angle)),Vector3.Up);
+                using var edge=await Capture(viewport,directory+$"/ReportedCloudEdges-{yaw:F0}.png");
+                var metrics=HorizonArtifacts(camera,edge,edge);
+                RequireVisual(metrics.Count>100 && (metrics.Vertical<.012 || metrics.Vertical<metrics.Horizontal*3.0),
+                    "Cloud layers remain visible at the edge of the reported ground view: "+yaw);
+            }
+            camera.Fov=75;
             viewport.Size=new Vector2I(480,270);
             foreach(var (height,pitch) in new[]{(32f,.5f),(1700f,.25f),(5200f,-.42f)})
             {
@@ -638,6 +707,25 @@ public partial class SkyWeatherChecks : Node
                 "Night sky is not substantially darker than daytime.");
             RequireVisual(nightStats.Blue > .015 && nightStats.Blue - nightStats.Red > .005,
                 "Night sky is crushed to black or has no cool atmospheric tint.");
+            weather.Preview(SkyWeather.PartlyCloudy);
+            camera.Position=new Vector3(-9837,8,6328);
+            weather.PublishView();
+            camera.LookAt(camera.GlobalPosition+new Vector3(.70f,.35f,-.71f),Vector3.Up);
+            viewport.Size=new Vector2I(960,540);
+            using(var nativeNight=await Capture(viewport,directory+"/ReportedNightClouds.png"))
+            {
+                skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",true);
+                using var directNight=await Capture(viewport,directory+"/ReportedNightCloudsDirect.png");
+                skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",false);
+                double nightError=Difference(nativeNight,directNight);
+                GD.Print($"Night cloud native/full-resolution error: {nightError:F5}");
+                RequireVisual(nightError<.014,
+                    "Night cloud luminance/chroma loses precision in the native subpass.");
+            }
+            viewport.Size=new Vector2I(480,270);
+            weather.Preview(SkyWeather.ClearBlue);
+            camera.Position=Vector3.Zero;
+            weather.PublishView();
             camera.Fov = 35;
             camera.LookAt(camera.GlobalPosition + sun.GlobalTransform.Basis.Z, Vector3.Up);
             using var lunar = await Capture(viewport, directory + "/Moon.png");
@@ -658,6 +746,16 @@ public partial class SkyWeatherChecks : Node
                 maximumMoon=Math.Max(maximumMoon,l);
             }
             RequireVisual(maximumMoon-minimumMoon>.035,"Lunar surface lost its visible relief/contrast.");
+            weather.PreviewTime(18.4);
+            camera.Fov=20;
+            camera.LookAt(camera.GlobalPosition+sun.GlobalTransform.Basis.Z,Vector3.Up);
+            using(var risingMoon=await Capture(viewport,directory+"/RisingMoonSilver.png"))
+            {
+                var rising=risingMoon.GetPixel(risingMoon.GetWidth()/2,risingMoon.GetHeight()/2);
+                RequireVisual(rising.R<rising.B*1.22f+.015f,
+                    "The rising moon is tinted like the orange solar disc.");
+            }
+            weather.PreviewTime(0);
             weather.PreviewLunarAge(29.53/4);
             weather.PreviewTime(3);
             camera.LookAt(camera.GlobalPosition+sun.GlobalTransform.Basis.Z,Vector3.Up);

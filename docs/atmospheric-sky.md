@@ -68,11 +68,17 @@ atmospheric_sky_material.tres on entering the scene.
   guttered atlas, erosion channels, a spatial coverage/type map with curl
   distortion, and continuous integer-period wind. The 16km weather tile
   and 2km density tile repeat together (exactly eight density periods).
-  Far cloud strata are analytically integrated over their vertical density
-  profile and use a horizontal weather mip matched to the entire ray
-  footprint. Distant opacity and atmospheric haze use physical distance
-  rather than a clamped horizon projection. The base 3D density octave is
-  also progressively filtered when its voxel/billow frequency is unresolved.
+  The runtime reconstructs a 32-cubed density texture and all six true 3D
+  mip levels from the existing guttered atlas once per sky (about 150 KiB).
+  Its mip filtering averages X, Y and Z together. The earlier separate
+  eight-stratum distant field has been removed: the same density model now
+  covers overhead and grazing views. Each interval integrates its complete
+  vertical profile, and longer rays spend more of the bounded sample budget
+  near their entry point. Broad distant intervals use the volume mip chain
+  and filtered weather instead of revealing camera-centred sampling shells.
+  Erosion and jitter are restrained to keep visible cloud surfaces soft.
+  Distant opacity and atmospheric haze use physical distance rather than a
+  clamped horizon projection.
 - Beer-Lambert extinction, cloud self-shadow rays, approximate multiple
   scattering, blue-sky ambient fill and forward scattering, including
   shadowed-air integration beneath the clouds. Direct sky rays and terrain
@@ -92,15 +98,22 @@ atmospheric_sky_material.tres on entering the scene.
   return transparent immediately. Compatibility uses a bounded
   full-resolution cloud path. Maximum resolved steps: RD 16/32/48/72;
   Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
-  short intervals use fewer 75m strata. Weather mip filtering and erosion
-  suppression depend on actual integration footprint. Long paths blend
-  into the distant integrated field as required sample spacing crosses
-  120–250m. Mobile stores low-resolution cloud opacity in a 10-bit RGB
+  short intervals use fewer 75m strata. Weather and volume mip filtering,
+  erosion suppression and light-depth approximation depend on the actual
+  integration footprint. Mobile stores low-resolution cloud opacity in a 10-bit RGB
   channel (rather than Godot's 2-bit alpha), with luminance and red/blue
-  chroma reconstruction. Forward+ keeps full RGB and alpha. This preserves
+  chroma reconstruction. A reversible, frame-constant night exposure assigns
+  up to sixteen times more precision to low-light cloud luminance and chroma
+  while preserving premultiplied bilinear interpolation. Final native-pixel
+  dithering masks the remaining display/target quantization without adding
+  animated density noise. The lunar disc uses dimmed silver extinction with
+  slight horizon warming and a continuous aureole. Solar glare has wider
+  atmospheric shoulders, and shafts require actual shadow-edge variation;
+  uniform clear or overcast columns do not create an artificial curtain.
+  Forward+ keeps full RGB and alpha. This preserves
   the existing reduced-resolution performance strategy.
   Low-density rejection and early transmittance termination reduce work.
-  Stable ranked spatial jitter decorrelates sampling; no per-frame random
+  Small stable ranked spatial offsets decorrelate sampling; no per-frame random
   flicker. Radiance remains a 64px incremental cubemap with throttled local
   uniforms, and does not execute the cloud march.
 - Explicit limitations: Godot's native sky subpass does not expose temporal
