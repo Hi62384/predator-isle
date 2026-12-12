@@ -11,6 +11,7 @@ internal static class BlobMaterialChecks
 {
     internal static void Run(Action<bool,string> require,byte[][]? suppliedPatterns=null)
     {
+        CheckMicroAtlas(require);
         var patterns=suppliedPatterns??BlobTissueLibrary.Build();
         int n=BlobTissueLibrary.Resolution,count=n*n;
         require(patterns.Sum(p=>(long)p.Length)<=6*1024*1024,"Shared tissue atlas exceeded its fixed CPU pixel budget");
@@ -66,9 +67,45 @@ internal static class BlobMaterialChecks
         Console.WriteLine($"BLOB_MATERIAL_RELIEF folded={folded:F4} membrane={relief[2]:F4} film={relief[9]:F4}");
     }
 
+    private static void CheckMicroAtlas(Action<bool,string> require)
+    {
+        var atlas=BlobTissueLibrary.BuildMicro();
+        int n=BlobTissueLibrary.MicroResolution;
+        require(n==512&&atlas.Length==2&&atlas.All(p=>p.Length==n*n*4)&&atlas.Sum(p=>p.Length)<=2*1024*1024,
+            "Close-range tissue atlas lost its native resolution or bounded allocation");
+        require(!atlas[0].SequenceEqual(atlas[1]),"Microstructure variants are identical");
+        foreach(var pixels in atlas)
+        {
+            double slope=0;int recesses=0,contrast=0;
+            for(int i=0;i<pixels.Length;i+=4)
+            {
+                double x=pixels[i]/127.5-1,y=pixels[i+1]/127.5-1;
+                slope+=Math.Abs(x)+Math.Abs(y);
+                if(pixels[i+3]>100)recesses++;
+                if(pixels[i+2]<94||pixels[i+2]>162)contrast++;
+            }
+            require(slope/(n*n)>.035&&recesses>n*n/100&&contrast>n*n/100,"Microstructure is flat or lacks fine biological contrast");
+            for(int c=0;c<4;c++)
+            {
+                double seam=0,interior=0;
+                for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+                {
+                    int i=(y*n+x)*4+c;
+                    if(x+1<n)interior+=Math.Abs(pixels[i]-pixels[i+4]);
+                    if(y+1<n)interior+=Math.Abs(pixels[i]-pixels[i+n*4]);
+                }
+                for(int k=0;k<n;k++)
+                {
+                    seam+=Math.Abs(pixels[k*n*4+c]-pixels[(k*n+n-1)*4+c]);
+                    seam+=Math.Abs(pixels[k*4+c]-pixels[((n-1)*n+k)*4+c]);
+                }
+                require(seam/(2*n)<=interior/(2*n*(n-1))*3.8+3.06,"Micro-tissue has a tile edge discontinuity");
+            }
+        }
+    }
     internal static void CheckShaderControls(Action<bool,string> require)
     {
-        string[] controls={"tissue_patterns","tissue_maps_ready","tissue_unit","tissue_variant_seed","roughness_scale","vein_visibility","microdetail","fold_visibility","translucency","surface_phase","surface_scale","detail_quality"};
+        string[] controls={"tissue_patterns","tissue_maps_ready","micro_tissue_patterns","micro_tissue_ready","hydration_level","tissue_unit","tissue_variant_seed","roughness_scale","vein_visibility","microdetail","fold_visibility","translucency","surface_phase","surface_scale","detail_quality"};
         foreach(string name in new[]{"blob_organism","blob_membrane","blob_veil"})
         {
             using var shader=GD.Load<Shader>($"res://shaders/{name}.gdshader");
@@ -87,8 +124,9 @@ internal static class BlobMaterialChecks
         require(actor.materials.Count>0,"A configured organism has no tissue materials");
         foreach(var material in actor.materials)
         {
+            if(DisplayServer.GetName()!="headless")require(material.GetShaderParameter("micro_tissue_ready").AsBool(),"Material did not receive the close-range texture atlas");
             require(Math.Abs(material.GetShaderParameter("fold_visibility").AsSingle()-expectedFolds)<.0001f,"Tissue material does not honor smooth-profile or explicit fold visibility");
-            foreach(var pair in new[]{("roughness_scale","roughness"),("vein_visibility","veins"),("microdetail","microdetail"),("translucency","translucency")})
+            foreach(var pair in new[]{("hydration_level","wetness"),("roughness_scale","roughness"),("vein_visibility","veins"),("microdetail","microdetail"),("translucency","translucency")})
                 require(Math.Abs(material.GetShaderParameter(pair.Item1).AsSingle()-controls[pair.Item2].AsSingle())<.0001f,$"Tissue material lost the {pair.Item2} control binding");
         }
     }

@@ -13,6 +13,10 @@ internal static class BlobTissueLibrary
     private static Texture2DArray? texture;
     private static int leases;
     private static byte[][]? pixels;
+    internal const int MicroResolution=512,MicroLayers=2;
+    private static Texture2DArray? microTexture;
+    private static int microLeases;
+    private static byte[][]? microPixels;
     internal static Texture2DArray? Acquire()
     {
         if(DisplayServer.GetName()=="headless")return null;
@@ -41,6 +45,76 @@ internal static class BlobTissueLibrary
     {
         if(leases==0)return;
         if(--leases==0){texture?.Dispose();texture=null;}
+    }
+    internal static Texture2DArray? AcquireMicro()
+    {
+        if(DisplayServer.GetName()=="headless")return null;
+        if(microTexture is null)
+        {
+            microPixels??=BuildMicro();
+            var images=new Godot.Collections.Array<Image>();
+            var candidate=new Texture2DArray();
+            try
+            {
+                foreach(var data in microPixels)
+                {
+                    var image=Image.CreateFromData(MicroResolution,MicroResolution,false,Image.Format.Rgba8,data);
+                    if(image.GenerateMipmaps()!=Error.Ok){image.Dispose();throw new InvalidOperationException("Blob micro-tissue mipmaps failed");}
+                    images.Add(image);
+                }
+                if(candidate.CreateFromImages(images)!=Error.Ok)throw new InvalidOperationException("Blob micro-tissue upload failed");
+                microTexture=candidate;
+            }
+            catch{candidate.Dispose();throw;}
+            finally{foreach(var image in images)image.Dispose();images.Clear();}
+        }
+        microLeases++;return microTexture;
+    }
+    internal static void ReleaseMicro()
+    {
+        if(microLeases==0)return;
+        if(--microLeases==0){microTexture?.Dispose();microTexture=null;}
+    }
+    // Two shared high-resolution microstructure tiles, not upscaled copies
+    // of the macro atlas. All fields wrap before finite-difference slopes.
+    internal static byte[][] BuildMicro()
+    {
+        int n=MicroResolution;var result=new byte[MicroLayers][];
+        for(int layer=0;layer<MicroLayers;layer++)
+        {
+            int seed=1931+layer*313;var h=new float[n*n];var b=new float[n*n];var a=new float[n*n];
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+            {
+                float u=(x+.5f)/n,v=(y+.5f)/n;
+                float slow=Noise(u,v,8,9,seed),warp=(Noise(u,v,11,5,seed+7)-.5f)*.038f;
+                float strands=Noise(u+warp,v,layer==0?51:63,11,seed+19);
+                float ridge=Fold(strands,.17f+.08f*slow);
+                float crevice=(1-S(.025f,.115f,MathF.Abs(strands-.27f)))*S(.15f,.72f,slow);
+                var pores=Cells(u+warp*.45f,v,layer==0?48:61,layer==0?59:45,seed+31);
+                float radius=.10f+.16f*pores.Type;
+                float opening=(1-S(radius*.40f,radius,pores.Near))*S(.25f,.69f,slow);
+                float collar=S(radius*.7f,radius,pores.Near)*(1-S(radius,radius*1.65f,pores.Near));
+                float grain=Noise(u,v,113,103,seed+41);
+                float knots=Noise(u+warp,v,29,23,seed+53);
+                int i=y*n+x;
+                h[i]=.13f*slow+.13f*knots+.31f*ridge*(.32f+.68f*slow)-.19f*crevice-.27f*opening+.10f*collar+.11f*grain;
+                b[i]=Sat(.30f+.28f*slow+.18f*knots+.18f*ridge+.13f*grain-.25f*opening-.22f*crevice);
+                a[i]=Sat(Math.Max(opening*.93f,crevice*.76f));
+            }
+            var data=new byte[n*n*4];
+            byte B(float value)=>(byte)Math.Clamp((int)MathF.Round(Sat(value)*255),0,255);
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+            {
+                int i=y*n+x;
+                float sx=(h[y*n+Wrap(x+1,n)]-h[y*n+Wrap(x-1,n)])*2.4f;
+                float sy=(h[Wrap(y+1,n)*n+x]-h[Wrap(y-1,n)*n+x])*2.4f;
+                data[i*4]=B(.5f+Math.Clamp(sx,-.41f,.41f));
+                data[i*4+1]=B(.5f+Math.Clamp(sy,-.41f,.41f));
+                data[i*4+2]=B(b[i]);data[i*4+3]=B(a[i]);
+            }
+            result[layer]=data;
+        }
+        return result;
     }
     private static float Sat(float v)=>Math.Clamp(v,0,1);
     private static float S(float a,float b,float v){float t=Sat((v-a)/(b-a));return t*t*(3-2*t);}

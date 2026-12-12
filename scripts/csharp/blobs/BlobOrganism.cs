@@ -54,7 +54,7 @@ public partial class BlobOrganism : CharacterBody3D
     private BlobLivingEffects? livingEffects;
     private float materialDetail=1;
     private double shellRestHeight=.01,limbRestHeight=.01;
-    private Texture2DArray? tissueTexture;
+    private Texture2DArray? tissueTexture,microTissueTexture;
     public bool debug_circulation{get;set;}
     public double phase{get;set;}
     public double roll_angle{get;set;}
@@ -91,7 +91,7 @@ public partial class BlobOrganism : CharacterBody3D
         }
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
         for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
-        solver.configure(Dna,Rig,bodyMesh);tissueTexture=BlobTissueLibrary.Acquire();AddChild(body);body.Name="DeformableShell";
+        solver.configure(Dna,Rig,bodyMesh);tissueTexture=BlobTissueLibrary.Acquire();microTissueTexture=BlobTissueLibrary.AcquireMicro();AddChild(body);body.Name="DeformableShell";
         var coupledMeshes=new List<D>();var membraneMeshes=new List<D>();var detailMeshes=new List<D>();var veilMeshes=new List<D>();
         foreach(var value in appendages)
         {
@@ -103,7 +103,7 @@ public partial class BlobOrganism : CharacterBody3D
         for(int index=0;index<groups.Length;index++)
         {
             var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;
-            var instance=MakeInstance(group,MakeMaterial(index==2||index==4,index==4));
+            var instance=MakeInstance(group,MakeMaterial(index==4,index==4));
             if(index==4){instance.Name="TranslucentBiologicalVeils";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;}
             if(index==3){instance.Name="NearAnatomicalDetail";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;}
             body.AddChild(instance);render_instances.Add(instance);
@@ -132,13 +132,14 @@ public partial class BlobOrganism : CharacterBody3D
     private ShaderMaterial MakeMaterial(bool membrane,bool veil=false)
     {
         var mat=new ShaderMaterial{Shader=GD.Load<Shader>(veil?"res://shaders/blob_veil.gdshader":membrane?"res://shaders/blob_membrane.gdshader":"res://shaders/blob_organism.gdshader")};var stages=anatomy["stages"].AsGodotArray();mat.SetShaderParameter("tissue_enabled",stages[^1].AsGodotDictionary()["pass"].AsInt32()==7);var controls=Dna["controls"].AsGodotDictionary();
-        mat.SetShaderParameter("translucency",controls["translucency"]);mat.SetShaderParameter("tissue_variant_seed",(float)(Dna["seed"].AsInt64()%8191));
+        mat.SetShaderParameter("hydration_level",controls["wetness"]);mat.SetShaderParameter("translucency",controls["translucency"]);mat.SetShaderParameter("tissue_variant_seed",(float)(Dna["seed"].AsInt64()%8191));
         mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);
         mat.SetShaderParameter("fold_visibility",Dna["profile"].AsString()=="smooth_mimic"?0f:Math.Clamp(controls["folds"].AsSingle(),0,1));
         if(!membrane&&Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);
         if(Dna.TryGetValue("surface_phase",out var surfacePhase))mat.SetShaderParameter("surface_phase",surfacePhase);
         if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);
         if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
+        if(microTissueTexture is not null){mat.SetShaderParameter("micro_tissue_patterns",microTissueTexture);mat.SetShaderParameter("micro_tissue_ready",true);}
         mat.SetShaderParameter("tissue_unit",Math.Max(.12,Dna["size"].AsDouble()));mat.SetShaderParameter("follow_through",controls["follow_through"]);mat.SetShaderParameter("wobble",controls["wobble"]);materials.Add(mat);return mat;
     }
     private void UpdateRestSupport()
@@ -230,6 +231,7 @@ public partial class BlobOrganism : CharacterBody3D
         livingEffects?.Release();livingEffects=null;contactFeedback?.Release();contactFeedback=null;
         biologicalAudio?.Release();biologicalAudio=null;
         if(tissueTexture is not null){BlobTissueLibrary.Release();tissueTexture=null;}
+        if(microTissueTexture is not null){BlobTissueLibrary.ReleaseMicro();microTissueTexture=null;}
     }
     public override void _PhysicsProcess(double delta){if(simulation_enabled&&!rest_pose_enabled)simulate(delta);}
     public void simulate(double delta)

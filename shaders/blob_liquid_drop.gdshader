@@ -1,10 +1,12 @@
 shader_type spatial;
-render_mode blend_mix,depth_draw_opaque,cull_back;
+render_mode blend_mix,depth_draw_never,cull_back;
 void fragment(){
-	float edge=pow(1.0-clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0),2.2);
-	vec3 tint=vec3(.072,.066,.077)*mix(vec3(1.0),COLOR.rgb,.32);
-	ALBEDO=mix(tint,vec3(.48,.47,.50),edge*.58);
-	ROUGHNESS=.16+edge*.12;SPECULAR=.66;CLEARCOAT=.72;CLEARCOAT_ROUGHNESS=.18;
-	RIM=.25;RIM_TINT=.1;
-	ALPHA=.24+edge*.57;
+	float fresnel=pow(1.0-clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0),4.0);
+	// Clear mucus transmits most of the background at its center. The
+	// highlight is reflected light, not an opaque grey or silver bead.
+	vec3 tint=vec3(.024,.021,.026)*mix(vec3(1.0),COLOR.rgb,.20);
+	ALBEDO=tint;
+	METALLIC=0.0;ROUGHNESS=.105+fresnel*.07;SPECULAR=.54;
+	CLEARCOAT=.95;CLEARCOAT_ROUGHNESS=.105;
+	ALPHA=.16+fresnel*.65;
 }

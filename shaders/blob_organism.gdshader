@@ -96,8 +96,8 @@ void fragment() {
 	// Structural folds must survive a whole-body view; the existing 3.2x
 	// sample below supplies close-range grain without shrinking every fold.
 	TissueSample skin=tissue_sample(p,w,0.0,mix(1.15,.52,structural_folds),px,py);
-	TissueSample fibers=skin,smooth_sac=skin,boils=skin,pores=skin,hard=skin,mucosa=skin,scar=skin,micro_pores=skin,film=skin,bruise_map=skin;
-	fibers.pattern=0.0;smooth_sac.pattern=0.0;boils.pattern=0.0;pores.pattern=0.0;hard.pattern=0.0;mucosa.pattern=0.0;scar.pattern=0.0;micro_pores.pattern=0.0;film.pattern=0.0;bruise_map.pattern=0.0;
+	TissueSample fibers=skin,smooth_sac=skin,boils=skin,pores=skin,hard=skin,mucosa=skin,scar=skin,micro_pores=skin,film=tissue_liquid_field(p,w,px,py,detail_quality),bruise_map=skin;
+	fibers.pattern=0.0;smooth_sac.pattern=0.0;boils.pattern=0.0;pores.pattern=0.0;hard.pattern=0.0;mucosa.pattern=0.0;scar.pattern=0.0;micro_pores.pattern=0.0;bruise_map.pattern=0.0;
 	if(cord_w>.025&&rich>.01){
 		vec3 stretch=vec3(1.15,.72,1.15);
 		fibers=tissue_sample(p*stretch,w,1.0,1.32,px*stretch,py*stretch);
@@ -110,8 +110,6 @@ void fragment() {
 	}
 	float wet_detail=smoothstep(.16,.45,detail_quality);
 	if(outer>.05&&wet_detail>.01){
-		vec3 stream_scale=vec3(1.35,.48,1.35);
-		film=tissue_sample(p*stream_scale,w,9.0,1.08,px*stream_scale,py*stream_scale);
 		bruise_map=tissue_sample(p,w,10.0,.78,px,py);
 	}
 	if(hard_w>.025&&rich>.01)hard=tissue_sample(p,w,5.0,1.37,px,py);
@@ -158,8 +156,16 @@ void fragment() {
 	// A liquid film darkens the underlying material without erasing it.
 	float hydration=clamp(UV.y,0.0,1.0);
 	float fluid_mask=clamp(film.pattern*(.28+.80*hydration+cord_w*.19+regional_fields.w*.24)+pit_w*smoothstep(.62,.98,hydration)*.30,0.0,1.0)*outer*wet_detail;
-	float pooled_film=smoothstep(.28,.78,fluid_mask);
-	color*=1.0-fluid_mask*.25;
+	TissueSample micro=micro_tissue_sample(p,w,px,py,2.5,detail_quality);
+	TissueSample grain=micro_tissue_sample(p+vec3(.371,.193,.613)*tissue_unit,w,px,py,6.1,detail_quality);
+	float micro_amount=clamp(microdetail,0.0,1.0)*(1.0-eye)*mix(.76,1.0,outer)*(1.0-sac_w*.60);
+	float sheltered=clamp((1.0-abs(normalize(tissue_rest_normal).y))*.27+connective*.42+pit_w*.22,0.0,1.0);
+	float rim_hydration=clamp((hydration-hydration_level)*2.4,0.0,1.0);
+	TissueCoat coat=tissue_coat(film,rim_hydration,sheltered,inner+eye);
+	// The dark substrate remains visible through the film. Fine grooves
+	// and mottled pigment continue over the shared rest-space surface.
+	float fine_pigment=(micro.pigment-.5)*.85+(grain.pigment-.5)*.38;
+	color*=coat.tint*clamp(1.0+micro_amount*(fine_pigment-micro.pattern*.27),.57,1.30);
 	ALBEDO=color;
 	if(lens>.5){
 		vec2 gaze=biology_idle&&!rest_pose?vec2(sin(time*.73+phase*11.0),sin(time*.51+phase*17.0))*.09:vec2(0.0);
@@ -172,24 +178,29 @@ void fragment() {
 	}
 	vec3 slope=skin.slope*(skin_w*mix(.98,1.62,structural_folds)+slack*.92+porous_septa*1.18)+smooth_sac.slope*(sac_w*.34+membrane_w*.48)+fibers.slope*cord_w*mix(1.10,1.60,structural_folds)+mix(micro_pores.slope*.66,pores.slope*1.30,pore_scale)*pit_w*(1.0-septa_fraction*.48)+boils.slope*boil_w*.87+hard.slope*hard_w*.88+scar.slope*scar_w*mix(1.06,1.70,structural_folds)+mucosa.slope*inner*.61;
 	if(detail_quality>.6&&skin_w+cord_w+scar_w>.15){
-		TissueSample micro=tissue_sample(p,w,0.0,3.2,px,py);
-		slope+=micro.slope*(skin_w+cord_w+scar_w)*.20;
+		TissueSample folds_micro=tissue_sample(p,w,0.0,3.2,px,py);
+		slope+=folds_micro.slope*(skin_w+cord_w+scar_w)*.34;
 	}
-	slope=mix(slope,film.slope*.26,pooled_film*.28)+smooth_sac.slope*veins*.34;
+	slope+=micro_amount*(micro.slope*.95+grain.slope*.48);
+	// A thick pool rounds only the finest relief; it doesn't flatten the anatomy.
+	slope=mix(slope,film.slope*.38,coat.pooling*.20)+smooth_sac.slope*veins*.34;
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail*(1.0-eye));
 	float rim_wet=smoothstep(.62,.98,hydration)*pit_w;
 	float wet=clamp(hydration*(.07+.15*streak)+rim_wet*.49+sac_w*.56+membrane_w*.48+cord_w*(.17+.20*root)+pit_w*.11+inner*.88+eye*.96+pustules*.19+fluid_mask*.73,0.0,1.0);
 	wet=clamp(wet+mouth*.07*(.5+.5*sin(time*1.7+phase*8.0))+regional_fields.w*clamp(tissue_strain*4.0,0.0,1.0)*.04,0.0,1.0);
 	float rough=skin_w*(.68+.16*skin.pattern)+sac_w*(.46+.17*smooth_sac.pigment)+membrane_w*.59+pit_w*(.57+.20*pores.pattern)-rim_wet*.15+boil_w*.49+cord_w*(.57+.17*fibers.pattern-.09*root)+hard_w*.73+scar_w*.77+inner*.38+eye*.24;
-	ROUGHNESS=clamp(rough*roughness_scale-pooled_film*.22-wet*.025+length(slope)*.075,.20,.96);
-	// Separate the relatively rough substrate from a smoother liquid coat.
-	// Filtered texture variance widens highlights rather than sparkling.
-	CLEARCOAT=clamp(wet*.06+pooled_film*.86+inner*.24+eye*.40,0.0,.94);
-	CLEARCOAT_ROUGHNESS=clamp(.36-pooled_film*.22-inner*.10-eye*.15+length(film.slope)*.065,.14,.48);
-	SPECULAR=clamp(.21+wet*.11+pooled_film*.16-pit_w*.08,.14,.56);
+	// Base GGX remains wet in Compatibility, while Forward+ also gets
+	// the secondary transparent dielectric reflection lobe.
+	float substrate=rough*roughness_scale+length(slope)*.045;
+	float wet_rough=clamp(.33-.13*coat.pooling+length(micro.slope)*.12+.045*grain.pattern,.18,.43);
+	ROUGHNESS=clamp(mix(substrate,wet_rough,coat.coverage*.88)-wet*.022,.16,.96);
+	METALLIC=0.0;
+	CLEARCOAT=clamp(coat.coverage*.95+inner*.12+eye*.20,0.0,1.0);
+	CLEARCOAT_ROUGHNESS=coat.roughness;
+	SPECULAR=clamp(.27+.23*coat.coverage+.07*coat.pooling-pit_w*.04,.18,.60);
 	RIM=(sac_w+membrane_w)*.08;RIM_TINT=.28;
 	BACKLIGHT=ALBEDO*(sac_w*.32+membrane_w*.57)*translucency;
-	AO=clamp(1.0-inner*.70-large_pits*.63-fine_pits*.35-skin.pattern*(skin_w+slack*.55+porous_septa*.70)*.20-scar.pattern*scar_w*.31-regional_fields.w*.075,.18,1.0);
+	AO=clamp(1.0-inner*.70-large_pits*.63-fine_pits*.35-skin.pattern*(skin_w+slack*.55+porous_septa*.70)*.20-scar.pattern*scar_w*.31-regional_fields.w*.075-micro.pattern*micro_amount*.12,.14,1.0);
 	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.86;SPECULAR=.24;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);AO=1.0;}
 	if(debug_regions){
