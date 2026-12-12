@@ -89,10 +89,13 @@ void fragment() {
 	float sum=max(.001,skin_w+sac_w+membrane_w+pit_w+boil_w+cord_w+hard_w+scar_w+inner+eye);
 	skin_w/=sum;sac_w/=sum;membrane_w/=sum;pit_w/=sum;boil_w/=sum;cord_w/=sum;hard_w/=sum;scar_w/=sum;inner/=sum;eye/=sum;
 	float rich=smoothstep(.025,.40,detail_quality);
+	float structural_folds=clamp(fold_visibility,0.0,1.0);
 	float vascular=clamp(max(regional_fields.x,sac*.90)*vein_visibility,0.0,1.0)*outer;
 	// At most the locally relevant families are sampled. Different pattern
 	// densities, filtered gradients, and per-family seed variants.
-	TissueSample skin=tissue_sample(p,w,0.0,1.15,px,py);
+	// Structural folds must survive a whole-body view; the existing 3.2x
+	// sample below supplies close-range grain without shrinking every fold.
+	TissueSample skin=tissue_sample(p,w,0.0,mix(1.15,.52,structural_folds),px,py);
 	TissueSample fibers=skin,smooth_sac=skin,boils=skin,pores=skin,hard=skin,mucosa=skin,scar=skin,micro_pores=skin,film=skin,bruise_map=skin;
 	fibers.pattern=0.0;smooth_sac.pattern=0.0;boils.pattern=0.0;pores.pattern=0.0;hard.pattern=0.0;mucosa.pattern=0.0;scar.pattern=0.0;micro_pores.pattern=0.0;film.pattern=0.0;bruise_map.pattern=0.0;
 	if(cord_w>.025&&rich>.01){
@@ -113,16 +116,22 @@ void fragment() {
 	}
 	if(hard_w>.025&&rich>.01)hard=tissue_sample(p,w,5.0,1.37,px,py);
 	if(inner>.025&&rich>.01)mucosa=tissue_sample(p,w,6.0,1.15,px,py);
-	if(scar_w>.025&&rich>.01)scar=tissue_sample(p,w,7.0,.79,px,py);
-	float veins=smooth_sac.pattern*vascular*rich*(1.0-pit_w*.90)*(1.0-inner);
+	if(scar_w>.025&&rich>.01)scar=tissue_sample(p,w,7.0,mix(.79,.42,structural_folds),px,py);
+	float pore_core=clamp(max(pores.pattern,micro_pores.pattern*.42),0.0,1.0);
+	// A porous territory includes the solid septa between its openings.
+	// Preserve vessels on those bridges instead of suppressing them across
+	// the whole territory. Actual inner cavity surfaces remain separate.
+	float septa_fraction=(1.0-smoothstep(.18,.68,pore_core))*rich*structural_folds;
+	float porous_septa=pit_w*septa_fraction;
+	float veins=smooth_sac.pattern*clamp(vascular*(1.0+pit_w*2.6),0.0,1.0)*rich*(1.0-smoothstep(.28,.85,pore_core)*pit_w*.90)*(1.0-inner);
 	float pore_scale=mix(.50,smoothstep(.27,.75,bruise_map.pigment),wet_detail);
 	float large_pits=pores.pattern*pit_w*rich*pore_scale;
-	float fine_pits=micro_pores.pattern*pit_w*rich*(1.0-pore_scale*.88);
+	float fine_pits=micro_pores.pattern*pit_w*rich*(1.0-pore_scale*.88)*.45;
 	float pustules=boils.pattern*boil_w*rich;
 	// A slack sac wrinkles between its taut bulges. This reuses the skin
 	// sample instead of reserving every sac pixel for a smooth balloon.
-	float slack=sac_w*(.22+.56*(1.0-smoothstep(.28,.74,bruise_map.pigment)))*rich;
-	float skin_ridges=smoothstep(.23,.72,skin.pigment);
+	float slack=sac_w*(.22+.56*(1.0-smoothstep(.28,.74,bruise_map.pigment)))*rich*structural_folds;
+	float skin_ridges=mix(skin.pigment,smoothstep(.23,.72,skin.pigment),structural_folds);
 	// The same filtered tissue fields carry pigment and fluid variation.
 	// Avoid overlaying periodic stripes that continue through every organ.
 	float mottle=mix(smoothstep(.19,.82,skin.pigment),smoothstep(.18,.77,bruise_map.pigment),wet_detail*.76);
@@ -136,6 +145,7 @@ void fragment() {
 	vec3 thin=mix(pigment,vec3(.046,.027,.035),.40)*(.58+.76*smooth_sac.pigment);
 	vec3 fibrous=mix(pigment,vec3(.068,.059,.062),.48)*(.34+1.27*smoothstep(.20,.78,fibers.pigment))*(.70+.49*streak);
 	vec3 spongy=mix(pigment,vec3(.042,.037,.041),.44)*(.37+1.01*mix(micro_pores.pigment,pores.pigment,pore_scale))*(1.0-clamp(large_pits*.90+fine_pits*.68,0.0,.93));
+	spongy=mix(spongy,leather*(1.0+skin_ridges*.12),septa_fraction*.68);
 	vec3 nodule=mix(pigment,vec3(.061,.043,.052),.53)*(.45+1.05*boils.pigment);
 	vec3 cartilage=mix(pigment,vec3(.056,.055,.059),.37)*(.59+.70*hard.pigment);
 	vec3 scar_color=mix(pigment,vec3(.063,.054,.057),.43)*(.34+1.20*smoothstep(.20,.77,scar.pigment));
@@ -144,7 +154,7 @@ void fragment() {
 	color=mix(color,vec3(.010,.005,.012),veins*.82);
 	color=mix(color,vec3(.073,.055,.064),pustules*.47);
 	color=mix(color,color*vec3(.56,.48,.59),bruise_map.pattern*.43*outer*(1.0-pit_w*.55)*wet_detail);
-	color*=1.0-skin.pattern*(skin_w+slack*.55)*.23-scar.pattern*scar_w*.26;
+	color*=1.0-skin.pattern*(skin_w+slack*.55+porous_septa*.70)*.23-scar.pattern*scar_w*.26;
 	// A liquid film darkens the underlying material without erasing it.
 	float hydration=clamp(UV.y,0.0,1.0);
 	float fluid_mask=clamp(film.pattern*(.28+.80*hydration+cord_w*.19+regional_fields.w*.24)+pit_w*smoothstep(.62,.98,hydration)*.30,0.0,1.0)*outer*wet_detail;
@@ -160,7 +170,7 @@ void fragment() {
 		vec3 lens_color=mix(vec3(.007,.005,.012),vec3(.046,.024,.049),iris*(1.0-pupil)*(.28+.60*fiber));
 		ALBEDO=mix(lens_color,vec3(.036,.024,.038),lid);
 	}
-	vec3 slope=skin.slope*(skin_w*1.62+slack*.92)+smooth_sac.slope*(sac_w*.34+membrane_w*.48)+fibers.slope*cord_w*1.60+mix(micro_pores.slope*.86,pores.slope*1.30,pore_scale)*pit_w+boils.slope*boil_w*.87+hard.slope*hard_w*.88+scar.slope*scar_w*1.70+mucosa.slope*inner*.61;
+	vec3 slope=skin.slope*(skin_w*mix(.98,1.62,structural_folds)+slack*.92+porous_septa*1.18)+smooth_sac.slope*(sac_w*.34+membrane_w*.48)+fibers.slope*cord_w*mix(1.10,1.60,structural_folds)+mix(micro_pores.slope*.66,pores.slope*1.30,pore_scale)*pit_w*(1.0-septa_fraction*.48)+boils.slope*boil_w*.87+hard.slope*hard_w*.88+scar.slope*scar_w*mix(1.06,1.70,structural_folds)+mucosa.slope*inner*.61;
 	if(detail_quality>.6&&skin_w+cord_w+scar_w>.15){
 		TissueSample micro=tissue_sample(p,w,0.0,3.2,px,py);
 		slope+=micro.slope*(skin_w+cord_w+scar_w)*.20;
@@ -179,7 +189,7 @@ void fragment() {
 	SPECULAR=clamp(.21+wet*.11+pooled_film*.16-pit_w*.08,.14,.56);
 	RIM=(sac_w+membrane_w)*.08;RIM_TINT=.28;
 	BACKLIGHT=ALBEDO*(sac_w*.32+membrane_w*.57)*translucency;
-	AO=clamp(1.0-inner*.70-large_pits*.63-fine_pits*.35-skin.pattern*(skin_w+slack*.55)*.20-scar.pattern*scar_w*.31-regional_fields.w*.075,.18,1.0);
+	AO=clamp(1.0-inner*.70-large_pits*.63-fine_pits*.35-skin.pattern*(skin_w+slack*.55+porous_septa*.70)*.20-scar.pattern*scar_w*.31-regional_fields.w*.075,.18,1.0);
 	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.86;SPECULAR=.24;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);AO=1.0;}
 	if(debug_regions){

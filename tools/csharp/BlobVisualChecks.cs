@@ -158,6 +158,7 @@ public partial class BlobVisualChecks : Node
             Edge(a,b);Edge(b,c);Edge(c,a);
         }
         Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
+        CheckCanopyOpenings(data["dna"].AsGodotDictionary(),vertices,indices);
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
         var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
         var colors=body["colors"].AsColorArray();
@@ -246,6 +247,36 @@ public partial class BlobVisualChecks : Node
         BlobNetworkChecks.Check(data,Require);
         GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} veils={stats["veil_count"]} ms={stats["generation_ms"]}");
         return data;
+    }
+    private void CheckCanopyOpenings(D dna,Vector3[] vertices,int[] indices)
+    {
+        if(!dna.TryGetValue("canopy_corridors",out var authored))return;
+        var corridors=authored.AsGodotArray();
+        Require(corridors.Count is >=1 and <=2,"Raised body lost its bounded negative-space layout");
+        var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);
+        foreach(var value in corridors)
+        {
+            var corridor=value.AsGodotDictionary();var center=corridor["center"].AsVector3();
+            Require(bounds.HasPoint(center),"Planned arch clearance lies outside the published body's footprint");
+            var axis=corridor["direction"].AsVector3();var side=Vector3.Up.Cross(axis).Normalized();
+            float length=corridor["length"].AsSingle(),width=corridor["width"].AsSingle();
+            foreach(float offset in new[]{-.24f,0,.24f})
+            {
+                var from=center+side*width*offset-axis*length*.90f;
+                var delta=axis*length*1.80f;bool clear=true;
+                for(int i=0;i<indices.Length&&clear;i+=3)
+                {
+                    var a=vertices[indices[i]];var edge1=vertices[indices[i+1]]-a;var edge2=vertices[indices[i+2]]-a;
+                    var cross=delta.Cross(edge2);double determinant=edge1.Dot(cross);
+                    if(Math.Abs(determinant)<1e-10)continue;
+                    double inverse=1/determinant;var relative=from-a;
+                    double u=relative.Dot(cross)*inverse;if(u<0||u>1)continue;
+                    var q=relative.Cross(edge1);double v=delta.Dot(q)*inverse;if(v<0||u+v>1)continue;
+                    double t=edge2.Dot(q)*inverse;if(t>0&&t<1)clear=false;
+                }
+                Require(clear,$"Seed {dna["seed"]} published body geometry fills its underbody arch corridor");
+            }
+        }
     }
     private void CheckFace(D data)
     {
@@ -467,6 +498,7 @@ public partial class BlobVisualChecks : Node
                 try
                 {
                     actor.configure(data);
+                    BlobMaterialChecks.CheckRuntimeBindings(actor,Require);
                     Require(actor.materials.All(m=>m.GetShaderParameter("tissue_maps_ready").AsBool()),"Rendered material did not receive the shared mipmapped tissue library");
                     if(data["statistics"].AsGodotDictionary()["veil_count"].AsInt32()>0)Require(actor.render_instances.Any(x=>x.Name=="TranslucentBiologicalVeils"&&x.MaterialOverride is ShaderMaterial m&&m.Shader?.ResourcePath.EndsWith("/blob_veil.gdshader",StringComparison.Ordinal)==true),"Transparent sheet geometry did not reach its real render batch");
                     var body=data["body"].AsGodotDictionary();var vertices=body["vertices"].AsVector3Array();

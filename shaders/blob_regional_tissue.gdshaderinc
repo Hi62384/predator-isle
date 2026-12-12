@@ -3,6 +3,7 @@ uniform sampler2DArray tissue_patterns : filter_linear_mipmap, repeat_enable;
 uniform bool tissue_maps_ready=false;
 uniform float tissue_unit=1.0;
 uniform float tissue_variant_seed=0.0;
+uniform float fold_visibility=1.0;
 struct TissueSample { vec3 slope; float pigment; float pattern; };
 vec3 tissue_substrate_color(vec3 pigment){
 	// Preserve the seed palette and collar blending, while reducing the

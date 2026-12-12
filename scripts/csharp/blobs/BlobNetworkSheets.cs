@@ -76,8 +76,9 @@ public partial class BlobOrganismPipeline
         // A range of staggered positions distributes apertures without a
         // repeated rectangular hole pattern, while retaining intact rails.
         var candidates=new[]{1,stride,stride+2,2*stride+1,3*stride,3*stride+2};
-        var holes=candidates.Select((cell,index)=>(Cell:cell,Rank:NetworkSheetNoise(seed,index+1)))
-            .OrderBy(x=>x.Rank).Take(holeCount).Select(x=>x.Cell).ToHashSet();
+        var required=B(feature,"network_canopy_web")?new[]{2*stride+1}:Array.Empty<int>();
+        var holes=required.Concat(candidates.Select((cell,index)=>(Cell:cell,Rank:NetworkSheetNoise(seed,index+1)))
+            .OrderBy(x=>x.Rank).Select(x=>x.Cell).Where(cell=>!required.Contains(cell))).Take(holeCount).ToHashSet();
         var faces=new List<(int A,int B,int C)>(100);
         var apertureCenters=new List<Vector3>();var apertureRadii=new List<float>();
         var apertureRings=new A();

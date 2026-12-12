@@ -134,6 +134,7 @@ public partial class BlobOrganism : CharacterBody3D
         var mat=new ShaderMaterial{Shader=GD.Load<Shader>(veil?"res://shaders/blob_veil.gdshader":membrane?"res://shaders/blob_membrane.gdshader":"res://shaders/blob_organism.gdshader")};var stages=anatomy["stages"].AsGodotArray();mat.SetShaderParameter("tissue_enabled",stages[^1].AsGodotDictionary()["pass"].AsInt32()==7);var controls=Dna["controls"].AsGodotDictionary();
         mat.SetShaderParameter("translucency",controls["translucency"]);mat.SetShaderParameter("tissue_variant_seed",(float)(Dna["seed"].AsInt64()%8191));
         mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);
+        mat.SetShaderParameter("fold_visibility",Dna["profile"].AsString()=="smooth_mimic"?0f:Math.Clamp(controls["folds"].AsSingle(),0,1));
         if(!membrane&&Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);
         if(Dna.TryGetValue("surface_phase",out var surfacePhase))mat.SetShaderParameter("surface_phase",surfacePhase);
         if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);

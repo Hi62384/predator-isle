@@ -14,7 +14,7 @@ internal sealed partial class BlobAnatomicalGrowth
         {
             var host=value.AsGodotDictionary();int parent=host["id"].AsInt32();if(S(host,"feature_type")!="primary_mass"||parent%2!=0)continue;
             if(N(weights,"stalk")>.25){var normal=new Vector3(.35f,.9f,.2f).Normalized();var start=V(host,"center")+normal*V(host,"radii")*.8f;var tip=start+normal*(float)size*.55f;Path("sensory_sprout",parent,new A{start,start.Lerp(tip,.5f)+Vector3.Right*(float)size*.12f,tip},size*.055,"root","drag",6);}
-            if(N(weights,"lattice")>.3)for(int plate=0;plate<3;plate++){var normal=Vec((plate-1.0)*.45,.65,.7).Normalized();var center=V(host,"center")+normal*V(host,"radii")*.87f;int id=Feature("cartilage_plate",parent,6,center,Vec(size*.23,size*.08,size*.3),"cartilage");F(id)["direction"]=normal;g._orient(id,normal);}
+            if(!B(dna,"reference_growth")&&N(weights,"lattice")>.3)for(int plate=0;plate<3;plate++){var normal=Vec((plate-1.0)*.45,.65,.7).Normalized();var center=V(host,"center")+normal*V(host,"radii")*.87f;int id=Feature("cartilage_plate",parent,6,center,Vec(size*.23,size*.08,size*.3),"cartilage");F(id)["direction"]=normal;g._orient(id,normal);}
         }
         foreach(var value in hosts)
         {
@@ -193,6 +193,7 @@ internal sealed partial class BlobAnatomicalGrowth
         if(B(dna,"soft_roller")||N(controls,"fibers")<.15||N(controls,"combinations")<.20||S(dna,"profile")=="smooth_mimic")return;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*49979687UL+7129UL)};
         double Q(double a,double b)=>random.RandfRange((float)a,(float)b);
+        bool canopy=B(dna,"canopy_raised");
         int count=0;
         foreach(var value in g.features.Duplicate())
         {
@@ -210,7 +211,7 @@ internal sealed partial class BlobAnatomicalGrowth
                 float x=side*(float)Q(.38,.68),y=(float)Q(-.68,-.36);
                 float z=MathF.Sqrt(Math.Max(.08f,1-x*x-y*y));
                 var start=V(host,"center")+frame*(new Vector3(x,y,z)*r);
-                float length=(float)(size*Q(.32,.82)),radius=(float)(size*Q(.027,.058));
+                float length=(float)(size*Q(canopy?.62:.32,canopy?1.22:.82)),radius=(float)(size*Q(canopy?.046:.027,canopy?.086:.058));
                 var outward=(normal+frame.X*side*.40f).Normalized();
                 var end=start+Vector3.Down*length+outward*length*.28f+frame.X*side*length*.12f;
                 end.Y=Math.Max(end.Y,-V(dna,"core_radii").Y*.94f);
@@ -218,8 +219,8 @@ internal sealed partial class BlobAnatomicalGrowth
                 var shoulder=start.Lerp(end,.26f)+outward*length*.16f;
                 var fold=start.Lerp(end,.65f)+frame.X*(float)(length*Q(-.17,.17));
                 int id=Path("hanging_tissue",host["id"].AsInt32(),new A{start,shoulder,fold,end},radius,j%3==0?"leg":"root","drag",6);
-                var tissue=F(id);tissue["direction"]=outward;tissue["fringe_style"]=random.RandiRange(0,2);
-                tissue["radii_profile"]=new A{radius*1.08,radius*Q(.91,1.35),radius*Q(.42,.73),radius*.085};
+                var tissue=F(id);tissue["direction"]=outward;tissue["fringe_style"]=random.RandiRange(0,canopy?1:2);
+                tissue["radii_profile"]=new A{radius*1.08,radius*Q(.91,1.35),radius*Q(.42,.73),radius*(canopy?.19:.085)};
                 if(facial)tissue["module_root"]=true;
                 count++;
             }

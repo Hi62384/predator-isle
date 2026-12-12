@@ -61,7 +61,7 @@ internal static class BlobMaterialChecks
 
     internal static void CheckShaderControls(Action<bool,string> require)
     {
-        string[] controls={"tissue_patterns","tissue_maps_ready","tissue_unit","tissue_variant_seed","roughness_scale","vein_visibility","microdetail","translucency","surface_phase","surface_scale","detail_quality"};
+        string[] controls={"tissue_patterns","tissue_maps_ready","tissue_unit","tissue_variant_seed","roughness_scale","vein_visibility","microdetail","fold_visibility","translucency","surface_phase","surface_scale","detail_quality"};
         foreach(string name in new[]{"blob_organism","blob_membrane","blob_veil"})
         {
             using var shader=GD.Load<Shader>($"res://shaders/{name}.gdshader");
@@ -69,6 +69,20 @@ internal static class BlobMaterialChecks
             var uniforms=new HashSet<string>(shader.GetShaderUniformList().Select(u=>u.AsGodotDictionary()["name"].AsString()));
             foreach(string control in controls)
                 require(uniforms.Contains(control),$"Material shader {name} ignores the shared {control} control");
+        }
+    }
+
+    internal static void CheckRuntimeBindings(BlobOrganism actor,Action<bool,string> require)
+    {
+        var dna=actor.anatomy["dna"].AsGodotDictionary();
+        var controls=dna["controls"].AsGodotDictionary();
+        float expectedFolds=dna["profile"].AsString()=="smooth_mimic"?0:Math.Clamp(controls["folds"].AsSingle(),0,1);
+        require(actor.materials.Count>0,"A configured organism has no tissue materials");
+        foreach(var material in actor.materials)
+        {
+            require(Math.Abs(material.GetShaderParameter("fold_visibility").AsSingle()-expectedFolds)<.0001f,"Tissue material does not honor smooth-profile or explicit fold visibility");
+            foreach(var pair in new[]{("roughness_scale","roughness"),("vein_visibility","veins"),("microdetail","microdetail"),("translucency","translucency")})
+                require(Math.Abs(material.GetShaderParameter(pair.Item1).AsSingle()-controls[pair.Item2].AsSingle())<.0001f,$"Tissue material lost the {pair.Item2} control binding");
         }
     }
 
@@ -94,5 +108,9 @@ internal static class BlobMaterialChecks
         require(new BlobRegionalSurface(dna,features).Sample(Vector3.Right).W==0,"Disabling detail leaves cosmetic fold material on the lobe");
         controls["detail"]=1.0;feature.Remove("fold_strength");
         require(new BlobRegionalSurface(dna,features).Sample(Vector3.Right).W==0,"An explicitly smooth lobe gains blanket connective material");
+        feature["feature_type"]="porous_mantle";
+        var porousField=new BlobRegionalSurface(dna,features);
+        var border=porousField.Sample(Vector3.Right*1.45f);
+        require(porousField.Sample(Vector3.Zero).Z>.8f&&border.Z==0&&border.W>.05f,"Porous pigment spills beyond its mantle or loses its broad connective border");
     }
 }

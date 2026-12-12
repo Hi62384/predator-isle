@@ -26,6 +26,18 @@ public partial class BlobBlueprint : RefCounted
     private static double N(D d,string key)=>d[key].AsDouble();
     private static Variant Get(D d,string key,Variant fallback)=>d.TryGetValue(key,out var value)?value:fallback;
     private static bool Has(A a,string value)=>a.Contains(value);
+    private static ulong MorphologyHash(long seed)
+    {
+        // Avalanche adjacent seeds before selecting a small architecture index.
+        // A multiply followed by a bit slice made long consecutive runs identical.
+        unchecked
+        {
+            ulong value=(ulong)seed+0x9e3779b97f4a7c15UL;
+            value=(value^(value>>30))*0xbf58476d1ce4e5b9UL;
+            value=(value^(value>>27))*0x94d049bb133111ebUL;
+            return value^(value>>31);
+        }
+    }
     public D plan(long seed,string mode,D options)
     {
         using var rng=new RandomNumberGenerator{Seed=("predator_blob_v2:"+seed.ToString(CultureInfo.InvariantCulture)).Hash()};var c=CONTROL_DEFAULTS.Duplicate();
@@ -40,7 +52,7 @@ public partial class BlobBlueprint : RefCounted
         double mix=Math.Min(.50,rng.RandfRange(.04f,.36f)*N(c,"diversity"));var weights=new D();double[] multipliers={N(c,"sacs"),N(c,"lattice"),N(c,"faces"),N(c,"tentacles"),N(c,"membranes"),N(c,"stalks"),N(c,"limbs"),1,N(c,"cavities"),N(c,"folds")};
         var first=PRIORS[primary].AsGodotArray();var second=PRIORS[secondary].AsGodotArray();for(int i=0;i<FAMILIES.Count;i++)weights[FAMILIES[i]]=(first[i].AsDouble()+(second[i].AsDouble()-first[i].AsDouble())*mix)*multipliers[i];
         string plan=Get(options,"body_plan","auto").AsString();bool automaticPlan=!Has(PLANS,plan);if(automaticPlan){var choices=PREFERRED_PLANS[primary].AsGodotArray();plan=(rng.Randf()<.8?choices[rng.RandiRange(0,choices.Count-1)]:PLANS[rng.RandiRange(0,PLANS.Count-1)]).AsString();}
-        ulong formSeed=unchecked((ulong)seed*11400714819323198485UL+7046029254386353131UL);
+        ulong formSeed=MorphologyHash(seed);
         int architecture=(int)((formSeed>>27)%4);
         bool amorphousBody=richGrowth&&automaticPlan;
         var dimensions=plan switch{"compact"=>new Vector3(1,.86f,.95f),"flattened"=>new Vector3(1.65f,.43f,1.25f),"tower"=>new Vector3(.78f,1.65f,.8f),"multilobe"=>new Vector3(1.35f,.84f,1.22f),"elongated"=>new Vector3(.82f,.66f,1.95f),"lopsided"=>new Vector3(1.35f,1.05f,.86f),"cluster"=>new Vector3(1.2f,1.1f,1.05f),"muscular"=>new Vector3(1.26f,1.03f,1.15f),"sagging"=>new Vector3(1.25f,.73f,1.5f),"asymmetric"=>new Vector3(1.1f,1.32f,1.5f),_=>Vector3.One};
@@ -50,8 +62,8 @@ public partial class BlobBlueprint : RefCounted
             // The ordinary population has a broad support and several load paths.
             // A minority retain an elevated crest; user dimensions apply afterward.
             float footprint=Math.Max(dimensions.X,dimensions.Z);
-            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.02f:architecture==1?.65f:.84f));
-            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*.46f);
+            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.20f:architecture==1?1.02f:architecture==2?.94f:.78f));
+            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*(architecture==0?.46f:.78f));
         }
         dimensions*=new Vector3((float)N(c,"width"),(float)N(c,"height"),(float)N(c,"length"));dimensions=dimensions.Max(Vector3.One*.22f);
         string locomotion=mode=="creep"?"limb":mode;

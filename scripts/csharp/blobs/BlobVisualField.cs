@@ -32,7 +32,9 @@ internal sealed class BlobVisualField
             Minimum=Math.Min(Radii.X,Math.Min(Radii.Y,Radii.Z));Maximum=Math.Max(Radii.X,Math.Max(Radii.Y,Radii.Z));
             Inverse=f.TryGetValue("inverse_basis",out var b)?b.AsBasis():Basis.Identity;
             Subtract=Flag(f,"subtract");Torus=Flag(f,"torus");
-            Pass=Subtract?1:Kind=="cavity_organ"?2:0;
+            // Local pocket organs can refill recesses, while an architectural
+            // clearance must survive every later additive tissue volume.
+            Pass=Subtract&&Flag(f,"structural_clearance")?3:Subtract?1:Kind=="cavity_organ"?2:0;
             Size=(float)dna["size"].AsDouble();
             var controls=dna["controls"].AsGodotDictionary();
             Blend=Math.Max(.001f,Size*(Subtract?.018f:Torus?.025f:.12f*(float)controls["fusion"].AsDouble()));
@@ -189,7 +191,7 @@ internal sealed class BlobVisualField
             var p=new Primitive(f,dna,tissues,cell,detail);all.Add(p);
             if(p.Face.HasValue||detail&&IsDetailRegion(p.Kind))local.Add(p);
         }
-        for(int pass=0;pass<3;pass++)foreach(var p in all)if(p.Pass==pass)ordered.Add(p);
+        for(int pass=0;pass<4;pass++)foreach(var p in all)if(p.Pass==pass)ordered.Add(p);
         All=all.ToArray();Ordered=ordered.ToArray();regions=local.ToArray();
         bucketSize=Math.Max(cell*6,(float)dna["size"].AsDouble()*.38f);foreach(var p in Ordered)Insert(fieldBuckets,p);foreach(var p in regions)Insert(detailBuckets,p);
     }

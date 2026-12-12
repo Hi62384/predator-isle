@@ -26,6 +26,7 @@ internal static class BlobNetworkChecks
         if(networks.Length==0)return;
         var dna=data["dna"].AsGodotDictionary();float size=dna["size"].AsSingle(),epsilon=Math.Max(1e-5f,size*.00004f);
         var body=data["body"].AsGodotDictionary();var surfaces=new List<Support>{Capture(body)};
+        float bodyCeiling=surfaces[0].Bounds.End.Y;
         var networkSupports=new Dictionary<int,Support>();
         var networkMeshes=new Dictionary<int,D>();
         foreach(var part in parts)
@@ -56,6 +57,25 @@ internal static class BlobNetworkChecks
             var point=seat["point"].AsVector3();int owner=seat["owner"].AsInt32();
             return networkSupports.TryGetValue(owner,out var support)?OnSurface(support,point):surfaces.Any(surface=>OnSurface(surface,point));
         }
+        bool InsideSupport(Support support,Vector3 point)
+        {
+            if(OnSurface(support,point))return true;
+            if(!support.Bounds.Grow(epsilon).HasPoint(point))return false;
+            var ray=new Vector3(1,.219f,.381f).Normalized();var hits=new List<float>();
+            for(int i=0;i<support.Indices.Length;i+=3)
+            {
+                var a=support.Vertices[support.Indices[i]];var b=support.Vertices[support.Indices[i+1]];var c=support.Vertices[support.Indices[i+2]];
+                var ab=b-a;var ac=c-a;var cross=ray.Cross(ac);float determinant=ab.Dot(cross);
+                if(Math.Abs(determinant)<1e-10f)continue;
+                float inverse=1/determinant;var delta=point-a;float u=delta.Dot(cross)*inverse;
+                if(u<0||u>1)continue;var q=delta.Cross(ab);float v=ray.Dot(q)*inverse;
+                if(v<0||u+v>1)continue;float t=ac.Dot(q)*inverse;
+                if(t>epsilon&&!hits.Any(previous=>Math.Abs(previous-t)<epsilon))hits.Add(t);
+            }
+            return hits.Count%2==1;
+        }
+        require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_canopy_arch"))<=6,
+            "Large loop families exceeded their three-family allocation");
         using var solver=new BlobSurfaceCirculation();solver.configure(dna,data["rig"].AsGodotDictionary(),body);
         solver.compression=.13;solver.idle_shear=new Vector3(.008f,-.005f,.006f);
         solver.pose_frame=new Basis(new Quaternion(new Vector3(.6f,0,.8f),.17f));
@@ -91,6 +111,33 @@ internal static class BlobNetworkChecks
                 require(uv.All(value=>value.X==5&&value.Y>=.17f&&value.Y<=.97f)&&uv.Max(value=>value.Y)-uv.Min(value=>value.Y)>.10f,
                     $"{label} lost variable membrane thickness attributes");
                 require(BlobOrganism.IsNearDetail(feature),$"{label} lost distance culling");
+                if(Flag(feature,"network_canopy_web"))
+                {
+                    int exposed=0;
+                    foreach(var value in rings)
+                    {
+                        var ring=value.AsVector3Array();bool open=true;
+                        foreach(var p in ring)
+                        {
+                            int vertex=Array.FindIndex(middle,q=>q.DistanceSquaredTo(p)<=epsilon*epsilon);
+                            if(vertex<0||Math.Min(vertices[vertex].Y,vertices[vertex+half].Y)<=bodyCeiling+size*.025f){open=false;break;}
+                        }
+                        if(open)exposed++;
+                    }
+                    require(exposed>0,$"{label} has no actual aperture above the final solid body");
+                    var supports=feature["network_supports"].AsGodotArray();
+                    int rows=feature["network_sheet_rows"].AsInt32(),columns=feature["network_sheet_columns"].AsInt32(),stride=columns+1;
+                    require(supports.Count==2&&supports.All(value=>networkSupports.ContainsKey(value.AsInt32())),
+                        $"{label} lost a real arch support");
+                    for(int side=0;side<2;side++)for(int row=0;row<=rows;row++)for(int layer=0;layer<2;layer++)
+                    {
+                        int vertex=layer*half+row*stride+(side==0?0:columns);
+                        require(InsideSupport(networkSupports[supports[side].AsInt32()],vertices[vertex]),
+                            $"{label} has a membrane rail outside its actual closed tube support");
+                    }
+                    require(mesh["binds"].AsFloat32Array().Where((_,i)=>i%4==2).All(value=>value<.7f)&&
+                        mesh["chain_binds"].AsFloat32Array().All(value=>value==0),$"{label} detached its arch band with independent motion");
+                }
                 if(Flag(feature,"network_mass_span"))
                 {
                     int rows=feature["network_sheet_rows"].AsInt32(),columns=feature["network_sheet_columns"].AsInt32(),stride=columns+1;
@@ -104,13 +151,22 @@ internal static class BlobNetworkChecks
                         $"{label} collapsed back onto its supporting rails instead of spanning the masses");
                 }
             }
-            bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch"),mucus=Flag(feature,"persistent_tether"),crosslink=Flag(feature,"network_crosslink");
+            bool canopyArch=Flag(feature,"network_canopy_arch");
+            bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch")||Flag(feature,"network_canopy_drop")||canopyArch,
+                mucus=Flag(feature,"persistent_tether"),crosslink=Flag(feature,"network_crosslink");
             if(!layered&&!mucus&&!crosslink)continue;
             require(Flag(feature,"network_bridge")&&feature.ContainsKey("end_attachment")&&feature["flexibility"].AsSingle()==0,
                 $"{label} can detach from its two supports");
             var start=feature["surface_attachment"].AsGodotDictionary();var end=feature["end_attachment"].AsGodotDictionary();
             require(OnPublishedSupport(start)&&OnPublishedSupport(end),$"{label} has a support outside the actual published mesh");
             var path=mesh["centerline"].AsVector3Array();
+            if(canopyArch)
+            {
+                require(path.Max(p=>p.Y)>bodyCeiling+size*.17f,$"{label} does not form an elevated open arch");
+                var controls=dna["controls"].AsGodotDictionary();
+                require(controls["membranes"].AsSingle()>.15f&&controls["branches"].AsSingle()>.15f&&controls["tentacles"].AsSingle()>.15f,
+                    $"{label} ignored disabled anatomy controls");
+            }
             var expectedStart=start["point"].AsVector3()-start["normal"].AsVector3()*start["burial"].AsSingle();
             var expectedEnd=end["point"].AsVector3()-end["normal"].AsVector3()*end["burial"].AsSingle();
             require(path[0].DistanceTo(expectedStart)<=epsilon&&path[^1].DistanceTo(expectedEnd)<=epsilon,
@@ -138,7 +194,8 @@ internal static class BlobNetworkChecks
                         $"{label} changes deformation at an attached end");
                 }
             }
-            require(BlobOrganism.IsNearDetail(feature),$"{label} lost distance culling");
+            require(canopyArch?!BlobOrganism.IsNearDetail(feature):BlobOrganism.IsNearDetail(feature),
+                $"{label} has an incorrect structural/detail culling assignment");
             if(mucus)require(Flag(feature,"transparent_veil")&&mesh["uvs"].AsVector2Array().All(value=>value.X==3),
                 $"{label} no longer uses persistent liquid geometry");
         }

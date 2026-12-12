@@ -29,6 +29,18 @@ internal static class BlobAnatomyChecks
                 "Anatomical exposure or architecture is not deterministic");
         }
         require(architectures.Count==4,"The default population lost a growth architecture");
+        var consecutive=new int[96];
+        for(int seed=0;seed<consecutive.Length;seed++)
+        {
+            using var dna=blueprint.plan(seed,"auto",defaults);consecutive[seed]=dna["growth_architecture"].AsInt32();
+        }
+        for(int first=0;first<=consecutive.Length-16;first+=8)
+        {
+            var local=new HashSet<int>();for(int seed=first;seed<first+16;seed++)local.Add(consecutive[seed]);
+            require(local.Count>=3,"Adjacent seeds collapse to one or two body architectures");
+        }
+        var reviewArchitectures=new HashSet<int>();for(int seed=23;seed<=32;seed++)reviewArchitectures.Add(consecutive[seed]);
+        require(reviewArchitectures.Count>=3,"The reviewed seed23–32 population lost structural diversity");
         foreach(var value in blueprint.PROFILES)
         {
             using var options=new D{["profile"]=value};
@@ -109,6 +121,7 @@ internal static class BlobAnatomyChecks
         using(var pipeline=Grow(31,"limb",defaults))
             require(Count(pipeline,"muscular_limb","jointed_limb")>=2,
                 "Explicit limb locomotion lost its active support chains");
+        CheckCanopyClearance(require);
         CheckFoldField(blueprint,require);
     }
 
@@ -129,6 +142,39 @@ internal static class BlobAnatomyChecks
         foreach(var value in pipeline.features)
             if(Array.IndexOf(kinds,value.AsGodotDictionary()["feature_type"].AsString())>=0)count++;
         return count;
+    }
+
+    private static void CheckCanopyClearance(Action<bool,string> require)
+    {
+        string[] tissues={"flesh","sac","sponge","root","face","membrane","belly","leg","cavity","cartilage","vein","eye","mouth"};
+        foreach(int seed in new[]{23,26,28})
+        {
+            using var pipeline=Grow(seed,"auto",new D());
+            var growth=new BlobAnatomicalGrowth(pipeline);
+            growth.Integrate();growth.Detail();growth.Additional();growth.PrepareIntegrated();
+            var dna=pipeline.dna;float unit=dna["size"].AsSingle();
+            require(dna["canopy_raised"].AsBool(),"The raised architecture fixture became a solid heap");
+            var field=new BlobVisualField(pipeline.features,dna,tissues,unit*.075f,true);
+            var core=pipeline.features[0].AsGodotDictionary()["center"].AsVector3();
+            require(field.Evaluate(core)<-.025f*unit,"Canopy clearances removed the supporting overhead mass");
+            var corridors=dna["canopy_corridors"].AsGodotArray();
+            require(corridors.Count is >=1 and <=2,"Raised morphology exceeded its bounded corridor budget");
+            foreach(var value in corridors)
+            {
+                var corridor=value.AsGodotDictionary();var center=corridor["center"].AsVector3();var axis=corridor["direction"].AsVector3();
+                var side=Vector3.Up.Cross(axis).Normalized();float length=corridor["length"].AsSingle(),width=corridor["width"].AsSingle();
+                for(int i=0;i<=24;i++)foreach(float offset in new[]{-.24f,0,.24f})
+                {
+                    var point=center+axis*((i/24f*2-1)*length*.90f)+side*width*offset;
+                    require(field.Evaluate(point)>.003f*unit,"Late anatomy refilled a planned underbody arch corridor");
+                }
+                pipeline._feature("cavity_organ",0,6,center,Vector3.One*unit*.20f,"sac");
+            }
+            var lateOrgan=new BlobVisualField(pipeline.features,dna,tissues,unit*.075f,true);
+            foreach(var value in corridors)
+                require(lateOrgan.Evaluate(value.AsGodotDictionary()["center"].AsVector3())>.003f*unit,
+                    "A late cavity organ can refill architectural clearance");
+        }
     }
 
     private static void CheckFoldField(BlobBlueprint blueprint,Action<bool,string> require)

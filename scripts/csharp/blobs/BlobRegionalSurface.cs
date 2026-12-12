@@ -11,7 +11,7 @@ namespace PredatorIsle.Blobs;
 /// mutually suppressed so the skin does not become a uniform mixture.</summary>
 internal sealed class BlobRegionalSurface
 {
-    private readonly record struct Zone(Vector3 Center,Vector3 InverseRadius,Basis Inverse,Vector4 Weight);
+    private readonly record struct Zone(Vector3 Center,Vector3 InverseRadius,Basis Inverse,Vector4 Weight,bool ConfinePores);
     private readonly List<Zone> zones=new();
     private readonly Vector3 phase;
     private readonly float size,veins,detail,boils,holes,folds;
@@ -57,7 +57,7 @@ internal sealed class BlobRegionalSurface
             var center=f["center"].AsVector3();
             if(f.TryGetValue("surface_attachment",out var seat))center=seat.AsGodotDictionary()["point"].AsVector3();
             var inverse=f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity;
-            zones.Add(new Zone(center,new Vector3(1/Math.Max(r.X,.025f),1/Math.Max(r.Y,.025f),1/Math.Max(r.Z,.025f)),inverse,weight));
+            zones.Add(new Zone(center,new Vector3(1/Math.Max(r.X,.025f),1/Math.Max(r.Y,.025f),1/Math.Max(r.Z,.025f)),inverse,weight,kind=="porous_mantle"));
         }
     }
     private static float S(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -73,6 +73,10 @@ internal sealed class BlobRegionalSurface
             float t=((zone.Inverse*(p-zone.Center))*zone.InverseRadius).LengthSquared();
             if(t>=1.45f)continue;
             var w=zone.Weight*(1-S(.38f,1.45f,t));
+            // Keep porous pigment near the actual mantle footprint. Its
+            // vascular/connective border still uses the broader falloff;
+            // several mantles must not paint every adjacent sac as sponge.
+            if(zone.ConfinePores)w.Z=zone.Weight.Z*(1-S(.22f,.70f,t));
             result=new Vector4(Math.Max(result.X,w.X),Math.Max(result.Y,w.Y),Math.Max(result.Z,w.Z),Math.Max(result.W,w.W));
         }
         float porous=Math.Clamp(result.Z*holes*detail,0,1);
