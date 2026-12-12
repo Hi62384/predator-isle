@@ -2,7 +2,7 @@ name: Blob appearance and mesh validation
 
 on:
   push:
-    branches: [dev/blob-visual-diversity, dev/blob-amalgamation, dev/blob-biological-surfaces, dev/blob-connected-tissue-overhaul]
+    branches: [dev/blob-visual-diversity, dev/blob-amalgamation, dev/blob-biological-surfaces, dev/blob-connected-tissue-overhaul, dev/blob-surface-realism]
     paths:
       - 'scripts/csharp/blobs/**'
       - 'shaders/blob_*.gdshader'
@@ -81,6 +81,11 @@ jobs:
             data/blob-visual-validation/seeds-23-32-contact-sheet.png
             data/blob-visual-validation/seed-28-body.png
             data/blob-visual-validation/seed-28-opposite-side.png
+            data/blob-visual-validation/seed-28-wet-macro.png
+            data/blob-visual-validation/seed-28-dry-macro.png
+            data/blob-visual-validation/seed-28-without-microdetail.png
+            data/blob-visual-validation/seed-28-studio-body.png
+            data/blob-visual-validation/seed-28-studio-macro.png
           retention-days: 7
           if-no-files-found: error
       - name: Verify real Forward Plus materials and particle path

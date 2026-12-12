@@ -210,6 +210,12 @@ public partial class BlobVisualChecks : Node
                     Require(buried.DistanceTo(atEnd?path[^1]:path[0])<.0001f&&buried.DistanceTo(planned[atEnd?planned.Count-1:0].AsVector3())<.0001f,"Published inter-lobe rib geometry detached from its body seat");
                 }
             }
+            if(anatomical.TryGetValue("surface_finish_vertices",out var finish))
+            {
+                Require(finish.AsInt32()>0&&finish.AsInt32()<=v.Length*2,"Invalid number of material-matched collar vertices");
+                Require(mesh["uvs"].AsVector2Array().All(q=>q.IsFinite()&&q.X>=0&&q.X<=12&&q.Y>=0&&q.Y<=1),"A finished attachment has invalid material coordinates");
+                Require(mesh["uvs2"].AsVector2Array().All(q=>q.IsFinite()&&q.X>=0&&q.X<=12&&q.Y>=0&&q.Y<=1),"A finished attachment has invalid blended tissue");
+            }
             if(anatomical.TryGetValue("surface_network",out var network)&&network.AsBool())
             {
                 Require(anatomical.ContainsKey("surface_attachment")&&anatomical["module_seated"].AsBool(),"Connective tissue has no real surface seat");
@@ -520,6 +526,90 @@ public partial class BlobVisualChecks : Node
             actor.UpdateUniforms();actor.SetPhysicsProcess(true);actor.SetProcess(true);
         }
     }
+    // Close-range evidence uses the real material and fixed rest geometry,
+    // never a synthetic portrait or a brightness-only screenshot assertion.
+    private async Task CheckWetSurface(SubViewport viewport,Node3D lab,BlobOrganism actor,BlobLabCamera camera,string label)
+    {
+        var oldSize=viewport.Size;float oldCameraSize=camera.Size;var oldTransform=camera.GlobalTransform;
+        string prefix=OS.GetCmdlineUserArgs().Contains("smoke-render")?RenderingServer.GetCurrentRenderingMethod()+"-":"";
+        var hydration=actor.materials.Select(m=>m.GetShaderParameter("hydration_level")).ToArray();
+        var micro=actor.materials.Select(m=>m.GetShaderParameter("micro_tissue_ready")).ToArray();
+        async Task<Image> Frame()
+        {
+            for(int i=0;i<3;i++)
+            {
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            }
+            return viewport.GetTexture().GetImage();
+        }
+        int Difference(Image a,Image b,float threshold)
+        {
+            int changed=0;
+            for(int y=0;y<a.GetHeight();y+=4)for(int x=0;x<a.GetWidth();x+=4)
+            {
+                var u=a.GetPixel(x,y);var v=b.GetPixel(x,y);
+                if(Math.Abs(u.R-v.R)+Math.Abs(u.G-v.G)+Math.Abs(u.B-v.B)>threshold)changed++;
+            }
+            return changed;
+        }
+        try
+        {
+            viewport.Size=new Vector2I(1200,900);camera.Size=oldCameraSize*.65f;
+            using var wet=await Frame();
+            Require(wet.GetWidth()==1200&&wet.GetHeight()==900,"High-resolution close-up did not reach the requested render target");
+            Require(wet.SavePng("res://data/blob-visual-validation/"+prefix+label+"-wet-macro.png")==Error.Ok,"Could not save close-range wet material");
+            foreach(var mat in actor.materials)mat.SetShaderParameter("hydration_level",0.0f);
+            using var dry=await Frame();
+            Require(dry.SavePng("res://data/blob-visual-validation/"+prefix+label+"-dry-macro.png")==Error.Ok,"Could not save same-geometry dry comparison");
+            int coatChange=Difference(wet,dry,.035f);
+            Require(coatChange>=80,"Hydration control does not affect visible material at close range");
+            for(int i=0;i<actor.materials.Count;i++)
+            {
+                actor.materials[i].SetShaderParameter("hydration_level",hydration[i]);
+                actor.materials[i].SetShaderParameter("micro_tissue_ready",false);
+            }
+            using var coarse=await Frame();
+            Require(coarse.SavePng("res://data/blob-visual-validation/"+prefix+label+"-without-microdetail.png")==Error.Ok,"Could not save microstructure control evidence");
+            int microChange=Difference(wet,coarse,.015f);
+            Require(microChange>=25,"The native-resolution microstructure is not visible on the rendered body");
+            GD.Print($"BLOB_SURFACE_RENDER {prefix}{label} wetness_changed={coatChange} micro_changed={microChange}");
+            for(int i=0;i<actor.materials.Count;i++)actor.materials[i].SetShaderParameter("micro_tissue_ready",micro[i]);
+            // Separate reference-style presentation; neutral-light captures
+            // above remain comparable to the previous revision.
+            var world=lab.GetNode<WorldEnvironment>("Environment");
+            var key=lab.GetNode<DirectionalLight3D>("Key");var fill=lab.GetNode<DirectionalLight3D>("Fill");
+            var floor=lab.GetNode<MeshInstance3D>("Floor");
+            var original=world.Environment??throw new InvalidOperationException("Blob studio has no environment");
+            var oldFloor=floor.MaterialOverride;float oldKey=key.LightEnergy,oldFill=fill.LightEnergy;
+            using var studio=(Godot.Environment)original.Duplicate();
+            using var floorMaterial=new StandardMaterial3D{AlbedoColor=new Color(.035f,.028f,.038f),Roughness=.24f,Metallic=0};
+            studio.BackgroundColor=new Color(.018f,.018f,.023f);studio.Set("ambient_light_source",2);
+            studio.AmbientLightColor=new Color(.62f,.58f,.68f);studio.AmbientLightEnergy=.26f;
+            var rim=new DirectionalLight3D{RotationDegrees=new Vector3(-34,165,0),LightColor=new Color(.79f,.85f,1),LightEnergy=1.6f};
+            try
+            {
+                world.Environment=studio;floor.MaterialOverride=floorMaterial;key.LightEnergy=2.1f;fill.LightEnergy=.40f;lab.AddChild(rim);
+                camera.Size=oldCameraSize;
+                await Capture(viewport,label+"-studio-body");
+                camera.Size=oldCameraSize*.58f;
+                await Capture(viewport,label+"-studio-macro");
+            }
+            finally
+            {
+                rim.Free();world.Environment=original;floor.MaterialOverride=oldFloor;key.LightEnergy=oldKey;fill.LightEnergy=oldFill;
+            }
+        }
+        finally
+        {
+            for(int i=0;i<actor.materials.Count;i++)
+            {
+                actor.materials[i].SetShaderParameter("hydration_level",hydration[i]);
+                actor.materials[i].SetShaderParameter("micro_tissue_ready",micro[i]);
+            }
+            viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
+        }
+    }
     private async Task CheckRendered()
     {
         Require(DisplayServer.GetName()!="headless","Rendered test requires a graphics device");
@@ -580,7 +670,7 @@ public partial class BlobVisualChecks : Node
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
                     await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
-                    if(!wide&&item.Item3<0&&item.Item1==28)await CheckGpuBodyPose(viewport,lab,actor);
+                    if(!wide&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
                     if(!wide&&item.Item3<0&&item.Item1 is 23 or 28 or 31)
                     {
                         // A second view documents the back and sides, not
