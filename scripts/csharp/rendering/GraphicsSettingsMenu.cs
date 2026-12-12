@@ -269,7 +269,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
                 CustomMinimumSize = new Vector2(220, 30) };
             timeRow.AddChild(timeSlider);
             timeSlider.DragStarted += () => timeDragging = true;
-            timeSlider.DragEnded += _ => { timeDragging = false; weather?.SetWorldTime(timeSlider.Value); };
+            timeSlider.DragEnded += _ => { timeDragging = false; weather?.SetWorldTime(timeSlider!.Value); };
             timeSlider.ValueChanged += SetHour;
             var timePresets = new HBoxContainer();
             foreach (var pair in new[] { ("Sunrise", 6d), ("Noon", 12d), ("Sunset", 18d), ("Midnight", 0d) })

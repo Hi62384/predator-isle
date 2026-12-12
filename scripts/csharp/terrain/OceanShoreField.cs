@@ -39,13 +39,15 @@ internal sealed class OceanShoreField
     }
 
     // GPU parity: the spatial phase derivative is strictly smaller than
-    // the shoreward .10 cycles/m term. Wave fronts cannot travel sideways
+    // the shoreward .10 cycles/m term (max norm of the eight sign-corner
+    // gradients is .06691 cycles/m, so the analytic approach is <42 degrees).
+    // Wave fronts cannot travel sideways
     // or backwards, and the angle is bounded to 45 degrees.
     private static readonly Vector2 PhaseA=new(.043f,.031f),PhaseB=new(-.028f,.047f),PhaseC=new(.072f,-.052f);
-    internal static float PhaseOffset(Vector2 p)=>.65f*MathF.Sin(p.Dot(PhaseA))+
-        .42f*MathF.Sin(p.Dot(PhaseB))+.12f*MathF.Sin(p.Dot(PhaseC));
-    internal static Vector2 PhaseGradient(Vector2 p)=>.65f*MathF.Cos(p.Dot(PhaseA))*PhaseA+
-        .42f*MathF.Cos(p.Dot(PhaseB))*PhaseB+.12f*MathF.Cos(p.Dot(PhaseC))*PhaseC;
+    internal static float PhaseOffset(Vector2 p)=>.90f*MathF.Sin(p.Dot(PhaseA))+
+        .58f*MathF.Sin(p.Dot(PhaseB))+.16f*MathF.Sin(p.Dot(PhaseC));
+    internal static Vector2 PhaseGradient(Vector2 p)=>.90f*MathF.Cos(p.Dot(PhaseA))*PhaseA+
+        .58f*MathF.Cos(p.Dot(PhaseB))*PhaseB+.16f*MathF.Cos(p.Dot(PhaseC))*PhaseC;
     internal static Vector2 Approach(Vector2 p,Vector2 shoreward)
     {
         Vector2 normal=shoreward.Normalized();
