@@ -2,7 +2,7 @@ name: Sky shoreline and hands regression
 
 on:
   push:
-    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul]
+    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity]
     paths:
       - 'scripts/csharp/**'
       - 'shaders/**'
@@ -28,7 +28,7 @@ jobs:
   render:
     name: Visual feedback (${{ matrix.renderer }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -81,6 +81,25 @@ jobs:
             2>&1 | tee data/visual-feedback/weather.log
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement shoreline-field
           grep -q 'Atmospheric sky checks passed:' data/visual-feedback/weather.log
+      - name: Render reference beach at player, 135m and 338m viewpoints
+        if: ${{ !cancelled() }}
+        timeout-minutes: 9
+        env:
+          PREDATOR_ISLE_TEST_NATIVE_STACKS: '1'
+        run: |
+          set -euo pipefail
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          printf '[threading]\nworker_pool/max_threads=2\n' > override.cfg
+          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- ocean-reference
+      - name: Retain reference ocean images separately
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocean-reference-${{ matrix.renderer }}
+          path: data/ocean-reference/*.png
+          retention-days: 7
+          if-no-files-found: warn
       - name: Render cloud horizons night gradients sun and moon
         if: ${{ !cancelled() }}
         timeout-minutes: 9
@@ -96,7 +115,7 @@ jobs:
               data/visual-feedback/sky.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Render shore interaction and close and distant ocean
         if: ${{ !cancelled() }}
-        timeout-minutes: 5
+        timeout-minutes: 9
         env:
           PREDATOR_ISLE_TEST_NATIVE_STACKS: '1'
         run: |
@@ -135,6 +154,8 @@ jobs:
             data/sky-validation/**
             data/first-person-hands/**
             data/ocean-surface/**
+            data/ocean-reference/**
+            data/csharp_check_ocean-reference_latest.json
             .godot/ocean_captures/**
             data/csharp_check_ocean-surface_latest.json
             data/csharp_check_player-movement_latest.json

@@ -63,7 +63,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
     // Includes the production terrain/beach material and four connected-shore
     // phases as well as the original ocean optics and coverage fixture.
-    ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,240),
+    ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,420),
+    ["ocean-reference"]=(migrationScene,"ocean-reference",new[]{"ocean-reference"},true,false,420),
     ["worker-exit-fence"]=(migrationScene,"worker-exit-fence",new[]{"worker-exit-fence"},false,false,90),
     ["shoreline-field"]=(migrationScene,"shoreline-field",new[]{"shoreline-field"},false,false,90),
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),

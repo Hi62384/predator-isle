@@ -87,6 +87,14 @@ public partial class MigrationChecks : Node
                 GD.Print($"Connected shoreline field checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-reference") >= 0)
+            {
+                _mode="ocean-reference";
+                var evidence=await OceanAppearanceChecks.Run(this,Require,true);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Reference ocean captures complete: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-surface") >= 0)
             {
                 _mode="ocean-surface";
@@ -941,7 +949,7 @@ public partial class MigrationChecks : Node
         System.GC.Collect(); System.GC.WaitForPendingFinalizers();
         if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_DONE");Console.Out.Flush();}
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if((_mode is "ocean-surface" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
+        if((_mode is "ocean-surface" or "ocean-reference" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
         {
             // Fixture resources and their finalizers are already released.
             // Flush renderer submissions, then drain the single LP queue

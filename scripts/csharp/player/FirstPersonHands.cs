@@ -67,7 +67,7 @@ public partial class FirstPersonHands : Node3D
         return null;
     }
 
-    private static Texture2D LoadNormalMap(string path)
+    private static Texture2D LoadNormalMap(string path,bool normal=true)
     {
         var texture = GD.Load<Texture2D>(path)
             ?? throw new InvalidOperationException("Missing baked skin normal map: " + path);
@@ -76,7 +76,7 @@ public partial class FirstPersonHands : Node3D
         if (image == null || image.IsEmpty() || image.HasMipmaps()) return texture;
         if (image.IsCompressed() && image.Decompress() != Error.Ok)
             throw new InvalidOperationException("Cannot decompress skin normal map: " + path);
-        image.GenerateMipmaps(true);
+        image.GenerateMipmaps(normal);
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -89,8 +89,7 @@ public partial class FirstPersonHands : Node3D
         var albedo = GD.Load<Texture2D>(AssetPath + asset + "_albedo.png")
             ?? throw new InvalidOperationException("Missing original human skin texture: " + asset);
         var anatomicalNormal = LoadNormalMap(AssetPath + asset + "_normal.png");
-        var detail = GD.Load<Texture2D>(AssetPath + asset + "_detail.png")
-            ?? throw new InvalidOperationException("Missing UV anatomical pigment/nail atlas: " + asset);
+        var detail = LoadNormalMap(AssetPath + asset + "_detail.png",false);
         var microNormal = LoadNormalMap(AssetPath + "skin_micro_normal.png");
         var root = new Node3D { Name = name };
         AddChild(root);
