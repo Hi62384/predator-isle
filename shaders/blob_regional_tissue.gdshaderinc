@@ -14,7 +14,7 @@ TissueSample tissue_sample(vec3 p,vec3 weights,float layer,float scale,vec3 px,v
 	if(!tissue_maps_ready){result.slope=vec3(0.0);result.pigment=.5;result.pattern=0.0;return result;}
 	float density=scale/max(tissue_unit,.12);
 	float variant=step(.5,fract(sin(tissue_variant_seed*.131+layer*7.31)*19.79));
-	layer+=variant*8.0;
+	layer+=variant*11.0;
 	vec3 q=p*density,dx=px*density,dy=py*density;
 	vec4 a=textureGrad(tissue_patterns,vec3(q.zy,layer),dx.zy,dy.zy);
 	vec4 b=textureGrad(tissue_patterns,vec3(q.xz,layer),dx.xz,dy.xz);
@@ -36,6 +36,6 @@ vec3 bounded_tissue_normal(vec3 n,vec3 position,vec3 rest,vec3 slope,float stren
 	vec3 gradient=(dot(slope,dFdx(rest))*r1+dot(slope,dFdy(rest))*r2)/det;
 	gradient-=n*dot(gradient,n);
 	float magnitude=length(gradient);
-	gradient*=min(1.0,.55/max(magnitude,.00001));
+	gradient*=min(1.0,.65/max(magnitude,.00001));
 	return normalize(n-gradient*clamp(strength,0.0,1.0));
 }

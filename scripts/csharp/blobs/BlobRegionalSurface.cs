@@ -29,9 +29,10 @@ internal sealed class BlobRegionalSurface
             if(f.TryGetValue("omitted",out var omitted)&&omitted.AsBool())continue;
             Vector4 weight=kind switch
             {
-                "inflated_sac" or "satellite_sac"=>new(1,.18f,0,0),
-                "growth_nodule" or "boil_nodule"=>new(.24f,1,0,.08f),
+                "inflated_sac" or "satellite_sac"=>new(1,.10f,0,0),
+                "growth_nodule" or "boil_nodule"=>new(.22f,1,0,.08f),
                 "hanging_lobe"=>new(.12f,.48f,0,.42f),
+                "vascular_island"=>new(1,0,0,.18f),
                 "porous_mantle"=>new(.08f,0,1,.20f),
                 "lattice_opening" or "recess" or "cavity_organ"=>new(.12f,0,1,.72f),
                 "embedded_face"=>new(.18f,0,.05f,.65f),
@@ -40,11 +41,12 @@ internal sealed class BlobRegionalSurface
                 "hanging_tissue" or "slime_cord" or "tissue_bridge"=>new(.30f,0,0,.95f),
                 _=>Vector4.Zero
             };
+            if(f.TryGetValue("vascular_island",out var vascular)&&vascular.AsBool())weight=new Vector4(1,weight.Y,weight.Z,Math.Max(weight.W,.18f));
             if(weight==Vector4.Zero)continue;
             var r=f["radii"].AsVector3();
             // At an actual opening preserve the broad rim field, while
             // thin decorative tendrils affect only their insertion.
-            float factor=kind=="porous_mantle"?1.52f:kind is "lattice_opening" or "recess"?1.32f:1.24f;
+            float factor=kind=="porous_mantle"?1.52f:kind is "lattice_opening" or "recess"?1.32f:kind=="boil_nodule"?2.15f:1.24f;
             r=r*factor+Vector3.One*size*(kind is "slime_cord" or "tissue_bridge"?.032f:.065f);
             var center=f["center"].AsVector3();
             if(f.TryGetValue("surface_attachment",out var seat))center=seat.AsGodotDictionary()["point"].AsVector3();

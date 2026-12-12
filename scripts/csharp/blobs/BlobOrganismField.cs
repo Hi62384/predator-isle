@@ -114,7 +114,7 @@ public partial class BlobOrganismPipeline
         baseColor=baseColor.Lerp(shift>0?new Color(.056f,.031f,.057f):new Color(.035f,.041f,.048f),Math.Abs(shift));
         return tissue switch
         {
-            "sac"=>baseColor.Lerp(new Color(.087f,.038f,.074f),.82f),
+            "sac"=>baseColor.Lerp(new Color(.068f,.044f,.061f),.82f),
             "sponge"=>baseColor.Lerp(new Color(.055f,.047f,.050f),.71f),
             "root"=>baseColor.Lerp(new Color(.061f,.038f,.048f),.70f),
             "cavity"=>new Color(.0045f,.0026f,.0060f),

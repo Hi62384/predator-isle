@@ -9,7 +9,7 @@ namespace PredatorIsle.Blobs;
 /// textures, copyrighted assets, or screen-space differentiation of noise.</summary>
 internal static class BlobTissueLibrary
 {
-    internal const int Resolution=256,Families=8,Layers=16;
+    internal const int Resolution=256,Families=11,Layers=22;
     private static Texture2DArray? texture;
     private static int leases;
     private static byte[][]? pixels;
@@ -136,11 +136,14 @@ internal static class BlobTissueLibrary
                 }
                 else if(family==1) // longitudinal bundled muscles and tendons
                 {
-                    float cord=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(u*(variant==0?12:19)+(Noise(u,v,5,3,seed)-.5f)*1.5f)),2.6f);
-                    float fibers=.5f+.5f*MathF.Sin(MathF.Tau*(u*49+medium*.38f));
-                    float cross=.5f+.5f*MathF.Sin(MathF.Tau*(v*7+u*2+medium*.4f));
-                    h=.34f*cord+.07f*fibers+.12f*cross+.25f*broad+.03f*fine;
-                    shade=.34f+cord*.31f+broad*.22f;mask=cord;
+                    // Variable-width fiber bundles, not evenly spaced ribbed hoses.
+                    float warp=(Noise(u,v,5,3,seed)-.5f)*.20f;
+                    float bundle=Noise(u+warp,v,variant==0?12:18,3,seed+41);
+                    float cord=S(.25f,.76f,bundle);
+                    float fibers=Noise(u+warp*.7f,v,43,7,seed+59);
+                    float cross=Noise(u,v,6,13,seed+13);
+                    h=.27f*cord+.055f*fibers+.10f*cross+.29f*broad+.022f*fine;
+                    shade=.27f+cord*.38f+broad*.31f;mask=cord;
                 }
                 else if(family==2) // thin sac membrane and vessels
                 {
@@ -151,21 +154,24 @@ internal static class BlobTissueLibrary
                 else if(family==3) // raised pustule islands with collars
                 {
                     var cells=Cells(u+dx*1.4f,v+dy*1.4f,variant==0?10:17,variant==0?13:14,seed);
-                    float radius=.19f+.17f*cells.Type;
-                    float dome=1-S(radius*.22f,radius,cells.Near);
-                    float collar=S(radius*.78f,radius,cells.Near)*(1-S(radius,radius*1.65f,cells.Near));
-                    float cluster=S(.27f,.65f,broad);
-                    h=.22f*broad+.13f*medium+.47f*dome*cluster-.07f*collar;
-                    shade=.43f+.25f*broad+.27f*dome-.22f*collar;mask=dome*cluster;
+                    float radius=.20f+.26f*cells.Type;
+                    float dome=1-S(radius*.16f,radius,cells.Near);
+                    float collar=S(radius*.68f,radius,cells.Near)*(1-S(radius,radius*1.55f,cells.Near));
+                    float cluster=S(.31f,.58f,broad)*S(.10f,.33f,cells.Type);
+                    h=.22f*broad+.10f*medium+.62f*dome*cluster-.085f*collar*cluster;
+                    shade=.32f+.25f*broad+.38f*dome*cluster-.25f*collar*cluster;mask=dome*cluster;
                 }
                 else if(family==4) // pitted tissue; holes below geometry scale
                 {
-                    var cells=Cells(u+dx*1.8f,v+dy*1.4f,variant==0?9:17,variant==0?11:19,seed);
-                    float radius=.17f+.24f*cells.Type;
-                    float pit=1-S(radius*.64f,radius,cells.Near);
-                    float rim=S(radius*.76f,radius,cells.Near)*(1-S(radius,radius*1.55f,cells.Near));
-                    h=.26f*broad+.10f*medium-.35f*pit+.15f*rim+.025f*fine;
-                    shade=.43f+.26f*broad-.53f*pit+.14f*rim;mask=pit;
+                    // A sparse, irregular larger pore family. Distinct fine
+                    // micropores are authored separately below.
+                    var cells=Cells(u+dx*3.1f,v+dy*2.6f,variant==0?6:9,variant==0?8:11,seed);
+                    float radius=.20f+.25f*cells.Type;
+                    float cluster=S(.16f,.58f,broad)*S(.08f,.31f,cells.Type);
+                    float pit=(1-S(radius*.55f,radius,cells.Near))*cluster;
+                    float rim=S(radius*.71f,radius,cells.Near)*(1-S(radius,radius*1.45f,cells.Near))*cluster;
+                    h=.24f*broad+.10f*medium-.48f*pit+.26f*rim+.018f*fine;
+                    shade=.40f+.34f*broad-.60f*pit+.21f*rim;mask=pit;
                 }
                 else if(family==5) // directional cartilage ridges, scar tissue
                 {
@@ -182,7 +188,7 @@ internal static class BlobTissueLibrary
                     h=.28f*broad+.24f*folds+.07f*channels;
                     shade=.25f+.38f*broad+.24f*folds;mask=folds;
                 }
-                else // puckered, interwoven fibrotic skin and fusion scars
+                else if(family==7) // puckered, interwoven fibrotic skin and fusion scars
                 {
                     var cells=Cells(u+dx*2.5f,v+dy*2.2f,8,11,seed);
                     float warp=Noise(u,v,7,9,seed+13);
@@ -192,6 +198,32 @@ internal static class BlobTissueLibrary
                     float islands=S(.19f,.72f,broad);
                     h=.38f*broad+.20f*medium+.30f*longitudinal*islands-.20f*crease+.065f*small;
                     shade=.34f+.40f*broad+.14f*longitudinal-.21f*crease;mask=crease;
+                }
+                else if(family==8) // fine spongy pores, concentrated in patches
+                {
+                    var cells=Cells(u+dx*1.1f,v+dy*.9f,variant==0?28:39,variant==0?32:35,seed);
+                    float radius=.13f+.19f*cells.Type;
+                    float island=S(.29f,.58f,Noise(u,v,5,7,seed+11));
+                    float pit=(1-S(radius*.53f,radius,cells.Near))*island;
+                    h=.21f*broad+.09f*medium-.27f*pit+.019f*fine;
+                    shade=.36f+.42f*broad-.52f*pit;mask=pit;
+                }
+                else if(family==9) // pooled mucus and descending liquid rivulets
+                {
+                    float bend=(Noise(u,v,5,5,seed+7)-.5f)*.078f;
+                    float channel=Noise(u+bend,v,variant==0?21:13,4,seed+41);
+                    float trails=S(.53f,.85f,channel)*S(.19f,.65f,Noise(u,v,6,8,seed+73));
+                    float pools=S(.56f,.83f,broad);
+                    float film=Sat(trails*.95f+pools*.69f);
+                    h=.09f*medium+.14f*film+.018f*fine;
+                    shade=.24f+.39f*broad+.28f*film;mask=film;
+                }
+                else // large irregular bruises and cloudy subdermal pigmentation
+                {
+                    float islands=Noise(u+dx*2,v+dy*2,variant==0?5:8,variant==0?7:5,seed+17);
+                    float bruise=S(.29f,.74f,islands);
+                    h=.11f*broad+.05f*medium;
+                    shade=.22f+.55f*islands+.17f*medium;mask=bruise;
                 }
                 int k=y*n+x;heights[k]=h;shades[k]=Sat(shade);masks[k]=Sat(mask);
             }

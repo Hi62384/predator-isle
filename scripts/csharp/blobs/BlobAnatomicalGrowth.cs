@@ -257,23 +257,34 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         if(N(controls,"sacs")<.05||N(controls,"detail")<.15||S(dna,"profile")=="smooth_mimic")return;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*15485863UL+9277UL)};
-        int islands=0;
+        int islands=0,vascularIslands=0;
         foreach(var value in g.features.Duplicate())
         {
-            var host=value.AsGodotDictionary();if(!Is(S(host,"feature_type"),"inflated_sac","growth_nodule","hanging_lobe")||random.Randf()>.38f)continue;
+            var host=value.AsGodotDictionary();string kind=S(host,"feature_type");
+            if(!Is(kind,"inflated_sac","growth_nodule","hanging_lobe","primary_mass"))continue;
             var r=V(host,"radii");var n=V(host,"direction").Normalized();if(n.LengthSquared()<.1f)n=V(host,"center").Normalized();if(n.LengthSquared()<.1f)n=Vector3.Up;
-            var frame=Frame(n);float extent=Math.Min(r.X,r.Y);
-            for(int j=0;j<3;j++)
+            if(N(controls,"veins")>.05&&vascularIslands<2&&kind=="primary_mass"&&random.Randf()<.60f)
             {
-                float angle=j*2.4f+random.RandfRange(-.35f,.35f);
-                var normal=(n+frame.X*MathF.Cos(angle)*.60f+frame.Y*MathF.Sin(angle)*.60f).Normalized();
-                float radius=Math.Min((float)size*.13f,extent*random.RandfRange(.19f,.32f));
-                if(radius<size*.035)continue;
-                var center=V(host,"center")+normal*r*.86f;
-                int id=Feature("boil_nodule",host["id"].AsInt32(),5,center,Vec(radius*1.15,radius*.82,radius),"sac");
+                host["vascular_island"]=true;vascularIslands++;continue;
+            }
+            if(islands>=3||random.Randf()>(kind=="inflated_sac"?.27f:.58f))continue;
+            var frame=Frame(n);float extent=Math.Min(r.X,r.Y);
+            int count=random.RandiRange(4,7);
+            for(int j=0;j<count;j++)
+            {
+                float angle=j*2.399963f+random.RandfRange(-.34f,.34f),spread=j==0?.08f:random.RandfRange(.32f,.64f);
+                var normal=(n+frame.X*MathF.Cos(angle)*spread+frame.Y*MathF.Sin(angle)*spread).Normalized();
+                float radius=Math.Min((float)size*.135f,extent*random.RandfRange(j==0?.24f:.11f,j==0?.35f:.25f));
+                if(radius<size*.025)continue;
+                var site=g._surface(normal);
+                var local=V(host,"center")+normal*r*.91f;
+                // Keep the nodules clustered on this anatomical host, rather
+                // than borrowing the silhouette of a distant body mass.
+                if(site.DistanceTo(local)<extent*.7f)local=local.Lerp(site,.53f);
+                int id=Feature("boil_nodule",host["id"].AsInt32(),5,local,Vec(radius*1.15,radius*.82,radius),"sac");
                 F(id)["direction"]=normal;g._orient(id,normal);
             }
-            if(++islands>=3)break;
+            islands++;
         }
     }
     internal void Detail()
