@@ -335,7 +335,8 @@ public partial class PlayerInventoryHud : CanvasLayer
             if (CanMoveDrag(data, address) && drag is { Address: { } from } ticket &&
                 Inventory.Move(from, address, ticket.Quantity))
             {
-                selectedAddress = address; selectedResource = ResourceKind.None; selectedEquipment = -1;
+                if (address.Quick) SelectQuickSlot(address.Index);
+                else { selectedAddress = address; selectedResource = ResourceKind.None; selectedEquipment = -1; }
                 ShowNotice("Stack moved."); ScheduleRefresh();
             }
             drag = null;

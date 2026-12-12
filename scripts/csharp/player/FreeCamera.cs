@@ -17,6 +17,10 @@ public partial class FreeCamera : Camera3D
     internal bool AwaitingGround => initialGroundPending || collisionPending;
     private GroundPlayer? groundPlayer;
     private PlayerInventoryHud? inventory;
+    private WorldResourcePiles? resourcePiles;
+    private InventoryDropRequest? queuedResourceDrop;
+    private bool resourcePickupRequested;
+    private double resourceTargetDelay;
     private GraphicsSettingsMenu? settingsMenu;
     private bool SettingsOpen => settingsMenu?.IsOpen == true;
     internal bool ModalOpen => InventoryOpen || SettingsOpen;
@@ -66,6 +70,10 @@ public partial class FreeCamera : Camera3D
             inventory = new PlayerInventoryHud { Name = "PlayerInventory" };
             AddChild(inventory);
             inventory.CloseRequested += () => SetInventoryOpen(false);
+            resourcePiles = new WorldResourcePiles { Name = "WorldResourcePiles", TopLevel = true };
+            AddChild(resourcePiles);
+            resourcePiles.GlobalTransform = Transform3D.Identity;
+            inventory.DropRequested += request => queuedResourceDrop = request;
             AddChild(new FirstPersonHands { Name = "FirstPersonHands" });
         }
         _marker = new PlayerScaleMarker { Name = "PlayerScaleReference", Visible = false };
@@ -145,6 +153,8 @@ public partial class FreeCamera : Camera3D
                 GetViewport().SetInputAsHandled();
                 return;
             }
+            // Let the search field and numeric amount editor receive ordinary keys.
+            if (InventoryOpen && inventory.IsEditingText && input is InputEventKey) return;
             if (input is InputEventKey)
             {
                 for (int i = 0; i < PlayerInventoryHud.QuickSlotCount; i++)
@@ -197,6 +207,11 @@ public partial class FreeCamera : Camera3D
                 inventory.CycleQuickSlot(mouse.ButtonIndex == MouseButton.WheelUp ? -1 : 1);
                 GetViewport().SetInputAsHandled();
             }
+        }
+        else if (!Flying && inventory is not null && input.IsActionPressed("freecam_up") && !input.IsEcho())
+        {
+            if (Input.MouseMode == Input.MouseModeEnum.Captured) resourcePickupRequested = true;
+            GetViewport().SetInputAsHandled();
         }
         else if (input.IsActionPressed("toggle_player_flight") && !input.IsEcho())
         {
@@ -276,7 +291,7 @@ public partial class FreeCamera : Camera3D
             : AwaitingGround
                 ? "PLAYER  |  Waiting for terrain collision…  •  F fly"
                 : "PLAYER  |  WASD move  •  Shift run  •  Space jump  •  F fly";
-        if (inventory is not null) text += "  •  Tab inventory";
+        if (inventory is not null) text += Flying ? "  •  Tab inventory" : "  •  E pick up  •  Tab inventory";
         if (settingsMenu != null) text += "  •  Esc settings";
         // Keep the existing movement hint clear of the bottom-center hotbar.
         if (inventory is not null)
@@ -399,6 +414,7 @@ public partial class FreeCamera : Camera3D
                 controls && Input.IsActionJustPressed("player_jump"), delta);
             speed = running ? GroundPlayer.RunSpeed : GroundPlayer.WalkSpeed;
         }
+        UpdateResourceInteraction(delta);
         UpdateMovementHud();
         if (distanceQuery is not null)
         {
@@ -429,6 +445,58 @@ public partial class FreeCamera : Camera3D
         if (!Flying) Near = .05f;
         else if (terrain != null) Near = (float)System.Math.Clamp((GlobalPosition.Y - terrain.Call("get_height_at", GlobalPosition).AsDouble()) * .01, .1, 10);
         if (debug_label != null && debug_label.IsVisibleInTree()) UpdateDebugLabel(speed);
+    }
+
+    // GUI requests are processed on the physics tick so ground and sight queries
+    // use the same authoritative collision state as movement.
+    private void UpdateResourceInteraction(double delta)
+    {
+        if (inventory is null || resourcePiles is null) return;
+        if (queuedResourceDrop is { } request)
+        {
+            queuedResourceDrop = null;
+            if (Flying || AwaitingGround || groundPlayer?.IsOnFloor() != true)
+                inventory.CompleteDrop(false, "Stand on solid ground before dropping a resource.");
+            else if (!resourcePiles.FindDropPosition(GlobalPosition, GlobalBasis, out var position))
+                inventory.CompleteDrop(false, "No clear ground in front of you. Nothing was removed.");
+            else if (resourcePiles.TryDrop(inventory.Inventory, request, position))
+                inventory.CompleteDrop(true, $"Dropped {request.Quantity:N0} × {InventoryResources.Get(request.Kind).Name}.");
+            else inventory.CompleteDrop(false, "Drop unavailable (pile limit or changed stack). Nothing was removed.");
+        }
+        if (ModalOpen || Flying || AwaitingGround || Input.MouseMode != Input.MouseModeEnum.Captured)
+        {
+            resourcePickupRequested = false;
+            resourceTargetDelay = 0;
+            inventory.SetPickupHint("");
+            return;
+        }
+        resourceTargetDelay -= delta;
+        if (!resourcePickupRequested && resourceTargetDelay > 0) return;
+        resourceTargetDelay = .12;
+        var pile = resourcePiles.Target(GlobalPosition, -GlobalBasis.Z.Normalized());
+        if (resourcePickupRequested)
+        {
+            resourcePickupRequested = false;
+            if (pile is not null)
+            {
+                int picked = resourcePiles.Pickup(inventory.Inventory, pile);
+                if (picked > 0 && pile.Quantity == 0)
+                {
+                    inventory.SetPickupHint($"Picked up {picked:N0} × {InventoryResources.Get(pile.Kind).Name}");
+                    resourceTargetDelay = 1.1;
+                    return;
+                }
+            }
+        }
+        if (pile is null) inventory.SetPickupHint("");
+        else
+        {
+            int fits = inventory.Inventory.CanAdd(pile.Kind, pile.Quantity);
+            string name = InventoryResources.Get(pile.Kind).Name;
+            inventory.SetPickupHint(fits == 0 ? $"Pack full  ·  {name} ×{pile.Quantity:N0}" :
+                fits < pile.Quantity ? $"E  Pick up {fits:N0} / {pile.Quantity:N0} {name}" :
+                $"E  Pick up  {name} ×{pile.Quantity:N0}");
+        }
     }
 
     private void UpdateDebugLabel(double speed)
