@@ -8,7 +8,7 @@ namespace PredatorIsle.Blobs;
 
 public partial class BlobBlueprint : RefCounted
 {
-    public int VERSION {get;}=4;
+    public int VERSION {get;}=5;
     public A PLANS {get;}=new A{"compact","flattened","tower","multilobe","elongated","lopsided","cluster","muscular","sagging","asymmetric"};
     public A PROFILES {get;}=new A{"swollen","porous","mimic","tendril","membranous","sensory","muscular","clustered","hollow","rooted","smooth_mimic","abnormal"};
     public A FAMILIES {get;}=new A{"sac","lattice","face","tendril","membrane","stalk","limb","nodule","cavity","fold"};
@@ -39,20 +39,25 @@ public partial class BlobBlueprint : RefCounted
         int primary=PROFILES.IndexOf(profile),secondary=rng.RandiRange(0,PROFILES.Count-1);
         double mix=Math.Min(.50,rng.RandfRange(.04f,.36f)*N(c,"diversity"));var weights=new D();double[] multipliers={N(c,"sacs"),N(c,"lattice"),N(c,"faces"),N(c,"tentacles"),N(c,"membranes"),N(c,"stalks"),N(c,"limbs"),1,N(c,"cavities"),N(c,"folds")};
         var first=PRIORS[primary].AsGodotArray();var second=PRIORS[secondary].AsGodotArray();for(int i=0;i<FAMILIES.Count;i++)weights[FAMILIES[i]]=(first[i].AsDouble()+(second[i].AsDouble()-first[i].AsDouble())*mix)*multipliers[i];
-        string plan=Get(options,"body_plan","auto").AsString();if(!Has(PLANS,plan)){var choices=PREFERRED_PLANS[primary].AsGodotArray();plan=(rng.Randf()<.8?choices[rng.RandiRange(0,choices.Count-1)]:PLANS[rng.RandiRange(0,PLANS.Count-1)]).AsString();}
+        string plan=Get(options,"body_plan","auto").AsString();bool automaticPlan=!Has(PLANS,plan);if(automaticPlan){var choices=PREFERRED_PLANS[primary].AsGodotArray();plan=(rng.Randf()<.8?choices[rng.RandiRange(0,choices.Count-1)]:PLANS[rng.RandiRange(0,PLANS.Count-1)]).AsString();}
+        ulong formSeed=unchecked((ulong)seed*11400714819323198485UL+7046029254386353131UL);
+        int architecture=(int)((formSeed>>27)%4);
+        bool amorphousBody=richGrowth&&automaticPlan;
         var dimensions=plan switch{"compact"=>new Vector3(1,.86f,.95f),"flattened"=>new Vector3(1.65f,.43f,1.25f),"tower"=>new Vector3(.78f,1.65f,.8f),"multilobe"=>new Vector3(1.35f,.84f,1.22f),"elongated"=>new Vector3(.82f,.66f,1.95f),"lopsided"=>new Vector3(1.35f,1.05f,.86f),"cluster"=>new Vector3(1.2f,1.1f,1.05f),"muscular"=>new Vector3(1.26f,1.03f,1.15f),"sagging"=>new Vector3(1.25f,.73f,1.5f),"asymmetric"=>new Vector3(1.1f,1.32f,1.5f),_=>Vector3.One};
-        dimensions*=new Vector3((float)(rng.RandfRange(.72f,1.32f)*N(c,"width")),(float)(rng.RandfRange(.74f,1.28f)*N(c,"height")),(float)(rng.RandfRange(.72f,1.32f)*N(c,"length")));dimensions=dimensions.Max(Vector3.One*.22f);
-        if(richGrowth&&Get(options,"body_plan","auto").AsString()=="auto")
+        dimensions*=new Vector3(rng.RandfRange(.72f,1.32f),rng.RandfRange(.74f,1.28f),rng.RandfRange(.72f,1.32f));
+        if(amorphousBody)
         {
-            // A grounded heap, not an upright bean or a flattened platform.
+            // The ordinary population has a broad support and several load paths.
+            // A minority retain an elevated crest; user dimensions apply afterward.
             float footprint=Math.Max(dimensions.X,dimensions.Z);
-            dimensions.Y=Math.Min(dimensions.Y,footprint*1.17f);
-            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*.53f);
+            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.02f:architecture==1?.65f:.84f));
+            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*.46f);
         }
+        dimensions*=new Vector3((float)N(c,"width"),(float)N(c,"height"),(float)N(c,"length"));dimensions=dimensions.Max(Vector3.One*.22f);
         string locomotion=mode=="creep"?"limb":mode;
         if(!Has(MODES,locomotion))locomotion=plan is "compact" or "multilobe" or "lopsided"?"roll":profile=="muscular"?"limb":new[]{"drag","undulate","hybrid"}[rng.RandiRange(0,2)];
         if(richGrowth&&mode=="auto"&&locomotion=="roll")locomotion=profile=="porous"?"undulate":"contractile";
-        if(mode=="auto"&&(profile is "rooted" or "tendril"))locomotion="vine";if(locomotion is "vine" or "multicontact")weights["tendril"]=Math.Max(N(weights,"tendril"),.85);if(locomotion=="limb")weights["limb"]=Math.Max(N(weights,"limb"),.65);
+        if(mode=="auto"&&(profile is "rooted" or "tendril"))locomotion="vine";if(locomotion is "vine" or "multicontact")weights["tendril"]=Math.Max(N(weights,"tendril"),.85*N(c,"tentacles"));if(locomotion=="limb")weights["limb"]=Math.Max(N(weights,"limb"),.65*N(c,"limbs"));
         if(locomotion=="roll")dimensions.Z=(float)Math.Max(dimensions.Z,dimensions.Y*.8);
         double size=rng.RandfRange(1.05f,1.55f);int count=plan is "cluster" or "multilobe" or "asymmetric"?rng.RandiRange(4,8):rng.RandiRange(2,5);if(richGrowth)count=Math.Max(count,4+(int)(unchecked((ulong)seed*11400714819323198485UL)>>61)%3);
         if((int)N(c,"mass_count")>0)count=Math.Clamp((int)N(c,"mass_count"),1,12);
@@ -64,6 +69,10 @@ public partial class BlobBlueprint : RefCounted
         if(appearance.Randf()<.25*N(c,"diversity"))style=appearance.RandiRange(0,5);
         if(options.TryGetValue("surface_style",out var selectedStyle)&&selectedStyle.AsInt32() is >=0 and <=5)style=selectedStyle.AsInt32();
         dna["surface_style"]=style;dna["explicit_roll"]=mode=="roll";dna["reference_growth"]=richGrowth;
+        dna["amorphous_body"]=amorphousBody;dna["growth_architecture"]=architecture;
+        // Recognizable hands/arms are occasional inclusions in the automatic
+        // population. Explicit biological profiles keep their authored anatomy.
+        dna["anatomy_exposure"]=richGrowth?((formSeed>>41)%11==0?.82:.10+.36*((formSeed>>33)%17)/16.0+(profile=="muscular"?.22:0)):1.0;
         if(richGrowth)
         {
             // Each ordinary profile retains its dominant tissue, but can no

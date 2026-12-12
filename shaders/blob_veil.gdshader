@@ -8,6 +8,11 @@ uniform bool tissue_enabled=true;
 uniform bool debug_regions=false;
 uniform float translucency=.5;
 uniform float detail_quality=1.0;
+uniform float roughness_scale=1.0;
+uniform float vein_visibility=1.0;
+uniform float microdetail=.6;
+uniform vec3 surface_phase=vec3(0.0);
+uniform float surface_scale=1.0;
 varying vec3 tissue_position;
 varying vec3 tissue_rest_normal;
 varying vec4 regional_fields;
@@ -18,24 +23,35 @@ void vertex(){
 }
 void fragment(){
 	vec3 w=tissue_weights(tissue_rest_normal);
-	vec3 p=tissue_position,px=dFdx(p),py=dFdy(p);
+	vec3 p=tissue_position*clamp(surface_scale,.65,1.55)+surface_phase*tissue_unit*.38;
+	vec3 px=dFdx(p),py=dFdy(p);
 	TissueSample vascular=tissue_sample(p,w,2.0,1.18,px,py);
 	vec3 stretch=vec3(1.45,.54,1.45);
 	TissueSample film=tissue_sample(p*stretch,w,9.0,1.05,px*stretch,py*stretch);
-	float vein=vascular.pattern*(.64+.36*regional_fields.x);
+	TissueSample fibers=vascular;fibers.pattern=0.0;
+	if(detail_quality>.18)fibers=tissue_sample(p,w,1.0,1.10,px,py);
+	float vein=clamp(vascular.pattern*(.64+.36*regional_fields.x)*vein_visibility,0.0,1.0);
 	float rim=pow(1.0-clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0),2.2);
 	float thick=clamp(UV.y,0.0,1.0);
 	float liquid=1.0-smoothstep(3.3,4.7,UV.x);
-	vec3 tint=mix(COLOR.rgb,vec3(.053,.030,.043),.48);
-	tint=mix(tint,vec3(.012,.005,.013),vein*.68);
-	tint*=.65+.65*vascular.pigment;
-	tint=mix(tint,vec3(.075,.070,.080),liquid*(.45+.28*rim));
-	ALBEDO=tissue_output_color(tint,OUTPUT_IS_SRGB);
-	ROUGHNESS=mix(clamp(.32-film.pattern*.13+thick*.08,.17,.43),.17+rim*.07,liquid);
-	SPECULAR=.54;CLEARCOAT=.48+film.pattern*.38;CLEARCOAT_ROUGHNESS=.19;
-	BACKLIGHT=ALBEDO*.63*translucency;
-	ALPHA=mix(clamp(.19+thick*.29+vein*.30+rim*.20+film.pattern*.13-translucency*.16,.14,.82),.25+rim*.54,liquid);
-	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,p,vascular.slope*.30+film.slope*.25,detail_quality*.52);
-	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.85;ALPHA=.82;CLEARCOAT=0.0;}
-	if(debug_regions){ALBEDO=vec3(.48,.65,.86);ALPHA=.82;CLEARCOAT=0.0;ROUGHNESS=.85;}
+	float fascicle=smoothstep(.28,.78,fibers.pattern)*(.35+.65*thick)*(1.0-liquid);
+	vec3 tint=mix(tissue_substrate_color(COLOR.rgb),vec3(.045,.031,.038),.44);
+	tint*=.57+.69*vascular.pigment;
+	tint=mix(tint,vec3(.079,.065,.072),fascicle*.28);
+	tint=mix(tint,vec3(.012,.007,.014),vein*.68);
+	tint=mix(tint,vec3(.055,.056,.059),liquid*(.40+.24*rim));
+	ALBEDO=tint*(1.0-film.pattern*.18*(1.0-liquid));
+	ROUGHNESS=clamp(mix(.51+thick*.15+fibers.pattern*.10-film.pattern*.24,.13+rim*.08,liquid)*roughness_scale,.13,.87);
+	SPECULAR=mix(.37+film.pattern*.14,.56,liquid);
+	CLEARCOAT=mix(clamp(.15+film.pattern*.65+vein*.13,0.0,.92),.84,liquid);
+	CLEARCOAT_ROUGHNESS=mix(.31-film.pattern*.15,.14,liquid);
+	BACKLIGHT=ALBEDO*(.35+.50*(1.0-thick))*translucency;
+	// Dense rims and bundles remain legible while thin centers transmit.
+	// Holes are geometric openings; alpha never cuts fake holes in a sheet.
+	ALPHA=mix(clamp(.10+thick*.40+vein*.22+fascicle*.17+rim*.16+film.pattern*.06-translucency*.15,.10,.88),clamp(.12+rim*.46+thick*.11,.14,.72),liquid);
+	vec3 slope=mix(vascular.slope*.26+fibers.slope*.60+film.slope*.10,film.slope*.05,liquid);
+	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail);
+	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
+	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.85;SPECULAR=.24;ALPHA=.82;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);}
+	if(debug_regions){ALBEDO=vec3(.48,.65,.86);ALPHA=.82;CLEARCOAT=0.0;ROUGHNESS=.85;SPECULAR=.12;BACKLIGHT=vec3(0.0);}
 }

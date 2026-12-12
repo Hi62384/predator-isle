@@ -4,6 +4,12 @@ uniform bool tissue_maps_ready=false;
 uniform float tissue_unit=1.0;
 uniform float tissue_variant_seed=0.0;
 struct TissueSample { vec3 slope; float pigment; float pattern; };
+vec3 tissue_substrate_color(vec3 pigment){
+	// Preserve the seed palette and collar blending, while reducing the
+	// saturated purple cast shared by otherwise unrelated tissues.
+	float luminance=dot(pigment,vec3(.2126,.7152,.0722));
+	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.38);
+}
 vec3 tissue_output_color(vec3 linear_color,bool srgb){
 	vec3 c=max(linear_color,vec3(0.0));
 	if(!srgb)return c;

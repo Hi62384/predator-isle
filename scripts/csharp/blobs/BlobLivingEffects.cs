@@ -113,8 +113,17 @@ internal sealed class BlobLivingEffects
                     bool veil=feature["feature_type"].AsString() is "surface_veil" or "network_web";
                     for(int i=0;i<positions.Length;i++)
                     {
-                        int at=i*4;if(mechanics[at+3]<.88f||!veil&&binds[at+2]<.7f)continue;
-                        float score=mechanics[at+3]+Math.Abs(normals[i].Y)*.12f+positions[i].Y*.08f;
+                        int at=i*4;
+                        bool tether=feature.TryGetValue("persistent_tether",out var persistent)&&persistent.AsBool();
+                        // Free strands drip from their tips; supported mucus
+                        // bridges drip from their sagging middle. A fixed
+                        // bridge still follows the continuous body map.
+                        if(tether)
+                        {
+                            if(mechanics[at+3]<.18f||mechanics[at+3]>.82f)continue;
+                        }
+                        else if(mechanics[at+3]<.88f||!veil&&binds[at+2]<.7f)continue;
+                        float score=(tether?1:mechanics[at+3])-normals[i].Y*.12f-positions[i].Y*.24f;
                         if(veil)score+=.24f;
                         if(score>best){best=score;tip=new Anchor(positions[i],false,feature["id"].AsInt32(),normals[i],new Vector4(binds[at],binds[at+1],binds[at+2],binds[at+3]),new Vector4(attached[at],attached[at+1],attached[at+2],attached[at+3]),true);}
                     }

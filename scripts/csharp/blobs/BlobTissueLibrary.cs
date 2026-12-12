@@ -3,8 +3,8 @@ using System;
 
 namespace PredatorIsle.Blobs;
 
-/// <summary>Original seamless texture synthesis. Six independently authored
-/// tissue patterns share a mipmapped array. RG stores bounded signed height
+/// <summary>Original seamless texture synthesis. Eleven independently authored
+/// tissue families, each with two variants, share one mipmapped array. RG stores bounded signed height
 /// slopes, B pigment variation, A the anatomical pattern. No per-seed GPU
 /// textures, copyrighted assets, or screen-space differentiation of noise.</summary>
 internal static class BlobTissueLibrary
@@ -44,6 +44,7 @@ internal static class BlobTissueLibrary
     }
     private static float Sat(float v)=>Math.Clamp(v,0,1);
     private static float S(float a,float b,float v){float t=Sat((v-a)/(b-a));return t*t*(3-2*t);}
+    private static float Fold(float field,float width)=>1-S(.025f,width,MathF.Abs(field-.5f));
     private static float L(float a,float b,float t)=>a+(b-a)*t;
     private static int Wrap(int n,int p)=>((n%p)+p)%p;
     private static float Hash(int x,int y,int seed)
@@ -73,8 +74,6 @@ internal static class BlobTissueLibrary
         }
         return (MathF.Sqrt(nearest),MathF.Sqrt(second)-MathF.Sqrt(nearest),kind);
     }
-    // Branching vascular network: wavy primary trunks, forked diagonals,
-    // small capillaries. Frequencies are integer periodic in both axes.
     // A seeded branching vascular graph, rasterized into a periodic tile.
     // Widths decrease at each bifurcation; fine capillaries share actual
     // junctions with primary vessels instead of independent sine stripes.
@@ -130,9 +129,11 @@ internal static class BlobTissueLibrary
                     var cells=Cells(u+dx*2.4f,v+dy*2.0f,variant==0?9:14,variant==0?15:10,seed);
                     float region=S(.26f,.70f,Noise(u,v,5,7,seed+31));
                     float creases=(1-S(.02f,.16f,cells.Edge))*(.20f+.65f*region);
-                    float fold=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*(variant==0?7:11)+medium*1.28f+u*2)),3);
-                    h=.39f*broad+.17f*medium+.06f*fine-.19f*creases+.32f*fold*region;
-                    shade=.39f+broad*.36f+medium*.16f-creases*.16f;mask=creases;
+                    // Warped level sets make folds split, taper and end. A
+                    // periodic sine produced evenly spaced corrugated skin.
+                    float fold=Fold(Noise(u+dx*2.2f,v+dy*1.7f,4,variant==0?13:19,seed+43),.21f);
+                    h=.33f*broad+.13f*medium+.035f*fine-.20f*creases+.34f*fold*(.35f+.65f*region);
+                    shade=.27f+broad*.34f+fold*.23f+medium*.07f-creases*.24f;mask=creases;
                 }
                 else if(family==1) // longitudinal bundled muscles and tendons
                 {
@@ -142,14 +143,16 @@ internal static class BlobTissueLibrary
                     float cord=S(.25f,.76f,bundle);
                     float fibers=Noise(u+warp*.7f,v,43,7,seed+59);
                     float cross=Noise(u,v,6,13,seed+13);
-                    h=.27f*cord+.055f*fibers+.10f*cross+.29f*broad+.022f*fine;
-                    shade=.27f+cord*.38f+broad*.31f;mask=cord;
+                    float striations=Fold(fibers,.22f)*(.35f+.65f*cord);
+                    h=.32f*cord+.11f*striations+.10f*cross+.22f*broad+.018f*fine;
+                    shade=.24f+cord*.37f+broad*.24f+striations*.13f;mask=Sat(cord*.77f+striations*.30f);
                 }
                 else if(family==2) // thin sac membrane and vessels
                 {
                     float veins=vascular[y*n+x];
-                    h=.23f*broad+.065f*medium+.040f*veins+.008f*fine;
-                    shade=.45f+broad*.32f-veins*.28f;mask=veins;
+                    float puckers=Fold(Noise(u+dx,v+dy,6,19,seed+37),.19f)*(1-S(.45f,.77f,broad));
+                    h=.23f*broad+.075f*medium+.065f*veins+.055f*puckers+.008f*fine;
+                    shade=.39f+broad*.33f-veins*.25f+puckers*.09f;mask=veins;
                 }
                 else if(family==3) // raised pustule islands with collars
                 {
@@ -175,29 +178,28 @@ internal static class BlobTissueLibrary
                 }
                 else if(family==5) // directional cartilage ridges, scar tissue
                 {
-                    float ribs=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*11+medium*.76f+u*2)),3);
+                    float ribs=Fold(Noise(u+dx*1.9f,v+dy*1.6f,variant==0?4:6,19,seed+41),.23f);
                     var cells=Cells(u+dx,v+dy,12,18,seed);
                     float creases=1-S(.02f,.17f,cells.Edge);
-                    h=.32f*broad+.25f*ribs-.12f*creases+.045f*fine;
-                    shade=.37f+.30f*ribs+.18f*broad-.15f*creases;mask=ribs;
+                    h=.27f*broad+.31f*ribs-.16f*creases+.035f*fine;
+                    shade=.31f+.30f*ribs+.25f*broad-.18f*creases;mask=ribs;
                 }
                 else if(family==6) // wet interior tissue: broad mucosal folds, no outer-skin pores
                 {
-                    float folds=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*6+medium*.55f+.14f*MathF.Sin(MathF.Tau*u*3))),3);
+                    float folds=Fold(Noise(u+dx*2.4f,v+dy*1.6f,5,variant==0?11:16,seed+29),.25f);
                     float channels=Noise(u,v,8,12,seed+17);
-                    h=.28f*broad+.24f*folds+.07f*channels;
-                    shade=.25f+.38f*broad+.24f*folds;mask=folds;
+                    h=.24f*broad+.37f*folds+.065f*channels;
+                    shade=.21f+.34f*broad+.31f*folds;mask=folds;
                 }
                 else if(family==7) // puckered, interwoven fibrotic skin and fusion scars
                 {
                     var cells=Cells(u+dx*2.5f,v+dy*2.2f,8,11,seed);
-                    float warp=Noise(u,v,7,9,seed+13);
                     float crease=1-S(.024f,.16f,cells.Edge);
-                    float longitudinal=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(u*9+warp*.85f+v*2)),3);
-                    float small=Noise(u,v,34,39,seed+19);
+                    float longitudinal=Fold(Noise(u+dx*2,v+dy,16,4,seed+13),.20f);
+                    float cross=Fold(Noise(u+dx,v+dy*2,5,21,seed+19),.18f);
                     float islands=S(.19f,.72f,broad);
-                    h=.38f*broad+.20f*medium+.30f*longitudinal*islands-.20f*crease+.065f*small;
-                    shade=.34f+.40f*broad+.14f*longitudinal-.21f*crease;mask=crease;
+                    h=.28f*broad+.13f*medium+(.30f*longitudinal+.15f*cross)*islands-.23f*crease+.035f*fine;
+                    shade=.26f+.32f*broad+.22f*longitudinal+.09f*cross-.25f*crease;mask=crease;
                 }
                 else if(family==8) // fine spongy pores, concentrated in patches
                 {
@@ -210,13 +212,15 @@ internal static class BlobTissueLibrary
                 }
                 else if(family==9) // pooled mucus and descending liquid rivulets
                 {
-                    float bend=(Noise(u,v,5,5,seed+7)-.5f)*.078f;
+                    float bend=(Noise(u,v,5,5,seed+7)-.5f)*.11f;
                     float channel=Noise(u+bend,v,variant==0?21:13,4,seed+41);
-                    float trails=S(.53f,.85f,channel)*S(.19f,.65f,Noise(u,v,6,8,seed+73));
-                    float pools=S(.56f,.83f,broad);
-                    float film=Sat(trails*.95f+pools*.69f);
-                    h=.09f*medium+.14f*film+.018f*fine;
-                    shade=.24f+.39f*broad+.28f*film;mask=film;
+                    float trails=Fold(channel,.145f)*S(.17f,.63f,Noise(u,v,6,8,seed+73));
+                    float pools=S(.53f,.81f,broad);
+                    float film=Sat(Math.Max(trails*.96f,pools*.84f));
+                    // Thin liquid follows the substrate; it should not
+                    // contribute another inflated bump layer of its own.
+                    h=.045f*medium+.085f*film+.010f*fine;
+                    shade=.23f+.35f*broad+.34f*film;mask=film;
                 }
                 else // large irregular bruises and cloudy subdermal pigmentation
                 {

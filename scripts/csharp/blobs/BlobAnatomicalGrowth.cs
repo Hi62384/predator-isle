@@ -6,7 +6,7 @@ using D=Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Blobs;
 
-/// <summary>Blueprint-compatible growth operators; random draws retain their authored stage order.</summary>
+/// <summary>Staged, seed-stable biological growth with explicit authored-profile fixtures.</summary>
 internal sealed partial class BlobAnatomicalGrowth
 {
     private readonly BlobOrganismPipeline g;
@@ -33,13 +33,16 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         var r=V(dna,"core_radii");int count=dna["mass_count"].AsInt32();string plan=S(dna,"body_plan");var central=plan=="compact"?new Vector3(.94f,.94f,.94f):plan=="cluster"?new Vector3(.6f,.65f,.65f):new Vector3(.72f,.72f,.72f);
         bool composed=N(controls,"combinations")>.15&&N(controls,"diversity")>.10&&!Is(S(dna,"profile"),"smooth_mimic")&&!B(dna,"explicit_roll");
+        bool amorphous=B(dna,"amorphous_body")&&composed;
         // Keep a connected volume below deliberately offset skeletal/muscle
         // masses rather than giving every lobe the same spherical proportions.
         if(composed&&!Is(plan,"flattened","elongated","sagging"))
             central*=new Vector3(.84f,.94f,.83f);
         using var form=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*104729UL+89119UL)};
         float lean=form.RandfRange(-.28f,.28f),azimuth=form.RandfRange(0,MathF.Tau);
-        Feature("core",-1,1,Vector3.Zero,r*central,"flesh");
+        if(amorphous)central=new Vector3(.76f,.61f,.72f);
+        int core=Feature("core",-1,1,amorphous?Vector3.Down*r.Y*.12f:Vector3.Zero,r*central,"flesh");
+        if(amorphous)F(core)["fold_strength"]=.72;
         for(int i=1;i<count;i++)
         {
             double t=(double)i/Math.Max(count-1,1),angle=rng.Randf()*Math.Tau;var p=Vector3.Zero;var proportions=Vector3.One*(float)R(.48,.78);
@@ -59,12 +62,48 @@ internal sealed partial class BlobAnatomicalGrowth
                 }
                 else proportions*=i%2==0?new Vector3(.81f,1.17f,1.12f):new Vector3(1.14f,.91f,.79f);
             }
+            if(amorphous)
+            {
+                // Related lobes overlap around a shared load-bearing core. Their
+                // height and aspect change with the specimen's growth architecture.
+                // The independent stream leaves explicit-profile anatomy unchanged.
+                int architecture=dna["growth_architecture"].AsInt32();
+                angle=azimuth+i*2.399963+form.RandfRange(-.20f,.20f);
+                float x=MathF.Cos((float)angle),z=MathF.Sin((float)angle),u=(float)t;
+                bool low=architecture==3?i%3!=0:i%3!=1;
+                switch(architecture)
+                {
+                    case 1:
+                        float along=(u-.5f)*1.13f;
+                        p=new Vector3(MathF.Cos(azimuth)*along+x*.22f,-.23f+MathF.Sin(u*MathF.PI)*.12f,MathF.Sin(azimuth)*along+z*.22f)*r;
+                        proportions=low?new Vector3(.70f,.40f,.62f):new Vector3(.52f,.64f,.61f);
+                        break;
+                    case 2:
+                        p=new Vector3(x*.37f,low?-.25f:.25f,z*.39f)*r;
+                        proportions=low?new Vector3(.70f,.42f,.65f):new Vector3(.46f,.75f,.47f);
+                        break;
+                    case 3:
+                        p=new Vector3(x*(low?.46f:.32f),low?-.30f:.37f+u*.17f,z*(low?.43f:.27f))*r;
+                        proportions=low?new Vector3(.75f,.37f,.66f):new Vector3(.43f,.72f,.42f);
+                        break;
+                    default:
+                        p=new Vector3(x*.47f,low?-.29f:.19f,z*.44f)*r;
+                        proportions=low?new Vector3(.71f,.43f,.61f):new Vector3(.51f,.71f,.46f);
+                        break;
+                }
+                float variation=(float)Math.Min(1,N(controls,"mass_variation"));
+                proportions*=Vector3.One.Lerp(new Vector3(form.RandfRange(.84f,1.15f),form.RandfRange(.81f,1.12f),form.RandfRange(.82f,1.16f)),variation);
+                variance=L(1,variance,.50);
+                float drift=(float)N(dna,"asymmetry")*u;
+                p+=new Vector3(MathF.Cos(azimuth)*.21f,low?-.055f:.045f,MathF.Sin(azimuth)*.19f)*r*drift;
+            }
             string tissue=composed&&i%3==2?"leg":"flesh";
             int mass=Feature("primary_mass",0,1,p,r*proportions*(float)variance,tissue);
             if(composed)
             {
-                var outward=Vec(Math.Cos(angle+azimuth*.25),form.RandfRange(-.36f,.36f),Math.Sin(angle+azimuth*.25)).Normalized();
-                var feature=F(mass);feature["direction"]=outward;feature["face_roll"]=form.RandfRange(-.58f,.58f);
+                var outward=Vec(Math.Cos(angle+azimuth*.25),form.RandfRange(amorphous?-.16f:-.36f,amorphous?.16f:.36f),Math.Sin(angle+azimuth*.25)).Normalized();
+                var feature=F(mass);feature["direction"]=outward;feature["face_roll"]=form.RandfRange(amorphous?-.26f:-.58f,amorphous?.26f:.58f);
+                if(amorphous){feature["fold_strength"]=form.RandfRange(.72f,1.15f);feature["load_bearing"]=p.Y<0;}
                 g._orient(mass,outward);
             }
         }
@@ -74,7 +113,20 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         var r=V(dna,"core_radii");string plan=S(dna,"body_plan");bool weighted=N(controls,"combinations")>.15&&S(dna,"profile")!="smooth_mimic"&&S(dna,"locomotion")!="roll";
         int contacts=Is(plan,"elongated","sagging")?3:1;
-        if(B(dna,"reference_growth"))
+        if(B(dna,"amorphous_body"))
+        {
+            using var form=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*32452843UL+49999UL)};
+            int pads=3+form.RandiRange(0,2);float azimuth=form.RandfRange(0,MathF.Tau);
+            for(int i=0;i<pads;i++)
+            {
+                float angle=azimuth+i*2.399963f+form.RandfRange(-.14f,.14f);
+                float width=form.RandfRange(.37f,.55f),depth=form.RandfRange(.35f,.52f),height=form.RandfRange(.28f,.39f);
+                var p=Vec(Math.Cos(angle)*r.X*form.RandfRange(.26f,.43f),-r.Y*(.94f-height),Math.Sin(angle)*r.Z*form.RandfRange(.25f,.43f));
+                int pad=Feature("belly_contact",0,2,p,Vec(r.X*width,r.Y*height,r.Z*depth),i%2==0?"flesh":"belly");
+                F(pad)["fold_strength"]=.60;F(pad)["load_bearing"]=true;
+            }
+        }
+        else if(B(dna,"reference_growth"))
         {
             // Overlapping asymmetric basal lobes, fused above a broad
             // support region. Do not create a uniform flat oval pedestal.
@@ -90,11 +142,13 @@ internal sealed partial class BlobAnatomicalGrowth
         {
             double z=contacts>1?((double)i/Math.Max(contacts-1,1)-.5)*r.Z*1.1:0;
             Feature("belly_contact",0,2,Vec(0,-r.Y*(weighted?.79:.72),z),Vec(r.X*(weighted?.77:.68),r.Y*(weighted?.36:.28),r.Z*(contacts>1?.39:.72)),"belly");
-        }if(Is(plan,"tower","muscular"))foreach(double side in new[]{-1.0,1.0})Feature("weight_buttress",0,2,Vec(r.X*.55*side,-r.Y*.5,0),Vec(r.X*.48,r.Y*.6,r.Z*.65),"leg");
+        }if(!B(dna,"amorphous_body")&&Is(plan,"tower","muscular"))foreach(double side in new[]{-1.0,1.0})Feature("weight_buttress",0,2,Vec(r.X*.55*side,-r.Y*.5,0),Vec(r.X*.48,r.Y*.6,r.Z*.65),"leg");
     }
     internal void Primary()
     {
         var territories=new BlobRegionalComposition(dna);
+        bool assimilated=B(dna,"reference_growth");
+        double exposure=dna.TryGetValue("anatomy_exposure",out var exposureValue)?exposureValue.AsDouble():1;
         int sacs=Math.Min(9,Count("sac",9));
         if(territories.Active&&N(controls,"sacs")>.35&&N(weights,"sac")>.19)sacs=Math.Max(sacs,B(dna,"reference_growth")?3:2);
         // Plan against the pre-sac shell, so a cluster grows sideways into
@@ -106,13 +160,20 @@ internal sealed partial class BlobAnatomicalGrowth
             double radius=size*R(.25,.51);if(territories.Active&&i>0)radius*=i%3==0?.63:.82;
             var shape=Vec(radius*R(.7,1.35),radius*R(.82,2.1),radius*R(.57,.95));
             var center=site-normal*(float)radius*(territories.Active?.11f:-.08f);
+            if(assimilated)
+            {
+                // Sacs grow as partially swallowed, gravity-loaded tissue. The
+                // first sac can remain taut, while its neighbours become folds.
+                shape*=i==0?new Vector3(1.08f,.90f,.82f):new Vector3(1.15f,.73f,.70f);
+                center=site-normal*(float)radius*.30f+Vector3.Down*(float)radius*.12f;
+            }
             sacSites.Add((normal,center,shape,R(.4,.95)));
             if(!territories.Active){int id=Feature("inflated_sac",0,3,center,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=sacSites[^1].Exposure;g._orient(id,normal);}
         }
         if(territories.Active)foreach(var site in sacSites)
         {
             int id=Feature("inflated_sac",0,3,site.Center,site.Radii,"sac");
-            F(id)["direction"]=site.Normal;F(id)["exposure"]=site.Exposure;F(id)["regional_island"]=1;g._orient(id,site.Normal);
+            F(id)["direction"]=site.Normal;F(id)["exposure"]=site.Exposure;F(id)["regional_island"]=1;if(assimilated)F(id)["fold_strength"]=id%3==0?.24:.65;g._orient(id,site.Normal);
         }
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=territories.Direction(Normal(-.3,.8),0,i,n);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         int mantles=Math.Min(4,Count("lattice",4));
@@ -121,7 +182,8 @@ internal sealed partial class BlobAnatomicalGrowth
         for(int i=0;i<mantles;i++)
         {
             var normal=territories.Direction(Normal(.12,1.15),1,i,mantles);var site=g._surface(normal);double radius=size*R(.48,.79);
-            int id=Feature("porous_mantle",0,3,site-normal*(float)radius*.30f,Vec(radius,radius*R(.88,1.17),radius*.78),"sponge");
+            var shape=Vec(radius*(assimilated?1.14:1),radius*R(.88,1.17),radius*(assimilated?.52:.78));
+            int id=Feature("porous_mantle",0,3,site-normal*(float)radius*(assimilated?.20f:.30f),shape,"sponge");
             F(id)["direction"]=normal;if(territories.Active)F(id)["regional_island"]=2;g._orient(id,normal);
         }
         for(int i=0,n=Count("cavity",3);i<n;i++){var normal=territories.Direction(Normal(-.05,.9),1,i,n);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
@@ -131,7 +193,14 @@ internal sealed partial class BlobAnatomicalGrowth
         if(!soft&&N(controls,"limbs")>.01)
         {
             int minimum=S(dna,"locomotion")=="limb"?2:(int)Math.Round(N(controls,"limbs")*R(1,2.8));
-            limbs=Math.Clamp(Math.Max(minimum,limbs),0,B(dna,"reference_growth")&&S(dna,"profile")!="muscular"?4:7);
+            if(assimilated)
+            {
+                int budget=S(dna,"locomotion")=="limb"?4:exposure>.64?2:0;
+                budget=Math.Clamp(budget+(int)Math.Round(Math.Max(0,N(controls,"limbs")-1)*3),0,5);
+                minimum=S(dna,"locomotion")=="limb"?2:0;
+                limbs=Math.Clamp(Math.Max(minimum,limbs),0,budget);
+            }
+            else limbs=Math.Clamp(Math.Max(minimum,limbs),0,7);
         }
         else limbs=0;
         for(int i=0;i<limbs;i++)
@@ -141,15 +210,22 @@ internal sealed partial class BlobAnatomicalGrowth
             var start=g._surface(normal)*.92f;
             bool thick=rng.Randf()<(S(dna,"profile")=="muscular"?.68:.43);
             double radius=size*(thick?R(.18,.32):R(.075,.155));
-            double reach=R(.60,1.24);if(B(dna,"reference_growth"))reach*=.78;
+            if(assimilated){radius*=.80;start=g._surface(normal)-normal*(float)radius*.65f;}
+            double reach=R(.60,1.24);if(assimilated)reach*=exposure>.64?.69:.49;
             var end=Vec(start.X+normal.X*size*reach,-V(dna,"core_radii").Y*.97,start.Z+normal.Z*size*reach);
             var side=Vector3.Up.Cross(normal).Normalized();
-            var joint=start.Lerp(end,(float)R(.34,.61))+Vector3.Up*(float)(size*R(.20,.55))+normal*(float)(size*R(.13,.36))+side*(float)(size*R(-.20,.20));
+            var joint=start.Lerp(end,(float)R(.34,.61))+Vector3.Up*(float)(size*R(.20,.55)*(assimilated?.48:1))+normal*(float)(size*R(.13,.36))+side*(float)(size*R(-.20,.20));
             int limb=Path(thick?"muscular_limb":"jointed_limb",0,new A{start,joint,end},radius,"leg","active",3);
-            F(limb)["radii_profile"]=new A{radius,radius*R(.65,.90),radius*R(.43,.60)};
-            Feature("limb_socket",0,3,start,Vec(radius*1.6,radius*R(1.3,1.9),radius*1.65),"leg");
-            if(thick)Feature("muscle_shoulder",0,3,start-normal*(float)radius*.3f,Vec(radius*1.7,radius*1.3,radius*1.5),"leg");
-            int digits=rng.RandiRange(thick?2:1,thick?4:3);GrowPalm(limb,end,(end-joint).Normalized(),normal,radius*(thick?1:.80));
+            bool hand=!assimilated||exposure>.64||N(controls,"limbs")>1.5;
+            F(limb)["radii_profile"]=new A{radius,radius*R(.65,.90),radius*(hand?R(.43,.60):.22)};
+            F(limb)["assimilated_root"]=assimilated;
+            if(assimilated)GrowAssimilatedRoot("limb_socket",start,normal,radius,"leg");
+            else
+            {
+                Feature("limb_socket",0,3,start,Vec(radius*1.6,radius*R(1.3,1.9),radius*1.65),"leg");
+                if(thick)Feature("muscle_shoulder",0,3,start-normal*(float)radius*.3f,Vec(radius*1.7,radius*1.3,radius*1.5),"leg");
+            }
+            int digits=hand?rng.RandiRange(thick?2:1,thick?4:3):0;if(hand)GrowPalm(limb,end,(end-joint).Normalized(),normal,radius*(thick?1:.80));
             for(int digit=0;digit<digits;digit++)
             {
                 float spread=(digit-(digits-1)*.5f)*(float)(radius*.8);
@@ -158,7 +234,22 @@ internal sealed partial class BlobAnatomicalGrowth
             }
         }
         for(int i=0,n=soft?0:Math.Min(Count("stalk",4),4);i<n;i++)Stalk(i);
-        for(int i=0,n=soft?0:Count("tendril",7);i<n;i++){var normal=Normal(-.3,.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*.35f;int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);Feature("vine_socket",0,3,start,Vector3.One*(float)radius*1.8f,"root");F(id)["ribbon"]=rng.Randf()<.18;}
+        for(int i=0,n=soft?0:Count("tendril",7);i<n;i++)
+        {
+            var normal=Normal(-.3,assimilated?.50:.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);
+            if(assimilated)start=g._surface(normal)-normal*(float)radius*.72f;
+            var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);
+            end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));
+            var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*(assimilated?.12f:.35f);
+            int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,assimilated?.035f:.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);
+            if(assimilated)
+            {
+                F(id)["radii_profile"]=new A{radius,radius*.74,radius*.30,radius*.09};
+                F(id)["assimilated_root"]=true;GrowAssimilatedRoot("vine_socket",start,normal,radius,"root");
+            }
+            else Feature("vine_socket",0,3,start,Vector3.One*(float)radius*1.8f,"root");
+            F(id)["ribbon"]=rng.Randf()<.18;
+        }
         GrowAccessoryAnatomy(soft);
         GrowStructuralBands(soft);
         // Reserve a visible facial plane after growing body sacs, mantles and sockets.
@@ -189,7 +280,13 @@ internal sealed partial class BlobAnatomicalGrowth
             double radius=size*R(i==0?.48:.28,i==0?.78:.59);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
             double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):style==4?R(.98,1.25):style==5?R(1.18,1.48):R(1.14,1.40);
             double burial=R(.025,.12);if(!mimic)burial+=i==0?.13:.26+.06*(i%3);
-            if(B(dna,"reference_growth")&&!mimic&&style<4){radius*=.81;burial+=.09;}
+            if(assimilated)
+            {
+                // Assimilated masks should interrupt a tissue region without
+                // replacing the silhouette with a large recognizable head.
+                radius*=mimic?.78:style<4?.66:.90;
+                burial+=mimic?.14:style<4?.20:.08;
+            }
             int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
             var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(mimic?-.32:-.92,mimic?.32:.92);g._orient(id,normal);
         }
@@ -233,34 +330,58 @@ internal sealed partial class BlobAnatomicalGrowth
         int id=Path("gripping_palm",limb,new A{root,end,tip},radius*.51,"leg","coupled",3);
         F(id)["radii_profile"]=new A{radius*.36,radius*.54,radius*.28};F(id)["terminal_offset"]=offset;
     }
+    private void GrowAssimilatedRoot(string kind,Vector3 start,Vector3 normal,double radius,string tissue)
+    {
+        // A shallow fan of fused tissue carries the root into the body. This
+        // replaces a separate spherical socket without adding another rig chain.
+        int socket=Feature(kind,0,3,start-normal*(float)radius*.12f,Vec(radius*2.05,radius*1.28,radius),tissue);
+        F(socket)["direction"]=normal;F(socket)["fold_strength"]=.85;F(socket)["assimilated_root"]=true;g._orient(socket,normal);
+        if(N(controls,"folds")<.15)return;
+        var side=Vector3.Up.Cross(normal).Normalized();if(side.LengthSquared()<.1f)side=Vector3.Right;
+        foreach(float sign in new[]{-1f,1f})
+        {
+            var a=start+side*(float)radius*1.45f*sign-normal*(float)radius*.23f;
+            var b=start+side*(float)radius*.62f*sign;
+            var c=start+normal*(float)radius*.36f+Vector3.Down*(float)radius*.12f;
+            int fold=Path("assimilation_fold",socket,new A{a,b,c},radius*.44,tissue,"coupled",3);
+            F(fold)["fused_path"]=true;F(fold)["radii_profile"]=new A{radius*.35,radius*.44,radius*.27};
+        }
+    }
     private void GrowAccessoryAnatomy(bool soft)
     {
         if(S(dna,"profile")=="smooth_mimic"||N(controls,"combinations")<.05)return;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)(dna["seed"].AsInt64()*19349663L+83492791L))};
         double Q(double a,double b)=>random.RandfRange((float)a,(float)b);
+        bool assimilated=B(dna,"reference_growth");
+        double exposure=dna.TryGetValue("anatomy_exposure",out var exposureValue)?exposureValue.AsDouble():1;
         int count=Math.Clamp((int)Math.Round(N(controls,"combinations")*Q(1.5,3.5)),0,5);
         double azimuth=Q(0,Math.Tau);
         for(int i=0;i<count;i++)
         {
             double angle=azimuth+i*2.399963+Q(-.4,.4);var n=Vec(Math.Cos(angle),Q(-.52,.38),Math.Sin(angle)).Normalized();
             var site=g._surface(n);double r=size*Q(.17,.37);string tissue=random.Randf()<.36f&&N(controls,"sacs")>.05?"sac":"flesh";
-            int id=Feature("hanging_lobe",0,3,site-n*(float)(r*.34)+Vector3.Down*(float)(r*.24),Vec(r*Q(.72,1.35),r*Q(.85,1.75),r*Q(.70,1.1)),tissue);
-            F(id)["direction"]=n;g._orient(id,n);
+            var shape=Vec(r*Q(.72,1.35),r*Q(.85,1.75),r*Q(.70,1.1));
+            if(assimilated)shape*=new Vector3(1.20f,.83f,.69f);
+            int id=Feature("hanging_lobe",0,3,site-n*(float)(r*(assimilated?.46:.34))+Vector3.Down*(float)(r*(assimilated?.40:.24)),shape,tissue);
+            F(id)["direction"]=n;if(assimilated)F(id)["fold_strength"]=1.0;g._orient(id,n);
         }
         if(soft||N(controls,"limbs")<.05)return;
         int arms=Math.Clamp((int)Math.Round(N(controls,"limbs")*Q(.8,2.25)),0,3);
+        if(assimilated)arms=Math.Min(arms,N(controls,"limbs")>1.5?2:exposure>.64?1:0);
         for(int i=0;i<arms;i++)
         {
             double angle=azimuth+1.1+i*2.7;var normal=Vec(Math.Cos(angle),Q(.05,.56),Math.Sin(angle)).Normalized();
             var start=g._surface(normal)*.95f;var side=Vector3.Up.Cross(normal).Normalized();
-            double radius=size*Q(.13,.25);var elbow=start+normal*(float)(size*Q(.38,.78))+Vector3.Up*(float)(size*Q(-.23,.24));
-            var end=elbow+side*(float)(size*Q(-.35,.35))+normal*(float)(size*Q(.22,.62))+Vector3.Down*(float)(size*Q(.35,.66));
+            double radius=size*Q(.13,.25)*(assimilated?.78:1);if(assimilated)start=g._surface(normal)-normal*(float)radius*.66f;
+            var elbow=start+normal*(float)(size*Q(.38,.78)*(assimilated?.62:1))+Vector3.Up*(float)(size*Q(-.23,.24));
+            var end=elbow+side*(float)(size*Q(-.35,.35))+normal*(float)(size*Q(.22,.62)*(assimilated?.55:1))+Vector3.Down*(float)(size*Q(.35,.66));
             end.Y=Math.Max(end.Y,-V(dna,"core_radii").Y*.75f);
             int arm=Path("vestigial_limb",0,new A{start,elbow,end},radius,"leg","drag",3);
-            F(arm)["radii_profile"]=new A{radius,radius*Q(.62,.86),radius*.43};
-            int socket=Feature("limb_socket",0,3,start,Vec(radius*1.65,radius*1.75,radius*1.45),"leg");
-            F(socket)["direction"]=normal;g._orient(socket,normal);GrowPalm(arm,end,(end-elbow).Normalized(),normal,radius);
-            int digits=random.RandiRange(2,4);
+            F(arm)["radii_profile"]=new A{radius,radius*Q(.62,.86),radius*.43};F(arm)["assimilated_root"]=assimilated;
+            if(assimilated)GrowAssimilatedRoot("limb_socket",start,normal,radius,"leg");
+            else {int socket=Feature("limb_socket",0,3,start,Vec(radius*1.65,radius*1.75,radius*1.45),"leg");F(socket)["direction"]=normal;g._orient(socket,normal);}
+            GrowPalm(arm,end,(end-elbow).Normalized(),normal,radius);
+            int digits=random.RandiRange(2,assimilated?3:4);
             for(int j=0;j<digits;j++)
             {
                 float spread=(j-(digits-1)*.5f)*(float)(radius*.76);var offset=side*spread*.48f+normal*(float)(radius*.21);

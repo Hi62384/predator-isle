@@ -18,7 +18,7 @@ internal sealed class BlobVisualField
         internal readonly Vector3 Center, Radii, InverseRadius, Phase, Direction;
         internal readonly Basis Inverse;
         internal readonly bool Subtract, Torus;
-        internal readonly float Minimum, Maximum, Blend, Frequency, Amplitude, Size;
+        internal readonly float Minimum, Maximum, Blend, Frequency, Amplitude, FoldAmplitude, Size;
         internal readonly Aabb Box;
         internal readonly BlobFaceShape? Face;
         private readonly Vector3[] points;
@@ -49,16 +49,19 @@ internal sealed class BlobVisualField
             // Geometry styles respond to biological tissue, with coherent per-region variation.
             int style=dna["surface_style"].AsInt32();
             Style=Kind switch{"inflated_sac" or "satellite_sac"=>style==2?1:0,
-                "porous_mantle"=>2,"cartilage_plate" or "weight_buttress" or "limb_socket" or "muscle_shoulder"=>4,"hanging_lobe"=>Id%3==0?0:4,
+                "porous_mantle"=>2,"cartilage_plate" or "weight_buttress" or "limb_socket" or "vine_socket" or "muscle_shoulder"=>4,"hanging_lobe"=>Id%3==0?0:4,
                 "growth_nodule"=>style==2?2:1,_=>(Id%5==3?(style+Id%3+1)%6:style)};
             if(!detail||Subtract||Torus||Face.HasValue||points.Length>0||
-                !(Kind is "core" or "primary_mass" or "inflated_sac" or "satellite_sac" or "porous_mantle" or "growth_nodule" or "cartilage_plate" or "weight_buttress" or "belly_contact" or "limb_socket" or "muscle_shoulder" or "hanging_lobe"))Style=-1;
+                !(Kind is "core" or "primary_mass" or "inflated_sac" or "satellite_sac" or "porous_mantle" or "growth_nodule" or "cartilage_plate" or "weight_buttress" or "belly_contact" or "limb_socket" or "vine_socket" or "muscle_shoulder" or "hanging_lobe"))Style=-1;
             Phase=dna["surface_phase"].AsVector3()+new Vector3(Id*.41f,Id*.73f,Id*.29f);
             Frequency=Math.Min(15*(float)dna["surface_scale"].AsDouble(),1.12f*Size/cell);
             float intensity=Math.Clamp((float)dna["detail_intensity"].AsDouble(),0,1.6f);
             bool layered=Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder";
             Amplitude=Style<0?0:Math.Min(Size*(layered?.069f:.042f),Minimum*(layered?.22f:.13f))*intensity*(Style==0?.48f:Kind=="belly_contact"?.35f:Style==2?.62f:1);
-            Box=f["bounds"].AsAabb().Grow(Blend+cell*2+Amplitude*1.5f);
+            float fold=f.TryGetValue("fold_strength",out var strength)?Math.Clamp(strength.AsSingle()*(float)controls["folds"].AsDouble(),0,1.25f):0;
+            float resolved=Math.Clamp(Minimum/Math.Max(cell*2,.0001f)-.4f,0,1);
+            FoldAmplitude=Style<0?0:Math.Min(Size*.105f,Minimum*.20f)*fold*Math.Min(intensity,1.25f)*resolved;
+            Box=f["bounds"].AsAabb().Grow(Blend+cell*2+(Amplitude+FoldAmplitude)*1.5f);
         }
         internal Vector3 Local(Vector3 p)=>(Inverse*(p-Center))*InverseRadius;
         // Conservative lower bound, preserving exact ordered nearest-owner selection.
@@ -71,7 +74,7 @@ internal sealed class BlobVisualField
                 var outside=(Box.Position-p).Max(p-Box.End).Max(Vector3.Zero);
                 return outside.LengthSquared()>threshold*threshold;
             }
-            float radius=Torus?Radii.X+Radii.Y+threshold:Maximum*(1+threshold/Minimum+Amplitude*1.5f/Minimum+(Face.HasValue?.50f:0));
+            float radius=Torus?Radii.X+Radii.Y+threshold:Maximum*(1+threshold/Minimum+(Amplitude+FoldAmplitude)*1.5f/Minimum+(Face.HasValue?.50f:0));
             return p.DistanceSquaredTo(Center)>radius*radius;
         }
         internal float Distance(Vector3 p)
@@ -117,7 +120,7 @@ internal sealed class BlobVisualField
                     4=>MathF.Sin(u.Y*Frequency*.68f+u.X*Frequency*.25f+1.7f*c)*.65f+low*.26f, // layered folds
                     _=>(Math.Abs(a*.62f+b*.38f)-.38f)*.83f+low*.26f // irregular crumpled skin
                 };
-                if(Style==4||Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder")
+                if(FoldAmplitude==0&&(Style==4||Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder"))
                 {
                     float fold=.5f+.5f*MathF.Sin(q.Y*18+q.X*3+2*MathF.Sin(q.Z*4+Id));
                     float transverse=.5f+.5f*MathF.Sin(q.Y*10+q.Z*5+MathF.Sin(q.X*4+Id));
@@ -125,6 +128,17 @@ internal sealed class BlobVisualField
                 }
                 float fade=1-Math.Clamp((Math.Abs(d)/Amplitude-1.5f)/2.5f,0,1);
                 d+=Amplitude*pattern*fade;
+            }
+            if(FoldAmplitude>0&&Math.Abs(d)<FoldAmplitude*4)
+            {
+                // Broad creases are actual shell geometry. Their bent, unequal
+                // spacing prevents identical rings around every mass or socket.
+                float bend=MathF.Sin(q.Z*3.1f+Phase.X)+.55f*MathF.Sin(q.X*3.7f-Phase.Y);
+                float wave=.5f+.5f*MathF.Sin(q.Y*(5.2f+.9f*MathF.Sin(q.Z*2+Phase.Z))+q.X*2.1f+bend*1.7f+Phase.Y);
+                float crossing=.5f+.5f*MathF.Sin(q.X*4.2f-q.Z*2.8f+MathF.Sin(q.Y*3+Phase.X)+Phase.Z);
+                float crease=(wave*wave*wave*wave-.22f)*.86f+(crossing*crossing*crossing-.30f)*.27f;
+                float fade=1-Math.Clamp((Math.Abs(d)/FoldAmplitude-1.4f)/2.6f,0,1);
+                d+=FoldAmplitude*crease*fade;
             }
             return d;
         }

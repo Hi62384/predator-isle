@@ -1,0 +1,172 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Blobs;
+
+public partial class BlobOrganismPipeline
+{
+    private readonly record struct NetworkSheetPoint(Vector3 Position,Vector3 Normal,Color Color,float Thickness,float Along);
+
+    private D? BuildSurfaceVeil(Vector3[] positions,NetworkSeat[] seats,float[] thickness,D feature,bool materials,float size)
+    {
+        var surface=new List<NetworkSheetPoint>(positions.Length+24);
+        for(int i=0;i<positions.Length;i++)
+        {
+            var color=seats[i].Color.Lerp(TissueColor("membrane"),.43f);
+            surface.Add(new NetworkSheetPoint(positions[i],seats[i].Normal,color,
+                Math.Clamp(thickness[i],.18f,.94f),(float)(i/(NetworkSheetColumns+1))/NetworkSheetRows));
+        }
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,3);
+    }
+
+    private D? BuildNetworkWeb(Vector3[] a,Vector3[] b,D feature,bool materials,float size,float ground)
+    {
+        if(a.Length<3||a.Length!=b.Length)return null;
+        Vector3 Rail(Vector3[] rail,float t)
+        {
+            float along=Math.Clamp(t,0,1)*(rail.Length-1);
+            int i=Math.Min(rail.Length-2,(int)along);
+            return rail[i].Lerp(rail[i+1],along-i);
+        }
+        uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64());
+        float phase=NetworkSheetNoise(seed,0)*MathF.Tau;
+        var surface=new List<NetworkSheetPoint>();var reference=Vector3.Zero;
+        for(int row=0;row<=NetworkSheetRows;row++)
+        {
+            float t=(float)row/NetworkSheetRows;
+            t+=.035f*MathF.Sin(t*MathF.PI)*MathF.Sin(t*8+phase);
+            var left=Rail(a,t);var right=Rail(b,t);var width=right-left;
+            var tangent=(Rail(a,Math.Min(1,t+.04f))+Rail(b,Math.Min(1,t+.04f))-
+                Rail(a,Math.Max(0,t-.04f))-Rail(b,Math.Max(0,t-.04f)))*.5f;
+            var normal=width.Cross(tangent).Normalized();
+            if(width.Length()<size*.025f||width.Length()>size*.92f||normal.LengthSquared()<.5f)return null;
+            if(row==0)reference=normal;
+            if(normal.Dot(reference)<.20f)return null;
+            for(int col=0;col<=NetworkSheetColumns;col++)
+            {
+                float u=(float)col/NetworkSheetColumns;
+                u+=.045f*MathF.Sin(u*MathF.PI)*MathF.Sin(t*7.2f+u*8+phase);
+                float span=4*u*(1-u),tension=MathF.Sin(t*MathF.PI);
+                var p=left.Lerp(right,u)+normal*(size*.020f*span*tension*(1+.35f*MathF.Sin(t*9+u*7+phase)));
+                p+=Vector3.Down*(width.Length()*.055f*span*tension);
+                p.Y=Math.Max(p.Y,ground+size*.025f);
+                float optical=.24f+.50f*(1-span)+.13f*MathF.Sin(t*8+u*9+phase);
+                surface.Add(new NetworkSheetPoint(p,normal,TissueColor("membrane"),Math.Clamp(optical,.18f,.94f),t));
+            }
+        }
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,2);
+    }
+
+    /// <summary>
+    /// Adds irregular rounded aperture rings inside a warped tension lattice.
+    /// Every boundary receives a side wall between two thin layers. This is
+    /// closed geometry, including the holes, rather than alpha-cut squares.
+    /// Three apertures cost 224 triangles; two cost 188. The fixed allocation
+    /// is independent of creature size, extraction quality and render rate.
+    /// </summary>
+    private D? BuildPerforatedNetworkSheet(List<NetworkSheetPoint> surface,D feature,bool materials,float size,int holeCount)
+    {
+        const int rows=NetworkSheetRows,cols=NetworkSheetColumns,stride=cols+1;
+        if(surface.Count!=(rows+1)*stride)return null;
+        uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64()*2891336453U);
+        // A range of staggered positions distributes apertures without a
+        // repeated rectangular hole pattern, while retaining intact rails.
+        var candidates=new[]{stride,3*stride+2,2*stride+3,stride+2,3*stride,2*stride+1};
+        var holes=candidates.Select((cell,index)=>(Cell:cell,Rank:NetworkSheetNoise(seed,index+1)))
+            .OrderBy(x=>x.Rank).Take(holeCount).Select(x=>x.Cell).ToHashSet();
+        var faces=new List<(int A,int B,int C)>(100);
+        var apertureCenters=new List<Vector3>();var apertureRadii=new List<float>();
+        var apertureRings=new A();
+        // Clockwise UV faces match the winding used by the body extraction;
+        // orient() below then resolves the actual bent surface consistently.
+        void Face(int a,int b,int c)=>faces.Add((a,c,b));
+        for(int row=0;row<rows;row++)for(int col=0;col<cols;col++)
+        {
+            int a=row*stride+col,b=a+1,c=a+stride,d=c+1;
+            if(!holes.Contains(a)){Face(a,b,c);Face(b,d,c);continue;}
+            int hole=apertureCenters.Count;float u0=.45f+.10f*NetworkSheetNoise(seed,30+hole*7);
+            float v0=.44f+.12f*NetworkSheetNoise(seed,31+hole*7);
+            float radiusU=.30f+.12f*NetworkSheetNoise(seed,32+hole*7);
+            float radiusV=.29f+.13f*NetworkSheetNoise(seed,33+hole*7);
+            float rotation=(NetworkSheetNoise(seed,34+hole*7)-.5f)*.42f;
+            int first=surface.Count;
+            var pa=surface[a];var pb=surface[b];var pc=surface[c];var pd=surface[d];
+            NetworkSheetPoint At(float u,float v)
+            {
+                float wa=(1-u)*(1-v),wb=u*(1-v),wc=(1-u)*v,wd=u*v;
+                var normal=(pa.Normal*wa+pb.Normal*wb+pc.Normal*wc+pd.Normal*wd).Normalized();
+                return new NetworkSheetPoint(pa.Position*wa+pb.Position*wb+pc.Position*wc+pd.Position*wd,
+                    normal,pa.Color*wa+pb.Color*wb+pc.Color*wc+pd.Color*wd,
+                    pa.Thickness*wa+pb.Thickness*wb+pc.Thickness*wc+pd.Thickness*wd,
+                    pa.Along*wa+pb.Along*wb+pc.Along*wc+pd.Along*wd);
+            }
+            var center=At(u0,v0).Position;var ring=new Vector3[8];
+            for(int k=0;k<8;k++)
+            {
+                float angle=-MathF.PI*.75f+k*MathF.PI*.25f+rotation;
+                float lobe=.88f+.14f*NetworkSheetNoise(seed,70+hole*11+k);
+                float u=Math.Clamp(u0+MathF.Cos(angle)*radiusU*lobe,.065f,.935f);
+                float v=Math.Clamp(v0+MathF.Sin(angle)*radiusV*lobe,.065f,.935f);
+                var point=At(u,v);
+                // A thicker physical and optical rim makes the opening read
+                // as stretched tissue without an opaque punched-black disc.
+                point=point with {Position=point.Position+point.Normal*size*.0015f,
+                    Thickness=Math.Clamp(point.Thickness+.22f,.48f,.96f)};
+                surface.Add(point);ring[k]=point.Position;
+            }
+            int[] corners={a,b,d,c};
+            for(int side=0;side<4;side++)
+            {
+                int outer=corners[side],next=corners[(side+1)%4];
+                int inner=first+side*2,middle=inner+1,after=first+(side*2+2)%8;
+                Face(outer,next,middle);Face(outer,middle,inner);Face(next,after,middle);
+            }
+            apertureCenters.Add(center);apertureRadii.Add(ring.Max(p=>p.DistanceTo(center)));
+            apertureRings.Add(ring);
+        }
+        var mesh=new MeshBuffer();int layerSize=surface.Count;
+        for(int layer=0;layer<2;layer++)foreach(var point in surface)
+        {
+            float halfThickness=size*(.0017f+.0020f*point.Thickness);
+            var p=point.Position+point.Normal*(halfThickness*(layer==0?1:-1));
+            AppendVertex(mesh,p,point.Normal*(layer==0?1:-1),feature,point.Along,materials);
+            mesh.Colors[^1]=materials?point.Color:new Color(.36f,.32f,.26f);
+            mesh.Uvs[^1]=new Vector2(5,point.Thickness);mesh.Uvs2[^1]=new Vector2(5,0);
+        }
+        var edges=new Dictionary<long,(int A,int B,int Count)>();
+        void Edge(int a,int b)
+        {
+            long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);
+            if(edges.TryGetValue(key,out var edge))edges[key]=(edge.A,edge.B,edge.Count+1);
+            else edges[key]=(a,b,1);
+        }
+        foreach(var face in faces)
+        {
+            mesh.Tri(face.A,face.B,face.C,face.A+layerSize,face.C+layerSize,face.B+layerSize);
+            Edge(face.A,face.B);Edge(face.B,face.C);Edge(face.C,face.A);
+        }
+        foreach(var edge in edges.Values)
+            if(edge.Count==1)mesh.Tri(edge.B,edge.A,edge.A+layerSize,edge.B,edge.A+layerSize,edge.B+layerSize);
+        var data=mesh.Finish();Integrity.orient(data);Integrity.recompute_normals(data);
+        var indices=data["indices"].AsInt32Array();
+        if(indices.Length/3>240||!BlobLocalRefinement.ValidateClosed(data["vertices"].AsVector3Array(),indices,data["normals"].AsVector3Array()))
+        {data.Dispose();return null;}
+        feature["network_topology"]="rounded_openwork_v2";
+        feature["network_aperture_count"]=holeCount;feature["network_aperture_sides"]=8;
+        feature["network_aperture_centers"]=apertureCenters.ToArray();feature["network_aperture_radii"]=apertureRadii.ToArray();
+        feature["network_aperture_rings"]=apertureRings;
+        feature[S(feature,"feature_type")=="surface_veil"?"veil_openings":"network_web_openings"]=holeCount;
+        return data;
+    }
+
+    private static float NetworkSheetNoise(uint seed,int index)
+    {
+        uint bits=unchecked(seed+(uint)index*0x9e3779b9U);
+        bits^=bits>>16;bits=unchecked(bits*0x7feb352dU);bits^=bits>>15;bits=unchecked(bits*0x846ca68bU);bits^=bits>>16;
+        return (bits&0x00ffffffU)/16777215f;
+    }
+}

@@ -53,6 +53,7 @@ public partial class BlobOrganism : CharacterBody3D
     internal int SalivaFilamentSegments=>livingEffects?.VisibleFilamentSegments??0;
     private BlobLivingEffects? livingEffects;
     private float materialDetail=1;
+    private double shellRestHeight=.01,limbRestHeight=.01;
     private Texture2DArray? tissueTexture;
     public bool debug_circulation{get;set;}
     public double phase{get;set;}
@@ -83,7 +84,7 @@ public partial class BlobOrganism : CharacterBody3D
     public void configure(D data)
     {
         anatomy=data;initial_transform=GlobalTransform;var bodyMesh=data["body"].AsGodotDictionary();var features=data["features"].AsGodotArray();var appendages=data["appendages"].AsGodotArray();var vertices=bodyMesh["vertices"].AsVector3Array();double lowest=0;
-        foreach(var p in vertices)lowest=Math.Min(lowest,p.Y);foreach(var item in appendages)foreach(var p in item.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())lowest=Math.Min(lowest,p.Y);rest_height=-lowest+.01;
+        foreach(var p in vertices)lowest=Math.Min(lowest,p.Y);rest_height=-lowest+.01;
         if(!Rig.ContainsKey("obstacle_volumes"))
         {
             var volumes=new A();Rig["obstacle_volumes"]=volumes;foreach(var value in features){var f=value.AsGodotDictionary();var radii=f["radii"].AsVector3();if(f.ContainsKey("points")||f["subtract"].AsBool()||radii[(int)radii.MaxAxisIndex()]<Dna["size"].AsDouble()*.18)continue;volumes.Add(new D{["center"]=f["center"],["radii"]=radii,["basis"]=(f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity).Transposed(),["feature_id"]=f["id"]});}
@@ -120,7 +121,7 @@ public partial class BlobOrganism : CharacterBody3D
         }
         SetMeta("blob_dna",Dna);SetMeta("blob_rig",Rig);AddChild(debugMesh);
         if(!Dna.ContainsKey("roll_compatibility"))Dna["roll_compatibility"]=features.Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face")?.28:Rig["chains"].AsGodotArray().Any(v=>v.AsGodotDictionary()["kind"].AsString()=="leg")?.5:1.0;
-        contacts.configure(this,Rig["chains"].AsGodotArray());set_locomotion(locomotion);UpdateUniforms();
+        contacts.configure(this,Rig["chains"].AsGodotArray());set_locomotion(locomotion);UpdateRestSupport();UpdateUniforms();
         if(anatomy["stages"].AsGodotArray()[^1].AsGodotDictionary()["pass"].AsInt32()==7)
         {
             livingEffects=new BlobLivingEffects(this,data);
@@ -132,8 +133,36 @@ public partial class BlobOrganism : CharacterBody3D
     {
         var mat=new ShaderMaterial{Shader=GD.Load<Shader>(veil?"res://shaders/blob_veil.gdshader":membrane?"res://shaders/blob_membrane.gdshader":"res://shaders/blob_organism.gdshader")};var stages=anatomy["stages"].AsGodotArray();mat.SetShaderParameter("tissue_enabled",stages[^1].AsGodotDictionary()["pass"].AsInt32()==7);var controls=Dna["controls"].AsGodotDictionary();
         mat.SetShaderParameter("translucency",controls["translucency"]);mat.SetShaderParameter("tissue_variant_seed",(float)(Dna["seed"].AsInt64()%8191));
-        if(!membrane){mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);if(Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);if(Dna.TryGetValue("surface_phase",out var phase))mat.SetShaderParameter("surface_phase",phase);if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);}if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
+        mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);
+        if(!membrane&&Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);
+        if(Dna.TryGetValue("surface_phase",out var surfacePhase))mat.SetShaderParameter("surface_phase",surfacePhase);
+        if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);
+        if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
         mat.SetShaderParameter("tissue_unit",Math.Max(.12,Dna["size"].AsDouble()));mat.SetShaderParameter("follow_through",controls["follow_through"]);mat.SetShaderParameter("wobble",controls["wobble"]);materials.Add(mat);return mat;
+    }
+    private void UpdateRestSupport()
+    {
+        // A decorative strand cannot carry the organism's weight. Using all
+        // appendage bounds here made the entire mass hover above its tail or
+        // mucus. Only an actual leg and its gripping extremities may raise a
+        // limb-driven rest pose above the body's own supporting surface.
+        float bottom=0;
+        foreach(var p in anatomy["body"].AsGodotDictionary()["vertices"].AsVector3Array())bottom=Math.Min(bottom,p.Y);
+        shellRestHeight=-bottom+.01;
+        var features=anatomy["features"].AsGodotArray();var ids=Rig["chain_ids"].AsGodotDictionary();var chains=Rig["chains"].AsGodotArray();
+        foreach(var value in anatomy["appendages"].AsGodotArray())
+        {
+            var entry=value.AsGodotDictionary();var feature=entry["feature"].AsGodotDictionary();
+            if(!Is(feature["feature_type"].AsString(),"muscular_limb","jointed_limb","gripping_palm","gripping_digit"))continue;
+            int id=feature["id"].AsInt32();bool supporting=false;
+            for(int steps=0;id>=0&&steps<features.Count;steps++)
+            {
+                if(ids.TryGetValue(id,out var chain)){supporting=chains[chain.AsInt32()].AsGodotDictionary()["kind"].AsString()=="leg";break;}
+                id=features[id].AsGodotDictionary()["parent"].AsInt32();
+            }
+            if(supporting)foreach(var p in entry["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bottom=Math.Min(bottom,p.Y);
+        }
+        limbRestHeight=-bottom+.01;rest_height=solver.use_leg_support?limbRestHeight:shellRestHeight;
     }
     internal static bool IsNearDetail(D feature)
     {
@@ -234,7 +263,7 @@ public partial class BlobOrganism : CharacterBody3D
     {
         if(mode=="creep")mode="limb";if(!solver.MODES.Contains(mode))return;gait_fallback_reason="";stallTime=0;string requested=mode;
         bool Reachable(D c,string kind,double fraction){var root=contacts._root(c);return c["kind"].AsString()==kind&&root.Y-contacts._terrain_target(root).Y<c["length"].AsDouble()*fraction;}
-        bool legs=contacts.chains.Any(c=>Reachable(c.AsGodotDictionary(),"leg",.94)),vines=contacts.chains.Any(c=>Reachable(c.AsGodotDictionary(),"vine",.82));if(mode=="hybrid"&&solver.roll_safe)mode="roll";if(Is(mode,"roll","hybrid")&&!solver.roll_safe)mode=legs?"limb":vines?"vine":"contractile";if(mode=="limb"&&!legs)mode=vines?"vine":"contractile";if(Is(mode,"vine","drag")&&!vines)mode=legs?"limb":"contractile";if(mode=="multicontact"&&!(legs||vines))mode="peristaltic";if(mode!=requested)gait_fallback_reason=$"{requested.Capitalize()} is incompatible with this anatomy; using {mode}";solver.use_leg_support=mode=="limb";if(mode!=locomotion){locomotion=mode;contacts.force_release=true;bodyGrips.Clear();}
+        bool legs=contacts.chains.Any(c=>Reachable(c.AsGodotDictionary(),"leg",.94)),vines=contacts.chains.Any(c=>Reachable(c.AsGodotDictionary(),"vine",.82));if(mode=="hybrid"&&solver.roll_safe)mode="roll";if(Is(mode,"roll","hybrid")&&!solver.roll_safe)mode=legs?"limb":vines?"vine":"contractile";if(mode=="limb"&&!legs)mode=vines?"vine":"contractile";if(Is(mode,"vine","drag")&&!vines)mode=legs?"limb":"contractile";if(mode=="multicontact"&&!(legs||vines))mode="peristaltic";if(mode!=requested)gait_fallback_reason=$"{requested.Capitalize()} is incompatible with this anatomy; using {mode}";solver.use_leg_support=mode=="limb";rest_height=solver.use_leg_support?limbRestHeight:shellRestHeight;if(mode!=locomotion){locomotion=mode;contacts.force_release=true;bodyGrips.Clear();}
     }
     private void DrawDebug()
     {

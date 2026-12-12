@@ -12,7 +12,7 @@ public partial class BlobOrganismPipeline
     private readonly record struct Aperture(Vector2 Center,Vector2 Radius,int EyeSide,float Curve=0,float Slope=0,Vector2 Distortion=default,bool Organic=false)
     {
         private float Offset(float x)=>Curve*Math.Clamp(x*x/(Radius.X*Radius.X),0,1)+x*Slope;
-        private float Contour(float angle)=>Organic?1+.13f*MathF.Sin(angle*3+Distortion.X*5)+.065f*MathF.Sin(angle*5+Distortion.Y*4):1;
+        private float Contour(float angle)=>Organic?1+.14f*MathF.Sin(angle*2+Distortion.X*5)+.09f*MathF.Sin(angle*3+Distortion.Y*4)+.045f*MathF.Cos(angle*5-Distortion.X*3):1;
         internal Vector2 Coordinates(Vector2 p)
         {
             var d=p-Center;var uv=new Vector2(d.X/Radius.X,(d.Y-Offset(d.X))/Radius.Y);return uv/Contour(MathF.Atan2(uv.Y,uv.X));
@@ -481,6 +481,20 @@ public partial class BlobOrganismPipeline
             float worldRadius=Math.Min(aperture.Radius.X*projection.Radii.X,aperture.Radius.Y*projection.Radii.Y);
             rimHeights[loop.Aperture]=Math.Clamp(worldRadius*1.36f/projection.Radii.Z,.19f,.47f);
         }
+        // Connect the chambers through shared, raised tissue. These septa are
+        // part of the same closed patch as the cavity walls; they do not add
+        // floating rings or another layer of intersecting tube meshes.
+        var septa=new List<(int A,int B,float Width)>();
+        for(int i=1;i<apertures.Count;i++)
+        {
+            int nearest=0;float distance=float.PositiveInfinity;
+            for(int j=0;j<i;j++)
+            {
+                float d=apertures[i].Center.DistanceSquaredTo(apertures[j].Center);
+                if(d<distance){distance=d;nearest=j;}
+            }
+            septa.Add((i,nearest,.055f+.022f*(.5f+.5f*MathF.Sin(owner+i*1.71f))));
+        }
         int Add(Vector3 p,int category,Color pigment,float collar,BlobModuleProjection.Seat seat)
         {
             minimum=Math.Min(minimum,p.Z);int index=local.Count;local.Add(p);
@@ -494,14 +508,28 @@ public partial class BlobOrganismPipeline
             if(!projection.Sample(q,out var seat)||seat.Z>2.5f)return null;
             float angle=MathF.Atan2(q.Y,q.X);
             float collar=Smooth01(.63f+.055f*MathF.Sin(angle*5+owner),.982f,q.Length());
-            float rise=.018f+.041f*MathF.Sin(q.X*12+q.Y*8+owner)*MathF.Cos(q.Y*11);
+            float rise=.018f+.025f*MathF.Sin(q.X*9+MathF.Sin(q.Y*5+owner)*1.3f)*MathF.Cos(q.Y*12+owner*.4f);
             float lip=0;
             for(int index=0;index<apertures.Count;index++)
             {
                 var aperture=apertures[index];float d=aperture.Coordinates(q).Length();
                 float rim=1-Smooth01(1.05f,1.65f,d);
-                rise=Math.Max(rise,Math.Max(0,floors[index]+rimHeights[index]-seat.Z)*rim);
+                float a=MathF.Atan2(q.Y-aperture.Center.Y,q.X-aperture.Center.X);
+                float uneven=.94f+.12f*MathF.Sin(a*2+owner+index)+.055f*MathF.Sin(a*5-index*1.7f);
+                rise=Math.Max(rise,Math.Max(0,floors[index]+rimHeights[index]*uneven-seat.Z)*rim);
                 lip=Math.Max(lip,1-Smooth01(.11f,.42f,Math.Abs(d-1)));
+            }
+            foreach(var septum in septa)
+            {
+                var a=apertures[septum.A].Center;var b=apertures[septum.B].Center;var delta=b-a;
+                float t=Math.Clamp((q-a).Dot(delta)/Math.Max(delta.LengthSquared(),.0001f),0,1);
+                var axis=delta.Normalized();var side=new Vector2(-axis.Y,axis.X);
+                var path=a.Lerp(b,t)+side*(MathF.Sin(t*MathF.PI)*.035f*MathF.Sin(owner+septum.A));
+                float d=q.DistanceTo(path)/septum.Width;
+                float strength=MathF.Exp(-d*d*1.65f);
+                float ridge=Mix(floors[septum.A]+rimHeights[septum.A],floors[septum.B]+rimHeights[septum.B],t)-.055f*MathF.Sin(t*MathF.PI);
+                rise=Math.Max(rise,Math.Max(0,ridge-seat.Z)*strength);
+                lip=Math.Max(lip,strength*.48f);
             }
             float z=seat.Z+Mix(rise,-.044f,collar);
             var pigment=tissue.Lerp(seat.Color,.68f).Lerp(new Color(.066f,.036f,.050f),lip*.40f);
@@ -543,7 +571,7 @@ public partial class BlobOrganismPipeline
         foreach(var child in candidates)if(child.Feature is D authored)authored["nest_seated"]=true;
         host["local_only_apertures"]=candidates.Count(x=>x.Feature is null);
         host["aperture_depths"]=depth;host["aperture_diameters"]=apertures.Select(x=>2*Math.Min(x.Radius.X*projection.Radii.X,x.Radius.Y*projection.Radii.Y)).ToArray();
-        host["module_apertures"]=apertures.Count;host["module_depth"]=depth.Max();host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
+        host["module_apertures"]=apertures.Count;host["cavity_septa"]=septa.Count;host["module_depth"]=depth.Max();host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;
     }
     private D? HoleModule(D host,BlobModuleProjection projection,int quality,bool materials)
