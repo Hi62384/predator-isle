@@ -25,10 +25,36 @@ internal static class CaveEntranceInterestChecks
             CaveStreamer.CanSpeculateSuccessor(false,false,true)&&
             CaveStreamer.CanSpeculateSuccessor(true,false,false),
             "A ready ground path or existing committed cut unnecessarily disables successor overlap");
+        require(!CaveStreamer.CanPrewarmFollowingEntrance(2,0,0,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(3,0,0,true)&&
+            !CaveStreamer.CanPrewarmFollowingEntrance(2,1,1,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(2,0,1,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(2,0,0,false),
+            "Successor cache prewarm consumed current ground/native preparation capacity or blocked genuine spare capacity.");
         using var host=new ChunkTerrain{nested_rings=false};
         using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
         try
         {
+        // Only an exact active canonical preview owns the pending ocean
+        // request; a canceled/mismatched preview must not block fallback.
+        using(var sampled=new D{[new Vector2I(5,2)]=true})
+        using(var different=new D{[new Vector2I(6,2)]=true})
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var preview=typeof(CaveStreamer).GetField("previewPending",flags)!;
+            var attempted=typeof(CaveStreamer).GetField("attemptedColumns",flags)!;
+            attempted.SetValue(stream,sampled);preview.SetValue(stream,true);
+            try
+            {
+                require(stream.PreparingEntranceOceanSamples(sampled)&&
+                    !stream.PreparingEntranceOceanSamples(different),
+                    "Ocean prewarm confused different worker-owned entrance requests.");
+                preview.SetValue(stream,false);
+                require(!stream.PreparingEntranceOceanSamples(sampled),
+                    "A canceled preview still suppressed ocean sampling fallback.");
+            }
+            finally {preview.SetValue(stream,false);attempted.SetValue(stream,null);}
+        }
         var left=new D{[new Vector2I(23,0)]=true,[new Vector2I(23,1)]=true};
         var right=new D{[new Vector2I(24,0)]=true,[new Vector2I(24,1)]=true};
         D Mouth(float x,D columns)=>new(){["point"]=new Vector3(x,25,32),["columns"]=columns};

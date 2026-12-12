@@ -166,6 +166,27 @@ internal static class OceanSurfaceChecks
         coast.SetShaderParameter("coast_foam_strength",1f);
         using var sand=new StandardMaterial3D{AlbedoColor=new Color(.54f,.39f,.22f),Roughness=1f};
         using var bottom=new PlaneMesh{Size=Vector2.One*100,Material=sand};
+        // Godot 4.6 Mobile chooses a different tonemap/render-pass path
+        // when a visible material reads the depth buffer. A hidden ocean
+        // must not switch that path in a pixel-exact A/B comparison.
+        // This independent reference shader declares a real depth read
+        // but discards every fragment under its fixed runtime uniform.
+        // It cannot write color or depth, even where the ground is absent.
+        using var referenceDepthShader=new Shader{Code="""
+            shader_type spatial;
+            render_mode unshaded,depth_draw_never,cull_disabled;
+            uniform sampler2D reference_depth : hint_depth_texture,filter_nearest,repeat_disable;
+            uniform bool suppress_fragments=true;
+            void fragment(){
+                if(suppress_fragments)discard;
+                float raw_depth=textureLod(reference_depth,SCREEN_UV,0.0).r;
+                ALBEDO=vec3(raw_depth);
+                ALPHA=raw_depth;
+            }
+            """};
+        using var referenceDepthMaterial=new ShaderMaterial{Shader=referenceDepthShader};
+        referenceDepthMaterial.SetShaderParameter("suppress_fragments",true);
+        using var referenceDepthPlane=new PlaneMesh{Size=Vector2.One*4,Material=referenceDepthMaterial};
         using var environment=new Godot.Environment
         {
             BackgroundMode=Godot.Environment.BGMode.Color,BackgroundColor=new Color(.12f,.16f,.2f),
@@ -187,6 +208,17 @@ internal static class OceanSurfaceChecks
                 RotationDegrees=new Vector3(0,0,-12)};
             var ocean=new MeshInstance3D{Mesh=plane,ExtraCullMargin=5,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             viewport.AddChild(ground);viewport.AddChild(ocean);
+            // Keep the same depth-copy/separate post-process pipeline
+            // across all five Mobile captures, including bare ground.
+            // Forward+ and Compatibility keep their existing fixture.
+            bool mobile=RenderingServer.GetCurrentRenderingMethod()=="mobile";
+            MeshInstance3D? depthReference=null;
+            if(mobile)
+            {
+                depthReference=new MeshInstance3D{Mesh=referenceDepthPlane,
+                    Position=new Vector3(0,4,0),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+                viewport.AddChild(depthReference);
+            }
             var camera=new Camera3D{Projection=Camera3D.ProjectionType.Orthogonal,Size=60,Far=200,Current=true,
                 Position=new Vector3(0,55,0)};
             viewport.AddChild(camera);camera.LookAt(Vector3.Zero,Vector3.Forward);
@@ -211,6 +243,16 @@ internal static class OceanSurfaceChecks
             coast.SetShaderParameter("coast_foam_strength",1f);
             coast.SetShaderParameter("ocean_time_override",2.3f);
             using var nextWave=await Capture();
+            // Repeat the independent bare reference after the ocean has
+            // drawn several passes. Detect stale targets or reference
+            // instability rather than attributing those to surf.
+            ocean.Visible=false;
+            using var bareGroundAgain=await Capture();
+            ocean.Visible=true;
+            int unstableReference=0;
+            for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
+                if(Difference(bareGround.GetPixel(x,y),bareGroundAgain.GetPixel(x,y))>.025f)unstableReference++;
+            require(unstableReference<=16,$"Bare-ground depth-path reference is unstable: {unstableReference} pixels.");
             int water=0,land=0,changed=0,animated=0,dryChanged=0,maskMismatch=0,edgePixels=0;
             float largestDryDelta=0;
             Vector3 groundNormal=ground.GlobalTransform.Basis.Y.Normalized();
@@ -249,6 +291,10 @@ internal static class OceanSurfaceChecks
             require(changed>water/30&&animated>water/30,
                 $"No visible animated surf in production shader: foam={changed}, animated={animated}, water={water}.");
             require(dryChanged<=16,$"Ocean or foam changed dry opaque terrain: {dryChanged} pixels, largest delta {largestDryDelta}.");
+            // The extra reference is needed only for the opaque-ground A/B.
+            // Remove it before profiling water-off and the depth-free ocean;
+            // those measurements must not include an artificial depth copy.
+            depthReference?.Free();
 
             // A change in a solid blue coverage mask cannot be explained by
             // just normals, lighting or color animation: waves really move the
@@ -548,6 +594,7 @@ internal static class OceanSurfaceChecks
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
                 ["dry_pixels"]=land,["surf_pixels"]=changed,["animated_surf_pixels"]=animated,
                 ["changed_dry_pixels"]=dryChanged,["largest_dry_delta"]=largestDryDelta,
+                ["reference_instability_pixels"]=unstableReference,["mobile_depth_path_pinned"]=mobile,
                 ["analytic_mask_mismatch_pixels"]=maskMismatch,["raster_edge_pixels"]=edgePixels,
                 ["moving_waterline_pixels"]=movingEdge,
                 ["recentered_waterline_pixels"]=recenteredEdge,["excluded_cave_pixels"]=removed,
@@ -574,6 +621,8 @@ internal static class OceanSurfaceChecks
             plane.Material=null;
             cheapPlane.Material=null;
             bottom.Material=null;
+            referenceDepthPlane.Material=null;
+            referenceDepthMaterial.Shader=null;
             coast.Shader=null;
             open.Shader=null;
         }

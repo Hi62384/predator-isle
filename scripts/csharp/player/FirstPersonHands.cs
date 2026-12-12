@@ -67,6 +67,19 @@ public partial class FirstPersonHands : Node3D
         return null;
     }
 
+    private static Texture2D LoadNormalMap(string path)
+    {
+        var texture = GD.Load<Texture2D>(path)
+            ?? throw new InvalidOperationException("Missing baked skin normal map: " + path);
+        if (DisplayServer.GetName() == "headless") return texture;
+        using var image = texture.GetImage();
+        if (image == null || image.IsEmpty() || image.HasMipmaps()) return texture;
+        if (image.IsCompressed() && image.Decompress() != Error.Ok)
+            throw new InvalidOperationException("Cannot decompress skin normal map: " + path);
+        image.GenerateMipmaps(true);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     private HandRig LoadHand(string name, string asset, float side)
     {
         var packed = GD.Load<PackedScene>(AssetPath + asset + ".gltf")
@@ -75,6 +88,8 @@ public partial class FirstPersonHands : Node3D
             ?? throw new InvalidOperationException("Missing human skin shader.");
         var albedo = GD.Load<Texture2D>(AssetPath + asset + "_albedo.png")
             ?? throw new InvalidOperationException("Missing original human skin texture: " + asset);
+        var anatomicalNormal = LoadNormalMap(AssetPath + asset + "_normal.png");
+        var microNormal = LoadNormalMap(AssetPath + "skin_micro_normal.png");
         var root = new Node3D { Name = name };
         AddChild(root);
         var model = packed.Instantiate<Node3D>();
@@ -85,6 +100,8 @@ public partial class FirstPersonHands : Node3D
             throw new InvalidOperationException("Imported hand has no skinned mesh.");
         var material = new ShaderMaterial { Shader = shader };
         material.SetShaderParameter("skin_albedo", albedo);
+        material.SetShaderParameter("skin_anatomical_normal", anatomicalNormal);
+        material.SetShaderParameter("skin_micro_normal", microNormal);
         material.SetShaderParameter("hand_side", side);
         surface.MaterialOverride = material;
         surface.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -164,19 +181,18 @@ public partial class FirstPersonHands : Node3D
 
     private void Pose(HandRig hand, float side, float time, float step)
     {
-        // Both wrists aim inward and up, with the thumb facing the centre.
-        // The arm enters from the lower edge, rather than reaching forward
-        // in a horizontal zombie-like pose. No identical mirrored bobbing.
+        // Relaxed, low-ready idle: keep fingers and wrists below the aiming area.
+        // Slightly asymmetric wrist height and rotation avoid the mirrored claw silhouette.
         float breath = Mathf.Sin(time * Mathf.Tau / 4.8f);
         float drift = Mathf.Sin(time * Mathf.Tau / 7.5f + side * .7f);
         float relax = Mathf.Sin(time * Mathf.Tau / 3.9f + side * 1.1f);
         float swing = Mathf.Sin(step) * gaitBlend;
         float rise = Mathf.Cos(step * 2) * gaitBlend;
-        hand.Pivot.Position = new Vector3(side * (.225f + drift * .003f + sprintBlend * .012f),
-            -.090f + breath * .004f + rise * .005f - sprintBlend * .035f,
-            -.340f + drift * .004f + swing * (.022f + sprintBlend * .027f));
-        hand.Pivot.Rotation = new Vector3(.96f + breath * .012f + swing * .045f - sprintBlend * .12f,
-            side * (.52f + drift * .012f), side * (-.20f + relax * .014f) + swing * .022f);
+        hand.Pivot.Position = new Vector3(side * (.260f + drift * .003f + sprintBlend * .012f),
+            -.195f + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f,
+            -.365f + side * .008f + drift * .004f + swing * (.022f + sprintBlend * .027f));
+        hand.Pivot.Rotation = new Vector3(.83f + side * .035f + breath * .012f + swing * .045f - sprintBlend * .10f,
+            side * (.43f + drift * .012f), side * (-.13f + relax * .014f) + swing * .022f);
 
         hand.Skeleton.SetBonePoseRotation(hand.Wrist, hand.WristRest *
             new Quaternion(Vector3.Right, breath * .018f + swing * .03f) *
@@ -188,9 +204,9 @@ public partial class FirstPersonHands : Node3D
             // modest flexion, with the ring and little fingers naturally
             // curling more than the index. The thumb remains opposed/open.
             float baseCurl = finger.Digit == 1
-                ? (finger.Segment == 1 ? 4f : 6f)
-                : finger.Segment == 1 ? 8f + (finger.Digit - 2) * 2f
-                : finger.Segment == 2 ? 11f + (finger.Digit - 2) * 1.5f : 5f;
+                ? (finger.Segment == 1 ? 11f : 8f)
+                : finger.Segment == 1 ? 13f + (finger.Digit - 2) * 2.5f
+                : finger.Segment == 2 ? 16f + (finger.Digit - 2) * 2f : 7f;
             float pulse = Mathf.Sin(time * Mathf.Tau / (4.3f + finger.Digit * .27f)
                 + finger.Digit * .73f + side * .95f + finger.Segment * .34f);
             float movingCurl = gaitBlend * (finger.Digit == 1 ? 1.5f : 3f)

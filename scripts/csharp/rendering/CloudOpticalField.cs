@@ -102,15 +102,18 @@ internal sealed class CloudOpticalField
         if(mask<.006f)return 0;
         float storm=Smooth(.66f,.98f,sample.Coverage),tower=Smooth(.30f,.74f,field.Y);
         float thickness=Mix(Mix(.72f,2.75f,tower)*Mix(.58f,1f,mask),Mix(1.3f,4.9f,tower),storm);
-        float h=(altitude-Base)/Math.Max(thickness,.1f);
-        if(h>=1)return 0;
-        float strat=Smooth(.58f,.95f,sample.Coverage)*(1-Smooth(.32f,.72f,field.Y));
-        float profile=Smooth(0,.10f,h)*(1-Smooth(Mix(.52f,.80f,strat),1,h));
-        if(profile<.004f)return 0;
         var uvw=p/2+new Vector3(drift.X*8+(field.Z-.5f)*.28f,0,drift.Y*8+(field.W-.5f)*.28f);
-        float shape=Volume(uvw).X+(mask-.5f)*.48f-(1-profile)*.24f;
-        float erosion=Volume(uvw*3+new Vector3(.31f,.17f,.57f)).Y;
-        shape-=(1-erosion)*.19f*(1-Smooth(.58f,.88f,shape));
-        return Smooth(.37f,.65f,shape)*profile*mask*sample.CloudDensity;
+        var noise=Volume(uvw);
+        float baseLift=.20f*(1-mask)+.24f*(1-noise.Y)+.08f*field.Y;
+        float h=(altitude-Base-baseLift)/Math.Max(thickness-baseLift,.18f);
+        if(h<=0||h>=1)return 0;
+        float strat=Smooth(.62f,.97f,sample.Coverage)*(1-Smooth(.32f,.72f,field.Y));
+        float profile=Smooth(0,Mix(.28f,.17f,strat),h)*(1-Smooth(Mix(.46f,.70f,strat),1,h));
+        if(profile<.004f)return 0;
+        float shape=(noise.X-.5f)*1.6f+.5f+(mask-.5f)*.32f-(1-profile)*.25f;
+        var erosion=Volume(uvw*3+new Vector3(.31f,.17f,.57f));
+        shape-=(1-erosion.Y)*.23f*(1-Smooth(.62f,.94f,shape));
+        shape+=(erosion.Z-.5f)*.14f;
+        return Smooth(.29f,.78f,shape)*profile*mask*sample.CloudDensity;
     }
 }

@@ -117,6 +117,15 @@ public partial class SkyWeatherChecks : Node
         coarse.Advance(double.NaN, 1200);
         coarse.Advance(1, 0);
         Require(double.IsFinite(coarse.Hour), "Invalid time poisoned the solar clock.");
+        var lunarClock=new DayNightClock(0);
+        Require(lunarClock.MoonIllumination>.999f && lunarClock.MoonDirection.Y>.8f,"Initial full moon is misaligned.");
+        lunarClock.SetLunarAge(29.53/4);
+        Require(Math.Abs(lunarClock.MoonIllumination-.5f)<.0001f,"Quarter phase is incorrect.");
+        lunarClock.SetLunarAge(29.53/2);
+        Require(lunarClock.MoonIllumination<.001f,"New moon is incorrect.");
+        lunarClock.SetLunarAge(0);
+        lunarClock.Advance(29.53*1200,1200);
+        Require(lunarClock.MoonIllumination>.999f,"Lunar cycle did not wrap.");
         var meteor = new MeteorTimeline(84);
         int seen = 0;
         bool previous = false;
@@ -400,7 +409,7 @@ public partial class SkyWeatherChecks : Node
             foreach (var (parameter,w,h) in new[] {
                 ("atmosphere_transmittance",128,48), ("atmosphere_rayleigh",48,576),
                 ("atmosphere_mie",48,576), ("cloud_volume_atlas",272,136),
-                ("cloud_weather_map",256,256), ("cloud_jitter_map",64,64) })
+                ("cloud_weather_map",256,256), ("cloud_jitter_map",64,64), ("moon_surface_map",256,256) })
             {
                 var texture=skyMaterial.GetShaderParameter(parameter).AsGodotObject() as Texture2D;
                 Require(texture != null && texture.GetWidth()==w && texture.GetHeight()==h,
@@ -494,6 +503,31 @@ public partial class SkyWeatherChecks : Node
             RequireVisual(groundDifference>.001,"Ground reference cloud shafts have no measurable effect.");
             skyMaterial.SetShaderParameter("sky_cloud_shafts",true);
 
+            // Native Mobile's two-bit alpha buffer used to quantize cloud
+            // boundaries into four opaque contour levels. Compare the
+            // actual packed low-res alpha to the same full-res ray budget.
+            if(renderer=="mobile")
+            {
+                skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",true);
+                using var packedAlpha=await Capture(viewport,directory+"/MobileCloudAlphaPacked.png");
+                skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",true);
+                using var directAlpha=await Capture(viewport,directory+"/MobileCloudAlphaDirect.png");
+                skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",false);
+                skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",false);
+                double opacityDifference=Difference(packedAlpha,directAlpha);
+                GD.Print($"Mobile cloud opacity reconstruction difference: {opacityDifference:F5}");
+                RequireVisual(opacityDifference<.035,"Mobile reduced-resolution cloud opacity has visible quantization or reconstruction errors.");
+            }
+            // Ground-level, nearly zenith view: the old single-column
+            // approximation was especially visible as flat plastic sheets.
+            camera.Position=new Vector3(-27,19,39);
+            weather.PublishView();
+            camera.LookAt(camera.GlobalPosition+new Vector3(.15f,.96f,.24f),Vector3.Up);
+            weather.Preview(SkyWeather.Cloudy);
+            using var zenithCloud=await Capture(viewport,directory+"/GroundZenith-Cloudy.png");
+            weather.Preview(SkyWeather.ClearBlue);
+            using var zenithClear=await Capture(viewport,directory+"/GroundZenith-Clear.png");
+            RequireVisual(Difference(zenithCloud,zenithClear)>.012,"Ground zenith clouds vanished.");
             // Exact reported viewing altitude and low-angle framing, plus
             // ground and above-cloud views. The previous tests missed this.
             camera.Position=new Vector3(1254,498,828);
@@ -612,6 +646,23 @@ public partial class SkyWeatherChecks : Node
             RequireVisual(moonCenter.R + moonCenter.G + moonCenter.B >
                 moonNearby.R + moonNearby.G + moonNearby.B + .12f,
                 "The moon disk is missing or not aligned with moonlight.");
+            camera.Fov=8;
+            using var lunarDetail=await Capture(viewport,directory+"/MoonSurface.png");
+            double minimumMoon=10,maximumMoon=0;
+            int lx=lunarDetail.GetWidth()/2,ly=lunarDetail.GetHeight()/2;
+            for(int yy=-8;yy<=8;yy++)for(int xx=-8;xx<=8;xx++)
+            {
+                var pixel=lunarDetail.GetPixel(lx+xx,ly+yy);
+                double l=(pixel.R+pixel.G+pixel.B)/3;
+                minimumMoon=Math.Min(minimumMoon,l);
+                maximumMoon=Math.Max(maximumMoon,l);
+            }
+            RequireVisual(maximumMoon-minimumMoon>.035,"Lunar surface lost its visible relief/contrast.");
+            weather.PreviewLunarAge(29.53/4);
+            weather.PreviewTime(3);
+            camera.LookAt(camera.GlobalPosition+sun.GlobalTransform.Basis.Z,Vector3.Up);
+            using var halfMoon=await Capture(viewport,directory+"/MoonQuarter.png");
+            weather.PreviewLunarAge(0);
             weather.PreviewTime(6);
             camera.Fov = 75;
             camera.LookAt(camera.GlobalPosition + new Vector3(1, .12f, 0), Vector3.Up);

@@ -11,12 +11,18 @@ render_mode disable_fog, use_half_res_pass, use_quarter_res_pass;
 global uniform vec4 predator_sky_weather; // coverage, haze, low-cloud density, brightness
 global uniform vec2 predator_sky_drift;
 global uniform vec3 predator_sky_sun;
+global uniform vec3 predator_sky_moon;
+uniform sampler2D moon_surface_map : source_color, repeat_disable, filter_linear;
 global uniform vec4 predator_meteor_head;
 global uniform vec4 predator_meteor_tail;
 global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 ultra
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
+// Diagnostics only, default off; compare identical integration budgets with
+// and without the native low-resolution render target.
+uniform bool sky_debug_cloud_alpha = false;
+uniform bool sky_debug_full_cloud_resolution = false;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap, hint_default_black;
 
 #include "res://shaders/predator_atmosphere.gdshaderinc"
@@ -26,7 +32,7 @@ vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir, float km) {
     float elevation=clamp(dir.y,0.0,1.0);
     float sun_dot=max(dot(dir,sun_dir),0.0);
     vec3 night=mix(vec3(0.0017,0.0032,0.009),vec3(0.012,0.022,0.045),pow(1.0-elevation,4.0));
-    night+=vec3(0.012,0.019,0.035)*pow(max(dot(dir,-sun_dir),0.0),24.0);
+    // The actual moving moon contributes its halo in the background pass.
     float daylight=smoothstep(-0.19,0.12,sun_dir.y);
     if(daylight<=0.0001)return night;
     vec3 air=physical_atmosphere(dir,sun_dir,km,weather.y);
@@ -94,20 +100,33 @@ vec3 stars(vec3 dir, vec3 sun_dir) {
     return result;
 }
 
-vec3 moon_color(vec3 dir, vec3 moon_dir) {
-    float md = max(dot(dir, moon_dir), 0.0);
-    float disk = smoothstep(0.999966, 0.999979, md);
-    vec3 result = vec3(0.12, 0.18, 0.32) * pow(md, 800.0);
-    if (disk > 0.0) {
-        vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), moon_dir));
-        vec3 north = cross(moon_dir, east);
-        vec2 uv = vec2(dot(dir, east), dot(dir, north)) / 0.00825;
-        float sphere = sqrt(max(0.0, 1.0 - dot(uv, uv)));
-        float phase = smoothstep(-0.07, 0.09, sphere * 0.78 + uv.x * 0.63);
-        float maria = texture(cloud_noise, uv * 0.67 + vec2(0.3, 0.5)).r;
-        result += disk * vec3(1.1, 1.19, 1.28) * (0.14 + 0.86 * phase) * (0.65 + 0.35 * maria);
+vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
+    float md=dot(dir,moon_dir);
+    if(md<=0.0||moon_dir.y<=-0.018)return vec3(0.0);
+    float phase_fraction=clamp(0.5-0.5*dot(sun_dir,moon_dir),0.0,1.0);
+    float visibility=smoothstep(-0.018,0.025,moon_dir.y);
+    vec3 trans=atmosphere_transmission(km,moon_dir.y);
+    // Visible surface contrast rather than an HDR clipped white disc.
+    // Deliberate slight angular enlargement for recognition at gameplay FOV.
+    const float radius=0.013;
+    vec3 east=normalize(cross(vec3(0.0,1.0,0.0),moon_dir));
+    vec3 north=cross(moon_dir,east);
+    vec2 uv=vec2(dot(dir,east),dot(dir,north))/radius;
+    float r2=dot(uv,uv);
+    float disk=1.0-smoothstep(0.91,1.04,r2);
+    vec3 result=vec3(0.21,0.25,0.33)*(pow(md,3400.0)*0.35+pow(md,600.0)*0.12+pow(md,70.0)*0.022)*phase_fraction;
+    if(disk>0.0) {
+        float sphere=sqrt(max(0.0,1.0-r2));
+        vec3 normal=east*uv.x+north*uv.y-moon_dir*sphere;
+        float incident=max(dot(normal,sun_dir),0.0);
+        // Airless lunar regolith is closer to a backscattering
+        // Lommel-Seeliger surface than an ideal Lambertian sphere.
+        float lighting=incident/max(incident+sphere,0.001);
+        float maria=texture(moon_surface_map,vec2(0.5+uv.x*0.5,0.5-uv.y*0.5)).r;
+        float surface=mix(0.065,0.83,maria)*(0.012+1.7*lighting);
+        result+=disk*vec3(1.0,0.98,0.92)*surface;
     }
-    return result;
+    return result*trans*visibility;
 }
 
 vec3 meteor_color(vec3 dir) {
@@ -138,6 +157,26 @@ vec3 sky_output(vec3 linear_color) {
 #endif
 }
 
+// Godot 4.6.1 Mobile stores its sky resolution buffers as A2B10G10R10
+// UNORM, so ALPHA has only four representable values. Multiplying the
+// sampled alpha by 0.5 corrects the renderer scale but cannot restore
+// those lost bits. Store opacity in a 10-bit RGB component instead.
+// The cloud radiance has a smooth atmospheric tint: preserve exact luma
+// and red/blue contrast, approximating green between the two. Both
+// quantities are premultiplied, so bilinear upsampling stays valid.
+vec3 pack_mobile_cloud(vec4 cloud) {
+    float y=dot(cloud.rgb,vec3(0.2126,0.7152,0.0722));
+    float rb=clamp(cloud.b-cloud.r,-cloud.a,cloud.a);
+    return vec3(y,0.5*(cloud.a+rb),cloud.a);
+}
+vec4 unpack_mobile_cloud(vec3 packed_cloud) {
+    float alpha=clamp(packed_cloud.b,0.0,1.0);
+    float rb=clamp(2.0*packed_cloud.g-alpha,-alpha,alpha);
+    float red=packed_cloud.r-0.4298*rb;
+    vec3 rgb=max(vec3(red,red+0.5*rb,red+rb),vec3(0.0));
+    return vec4(rgb,alpha);
+}
+
 void sky() {
     if (AT_CUBEMAP_PASS) {
         if (AT_HALF_RES_PASS || AT_QUARTER_RES_PASS) { COLOR=vec3(0.0); ALPHA=0.0; } else {
@@ -151,40 +190,52 @@ void sky() {
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
     } else if(AT_HALF_RES_PASS || AT_QUARTER_RES_PASS) {
         // Integrate clouds in exactly one resolution tier.
-        bool active=(AT_QUARTER_RES_PASS && predator_sky_quality<0.5) ||
-            (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5);
+        bool active=!sky_debug_full_cloud_resolution&&((AT_QUARTER_RES_PASS && predator_sky_quality<0.5) ||
+            (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5));
         vec4 clouds=vec4(0.0);
         if(active)clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
             normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV);
+#if CURRENT_RENDERER == RENDERER_MOBILE
+        COLOR=pack_mobile_cloud(clouds);
+        ALPHA=0.0;
+#else
         COLOR=clouds.rgb;
         ALPHA=clouds.a;
+#endif
 #endif
     } else {
         vec4 weather = predator_sky_weather;
         vec3 sun_dir = normalize(predator_sky_sun);
         vec3 air = air_color(EYEDIR, weather, sun_dir, max(predator_sky_camera.y,0.0)*0.001);
         float darkness = 1.0 - smoothstep(-0.19, -0.045, sun_dir.y);
+        vec3 moon_dir=normalize(predator_sky_moon);
+        float moon_fraction=clamp(0.5-0.5*dot(sun_dir,moon_dir),0.0,1.0);
         if (darkness > 0.001 && EYEDIR.y > 0.0) {
             float fade = smoothstep(0.0, 0.18, EYEDIR.y);
-            float cloud_dimming = 1.0 - smoothstep(0.55, 1.0, weather.x) * 0.90;
-            float moon_glare = 1.0 - 0.75 * pow(max(dot(EYEDIR, -sun_dir), 0.0), 48.0);
-            air += (stars(EYEDIR, sun_dir) * moon_glare + meteor_color(EYEDIR)) * darkness * fade * cloud_dimming;
-            air += moon_color(EYEDIR, -sun_dir) * darkness * fade * cloud_dimming;
+            float moon_glare = 1.0 - 0.82 * moon_fraction * pow(max(dot(EYEDIR, moon_dir), 0.0), 48.0);
+            float moon_occlusion=1.0-smoothstep(0.99988,0.99992,dot(EYEDIR,moon_dir));
+            air += (stars(EYEDIR, sun_dir)*moon_glare*moon_occlusion+meteor_color(EYEDIR))*darkness*fade;
         }
+        // Cloud transmittance in the final composite determines visibility,
+        // not a second global coverage fade that hides the moon in clear gaps.
+        if(EYEDIR.y>0.0)air+=moon_color(EYEDIR,moon_dir,sun_dir,max(predator_sky_camera.y,0.0)*0.001)
+            *mix(0.22,1.0,darkness);
         vec4 clouds;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
         clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
 #else
-        if(predator_sky_quality>=2.5) {
+        if(predator_sky_quality>=2.5||sky_debug_full_cloud_resolution) {
             clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
         } else {
             clouds=predator_sky_quality<0.5?QUARTER_RES_COLOR:HALF_RES_COLOR;
 #if CURRENT_RENDERER == RENDERER_MOBILE
-            // Native Mobile subpass storage scales RGB, not alpha.
-            clouds.a*=0.5;
+            // RGB is already rescaled by the engine when read through
+            // HALF_RES_COLOR / QUARTER_RES_COLOR.
+            clouds=unpack_mobile_cloud(clouds.rgb);
 #endif
         }
 #endif
-        COLOR=sky_output(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds));
+        COLOR=sky_debug_cloud_alpha?sky_output(vec3(clamp(clouds.a,0.0,1.0))):
+            sky_output(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds));
     }
 }

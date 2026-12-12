@@ -118,8 +118,11 @@ internal static class CaveOceanPublicationChecks
             require(!terrain.PrepareCaveOceanMask(foreignMask),"An entrance result populated an unowned ocean column.");
         streamer.host=null;
         var first=new D{[new Vector2I(0,0)]=true};
+        var beforePrewarm=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>();
         require(!terrain.TryPublishSampledCaveOceanMask(first)&&!terrain.TryPublishSampledCaveOceanMask(first),
             "Worker-pending ocean prewarm performed synchronous terrain sampling.");
+        require(material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>()==beforePrewarm,
+            "Pending worker samples removed or replaced the previous ocean atlas.");
         require(!terrain.PrepareCaveOceanMask(first),"An unsampled entrance was marked water-ready");
         require(terrain.TryPublishSampledCaveOceanMask(first),"Sampled first entrance did not become ready");
         var previous=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>();

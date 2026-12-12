@@ -61,6 +61,10 @@ predator_sky_sun={
 "type": "vec3",
 "value": Vector3(-0.5, 0.7621, 0.4113)
 }
+predator_sky_moon={
+"type": "vec3",
+"value": Vector3(0.5, -0.7621, -0.4113)
+}
 predator_meteor_head={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

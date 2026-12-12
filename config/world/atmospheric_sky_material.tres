@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=10 format=3]
+[gd_resource type="ShaderMaterial" load_steps=11 format=3]
 
 [ext_resource type="Shader" path="res://shaders/atmospheric_sky.gdshader" id="1_sky"]
 [ext_resource type="Texture2D" path="res://assets/sky/transmittance.png" id="2_trans"]
@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/sky/cloud_volume.png" id="5_volume"]
 [ext_resource type="Texture2D" path="res://assets/sky/cloud_weather.png" id="6_weather"]
 [ext_resource type="Texture2D" path="res://assets/sky/cloud_jitter.png" id="7_jitter"]
+
+[ext_resource type="Texture2D" path="res://assets/sky/moon_surface.png" id="8_moon"]
 
 [sub_resource type="FastNoiseLite" id="Noise_clouds"]
 seed = 48277
@@ -30,5 +32,6 @@ shader_parameter/atmosphere_mie = ExtResource("4_mie")
 shader_parameter/cloud_volume_atlas = ExtResource("5_volume")
 shader_parameter/cloud_weather_map = ExtResource("6_weather")
 shader_parameter/cloud_jitter_map = ExtResource("7_jitter")
+shader_parameter/moon_surface_map = ExtResource("8_moon")
 shader_parameter/cloud_noise = SubResource("Texture_clouds")
 shader_parameter/radiance_weather = Vector4(0.32, 0.2, 0.78, 1.0)
