@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
+      - '.github/workflows/cave-cache-preflight.yml'
+      - 'data/caves/**'
       - '.github/scripts/import-godot.sh'
       - 'tools/csharp-runner/Program.cs'
       - 'scripts/csharp/terrain/**'
@@ -17,6 +19,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
+      - '.github/workflows/cave-cache-preflight.yml'
+      - 'data/caves/**'
       - '.github/scripts/import-godot.sh'
       - 'tools/csharp-runner/Program.cs'
       - 'scripts/csharp/terrain/**'
@@ -38,7 +42,10 @@ permissions:
   contents: read
 
 jobs:
+  prepare-caves:
+    uses: ./.github/workflows/cave-cache-preflight.yml
   vulkan:
+    needs: prepare-caves
     name: ${{ matrix.method }} (Mesa Vulkan) / ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 18
@@ -52,6 +59,17 @@ jobs:
         suite: [terrain, cave-ordinary, cave-mixed]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-cave-startup-resources
+          path: ${{ runner.temp }}/prepared-caves
+      - name: Install independently verified cave assets before import and timing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find "$RUNNER_TEMP/prepared-caves" -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9
+          find data/caves -maxdepth 1 -type f -name '*.res' -delete
+          cp "$RUNNER_TEMP/prepared-caves/"*.res data/caves/
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'

@@ -29,9 +29,10 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int index=0;index<13;index++)
+            for(int index=0;index<14;index++)
             {
-                bool naturalPassage=index==12;
+                bool naturalPassage=index>=12;
+                bool adaptivePassage=index==13;
                 int style=naturalPassage?CavePassageProfile.Style:index>=9?8:index%8;
                 bool largeVolume=index==8,basal=index==11;
                 var key=new Vector3I(-2,style==0||basal?-16:-1,1);var origin=(Vector3)key*64;
@@ -70,7 +71,7 @@ internal static class CaveGpuLatticeChecks
                     {
                         var a=origin+new Vector3(4+j*7,17.15f+j*.22f,19+j*2.7f);
                         var b=origin+new Vector3(11+j*7,17.37f+j*.22f,21.7f+j*2.7f);
-                        require(field.append_feature(a,b,new Vector2(3.15f,3.8f),6,CavePassageProfile.Style),
+                        require(field.append_feature(a,b,adaptivePassage?new Vector2(1.45f,2.8f):new Vector2(3.15f,3.8f),6,CavePassageProfile.Style),
                             "Natural passage GPU fixture rejected");
                     }
                 }
@@ -88,6 +89,8 @@ internal static class CaveGpuLatticeChecks
                     "Cave GPU style "+style+" fell back or did not save any field samples: "+gpu.LastFailure);
                 require(original.Count>0&&GD.VarToBytes(original).SequenceEqual(GD.VarToBytes(actual)),
                     "Cave GPU screening changed exact mesh topology, crossings or normals for style "+style);
+                if(adaptivePassage)require(cpu.AdaptiveTetrahedra>0&&cpu.AdaptiveTetrahedra==candidate.AdaptiveTetrahedra,
+                    "GPU screening bypassed or changed adaptive narrow passage extraction");
                 require(GD.VarToBytes(cpu.boundary_values).SequenceEqual(GD.VarToBytes(candidate.boundary_values)),
                     "Cave GPU screening changed exact chunk frontier for style "+style);
                 cases.Add(new D{["style"]=style,["large_volume"]=largeVolume,["impermeable_basal_bed"]=basal,["gpu_samples"]=candidate.GpuLatticeSamples,

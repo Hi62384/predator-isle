@@ -31,7 +31,10 @@ internal static class CaveSupportClearance
     internal static bool Compatible(Vector3[] points,float width,float room,double grade)
     {
         var segments=Segments(points,width,room,grade);
-        return segments is not null && Check(segments,segments,grade);
+        // A completely level finite support can never raise another
+        // station on the same plane. Keep input/grade validation in Segments
+        // and avoid solving identical quadratic intersections for meanders.
+        return segments is not null && (Level(segments)||Check(segments,segments,grade));
     }
 
     // A new route must not introduce a step on either the new or an already
@@ -43,9 +46,22 @@ internal static class CaveSupportClearance
         var a=Segments(first,firstWidth,firstRoom,grade);
         var b=Segments(second,secondWidth,secondRoom,grade);
         if(a is null||b is null)return false;
+        if(Level(a)&&Level(b))
+        {
+            double separation=b[0].Y-a[0].Y;
+            if(separation==0||separation>=a[0].Room+CaveField.SupportThickness||
+                -separation>=b[0].Room+CaveField.SupportThickness)return true;
+        }
         var combined=new Segment[a.Length+b.Length];
         a.CopyTo(combined,0);b.CopyTo(combined,a.Length);
         return Check(a,combined,grade)&&Check(b,combined,grade);
+    }
+
+    private static bool Level(Segment[] segments)
+    {
+        double height=segments[0].Y;
+        foreach(var segment in segments)if(segment.Y!=height||segment.Dy!=0)return false;
+        return true;
     }
 
     private static Segment[]? Segments(Vector3[] points,float width,float room,double grade)
