@@ -252,15 +252,18 @@ public partial class BlobOrganismPipeline
                 // edges and long scalloped, perforated, peeling lower edges.
                 if(veils<count)
                 {
-                    for(int attempt=0;attempt<4&&veils<count;attempt++)
+                    for(int attempt=0;attempt<6&&veils<count;attempt++)
                     {
                         float x=R(-.38f,.38f),y=R(.15f,.58f),span=R(.40f,.73f)*(1-attempt*.095f),length=R(.60f,1.07f)*(1-attempt*.10f);
+                        // If a wide sheet cannot be seated on a concave or
+                        // very small mass, retain a supported smaller flap.
+                        if(attempt>=4){x=attempt==4?0:.13f;y=attempt==4?.28f:.16f;span=attempt==4?.33f:.26f;length=attempt==4?.42f:.32f;}
                         const int rows=7,cols=5,stride=cols+1;
                         var seats=new NetworkSeat[(rows+1)*stride];var positions=new Vector3[seats.Length];var thickness=new float[seats.Length];
                         bool valid=true;
                         for(int row=0;row<=rows&&valid;row++)for(int col=0;col<=cols;col++)
                         {
-                            float t=(float)row/rows,u=(float)col/cols,mid=4*u*(1-u),wave=MathF.Sin(t*MathF.PI);
+                            float t=(float)row/rows,u=(float)col/cols,wave=MathF.Sin(t*MathF.PI);
                             float width=span*(.74f+.25f*MathF.Sin(t*2.1f)+.11f*MathF.Sin(t*7+angle));
                             var q=new Vector2(x+(u-.5f)*width+.08f*MathF.Sin(t*3.5f+angle)*t,y-length*t+.14f*t*t*MathF.Cos(u*MathF.Tau));
                             if(!SeatAt(q,out var seat)||row==0&&seat.Tissue==8){valid=false;break;}
@@ -274,6 +277,16 @@ public partial class BlobOrganismPipeline
                             float burial=size*.008f;
                             positions[index]=seat.Point+seat.Normal*(lift-burial);
                             thickness[index]=.21f+.65f*(1-sideFade)+.12f*MathF.Sin(u*9+t*8+angle);
+                        }
+                        if(valid)
+                        {
+                            // Refuse a sheet that jumps discontinuously to an
+                            // unrelated protrusion or across the whole body.
+                            for(int row=0;row<=rows&&valid;row++)for(int col=0;col<=cols;col++)
+                            {
+                                int index=row*stride+col;
+                                if(col>0&&positions[index].DistanceTo(positions[index-1])>size*.58f||row>0&&positions[index].DistanceTo(positions[index-stride])>size*.58f){valid=false;break;}
+                            }
                         }
                         if(!valid)continue;
                         var start=seats[0];var end=seats[rows*stride+cols];

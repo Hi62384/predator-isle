@@ -353,8 +353,9 @@ public partial class BlobVisualChecks : Node
     private async Task CheckGpuBodyPose(SubViewport viewport,Node3D lab,BlobOrganism actor)
     {
         var floor=lab.GetNode<MeshInstance3D>("Floor");
-        var shell=actor.render_instances[0];var material=(ShaderMaterial)shell.MaterialOverride;
-        string original=actor.locomotion;
+        var shell=actor.render_instances[0];
+        if(shell.MaterialOverride is not ShaderMaterial material)throw new InvalidOperationException("Body mask requires the real shader material");
+        string original=actor.Get("locomotion").AsString();
         bool[] visibility=actor.render_instances.Select(m=>m.Visible).ToArray();
         bool effects=actor.effects_enabled;bool floorVisible=floor.Visible;
         actor.SetPhysicsProcess(false);actor.SetProcess(false);actor.simulation_enabled=false;actor.effects_enabled=false;
