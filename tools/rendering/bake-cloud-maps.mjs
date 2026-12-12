@@ -54,4 +54,8 @@ function makePng(w,h,data){
   z.push(...be((b<<16)|a));return Uint8Array.from([137,80,78,71,13,10,26,10,...chunk("IHDR",[...be(w),...be(h),8,6,0,0,0]),...chunk("IDAT",z),...chunk("IEND",[])]);
 }
 mkdirSync("assets/sky", { recursive: true });
-for (const m of bakeCloudMaps()) writeFileSync("assets/sky/"+m.name+".png", makePng(m.w,m.h,m.data));
+for (const m of bakeCloudMaps()) {
+  // Preserve the checked-in photograph-derived runtime weather map.
+  const name=m.name==="cloud_weather"?"cloud_weather_procedural":m.name;
+  writeFileSync("assets/sky/"+name+".png",makePng(m.w,m.h,m.data));
+}

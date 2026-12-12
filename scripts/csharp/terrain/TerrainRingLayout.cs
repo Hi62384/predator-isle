@@ -53,8 +53,18 @@ public sealed class TerrainRingLayout
         public Rect2[] OwnedRegions()
         {
             if(Hole.Empty)return new[]{new Rect2(Vector2.Zero,Vector2.One*(float)Size)};
+            Span<Rect2> regions=stackalloc Rect2[Nesting*Nesting];
+            return regions[..CopyOwnedRegions(regions)].ToArray();
+        }
+        // Callers that only inspect ownership can use a fixed 25-rectangle
+        // stack buffer. Same greedy rectangle order and float coordinates as
+        // OwnedRegions; no retained shared array or mutable cache.
+        internal int CopyOwnedRegions(Span<Rect2> regions)
+        {
+            if(regions.Length<Nesting*Nesting)throw new ArgumentException("Ownership scratch must fit the 5x5 grid.",nameof(regions));
+            if(Hole.Empty){regions[0]=new Rect2(Vector2.Zero,Vector2.One*(float)Size);return 1;}
             uint remaining=TerrainRingResidency.AllCells & ~Hole.CoveredBits;
-            var regions=new List<Rect2>();float span=(float)(Size/Nesting);
+            int count=0;float span=(float)(Size/Nesting);
             // Merge adjacent cells into rectangles for publication and seam overlap checks.
             while(remaining!=0)
             {
@@ -64,9 +74,9 @@ public sealed class TerrainRingLayout
                 uint row=((1u<<w)-1)<<first;
                 while(z+h<Nesting&&(remaining&(row<<(h*Nesting)))==(row<<(h*Nesting)))h++;
                 for(int i=0;i<h;i++)remaining&=~(row<<(i*Nesting));
-                regions.Add(new Rect2(new Vector2(x*span,z*span),new Vector2(w*span,h*span)));
+                regions[count++]=new Rect2(new Vector2(x*span,z*span),new Vector2(w*span,h*span));
             }
-            return regions.ToArray();
+            return count;
         }
         public bool Contains(double x,double z)
         {

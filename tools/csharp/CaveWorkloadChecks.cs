@@ -113,7 +113,18 @@ internal static class CaveWorkloadChecks
         var reference = referenceWork.field;
         foreach (string name in new[] { "begins", "ends", "directions", "dimensions", "endpoint_grades", "bins", "chunks", "_biome_fields", "precise_shores", "floor_relief", "thermal_sources" })
             require(GD.VarToBytes(reference.Get(name)).SequenceEqual(GD.VarToBytes(managed.Get(name))), "Actual field metadata differs: " + name);
-        var rooms = region["nodes"].AsGodotArray(); var room = rooms[rooms.Count - 1].AsGodotDictionary(); var point = room["point"].AsVector3();
+        // Multiple entrances can be appended after the interior graph. The
+        // final serialized node is no longer necessarily an underground room.
+        // Retain a true cave-only, supported interior witness and still compare
+        // every byte of its generated CPU/optimized/adopted mesh payload.
+        var rooms=region["nodes"].AsGodotArray().Select(raw=>raw.AsGodotDictionary())
+            .Where(node=>node["level"].AsInt32()>=0)
+            .Select(node=>node["point"].AsVector3()+Vector3.Up*2)
+            .Where(p=>((PortalCaveField)managed).cave_sample(p)<-.25)
+            .OrderByDescending(p=>builder.Call("_get_height",(double)p.X,(double)p.Z).AsDouble()-p.Y)
+            .ThenBy(p=>p.X).ThenBy(p=>p.Z).ToArray();
+        require(rooms.Length>0,"Known volcanic region has no real interior cave witness");
+        var point=rooms[0];
         var key = new Vector3I(Mathf.FloorToInt(point.X / 64), Mathf.FloorToInt(point.Y / 64), Mathf.FloorToInt(point.Z / 64));
         byte[]? expected = null;
         var rows = new A();

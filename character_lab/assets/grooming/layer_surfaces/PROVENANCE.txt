@@ -1,0 +1,1 @@
+Original deterministic fiber-field textures authored for Character Lab. No reference-sheet pixels copied. Hair alpha/UV coverage remains the original licensed style atlas.

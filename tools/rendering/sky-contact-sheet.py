@@ -13,6 +13,11 @@ groups = {
     "flight": ["FlightHorizon-Sunny", "FlightHorizon-PartlyCloudy", "FlightHorizon-Cloudy",
                "Altitude-32-Cloud", "Altitude-1700-Cloud", "Altitude-5200-Cloud"],
     "lighting": ["Sun", "Dawn", "Dusk", "Midnight", "Moon", "SkyQuality-3"],
+    "reported-views": ["GroundZenith-Cloudy", "GroundZenith-Clear", "MoonSurface", "MoonQuarter"],
+    "cloud-edges": ["ReportedCloudEdges-0", "ReportedCloudEdges-90", "ReportedCloudEdges-180", "ReportedCloudEdges-270"],
+    "upward-cloud-edges": ["ReportedUpwardCloudEdges-0", "ReportedUpwardCloudEdges-90",
+                           "ReportedUpwardCloudEdges-180", "ReportedUpwardCloudEdges-270"],
+    "night-gradients": ["ReportedNightClouds", "ReportedNightCloudsDirect", "RisingMoonSilver"],
     "horizon": ["FlightHorizonAway", "FlightHorizonQuality-0", "FlightHorizonQuality-2", "FlightHorizonQuality-3",
                 "GroundReferenceShafts", "GroundReferenceNoShafts"],
 }

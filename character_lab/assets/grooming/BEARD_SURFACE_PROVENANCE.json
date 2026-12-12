@@ -1,0 +1,32 @@
+{
+  "license": "CC0-1.0",
+  "creator": "Original procedural artwork",
+  "method": "Source-aligned bounded normal and roughness; original color/alpha unchanged",
+  "generator": "scripts/grooming/prepare_beard_surface.py",
+  "sources": [
+    {
+      "source": "beard_clumps.png",
+      "source_sha256": "6bd079951be7c640dfff194a00d87bd64becfae2a2f408d275020cab843a0f02",
+      "normal": "beard_clumps_normal.png",
+      "roughness": "beard_clumps_roughness.png"
+    },
+    {
+      "source": "beard_clumps_coarse.png",
+      "source_sha256": "f3d9e05ca60b8fbe0f611445b60bbcf33e7b20d59fafccbec4f2d4315b5caa7c",
+      "normal": "beard_clumps_coarse_normal.png",
+      "roughness": "beard_clumps_coarse_roughness.png"
+    },
+    {
+      "source": "beard_clumps_wavy.png",
+      "source_sha256": "e5190a8e140fd68081909affc07368a30bc98b90d685bf00fe95d1a2474127f0",
+      "normal": "beard_clumps_wavy_normal.png",
+      "roughness": "beard_clumps_wavy_roughness.png"
+    },
+    {
+      "source": "beard_undercoat.png",
+      "source_sha256": "766ee391bbba86de9e99587332d91f6e1af56879fb4459049fd4e4731154d03b",
+      "normal": "beard_undercoat_normal.png",
+      "roughness": "beard_undercoat_roughness.png"
+    }
+  ]
+}

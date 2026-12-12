@@ -226,20 +226,21 @@ public partial class PlayerInventoryHud : CanvasLayer
         brand.AddChild(Caption("PREDATOR ISLE", 15, TextColor));
         brand.AddChild(Caption("SURVIVAL", 10, Accent));
         tabs.AddChild(brand);
-        string[] tabNames = { "Inventory", "Crafting", "Skills", "Journal", "Map", "Settings" };
-        string[] tabIcons = { "Bag", "Tools", "Skills", "Journal", "Map", "Settings" };
+        string[] tabNames = { "Inventory", "Crafting" };
+        string[] tabIcons = { "Bag", "Tools" };
         for (int i = 0; i < tabNames.Length; i++)
         {
             bool active = i == 0;
             var tab = Slot("Navigation" + i, tabNames[i], active ? "Inventory" : "Not available in this build",
                 new Vector2(88, 36), active);
             SetIcon(tab, tabIcons[i], 18);
-            tab.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            tab.CustomMinimumSize = new Vector2(146, 36);
             tab.ButtonPressed = active;
             tab.Disabled = !active;
             if (active) tab.Pressed += () => tab.SetPressedNoSignal(true);
             tabs.AddChild(tab);
         }
+        tabs.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         var close = Slot("CloseInventory", "Tab / Esc   ×", "Return to the world",
             new Vector2(100, 36), false);
         close.Pressed += () => CloseRequested?.Invoke();
@@ -249,8 +250,8 @@ public partial class PlayerInventoryHud : CanvasLayer
         body.Name = "InventoryColumns";
         body.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         layout.AddChild(body);
-        BuildEquipment(Pane(body, "EquipmentPanel", 1.0f, 288));
-        BuildBackpack(Pane(body, "BackpackPanel", 1.55f, 410));
+        BuildEquipment(Pane(body, "EquipmentPanel", .58f, 188));
+        BuildBackpack(Pane(body, "BackpackPanel", 1.75f, 410));
         BuildInspector(Pane(body, "ItemInspectorPanel", .92f, 260));
     }
 
@@ -258,43 +259,19 @@ public partial class PlayerInventoryHud : CanvasLayer
     {
         content.AddChild(Caption("Equipment", 23, TextColor));
         Rule(content);
-        var equipment = Row(8);
-        equipment.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        content.AddChild(equipment);
-
-        var portrait = Column(2);
-        portrait.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        equipment.AddChild(portrait);
-        var avatar = new TextureRect
-        {
-            Name = "CharacterPreview", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(95, 180), MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        if (DisplayServer.GetName() != "headless")
-            avatar.Texture = GD.Load<Texture2D>("res://assets/ui/inventory_avatar.svg");
-        portrait.AddChild(avatar);
-        var preview = Caption("Equipment preview", 11);
-        preview.HorizontalAlignment = HorizontalAlignment.Center;
-        portrait.AddChild(preview);
-
-        var slots = Column(4);
-        slots.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        equipment.AddChild(slots);
+        var slots = Column(6);
+        slots.Name = "EquipmentSlots";
+        slots.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        content.AddChild(slots);
         for (int i = 0; i < EquipmentNames.Length; i++)
         {
             string name = EquipmentNames[i];
-            var entry = Row(6);
-            slots.AddChild(entry);
-            var slot = Slot("Equipment" + i, "", name + " equipment slot (empty)", new Vector2(49, 47));
-            SetIcon(slot, name, 30);
+            var slot = Slot("Equipment" + i, name, name + " equipment slot (empty)", new Vector2(0, 43));
+            SetIcon(slot, name, 27);
+            slot.Alignment = HorizontalAlignment.Left;
+            slot.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             equipmentSlots[i] = slot;
-            entry.AddChild(slot);
-            var label = Caption(name.ToUpperInvariant(), 11, TextColor);
-            label.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            entry.AddChild(label);
+            slots.AddChild(slot);
             slot.Pressed += () => Inspect(slot, name, "Equipment slot");
         }
         Rule(content);
@@ -322,20 +299,6 @@ public partial class PlayerInventoryHud : CanvasLayer
         capacity.AddChild(count);
         capacity.AddChild(Meter("BackpackCapacity", 0, 30, Accent, 5));
 
-        var filters = Row(5);
-        content.AddChild(filters);
-        string[] categories = { "All", "Tools", "Supplies", "Food", "Materials" };
-        for (int i = 0; i < categories.Length; i++)
-        {
-            string name = categories[i];
-            var button = Slot("Category" + i, i == 0 ? "All" : "", name,
-                new Vector2(i == 0 ? 55 : 33, 31), i == 0);
-            SetIcon(button, name, 16);
-            button.Disabled = i != 0;
-            button.ButtonPressed = i == 0;
-            if (i == 0) button.Pressed += () => button.SetPressedNoSignal(true);
-            filters.AddChild(button);
-        }
         var search = new LineEdit
         {
             Name = "ItemSearch", PlaceholderText = "Search items", Editable = false,
@@ -346,7 +309,7 @@ public partial class PlayerInventoryHud : CanvasLayer
         search.AddThemeFontSizeOverride("font_size", 12);
         search.AddThemeStyleboxOverride("normal", Surface(new("111c23"), Border, 4, 5));
         search.AddThemeStyleboxOverride("read_only", Surface(new("111c23"), Border, 4, 5));
-        filters.AddChild(search);
+        content.AddChild(search);
         Rule(content);
         var storage = Grid(6, 6);
         storage.Name = "BackpackGrid";

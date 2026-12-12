@@ -55,10 +55,66 @@ internal static class TerrainRingChecks
             require(expected.SequenceEqual(reuse),"Reused preview seam scratch changed exact sorted grid intersections");
         }
     }
+    private static void CheckPublicationScratch(Action<bool,string> require)
+    {
+        // Exercise every class of mask, including arbitrary nonrectangular
+        // ownership and a fully covered parent. Verify coverage independently
+        // against the original 5x5 cell mask and the array API.
+        var random=new Random(41129);
+        Span<Rect2> scratch=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        for(int trial=0;trial<256;trial++)
+        {
+            uint visible=trial==0?0:trial==1?TerrainRingResidency.AllCells:
+                (uint)random.Next(1<<25);
+            var patch=new TerrainRingLayout.Patch(new Vector3I(-3,2,1),160,TerrainRingLayout.Mask.FromVisible(visible));
+            int count=patch.CopyOwnedRegions(scratch);
+            require(scratch[..count].SequenceEqual(patch.OwnedRegions()),"Stack ownership disagrees with array API.");
+            for(int z=0;z<5;z++)for(int x=0;x<5;x++)
+            {
+                var cell=new Vector2(x*32+16,z*32+16);int owners=0;
+                foreach(var rect in scratch[..count])if(rect.HasPoint(cell))owners++;
+                require(owners==((visible&(1u<<(z*5+x)))!=0?1:0),"Ownership rectangles lost or duplicated a child cell.");
+            }
+        }
+        // Compare whole cuts with the previous selector on realistic ring
+        // recentering, incomplete incoming work and protected entrance owners.
+        var layout=new TerrainRingLayout(32,3,4000);
+        long oldBytes=0,newBytes=0;
+        for(int trial=0;trial<12;trial++)
+        {
+            var focus=new Vector2(trial%3*800-3200,trial/3*160-640);
+            var previous=layout.Select(focus);
+            var requested=layout.Select(focus+new Vector2(32*(1+trial%4),trial%2==0?32:-64),previous);
+            var previousSet=previous.Patches.ToHashSet();
+            var ready=requested.Patches.Where(p=>previousSet.Contains(p)||p.Key.Z<2&&random.Next(4)!=0||random.Next(8)==0).ToHashSet();
+            var protectedOwners=trial%3==0?requested.Patches.Where(p=>p.Key.Z==0&&p.Key.X%3==0).ToHashSet():null;
+            int budget=trial%2==0?8:3;
+            bool retire=trial%3==1;
+            var expected=LegacyLocalPublicationSelector.Select(previous.Patches,requested.Patches,ready,
+                additionBudget:budget,retireObsolete:retire,protectedOwners:protectedOwners);
+            var actual=TerrainLocalPublication.Select(previous.Patches,requested.Patches,ready,
+                additionBudget:budget,retireObsolete:retire,protectedOwners:protectedOwners);
+            require(expected is null?actual is null:actual is not null&&expected.SequenceEqual(actual),
+                "Allocation-free selector changed the exact published owner order.");
+            // Warm both paths above; count only their managed allocations.
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            _=LegacyLocalPublicationSelector.Select(previous.Patches,requested.Patches,ready,
+                additionBudget:budget,retireObsolete:retire,protectedOwners:protectedOwners);
+            oldBytes+=GC.GetAllocatedBytesForCurrentThread()-before;
+            before=GC.GetAllocatedBytesForCurrentThread();
+            _=TerrainLocalPublication.Select(previous.Patches,requested.Patches,ready,
+                additionBudget:budget,retireObsolete:retire,protectedOwners:protectedOwners);
+            newBytes+=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        GD.Print($"Publication scratch allocation: prior={oldBytes} bytes, candidate={newBytes} bytes.");
+        require(newBytes<oldBytes,"Publication selector did not reduce managed allocation.");
+    }
+
     internal static void Run(Action<bool,string> require)
     {
         CheckPreviewKnotScratch(require);
         CheckCanonicalTransferAdmission(require);
+        CheckPublicationScratch(require);
         TerrainSchedulingRepairChecks.Run(require);
         TerrainRingResidencyChecks.Run(require);
         TerrainRingSidecarChecks.Run(require);
@@ -525,5 +581,149 @@ internal static class TerrainRingChecks
             cache.Clear();require(cache.Entries.Count==0&&cache.Boundaries.Count==0,"Transition release retained normalized source products");
         }
         require(totalMultipleCoarse>0,"Mixed-backend fixtures did not cover two-coarse-owner corners");
+    }
+}
+
+// Frozen pre-optimization selector, for exact differential and allocation
+// regression checks only. Production code never calls it.
+internal static class LegacyLocalPublicationSelector
+{
+    private readonly record struct Rectangle(double X0,double Z0,double X1,double Z1)
+    {
+        public double Area=>(X1-X0)*(Z1-Z0);
+        public bool Overlaps(Rectangle b)=>X0<b.X1&&X1>b.X0&&Z0<b.Z1&&Z1>b.Z0;
+        public bool Touches(Rectangle b)=>((X1==b.X0||X0==b.X1)&&Math.Min(Z1,b.Z1)>Math.Max(Z0,b.Z0))||((Z1==b.Z0||Z0==b.Z1)&&Math.Min(X1,b.X1)>Math.Max(X0,b.X0));
+        public double IntersectionArea(Rectangle b)=>Math.Max(0,Math.Min(X1,b.X1)-Math.Max(X0,b.X0))*Math.Max(0,Math.Min(Z1,b.Z1)-Math.Max(Z0,b.Z0));
+    }
+    internal static TerrainRingLayout.Patch[]? Select(TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,HashSet<TerrainRingLayout.Patch> ready,Func<bool>? cancelled=null, int additionBudget=int.MaxValue, HashSet<TerrainRingLayout.Patch>? entranceGroup=null,
+        IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null,
+        bool retireObsolete=false,HashSet<TerrainRingLayout.Patch>? protectedOwners=null,
+        HashSet<TerrainRingLayout.Patch>? forbiddenOwners=null)
+    {
+        var groups=entranceGroups??(entranceGroup is null?Array.Empty<HashSet<TerrainRingLayout.Patch>>():new[]{entranceGroup});
+        var regions=new Dictionary<TerrainRingLayout.Patch,Rectangle[]>();
+        Rectangle[] Regions(TerrainRingLayout.Patch p)
+        {if(!regions.TryGetValue(p,out var result))regions[p]=result=p.OwnedRegions().Select(r=>new Rectangle(p.OriginX+r.Position.X,p.OriginZ+r.Position.Y,p.OriginX+r.End.X,p.OriginZ+r.End.Y)).ToArray();return result;}
+        // Reject disjoint bounding envelopes before enumerating partial-hole
+        // ownership rectangles. Cache exact pair answers for the duration of
+        // this publication transaction; repeated dependency closures then
+        // reuse the same proof without rebuilding LINQ enumerations.
+        var overlapping=new Dictionary<(TerrainRingLayout.Patch,TerrainRingLayout.Patch),bool>();
+        var touching=new Dictionary<(TerrainRingLayout.Patch,TerrainRingLayout.Patch),bool>();
+        static bool EnvelopesMeet(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b,bool strict)
+        {
+            if(strict)
+                return a.OriginX<b.OriginX+b.Size&&a.OriginX+a.Size>b.OriginX&&
+                    a.OriginZ<b.OriginZ+b.Size&&a.OriginZ+a.Size>b.OriginZ;
+            return a.OriginX<=b.OriginX+b.Size&&a.OriginX+a.Size>=b.OriginX&&
+                a.OriginZ<=b.OriginZ+b.Size&&a.OriginZ+a.Size>=b.OriginZ;
+        }
+        bool Overlap(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)
+        {
+            if(!EnvelopesMeet(a,b,true))return false;
+            if(overlapping.TryGetValue((a,b),out bool cached))return cached;
+            bool hit=Regions(a).Any(x=>Regions(b).Any(x.Overlaps));
+            overlapping[(a,b)]=hit;return hit;
+        }
+        // A tile key identifies one mesh, even when two ownership variants do not overlap.
+        bool Conflicts(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)=>a.Key==b.Key||Overlap(a,b);
+        bool Touch(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)
+        {
+            if(!EnvelopesMeet(a,b,false))return false;
+            if(touching.TryGetValue((a,b),out bool cached))return cached;
+            bool hit=Regions(a).Any(x=>Regions(b).Any(x.Touches));
+            touching[(a,b)]=hit;return hit;
+        }
+        bool CoversRetiredOwners(IEnumerable<TerrainRingLayout.Patch> retired, IEnumerable<TerrainRingLayout.Patch> incoming)
+        {
+            var replacements = incoming.ToHashSet();
+            // Only the part inside the new view needs a successor. Requiring
+            // coverage outside it holds a retiring edge tile until the final swap.
+            foreach (var old in retired)
+                foreach (var target in requested)
+                    if (Overlap(old,target) && !replacements.Contains(target)) return false;
+            return true;
+        }
+        var original=new HashSet<TerrainRingLayout.Patch>(published);var accepted=new HashSet<TerrainRingLayout.Patch>(published);
+        // Retiring disjoint old ground is a separate bounded transaction, not
+        // a hidden side effect of every addition. Until new local support is
+        // visible the caller retains the conservative distant-flight fallback.
+        bool Protected(TerrainRingLayout.Patch patch)=>protectedOwners?.Contains(patch)==true;
+        bool? protectedTransaction=null;
+        int maximumPublished = Math.Max(published.Length, requested.Length * 2);
+        // Near owners get the first opportunity. Disjoint distant closures can also complete.
+        int added = 0;
+        foreach(var seed in requested)
+        {
+            if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+            if(accepted.Contains(seed))continue;
+            if(!ready.Contains(seed))continue;
+            var additions=new HashSet<TerrainRingLayout.Patch>{seed};var removals=new HashSet<TerrainRingLayout.Patch>();bool valid=true,changed=true;
+            while(changed&&valid)
+            {
+                changed=false;
+                foreach(var group in groups)
+                {
+                    if(!additions.Overlaps(group))continue;
+                    foreach(var tile in group)
+                    {
+                        if(accepted.Contains(tile)||additions.Contains(tile))continue;
+                        if(!ready.Contains(tile)){valid=false;break;}
+                        additions.Add(tile);changed=true;
+                    }
+                    if(!valid)break;
+                }
+                if(!valid)break;
+                foreach(var old in accepted)if(!removals.Contains(old)&&additions.Any(p=>Conflicts(old,p))){removals.Add(old);changed=true;}
+                foreach(var next in requested)if(!additions.Contains(next)&&removals.Any(p=>Conflicts(p,next)))
+                {if(!ready.Contains(next)&&!accepted.Contains(next)){valid=false;break;}additions.Add(next);changed=true;}
+                if(!valid)break;
+                var mixed=accepted.Where(p=>!removals.Contains(p)).Concat(additions).Distinct().ToArray();
+                // Retained neighbors already passed the edge check in the visible cut.
+                foreach(var incoming in additions)
+                {
+                    foreach(var neighbor in mixed)
+                    {
+                        if(Math.Abs(incoming.Key.Z-neighbor.Key.Z)<=1 || !Touch(incoming,neighbor))continue;
+                        if(additions.Contains(neighbor)){valid=false;break;}
+                        if(removals.Add(neighbor))changed=true;
+                    }
+                    if(!valid)break;
+                }
+                if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+            }
+            if(!valid)continue;
+            if(forbiddenOwners is not null&&(additions.Overlaps(forbiddenOwners)||removals.Overlaps(forbiddenOwners)))continue;
+            bool affected=additions.Any(Protected)||removals.Any(Protected);
+            // An entrance or its immediate seam support gets its own atomic
+            // transaction, never mixed with an unrelated already-ready owner.
+            if(protectedTransaction.HasValue&&(affected||protectedTransaction.Value))continue;
+            if (removals.Count == 0)
+            {
+                // A long flight can put the nearby grid outside the old cut.
+                // Publish independent ready owners while retaining old ground.
+                if (accepted.Count + additions.Count > maximumPublished) continue;
+            }
+            else
+            {
+                if (!CoversRetiredOwners(removals, additions)) continue;
+            }
+            accepted.ExceptWith(removals);accepted.UnionWith(additions);
+            protectedTransaction=affected;
+            added += additions.Count;
+            if(affected||added>=additionBudget)break;
+        }
+        if(added==0&&retireObsolete)
+        {
+            foreach(var old in published)
+            {
+                if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+                if(Protected(old)||forbiddenOwners?.Contains(old)==true||requested.Any(next=>Conflicts(old,next)))continue;
+                accepted.Remove(old);
+                if(++added>=additionBudget)break;
+            }
+        }
+        if(accepted.SetEquals(original))return null;
+        return accepted.OrderBy(p=>p.Key.Z).ThenBy(p=>p.Key.Y).ThenBy(p=>p.Key.X).ToArray();
     }
 }

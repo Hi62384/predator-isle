@@ -1,0 +1,228 @@
+[
+  {
+    "id": "finger",
+    "label": "Finger",
+    "section": "Band",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Thumb",
+      "Index",
+      "Middle",
+      "Ring",
+      "Little"
+    ],
+    "default": "Ring"
+  },
+  {
+    "id": "finger_position",
+    "label": "Position along finger",
+    "section": "Band",
+    "component": "All",
+    "type": "float",
+    "min": 0.08,
+    "max": 0.85,
+    "default": 0.3,
+    "step": 0.01
+  },
+  {
+    "id": "diameter",
+    "label": "Fit diameter allowance (mm)",
+    "section": "Band",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 12,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "band_width",
+    "label": "Band width (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 1,
+    "max": 16,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "band_thickness",
+    "label": "Band thickness (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 0.5,
+    "max": 5,
+    "default": 1.1,
+    "step": 0.1
+  },
+  {
+    "id": "cross_section",
+    "label": "Band cross-section",
+    "section": "Band",
+    "component": "Band",
+    "type": "enum",
+    "options": [
+      "Rounded",
+      "Flat",
+      "Grooved"
+    ],
+    "default": "Rounded"
+  },
+  {
+    "id": "crown",
+    "label": "Outer crown curvature",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.4,
+    "step": 0.01
+  },
+  {
+    "id": "setting_size",
+    "label": "Setting width (mm)",
+    "section": "Setting",
+    "component": "Setting",
+    "type": "float",
+    "min": 2,
+    "max": 24,
+    "default": 7,
+    "step": 0.1
+  },
+  {
+    "id": "setting_height",
+    "label": "Setting height (mm)",
+    "section": "Setting",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 12,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "setting_shape",
+    "label": "Setting shape",
+    "section": "Setting",
+    "component": "Setting",
+    "type": "enum",
+    "options": [
+      "Round",
+      "Oval",
+      "Square",
+      "Signet"
+    ],
+    "default": "Round"
+  },
+  {
+    "id": "gem_size",
+    "label": "Gem diameter (mm)",
+    "section": "Stones",
+    "component": "Stones",
+    "type": "float",
+    "min": 1,
+    "max": 18,
+    "default": 5,
+    "step": 0.1
+  },
+  {
+    "id": "gem_count",
+    "label": "Gem count",
+    "section": "Stones",
+    "component": "Stones",
+    "type": "float",
+    "min": 1,
+    "max": 9,
+    "default": 1,
+    "step": 1
+  },
+  {
+    "id": "gem_shape",
+    "label": "Gem cut",
+    "section": "Stones",
+    "component": "Stones",
+    "type": "enum",
+    "options": [
+      "Brilliant",
+      "Oval",
+      "Emerald",
+      "Cabochon"
+    ],
+    "default": "Brilliant"
+  },
+  {
+    "id": "gem_offset",
+    "label": "Gem position",
+    "section": "Stones",
+    "component": "Stones",
+    "type": "float",
+    "min": -0.5,
+    "max": 0.5,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "setting",
+    "label": "Setting / signet plate",
+    "section": "Components",
+    "component": "Setting",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "gems",
+    "label": "Gemstones",
+    "section": "Components",
+    "component": "Stones",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "prongs",
+    "label": "Prongs",
+    "section": "Components",
+    "component": "Prongs",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "engraving",
+    "label": "Band engraving",
+    "type": "enum",
+    "options": [
+      "None",
+      "Wave",
+      "Crosshatch",
+      "Meander"
+    ],
+    "default": "None",
+    "section": "Engraving",
+    "component": "Band"
+  },
+  {
+    "id": "engraving_repeat",
+    "label": "Pattern repeats",
+    "type": "float",
+    "default": 8,
+    "min": 1,
+    "max": 32,
+    "step": 1,
+    "section": "Engraving",
+    "component": "Band"
+  },
+  {
+    "id": "engraving_depth",
+    "label": "Engraving relief",
+    "type": "float",
+    "default": 0.7,
+    "min": 0,
+    "max": 2,
+    "step": 0.01,
+    "section": "Engraving",
+    "component": "Band"
+  }
+]

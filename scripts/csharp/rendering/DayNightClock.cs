@@ -8,6 +8,13 @@ internal sealed class DayNightClock
 {
     internal const double DefaultDaySeconds = 1200;
     internal double Hour { get; private set; }
+    private double lunarOffset;
+    internal Vector3 MoonDirection => Orbit((Hour - 6) * Math.PI / 12 + Math.PI - lunarOffset);
+    internal float MoonIllumination => Math.Clamp((1-SunDirection.Dot(MoonDirection))*.5f,0f,1f);
+    internal void SetLunarAge(double days)
+    {
+        if(double.IsFinite(days))lunarOffset=((days%29.53+29.53)%29.53)/29.53*Math.Tau;
+    }
     internal DayNightClock(double hour) => SetHour(hour);
 
     internal void SetHour(double hour)
@@ -19,18 +26,16 @@ internal sealed class DayNightClock
     {
         if (!double.IsFinite(seconds) || seconds <= 0 || !double.IsFinite(daySeconds) || daySeconds <= 0) return;
         SetHour(Hour + (seconds % daySeconds) / daySeconds * 24);
+        lunarOffset=(lunarOffset+((seconds/daySeconds)%29.53)/29.53*Math.Tau)%Math.Tau;
     }
 
     // Sunrise is east (+X), sunset west (-X); a tilted orbit avoids a
     // singular light basis at noon and gives long morning/evening shadows.
-    internal Vector3 SunDirection
+    internal Vector3 SunDirection => Orbit((Hour - 6) * Math.PI / 12);
+    private static Vector3 Orbit(double angle)
     {
-        get
-        {
-            double angle = (Hour - 6) * Math.PI / 12;
-            float s = (float)Math.Sin(angle);
-            return new Vector3((float)Math.Cos(angle), .88f * s, .475f * s).Normalized();
-        }
+        float s=(float)Math.Sin(angle);
+        return new Vector3((float)Math.Cos(angle),.88f*s,.475f*s).Normalized();
     }
 
     internal static float Smooth(float a, float b, float x)

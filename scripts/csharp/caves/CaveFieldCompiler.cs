@@ -107,7 +107,7 @@ internal static class CaveFieldCompiler
             if (f.BiomeFields.Count > 0 && family is 6 or 7) f._biome_locks[region["id"]] = true;
             int style = Int(region, "cross_section_style");
             bool geological = Flag(region,"geology_first");
-            if(geological)
+            if(geological || Flag(region,"tunnel_first"))
             {
                 if(!region.TryGetValue("geological_seed",out var seedValue) || seedValue.VariantType!=Variant.Type.Int)return Failed();
                 long seed=seedValue.AsInt64();
@@ -135,7 +135,7 @@ internal static class CaveFieldCompiler
                 var volume=raw.AsGodotDictionary();string parent=Text(volume,"parent");
                 if(!f.append_feature(volume["a"].AsVector3(),volume["b"].AsVector3(),
                     new Vector2((float)Num(volume,"radius"),(float)Num(volume,"height")),
-                    Int(volume,"kind"),(geological || Int(volume,"kind")==0)?style+8:style))return Failed();
+                    Int(volume,"kind"),(geological || Int(volume,"kind")==0 || Int(volume,"kind")==7)?style+8:style))return Failed();
                 if(volume.ContainsKey("section_bed"))
                 {
                     if(!volume.ContainsKey("section_fault") || !volume.ContainsKey("section_limits"))return Failed();
@@ -217,6 +217,10 @@ internal static class CaveFieldCompiler
             var size = new Vector2((float)Num(edge,"half_width"), (float)Num(edge,"headroom"));
             bool varied = edge.ContainsKey("profile_phase") && !Flag(edge,"geological_path");
             bool protectedPath=Flag(edge,"geological_path");
+            // A squared-arch cross section gives the actual floor a wider
+            // flat core at the two-metre collision resolution. Preserve the
+            // former round profile for legacy geological regression fixtures.
+            int walkingStyle=Flag(edge,"tunnel_first")?1:0;
             double benchCut=Num(edge,"maximum_bench_cut_metres");
             if(!double.IsFinite(benchCut)||benchCut<0||benchCut>CaveGeologicalEntrance.MaximumBenchCutMetres)return Failed();
             bool surfaceBench=protectedPath&&Flag(edge,"entrance")&&benchCut>0;
@@ -256,12 +260,12 @@ internal static class CaveFieldCompiler
                     float swell=Mathf.SmoothStep(.23f,.95f,(float)Math.Sin(distance/(17+phase*2)+phase));
                     if(swell>.03f && !AddGallery(f,edge,points[i],points[i+1],size,swell,phase,Int(edge,"cross_section_style"),station,length))return Failed();
                 }
-                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance")&&!naturalEntry ? 1 : protectedPath ? 6 : 0, protectedPath ? 0 : Int(edge, "cross_section_style"))) return Failed();
+                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance")&&!naturalEntry ? 1 : protectedPath ? 6 : 0, protectedPath ? walkingStyle : Int(edge, "cross_section_style"))) return Failed();
                 int feature = f.Begins.Count - 1;
                 int sideFeature = -1;
                 if(protectedPath && Flag(edge,"entrance")&&!naturalEntry)
                 {
-                    if(!f.append_feature(points[i],points[i+1],size,6,0))return Failed();
+                    if(!f.append_feature(points[i],points[i+1],size,6,walkingStyle))return Failed();
                     sideFeature=f.Begins.Count-1;
                 }
                 if(procedural && !Flag(edge,"entrance") && edge.ContainsKey("admission_half_width"))

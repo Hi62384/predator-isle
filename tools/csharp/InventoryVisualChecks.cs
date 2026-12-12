@@ -83,8 +83,10 @@ public partial class InventoryVisualChecks : Node
             Require(slot.Size.X >= 45 && slot.Size.Y >= 45 && Math.Abs(slot.Size.X - slot.Size.Y) < 3,
                 $"Backpack slot {slot.Name} is too small or not square: {slot.Size}.");
         }
-        var avatar = (TextureRect)root.FindChild("CharacterPreview", true, false)!;
-        Require(avatar.Texture != null, "Character preview art was not imported.");
+        Require(root.FindChild("CharacterPreview", true, false) is null, "Mannequin still appears in equipment.");
+        Require(root.FindChildren("Navigation*", "Button", true, false).Count == 2, "Unexpected navigation tabs.");
+        Require(root.FindChildren("Category*", "Button", true, false).Count == 0, "Backpack filters still appear.");
+        Require(root.FindChild("ItemSearch", true, false) is LineEdit, "Item search is missing.");
         var equipment = (Button)root.FindChild("Equipment0", true, false)!;
         Require(equipment.Icon != null, "Equipment icon did not load.");
         Save(viewport, $"{directory}/Inventory-{suffix}.png");

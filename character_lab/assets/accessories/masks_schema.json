@@ -1,0 +1,768 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Body",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Fitted cloth",
+      "Pleated cloth",
+      "Rigid lower face",
+      "Respirator",
+      "Full face rigid",
+      "Decorative eye mask",
+      "Bandana"
+    ],
+    "default": "Fitted cloth"
+  },
+  {
+    "id": "front_drop",
+    "label": "Triangle front drop (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 60,
+    "max": 300,
+    "default": 160,
+    "step": 1,
+    "construction_options": [
+      "Bandana"
+    ]
+  },
+  {
+    "id": "drape",
+    "label": "Cloth drape",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.6,
+    "step": 0.01,
+    "construction_options": [
+      "Bandana"
+    ]
+  },
+  {
+    "id": "rear_tie",
+    "label": "Rear band and tie",
+    "section": "Components",
+    "component": "Straps",
+    "type": "bool",
+    "default": true,
+    "construction_options": [
+      "Bandana"
+    ]
+  },
+  {
+    "id": "tie_width",
+    "label": "Rear tie width (mm)",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": 10,
+    "max": 45,
+    "default": 22,
+    "step": 0.5,
+    "construction_options": [
+      "Bandana"
+    ]
+  },
+  {
+    "id": "tie_length",
+    "label": "Rear tie length (mm)",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": 30,
+    "max": 200,
+    "default": 90,
+    "step": 1,
+    "construction_options": [
+      "Bandana"
+    ]
+  },
+  {
+    "id": "width",
+    "label": "Width (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 75,
+    "max": 185,
+    "default": 125,
+    "step": 0.1
+  },
+  {
+    "id": "height",
+    "label": "Height (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 45,
+    "max": 240,
+    "default": 90,
+    "step": 0.1
+  },
+  {
+    "id": "depth",
+    "label": "Front depth (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 2,
+    "max": 35,
+    "default": 6,
+    "step": 0.1
+  },
+  {
+    "id": "thickness",
+    "label": "Shell thickness (mm)",
+    "section": "Body",
+    "component": "Body",
+    "type": "float",
+    "min": 0.5,
+    "max": 7,
+    "default": 1.5,
+    "step": 0.1
+  },
+  {
+    "id": "nose_contour",
+    "label": "Nose contour",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "cheek_contour",
+    "label": "Cheek contour",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.6,
+    "step": 0.01
+  },
+  {
+    "id": "chin_coverage",
+    "label": "Chin coverage (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 35,
+    "default": 10,
+    "step": 0.1
+  },
+  {
+    "id": "jaw_coverage",
+    "label": "Jaw width proportion",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 0.6,
+    "max": 1.35,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "upper_edge",
+    "label": "Upper edge arch (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": -12,
+    "max": 22,
+    "default": 9,
+    "step": 0.1
+  },
+  {
+    "id": "lower_edge",
+    "label": "Lower edge arch (mm)",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": -15,
+    "max": 15,
+    "default": -3,
+    "step": 0.1
+  },
+  {
+    "id": "side_curve",
+    "label": "Side curvature",
+    "section": "Body",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "step": 0.01
+  },
+  {
+    "id": "smoothness",
+    "label": "Surface smoothing",
+    "section": "Body",
+    "component": "Body",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.7,
+    "step": 0.01
+  },
+  {
+    "id": "pleat_depth",
+    "label": "Fold / pleat depth (mm)",
+    "section": "Details",
+    "component": "Body",
+    "type": "float",
+    "min": 0,
+    "max": 8,
+    "default": 2,
+    "step": 0.1,
+    "construction_options": [
+      "Pleated cloth",
+      "Bandana"
+    ]
+  },
+  {
+    "id": "pleat_count",
+    "label": "Fold / pleat count",
+    "section": "Details",
+    "component": "Body",
+    "type": "float",
+    "min": 1,
+    "max": 7,
+    "default": 3,
+    "step": 1,
+    "construction_options": [
+      "Pleated cloth",
+      "Bandana"
+    ]
+  },
+  {
+    "id": "fastening",
+    "label": "Fastening",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "enum",
+    "options": [
+      "Ear loops",
+      "Head straps",
+      "Double straps"
+    ],
+    "default": "Ear loops"
+  },
+  {
+    "id": "strap_width",
+    "label": "Strap width (mm)",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": 1,
+    "max": 16,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "strap_thickness",
+    "label": "Strap thickness (mm)",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": 0.5,
+    "max": 4,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "strap_height",
+    "label": "Strap height (mm)",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": -15,
+    "max": 25,
+    "default": 0,
+    "step": 0.1
+  },
+  {
+    "id": "strap_spacing",
+    "label": "Strap spacing (mm)",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": 5,
+    "max": 40,
+    "default": 22,
+    "step": 0.1
+  },
+  {
+    "id": "strap_tension",
+    "label": "Strap tension",
+    "section": "Straps",
+    "component": "Straps",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.8,
+    "step": 0.01
+  },
+  {
+    "id": "buckle_size",
+    "label": "Buckle size (mm)",
+    "section": "Straps",
+    "component": "Buckles",
+    "type": "float",
+    "min": 3,
+    "max": 18,
+    "default": 7,
+    "step": 0.1
+  },
+  {
+    "id": "filter_size",
+    "label": "Filter diameter (mm)",
+    "section": "Filters",
+    "component": "Filters",
+    "type": "float",
+    "min": 12,
+    "max": 50,
+    "default": 28,
+    "step": 0.1
+  },
+  {
+    "id": "filter_depth",
+    "label": "Filter depth (mm)",
+    "section": "Filters",
+    "component": "Filters",
+    "type": "float",
+    "min": 3,
+    "max": 25,
+    "default": 12,
+    "step": 0.1
+  },
+  {
+    "id": "filter_spacing",
+    "label": "Filter spacing (mm)",
+    "section": "Filters",
+    "component": "Filters",
+    "type": "float",
+    "min": 15,
+    "max": 80,
+    "default": 52,
+    "step": 0.1
+  },
+  {
+    "id": "vent_count",
+    "label": "Vent count",
+    "section": "Filters",
+    "component": "Vents",
+    "type": "float",
+    "min": 3,
+    "max": 14,
+    "default": 7,
+    "step": 1
+  },
+  {
+    "id": "straps",
+    "label": "Straps",
+    "section": "Components",
+    "component": "Straps",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "edge_binding",
+    "label": "Reinforced edges",
+    "section": "Components",
+    "component": "Edges",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "seam",
+    "label": "Center seam",
+    "section": "Components",
+    "component": "Seams",
+    "type": "bool",
+    "default": true,
+    "construction_options": [
+      "Fitted cloth",
+      "Pleated cloth",
+      "Rigid lower face",
+      "Respirator"
+    ]
+  },
+  {
+    "id": "buckles",
+    "label": "Adjusters",
+    "section": "Components",
+    "component": "Buckles",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "filters",
+    "label": "Filter cartridges (cosmetic)",
+    "section": "Components",
+    "component": "Filters",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "vents",
+    "label": "Ventilation detailing",
+    "section": "Components",
+    "component": "Vents",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "nose_bridge",
+    "label": "Nose bridge strip",
+    "section": "Components",
+    "component": "Bridge",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "eye_width",
+    "label": "Eye opening width (mm)",
+    "section": "Viewing openings",
+    "component": "All",
+    "type": "float",
+    "min": 24,
+    "max": 60,
+    "default": 42,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "eye_opening",
+    "label": "Eye opening height (mm)",
+    "section": "Viewing openings",
+    "component": "All",
+    "type": "float",
+    "min": 12,
+    "max": 40,
+    "default": 23,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "eye_height",
+    "label": "Eye opening position (mm)",
+    "section": "Viewing openings",
+    "component": "All",
+    "type": "float",
+    "min": -8,
+    "max": 8,
+    "default": 0,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "eye_shape",
+    "label": "Round to almond",
+    "section": "Viewing openings",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.35,
+    "step": 0.01,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "eye_tilt",
+    "label": "Outer corner rise (mm)",
+    "section": "Viewing openings",
+    "component": "All",
+    "type": "float",
+    "min": -8,
+    "max": 8,
+    "default": 1,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "lens_curve",
+    "label": "Lens convexity (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 12,
+    "default": 2,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "lens_thickness",
+    "label": "Lens thickness (mm)",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0.5,
+    "max": 4,
+    "default": 1.2,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "lens_tint",
+    "label": "Lens tint",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.15,
+    "step": 0.01,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "lens_transparency",
+    "label": "Lens transparency",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.92,
+    "step": 0.01,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "lens_roughness",
+    "label": "Lens roughness",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0.02,
+    "max": 0.8,
+    "default": 0.08,
+    "step": 0.01,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "lens_reflectivity",
+    "label": "Lens reflectivity",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.4,
+    "step": 0.01,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "gradient_tint",
+    "label": "Lens gradient",
+    "section": "Lenses",
+    "component": "Lenses",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "step": 0.01,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "ornament_count",
+    "label": "Ornaments per side",
+    "section": "Ornaments",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 1,
+    "max": 9,
+    "default": 3,
+    "step": 1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "ornament_size",
+    "label": "Ornament diameter (mm)",
+    "section": "Ornaments",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 2,
+    "max": 15,
+    "default": 5,
+    "step": 0.1,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "eye_lenses",
+    "label": "Integrated eye lenses",
+    "section": "Components",
+    "component": "Lenses",
+    "type": "bool",
+    "default": false,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "ornaments",
+    "label": "Surface ornaments",
+    "section": "Components",
+    "component": "Ornaments",
+    "type": "bool",
+    "default": false,
+    "construction_options": [
+      "Full face rigid",
+      "Decorative eye mask"
+    ]
+  },
+  {
+    "id": "panel_style",
+    "label": "Replaceable front panel",
+    "section": "Front panel",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "None",
+      "Solid plate",
+      "Mesh insert"
+    ],
+    "default": "None"
+  },
+  {
+    "id": "panel_width",
+    "label": "Width (% of mask)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 20,
+    "max": 80,
+    "default": 55,
+    "step": 1
+  },
+  {
+    "id": "panel_height",
+    "label": "Height (% of mask)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 20,
+    "max": 70,
+    "default": 45,
+    "step": 1
+  },
+  {
+    "id": "panel_position",
+    "label": "Vertical placement",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": -1,
+    "max": 1,
+    "default": 0,
+    "step": 0.01
+  },
+  {
+    "id": "panel_offset",
+    "label": "Stand-off (mm)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 0.5,
+    "max": 8,
+    "default": 1.5,
+    "step": 0.1
+  },
+  {
+    "id": "panel_frame_width",
+    "label": "Frame width (mm)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 1,
+    "max": 5,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "panel_thickness",
+    "label": "Plate thickness (mm)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 0.5,
+    "max": 4,
+    "default": 1.5,
+    "step": 0.1
+  },
+  {
+    "id": "panel_mesh_spacing",
+    "label": "Mesh spacing (mm)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 3,
+    "max": 12,
+    "default": 5,
+    "step": 0.1
+  },
+  {
+    "id": "panel_mesh_gauge",
+    "label": "Mesh wire diameter (mm)",
+    "section": "Front panel",
+    "component": "All",
+    "type": "float",
+    "min": 0.3,
+    "max": 1.5,
+    "default": 0.6,
+    "step": 0.1
+  }
+]

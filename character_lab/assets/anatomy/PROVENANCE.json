@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/makehumancommunity/makehuman",
+  "commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "system_pack": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "face_pack": "https://files.makehumancommunity.org/functional/faceunits01.zip",
+  "license": "CC0 assets only; no upstream application code copied",
+  "outputs": {
+    "CURRENT_SHA256SUMS.json": "4c082ba3919b5fe9c0218f4aed427bbf318c2b0ca050601fb26144552bd663d0",
+    "LICENSE.ASSETS.md": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+    "LICENSE.md": "edd99571ca62698f78c943fd4fffb159a413c315fa0d4819d3cec5cadaf8b4f1",
+    "anatomy_meta.json": "f1b68b586de85c68fd51acfe25d1e71a318939df9d33eb9efcf5bbe211d14a28",
+    "body_geometry.json": "1c8cf5e7caaa4a05baa1b29e0904c74e08db43f0a83f6f1fe6bceb4b0cfeb88f",
+    "human.glb": "b5c154c4e43f876e47748dcc9a7760b1fcb06009b5f6562bb0076b5cfc88100f",
+    "human_0.png": "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+    "human_1.png": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43",
+    "human_2.png": "3150be398e48e8ba1feac164c3143c16c0b2e959d9ffb6155f0171f59cfb4ea9",
+    "human_3.png": "00910e3e85b3dcf48d1aa827b4c075cdc77689989423ff4f75bc67f2e86cc588",
+    "imported_geometry.json": "aee41df39907b09f33ea2028c4652c0c9edf92d7574dc7ff2a268b0aa91a9e2d",
+    "morph_catalog.json": "954961f01c7bd405163353d8c6fcd191c8c7ae37c00e6afedf320328b30cb590",
+    "morphs.bin": "2034d673aeddbd08411c50bf4fe78bbcf8967d714f93bf7b624b95b66962d233",
+    "underwear_body_mask.json": "4b864974a3658355bec2c0ad38ee863b6b70db5115b101412010efc55eea0272"
+  }
+}

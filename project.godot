@@ -49,6 +49,11 @@ scaling_3d/scale=0.8
 
 [shader_globals]
 
+predator_ocean_time={
+"type": "float",
+"value": -1.0
+}
+
 predator_sky_weather={
 "type": "vec4",
 "value": Vector4(0.32, 0.2, 0.78, 1.0)
@@ -60,6 +65,10 @@ predator_sky_drift={
 predator_sky_sun={
 "type": "vec3",
 "value": Vector3(-0.5, 0.7621, 0.4113)
+}
+predator_sky_moon={
+"type": "vec3",
+"value": Vector3(0.5, -0.7621, -0.4113)
 }
 predator_meteor_head={
 "type": "vec4",

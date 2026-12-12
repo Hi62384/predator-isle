@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "records": {
+    "forehead_lines": {
+      "offset": 0,
+      "count": 25941,
+      "stride": 8
+    },
+    "frown_lines": {
+      "offset": 207528,
+      "count": 4275,
+      "stride": 8
+    },
+    "lid_crease_depth": {
+      "offset": 241728,
+      "count": 2806,
+      "stride": 8
+    },
+    "crows_feet": {
+      "offset": 264176,
+      "count": 8361,
+      "stride": 8
+    },
+    "tear_trough": {
+      "offset": 331064,
+      "count": 4103,
+      "stride": 8
+    },
+    "nasolabial": {
+      "offset": 363888,
+      "count": 17647,
+      "stride": 8
+    },
+    "alar_crease": {
+      "offset": 505064,
+      "count": 9821,
+      "stride": 8
+    },
+    "bunny_lines": {
+      "offset": 583632,
+      "count": 3910,
+      "stride": 8
+    },
+    "philtrum_ridges": {
+      "offset": 614912,
+      "count": 4968,
+      "stride": 8
+    },
+    "lip_border": {
+      "offset": 654656,
+      "count": 16108,
+      "stride": 8
+    },
+    "marionette": {
+      "offset": 783520,
+      "count": 12537,
+      "stride": 8
+    },
+    "chin_crease": {
+      "offset": 883816,
+      "count": 7391,
+      "stride": 8
+    },
+    "neck_lines": {
+      "offset": 942944,
+      "count": 31323,
+      "stride": 8
+    },
+    "lip_texture": {
+      "offset": 1193528,
+      "count": 7409,
+      "stride": 8
+    },
+    "second_lid_crease": {
+      "offset": 1252800,
+      "count": 2883,
+      "stride": 8
+    }
+  },
+  "normal_features": [
+    "forehead_lines",
+    "frown_lines",
+    "lid_crease_depth",
+    "crows_feet",
+    "tear_trough",
+    "nasolabial",
+    "alar_crease",
+    "bunny_lines",
+    "philtrum_ridges",
+    "lip_border",
+    "marionette",
+    "chin_crease",
+    "neck_lines",
+    "lip_texture",
+    "second_lid_crease"
+  ],
+  "size": 2048,
+  "encoding": "Signed tangent slopes: (byte - 128) / 127; two features per RGBA slice",
+  "tangent_frame": "dP/du orthogonalized to welded interpolated surface normal; handed dP/dv bitangent",
+  "sampling": "Four physical-area derivative samples per texel; 12-texel nearest-chart padding",
+  "geometry_relief_split": "Broad folds exist once in source geometry; maps contain separately authored fine residuals",
+  "roughness": "Underlying skin roughness retained; no derivative-synchronous outline",
+  "license": "Original facial relief authored analytically; existing CC0 character UV topology"
+}

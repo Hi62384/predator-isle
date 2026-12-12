@@ -291,11 +291,22 @@ public partial class ChunkTerrain : Node3D
         // before the main thread loads the visual resources. GPU preparation
         // and single-worker worlds retain their existing initialization order.
         bool primeCpu=CanPrimeInitialCpuRings;
+        int startupAdvances=0;
+        void AdvanceCpuStartup()
+        {
+            if(primeCpu&&AdvancePrimedCpuRings())startupAdvances++;
+        }
         void SurfaceResources()
         {
             TerrainStartupDiagnostics.Mark("production materials loading");
-            SetupMaterials();Mark("materials_ms");
+            SetupMaterials(primeCpu?AdvanceCpuStartup:null);Mark("materials_ms");
+            if(primeCpu)
+            {
+                AdvanceCpuStartup();
+                Mark("cpu_ring_advance_after_materials_ms");
+            }
             _refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+            AdvanceCpuStartup();
         }
         if(!primeCpu)SurfaceResources();
         target ??= GetViewport().GetCamera3D();
@@ -308,35 +319,50 @@ public partial class ChunkTerrain : Node3D
         if (!authority_only && target is PredatorIsle.Player.FreeCamera { start_in_player_mode: true } player)
             PrepareInitialPlayerSpawn(player);
         Mark("initial_position_ms");
+        int primedCaves=0;
+        void InitializeCaves(bool early)
+        {
+            if(cave_settings is null||!cave_settings.Get("enabled").AsBool())return;
+            using var errors=cave_settings.Call("validation_errors").AsGodotArray();
+            if(errors.Count!=0){GD.PushWarning("Cave foundation disabled: "+errors);return;}
+            _cave_streamer=new CaveStreamer{Name="CaveStreaming"};
+            AddChild(_cave_streamer);
+            Vector3? point=early&&Valid(target)&&ringStream is {} initialRings&&
+                Math.Min(worker_count,FrameWorkerLimit)>initialRings.RunningJobs&&last_error.Length==0
+                ?target!.GlobalPosition:null;
+            primedCaves=_cave_streamer.InitializeForStartup(this,point);
+        }
         if(primeCpu)
         {
             _refresh_visible_chunks();
             startup_timings["primed_cpu_jobs"]=PrimeInitialCpuRings();
             Mark("cpu_ring_prime_ms");
+            // Start cave discovery while the first terrain products and
+            // material banks are still being prepared, without publishing
+            // either kind of geometry before all visual resources exist.
+            InitializeCaves(true);
+            Mark("early_cave_setup_ms");
+            AdvanceCpuStartup();
+            Mark("cpu_ring_advance_before_materials_ms");
             SurfaceResources();
         }
-        else startup_timings["primed_cpu_jobs"]=0;
-        if (cave_settings is not null && cave_settings.Get("enabled").AsBool())
+        else
         {
-            var errors = cave_settings.Call("validation_errors").AsGodotArray();
-            if (errors.Count == 0) { _cave_streamer = new CaveStreamer { Name = "CaveStreaming" }; AddChild(_cave_streamer); _cave_streamer.initialize(this); }
-            else GD.PushWarning("Cave foundation disabled: " + errors);
+            startup_timings["primed_cpu_jobs"]=0;
+            InitializeCaves(false);
         }
-        _refresh_visible_chunks();
-        // The initial CPU terrain admission can finish during material
-        // loading. Start the nearest canonical cave map probe on its already
-        // reserved lane as part of the same startup, rather than making
-        // entrance discovery wait behind the first published ground. A
-        // subsequent region change uses the normal cancellation/adoption path.
-        int primedCaves=0;
-        if(primeCpu&&Valid(target)&&_cave_streamer is {} initialCaves&&ringStream is {} initialRings&&
-            Math.Min(worker_count,FrameWorkerLimit)>initialRings.NumericalJobs&&last_error.Length==0)
-        {
-            var point=target!.GlobalPosition;
-            initialCaves.tick(point,point,1,true);
-            primedCaves=initialCaves.job_count();
-        }
+        // Keep the initial CPU plan unless focus or cave demand changed.
+        if(!primeCpu||ringStream?.Requested is null||last_error.Length!=0||!Valid(target)||
+            _teleport_pending||_last_plan_position!=new Vector2(target!.GlobalPosition.X,target.GlobalPosition.Z)||
+            CaveStreams().Any(stream=>stream.detail_rectangles().Count>0))
+            _refresh_visible_chunks();
+        AdvanceCpuStartup();
+        startup_timings["cpu_startup_advances"]=startupAdvances;
+        startup_timings["cpu_primed_completed_jobs"]=primeCpu?ringStream?.CompletedJobs??0:0;
+        startup_timings["cpu_primed_running_jobs"]=primeCpu?ringStream?.NumericalJobs??0:0;
+        startup_timings["cpu_primed_cancelled_jobs"]=primeCpu?ringStream?.CancelledJobs??0:0;
         startup_timings["primed_cave_jobs"]=primedCaves;
+        startup_timings["primed_cpu_ready"]=primeCpu?ringStream?.ReadyPatches??0:0;
         Mark("cave_setup_and_plan_ms");
         TerrainStartupDiagnostics.Mark("terrain streaming started", $"seed={world_seed}; workers={worker_count}; nested={nested_rings}");
         if (OS.GetCmdlineUserArgs().Contains("smoke-test"))
@@ -344,6 +370,7 @@ public partial class ChunkTerrain : Node3D
     }
     public override void _Process(double delta)
     {
+        AdvanceOceanPresentationTime(delta);
         NumericalFrameGate?.Observe(delta);
         ringBudget?.Observe(delta,ringLastUploadMilliseconds,ring_settings,!authority_only&&_active_chunks.Count==0);
         _cliff_poll_time += delta;
@@ -404,7 +431,10 @@ public partial class ChunkTerrain : Node3D
         ReleaseFlightReferences();
         ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
         _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();
-        _ready_edge_certificates.Clear();_staged.Clear();_active_chunks.Clear();_chunk_pool.Clear();
+        _ready_edge_certificates.Clear();
+        // Scene nodes are destroyed by their owning tree. Release our map
+        // aliases rather than clearing a potentially borrowed publication map.
+        _staged=new D();_active_chunks=new D();_chunk_pool.Clear();
         ReleaseConfiguredSampler();ReleaseConfigurationResources();
         ReleaseGeneratedTerrainReferences();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");

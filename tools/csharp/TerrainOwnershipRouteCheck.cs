@@ -208,6 +208,11 @@ public partial class TerrainOwnershipRouteCheck:Node
             Require(peakActive<=Math.Max(expected,peakRequested)*2,"Active canonical residency exceeded its two-cut bound");
             if(rendered)
             {
+                Require(terrain._water?.Mesh is PlaneMesh aerialWater&&
+                    aerialWater.SubdivideWidth==0&&aerialWater.SubdivideDepth==0&&
+                    aerialWater.Material is ShaderMaterial aerialMaterial&&
+                    aerialMaterial.Shader.ResourcePath=="res://shaders/ocean.gdshader",
+                    "Production aerial route retained dense geometry or depth-reading coastal water");
                 if(sampledRendering)
                 {
                     Require(renderedSpatialSamples==visualSamples/9&&renderedSpatialSamples==steps+1,

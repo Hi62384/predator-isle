@@ -251,6 +251,9 @@ internal static class TerrainGpuPipelineChecks
             require(sampler.QueuedRequests == 1 && !cancelled.IsCompleted, "GPU request did not enter the bounded queue");
             cancellation.Cancel();
             require(await cancelled is null, "Cancelled GPU request did not finish without a draw");
+            require(sampler.LastFailure.Contains("cancelled by caller",StringComparison.Ordinal)&&
+                sampler.LastFailure.Contains("stage=queued",StringComparison.Ordinal),
+                "Caller cancellation lost its diagnostic stage or cause");
             sampler.Shutdown();
             require(sampler.QueuedRequests == 0 && !sampler.Available, "Shutdown retained pending requests");
         }

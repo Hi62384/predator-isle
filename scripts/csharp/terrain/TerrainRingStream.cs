@@ -221,6 +221,38 @@ public sealed class TerrainRingStream : IDisposable
     private readonly Dictionary<Key,Cached> cache=new();
     private readonly LinkedList<Key> lru=new();
     private readonly Queue<(long Revision,TerrainMeshBuilder Builder)> idle=new();
+    // Ring workers are managed RefCounted scripts. Geometry helpers still
+    // use some native Get/Call/Callable bridges (including reference paths).
+    // Keep a native ref for the whole pool lifetime, so temporary Variants
+    // and their finalizers cannot toggle an active builder's GCHandle between
+    // weak and strong ownership while its numerical task is reading it.
+    // Only the main-thread pool owns these leases; no worker adds/releases one.
+    private readonly Dictionary<TerrainMeshBuilder,Variant> workerReferences=new(ReferenceEqualityComparer.Instance);
+    internal int RetainedWorkerCount=>workerReferences.Count;
+    internal bool StableWorkerOwnership=>workerReferences.Count==jobs.Count+idle.Count&&
+        workerReferences.Keys.All(builder=>GodotObject.IsInstanceValid(builder)&&builder.GetReferenceCount()>=2);
+
+    private TerrainMeshBuilder AcquireBuilder(Func<TerrainMeshBuilder> createBuilder)
+    {
+        if(idle.TryDequeue(out var entry))return entry.Builder;
+        var builder=createBuilder();
+        try
+        {
+            var reference=Variant.From(builder);
+            try{workerReferences.Add(builder,reference);}
+            catch{reference.Dispose();throw;}
+            return builder;
+        }
+        catch{builder.Dispose();throw;}
+    }
+    // All callers have joined the numerical/native continuation, or never
+    // dispatched it. Drop the private native ref while the wrapper is still
+    // alive, then dispose the exclusively owned builder and its settings scope.
+    private void ReleaseBuilder(TerrainMeshBuilder builder)
+    {
+        try{if(workerReferences.Remove(builder,out var reference))reference.Dispose();}
+        finally{builder.Dispose();}
+    }
     private readonly HashSet<Key> wanted=new();
     private readonly Dictionary<Vector3I,Key> wantedByTile=new();
     // Intermediate coverage masks are not part of the canonical requested
@@ -295,12 +327,28 @@ public sealed class TerrainRingStream : IDisposable
     private readonly HashSet<Key> essentialSurfaceWork=new();
     private Rect2[] requiredSurfaceRegions=Array.Empty<Rect2>();
     private readonly HashSet<Vector2I> urgentCaveRims=new();
+    private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
     private long requiredSurfaceRevision,essentialSurfaceRevision=-1,essentialGeneration=-1,essentialEntranceVersion=-1;
     private Dictionary<TerrainRingLayout.Patch,int>? essentialDependencyGroups;
     internal void RequireSurfaceRegions(Rect2[] regions)
     {
         if(requiredSurfaceRegions.AsSpan().SequenceEqual(regions))return;
         requiredSurfaceRegions=regions;requiredSurfaceRevision++;priorityRevision++;
+    }
+    internal void RequireForegroundEntranceRimOwners(IReadOnlyCollection<Vector3I> owners)
+    {
+        if(foregroundEntranceRimOwners.SetEquals(owners))return;
+        foregroundEntranceRimOwners.Clear();foregroundEntranceRimOwners.UnionWith(owners);
+        priorityRevision++;requiredSurfaceRevision++;
+    }
+    // Pending, unpublished cuts have actual publication dependencies.
+    // Keep them separate from the retained/predictive surface region set:
+    // a published distant cave must not displace ordinary nearby work.
+    private Rect2[] pendingEntranceRegions=Array.Empty<Rect2>();
+    internal void RequirePendingEntranceRegions(Rect2[] regions)
+    {
+        if(pendingEntranceRegions.AsSpan().SequenceEqual(regions))return;
+        pendingEntranceRegions=regions;requiredSurfaceRevision++;priorityRevision++;
     }
     internal void RequireUrgentCaveRims(IEnumerable<Vector2I> cells)
     {
@@ -363,11 +411,18 @@ public sealed class TerrainRingStream : IDisposable
     }
     private bool RequiredSurfaceSupport(TerrainRingLayout.Patch patch)
     {
-        if(EntranceSupport?.Invoke(patch)==true)return true;
-        if(requiredSurfaceRegions.Length==0)return false;
+        if(foregroundEntranceRimOwners.Contains(patch.Key)||EntranceSupport?.Invoke(patch)==true)return true;
+        return IntersectsOwnedSurface(patch,requiredSurfaceRegions)||
+            IntersectsOwnedSurface(patch,pendingEntranceRegions);
+    }
+    private bool PendingEntranceSupport(TerrainRingLayout.Patch patch)
+        =>IntersectsOwnedSurface(patch,pendingEntranceRegions);
+    private bool IntersectsOwnedSurface(TerrainRingLayout.Patch patch,Rect2[] regions)
+    {
+        if(regions.Length==0)return false;
         var origin=new Vector2((float)patch.OriginX,(float)patch.OriginZ);
         var envelope=new Rect2(origin,Vector2.One*(float)patch.Size);
-        foreach(var required in requiredSurfaceRegions)
+        foreach(var required in regions)
         {
             if(!envelope.Intersects(required))continue;
             if(patch.Hole.Empty)return true;
@@ -387,6 +442,11 @@ public sealed class TerrainRingStream : IDisposable
                 foreach(var point in requested.CollisionInterests)
                     if(key.Patch.Contains(point.X,point.Y)){contains=true;break;}
             if(contains)return new(0,0);
+            // Preserve tier zero for the actual player footprint, but let
+            // the first mouth's exact missing canonical owners (including a
+            // coarse parent) run before unrelated near/middle ring work.
+            if(requestedWork&&foregroundEntranceRimOwners.Contains(key.Patch.Key))
+                return new(1,Math.Min(distance,Math.Pow(requested?.BaseSize??32,2)));
             if(key.Patch.Key.Z==0&&urgentCaveRims.Contains(new Vector2I(key.Patch.Key.X,key.Patch.Key.Y)))
                 return new(1,Math.Min(distance,Math.Pow(requested?.BaseSize??32,2)));
             if(distance<=Math.Pow((requested?.BaseSize??32)*2,2))return new(1,distance);
@@ -395,6 +455,12 @@ public sealed class TerrainRingStream : IDisposable
             // camera footprint remains tier zero; other rim work competes with
             // the near ring instead of waiting for an observed large correction.
             if(key.Patch.Key.Z==0&&(requiredSupport??RequiredSurfaceSupport(key.Patch)))
+                return new(1,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*2,2)));
+            // A long walking portal can span beyond the fine ring. A
+            // missing coarse rim owner is just as mandatory as a fine one.
+            // Promote only its real owned footprint, not its hole or the
+            // entire replacement component. Camera ground remains tier 0.
+            if(requestedWork&&key.Patch.Key.Z>0&&PendingEntranceSupport(key.Patch))
                 return new(1,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*2,2)));
             // A requested middle tile can also be the forward flight preview.
             // Do not let its requested status demote it behind an endless
@@ -908,7 +974,9 @@ public sealed class TerrainRingStream : IDisposable
         if(best is not {} selected){key=default;return false;}
         double immediateRadius=requested?.BaseSize??32;
         bool critical=Priority(selected).Tier==0||LiveDistance(selected.Patch)<=immediateRadius*immediateRadius||
-            selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch);
+            foregroundEntranceRimOwners.Contains(selected.Patch.Key)||
+            (selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch))||
+            (wanted.Contains(selected)&&PendingEntranceSupport(selected.Patch));
         if(needForward&&!critical&&forward is {} nextForward)selected=nextForward;
         if(selected.Patch.Key.Z==2)nearBuildsSinceForward=0;
         else if(selected.Patch.Key.Z<=1)nearBuildsSinceForward=Math.Min(8,nearBuildsSinceForward+1);
@@ -916,6 +984,11 @@ public sealed class TerrainRingStream : IDisposable
     }
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0)+(independentTask is not null?1:0);
     internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
+    internal long CompletedJobs=>completedJobs;
+    // Read only on the main thread. This enables nonblocking startup
+    // collection without walking the requested plan when no result is ready.
+    internal bool HasCompletedWork=>jobs.Values.Any(job=>job.Task.IsCompleted)||
+        preparation is {IsCompleted:true}||independentTask is {IsCompleted:true};
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
     // NeedsWorker also includes a completed cut awaiting publication. That
     // acknowledgment must not withhold an otherwise idle slot from its own
@@ -1018,7 +1091,7 @@ public sealed class TerrainRingStream : IDisposable
             ready.Remove(key);
         }
         foreach(var key in publicationTimings.Keys.ToArray())if(!wanted.Contains(key))publicationTimings.Remove(key);
-        if(newSource){sharedSamples=new();groundCells=new();foreach(var item in idle)item.Builder.Dispose();idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
+        if(newSource){sharedSamples=new();groundCells=new();foreach(var item in idle)ReleaseBuilder(item.Builder);idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
         sharedSamples.Protect(plan.Camera.X,plan.Camera.Y,plan.BaseSize*2+2);
         ulong requestedAt=Time.GetTicksUsec();
         var visible=committedSourceRevision==revision&&committedResolution==resolution?committed?.Patches.ToHashSet():null;
@@ -1067,7 +1140,9 @@ public sealed class TerrainRingStream : IDisposable
     {
         if (patch.Key.Z < PriorityLayerCount) return 0;
         if (published is null) return 1;
-        foreach (var local in patch.OwnedRegions())
+        Span<Rect2> candidateRegions=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        Span<Rect2> ownerRegions=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        foreach (var local in candidateRegions[..patch.CopyOwnedRegions(candidateRegions)])
         {
             var region = new Rect2(local.Position + new Vector2((float)patch.OriginX, (float)patch.OriginZ), local.Size);
             double uncovered = (double)region.Size.X * region.Size.Y;
@@ -1076,7 +1151,7 @@ public sealed class TerrainRingStream : IDisposable
                 if (owner.OriginX >= region.End.X || owner.OriginX + owner.Size <= region.Position.X ||
                     owner.OriginZ >= region.End.Y || owner.OriginZ + owner.Size <= region.Position.Y)
                     continue;
-                foreach (var owned in owner.OwnedRegions())
+                foreach (var owned in ownerRegions[..owner.CopyOwnedRegions(ownerRegions)])
                 {
                     var intersection = region.Intersection(new Rect2(
                         owned.Position + new Vector2((float)owner.OriginX, (float)owner.OriginZ), owned.Size));
@@ -1133,7 +1208,9 @@ public sealed class TerrainRingStream : IDisposable
             return dx*dx+dz*dz;
         }
         double nearest = double.PositiveInfinity;
-        foreach (var region in ownedRegions??patch.OwnedRegions())
+        Span<Rect2> scratch=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        ReadOnlySpan<Rect2> regions=ownedRegions is null?scratch[..patch.CopyOwnedRegions(scratch)]:ownedRegions;
+        foreach (var region in regions)
         {
             double dx = Math.Max(0, Math.Max(patch.OriginX + region.Position.X - focus.X, focus.X - patch.OriginX - region.End.X));
             double dz = Math.Max(0, Math.Max(patch.OriginZ + region.Position.Y - focus.Y, focus.Y - patch.OriginZ - region.End.Y));
@@ -1242,7 +1319,7 @@ public sealed class TerrainRingStream : IDisposable
                     job.Progress.PhysicsPreparation=null;
                     jobs.Remove(job.Key);job.Cancellation.Dispose();
                     if(job.Key.SourceRevision==revision&&idle.Count<Math.Max(Math.Max(availableSharedWorkers,MaximumWorkers),1))idle.Enqueue((revision,job.Builder));
-                    else job.Builder.Dispose();
+                    else ReleaseBuilder(job.Builder);
                 }
             }
         }
@@ -1315,7 +1392,7 @@ public sealed class TerrainRingStream : IDisposable
             MarkScheduling("select next job");
             startedJobs++;
             TerrainMeshBuilder builder;ulong builderStart=Time.GetTicksUsec();
-            try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}
+            try{builder=AcquireBuilder(createBuilder);}
             catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             finally{builderSetupMilliseconds+=(Time.GetTicksUsec()-builderStart)/1000.0;}
             MarkScheduling("acquire builder");
@@ -1431,7 +1508,16 @@ public sealed class TerrainRingStream : IDisposable
                 }
                 MarkScheduling("start worker");
             }
-            catch(Exception error){builder.Dispose();cancellation.Dispose();LastError=error.ToString();pending.Insert(0,key);return;}
+            catch(Exception error)
+            {
+                // A diagnostic failure after successful admission must not
+                // release a worker still owned by the task. Collection/stop
+                // will join it and release its reference exactly once.
+                if(jobs.TryGetValue(key,out var admitted)&&ReferenceEquals(admitted.Builder,builder))
+                    admitted.Cancellation.Cancel();
+                else{ReleaseBuilder(builder);cancellation.Dispose();}
+                LastError=error.ToString();pending.Insert(0,key);return;
+            }
         }
         MarkScheduling("dispatch");
         TryStartPreparation(allowance);
@@ -1459,7 +1545,8 @@ public sealed class TerrainRingStream : IDisposable
         double immediateRadius=requested?.BaseSize??32;
         bool criticalUrgent=urgent.Any(key=>Priority(key).Tier==0||
             LiveDistance(key.Patch)<=immediateRadius*immediateRadius||
-            key.Patch.Key.Z==0&&RequiredSurfaceSupport(key.Patch));
+            (key.Patch.Key.Z==0&&RequiredSurfaceSupport(key.Patch))||
+            (wanted.Contains(key)&&PendingEntranceSupport(key.Patch)));
         var protectedForward=!sprinting||criticalUrgent?null:jobs.Values
             .Where(job=>job.Key.Patch.Key.Z==2&&flightQueue.Contains(job.Key)&&
                 !job.Cancellation.IsCancellationRequested&&!job.Task.IsCompleted)
@@ -1786,7 +1873,7 @@ public sealed class TerrainRingStream : IDisposable
             finally
             {
                 job.Progress.UnpublishedShape?.Dispose();job.Progress.UnpublishedShape=null;
-                job.Cancellation.Dispose();job.Builder.Dispose();
+                job.Cancellation.Dispose();ReleaseBuilder(job.Builder);
             }
         }
         jobs.Clear();
@@ -1809,7 +1896,7 @@ public sealed class TerrainRingStream : IDisposable
         committedTransition?.Clear();committedTransition=null;committedCut=null;
         foreach(var service in physicsPreparations)service.Dispose();
         physicsPreparations.Clear();
-        foreach(var entry in idle)entry.Builder.Dispose();
+        foreach(var entry in idle)ReleaseBuilder(entry.Builder);
         idle.Clear();ready.Clear();cache.Clear();lru.Clear();wanted.Clear();wantedByTile.Clear();
         prefetch.Clear();prefetched.Clear();pending.Clear();transitionCache.Clear();
         outerTimings.Clear();outerStartDistances.Clear();outerTimingIdentity=null;
@@ -1819,7 +1906,7 @@ public sealed class TerrainRingStream : IDisposable
         committedSources=preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         preparedCut=null;committed=preparedPlan=requested=null;cacheBytes=0;
         priorities.Clear();transfers.Clear();transferReady.Clear();transferScan=null;essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
-        requiredSurfaceRegions=Array.Empty<Rect2>();
+        requiredSurfaceRegions=Array.Empty<Rect2>();pendingEntranceRegions=Array.Empty<Rect2>();foregroundEntranceRimOwners.Clear();
         priorityRegions.Clear();coverageTiers.Clear();dependencyGroups.Clear();
         publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();schedulingHistory.Clear();
         entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();dependencyCommitted=null;

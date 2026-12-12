@@ -25,10 +25,36 @@ internal static class CaveEntranceInterestChecks
             CaveStreamer.CanSpeculateSuccessor(false,false,true)&&
             CaveStreamer.CanSpeculateSuccessor(true,false,false),
             "A ready ground path or existing committed cut unnecessarily disables successor overlap");
+        require(!CaveStreamer.CanPrewarmFollowingEntrance(2,0,0,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(3,0,0,true)&&
+            !CaveStreamer.CanPrewarmFollowingEntrance(2,1,1,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(2,0,1,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(2,0,0,false),
+            "Successor cache prewarm consumed current ground/native preparation capacity or blocked genuine spare capacity.");
         using var host=new ChunkTerrain{nested_rings=false};
         using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
         try
         {
+        // Only an exact active canonical preview owns the pending ocean
+        // request; a canceled/mismatched preview must not block fallback.
+        using(var sampled=new D{[new Vector2I(5,2)]=true})
+        using(var different=new D{[new Vector2I(6,2)]=true})
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var preview=typeof(CaveStreamer).GetField("previewPending",flags)!;
+            var attempted=typeof(CaveStreamer).GetField("attemptedColumns",flags)!;
+            attempted.SetValue(stream,sampled);preview.SetValue(stream,true);
+            try
+            {
+                require(stream.PreparingEntranceOceanSamples(sampled)&&
+                    !stream.PreparingEntranceOceanSamples(different),
+                    "Ocean prewarm confused different worker-owned entrance requests.");
+                preview.SetValue(stream,false);
+                require(!stream.PreparingEntranceOceanSamples(sampled),
+                    "A canceled preview still suppressed ocean sampling fallback.");
+            }
+            finally {preview.SetValue(stream,false);attempted.SetValue(stream,null);}
+        }
         var left=new D{[new Vector2I(23,0)]=true,[new Vector2I(23,1)]=true};
         var right=new D{[new Vector2I(24,0)]=true,[new Vector2I(24,1)]=true};
         D Mouth(float x,D columns)=>new(){["point"]=new Vector3(x,25,32),["columns"]=columns};
@@ -116,9 +142,65 @@ internal static class CaveEntranceInterestChecks
         D Mouth(float x,int column)=>new(){["point"]=new Vector3(x,25,32),["columns"]=Column(column)};
         try
         {
-            PublishThrough(0);
             stream._bundle=new D{["entrances"]=new A{Mouth(32,0),Mouth(96,1),Mouth(300,4),Mouth(500,7)}};
             byte[] originalMap=GD.VarToBytes(stream._bundle);
+            PublishThrough(-2);
+            var first=stream.nearby_columns(Vector3.Zero);
+            require(first.Count==1&&first.ContainsKey(Vector2I.Zero)&&
+                stream.PendingRimColumns.Count==2&&first.Keys.All(stream.PendingRimColumns.ContainsKey)&&
+                stream.PendingRimColumns.ContainsKey(new Vector2I(1,0))&&
+                !stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
+                "A close first mouth lost its own support or the bounded one-mouth lookahead.");
+            stream._detail_columns=first.Duplicate();
+            var foreground=stream.ForegroundEntranceRimColumns(Vector3.Zero);
+            require(foreground is not null&&foreground.RecursiveEqual(first)&&
+                !foreground.ContainsKey(new Vector2I(1,0)),
+                "The exact foreground rim included a speculative successor instead of only the admitted cut.");
+            var initialRim=stream.PendingRimColumns;
+            require(stream.PreparationColumns(Vector3.Zero).RecursiveEqual(first)&&
+                ReferenceEquals(initialRim,stream.PendingRimColumns),
+                "Repeated initial rim requests changed the stable demand or blocked hidden extraction.");
+            stream._detail_columns=new D();
+
+            // Exercise the real scheduler, including a missing coarse owner
+            // outside the immediate player footprint. Only the exact border
+            // cells contribute; no interior cell or successor mouth is added.
+            var layout=(TerrainRingLayout)layoutField.GetValue(host)!;
+            var plan=layout.Select(Vector2.Zero);
+            using(var scheduler=new TerrainRingStream(new TerrainRingTopology()))
+            {
+                scheduler.Request(plan,32,1);
+                var owners=new HashSet<Vector3I>();
+                using var missing=Column(4);
+                host.CollectMissingEntranceRimOwners(missing,plan,owners);
+                var cells=new[]{new Vector2I(7,0),new Vector2I(7,1),
+                    new Vector2I(10,0),new Vector2I(10,1),
+                    new Vector2I(8,-1),new Vector2I(9,-1),
+                    new Vector2I(8,2),new Vector2I(9,2)};
+                var expected=cells.Select(cell=>plan.Owner((cell.X+.5)*32,(cell.Y+.5)*32))
+                    .Where(owner=>owner.HasValue).Select(owner=>owner!.Value.Key).ToHashSet();
+                require(expected.Count>0&&owners.SetEquals(expected),
+                    "Initial rim scheduling promoted an unrelated owner or missed an exact external cell.");
+                Dictionary<Vector3I,int> Priorities()
+                {
+                    using var pending=scheduler.PendingWork;
+                    return pending.Select(value=>value.AsGodotDictionary()).ToDictionary(
+                        row=>row["key"].AsVector3I(),row=>row["effective_priority"].AsInt32());
+                }
+                var before=Priorities();
+                require(owners.Any(key=>before[key]>1),
+                    "Foreground rim priority fixture has no deferred owner to promote.");
+                scheduler.RequireForegroundEntranceRimOwners(owners);
+                var during=Priorities();
+                require(owners.All(key=>during[key]<=1)&&
+                    before.Where(pair=>!owners.Contains(pair.Key)).All(pair=>during[pair.Key]==pair.Value),
+                    "Required rim work failed to advance independently of unrelated terrain priorities.");
+                scheduler.RequireForegroundEntranceRimOwners(Array.Empty<Vector3I>());
+                var after=Priorities();
+                require(before.All(pair=>after[pair.Key]==pair.Value),
+                    "Retiring the initial rim demand left unrelated urgent priorities behind.");
+            }
+            PublishThrough(0);
             var firstAndReady=Column(0);firstAndReady[new Vector2I(1,0)]=true;
             require(host.HasCaveRimCoverage(firstAndReady)&&!host.HasCaveRimCoverage(Column(4)),
                 "Rim lookahead fixture did not cover the next mouth while leaving the later mouth unsupported");

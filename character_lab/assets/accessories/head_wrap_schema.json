@@ -1,0 +1,183 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Structure",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Headband",
+      "Bandana",
+      "Durag",
+      "Turban"
+    ],
+    "default": "Bandana"
+  },
+  {
+    "id": "coverage",
+    "label": "Crown coverage",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 0.2,
+    "max": 1,
+    "default": 1,
+    "step": 0.01
+  },
+  {
+    "id": "wrap_width",
+    "label": "Wrap width (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 15,
+    "max": 100,
+    "default": 42,
+    "step": 0.1
+  },
+  {
+    "id": "layers",
+    "label": "Wrap layers",
+    "section": "Structure",
+    "component": "Bands",
+    "type": "float",
+    "min": 1,
+    "max": 10,
+    "default": 5,
+    "step": 1
+  },
+  {
+    "id": "fold_direction",
+    "label": "Diagonal fold direction",
+    "section": "Folds",
+    "component": "All",
+    "type": "float",
+    "min": -1,
+    "max": 1,
+    "default": 0.45,
+    "step": 0.01
+  },
+  {
+    "id": "fold_depth",
+    "label": "Fold depth (mm)",
+    "section": "Folds",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 6,
+    "default": 1.5,
+    "step": 0.1
+  },
+  {
+    "id": "cloth_thickness",
+    "label": "Cloth thickness (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 0.4,
+    "max": 2.5,
+    "default": 0.7,
+    "step": 0.1
+  },
+  {
+    "id": "clearance",
+    "label": "Scalp / hair clearance (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 1,
+    "max": 12,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "knot",
+    "label": "Tied knot",
+    "section": "Components",
+    "component": "Knot",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "knot_angle",
+    "label": "Knot position (degrees)",
+    "section": "Knot",
+    "component": "All",
+    "type": "float",
+    "min": -180,
+    "max": 180,
+    "default": -90,
+    "step": 1
+  },
+  {
+    "id": "knot_size",
+    "label": "Knot size (mm)",
+    "section": "Knot",
+    "component": "Knot",
+    "type": "float",
+    "min": 10,
+    "max": 50,
+    "default": 24,
+    "step": 0.1
+  },
+  {
+    "id": "tails",
+    "label": "Loose fabric ends",
+    "section": "Components",
+    "component": "Tails",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "tail_length",
+    "label": "Loose-end length (mm)",
+    "section": "Loose ends",
+    "component": "Tails",
+    "type": "float",
+    "min": 15,
+    "max": 220,
+    "default": 65,
+    "step": 0.1
+  },
+  {
+    "id": "tail_width",
+    "label": "Loose-end width (mm)",
+    "section": "Loose ends",
+    "component": "Tails",
+    "type": "float",
+    "min": 10,
+    "max": 70,
+    "default": 30,
+    "step": 0.1
+  },
+  {
+    "id": "tail_spread",
+    "label": "Loose-end spread (degrees)",
+    "section": "Loose ends",
+    "component": "Tails",
+    "type": "float",
+    "min": 0,
+    "max": 60,
+    "default": 18,
+    "step": 1
+  },
+  {
+    "id": "edge_trim",
+    "label": "Stitched edge binding",
+    "section": "Components",
+    "component": "Trim",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "edge_width",
+    "label": "Binding width (mm)",
+    "section": "Folds",
+    "component": "Trim",
+    "type": "float",
+    "min": 0.3,
+    "max": 2,
+    "default": 0.6,
+    "step": 0.1
+  }
+]

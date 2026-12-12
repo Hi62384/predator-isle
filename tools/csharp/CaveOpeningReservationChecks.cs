@@ -120,9 +120,10 @@ internal static class CaveOpeningReservationChecks
     private static A SavedProduction(Action<bool,string> require)
     {
         var rows=new A();var seen=new HashSet<(Vector2I,Vector3)>();int matched=0;
-        for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+        var paths=new List<string>{"res://tools/csharp/fixtures/legacy_cave_spawn_map.res"};
+        for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)paths.Add(CaveWorkload.StartupMapPath(new(x,z)));
+        foreach(string path in paths)
         {
-            string path=CaveWorkload.StartupMapPath(new(x,z));
             if(!ResourceLoader.Exists(path))continue;
             using var resource=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
             var encoded=resource.GetMeta("map").AsByteArray();var map=GD.BytesToVar(encoded).AsGodotDictionary();
@@ -135,6 +136,7 @@ internal static class CaveOpeningReservationChecks
                 var canonical=mouth["columns"].AsGodotDictionary();
                 var reserved=CaveWorkload.FootprintColumns(mouth,regions);
                 bool exact=CaveOpeningFootprint.TryVolumes(mouth,regions,out var volumes);if(exact)matched++;
+                require(exact,"A saved natural entrance lost its exact associated opening sweeps: "+path);
                 require(reserved.Count>0,"A saved natural entrance lost every surface reservation.");
                 require(reserved.Keys.All(canonical.ContainsKey),
                     "Runtime optimization expanded a saved production entrance and invalidated its bake.");

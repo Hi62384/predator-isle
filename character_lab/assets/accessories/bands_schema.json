@@ -1,0 +1,199 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Fit",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Solid band",
+      "Open cuff",
+      "Beads",
+      "Chain",
+      "Leather strap",
+      "Woven band"
+    ],
+    "default": "Solid band"
+  },
+  {
+    "id": "position",
+    "label": "Position along limb",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "step": 0.01
+  },
+  {
+    "id": "fit_allowance",
+    "label": "Fit allowance (mm)",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 0.5,
+    "max": 20,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "width",
+    "label": "Band width (mm)",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 2,
+    "max": 80,
+    "default": 10,
+    "step": 0.1
+  },
+  {
+    "id": "thickness",
+    "label": "Band thickness (mm)",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 0.5,
+    "max": 8,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "opening",
+    "label": "Cuff opening",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 0.05,
+    "max": 0.55,
+    "default": 0.22,
+    "step": 0.01
+  },
+  {
+    "id": "crown_curve",
+    "label": "Outer curvature",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.3,
+    "step": 0.01
+  },
+  {
+    "id": "bead_count",
+    "label": "Bead count",
+    "section": "Decoration",
+    "component": "Beads",
+    "type": "float",
+    "min": 6,
+    "max": 70,
+    "default": 24,
+    "step": 1
+  },
+  {
+    "id": "bead_size",
+    "label": "Bead diameter (mm)",
+    "section": "Decoration",
+    "component": "Beads",
+    "type": "float",
+    "min": 2,
+    "max": 16,
+    "default": 6,
+    "step": 0.1
+  },
+  {
+    "id": "link_size",
+    "label": "Link size (mm)",
+    "section": "Decoration",
+    "component": "Chain",
+    "type": "float",
+    "min": 3,
+    "max": 16,
+    "default": 7,
+    "step": 0.1
+  },
+  {
+    "id": "link_thickness",
+    "label": "Link thickness (mm)",
+    "section": "Decoration",
+    "component": "Chain",
+    "type": "float",
+    "min": 0.5,
+    "max": 3,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "ornament_count",
+    "label": "Ornament count",
+    "section": "Decoration",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 1,
+    "max": 12,
+    "default": 1,
+    "step": 1
+  },
+  {
+    "id": "ornament_size",
+    "label": "Ornament size (mm)",
+    "section": "Decoration",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 2,
+    "max": 25,
+    "default": 7,
+    "step": 0.1
+  },
+  {
+    "id": "ornament_shape",
+    "label": "Ornament shape",
+    "section": "Decoration",
+    "component": "Ornaments",
+    "type": "enum",
+    "options": [
+      "Round",
+      "Oval",
+      "Plate",
+      "Faceted"
+    ],
+    "default": "Round"
+  },
+  {
+    "id": "buckle_size",
+    "label": "Buckle size (mm)",
+    "section": "Fastening",
+    "component": "Clasp",
+    "type": "float",
+    "min": 3,
+    "max": 35,
+    "default": 12,
+    "step": 0.1
+  },
+  {
+    "id": "clasp",
+    "label": "Clasp / buckle",
+    "section": "Components",
+    "component": "Clasp",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "ornaments",
+    "label": "Ornaments",
+    "section": "Components",
+    "component": "Ornaments",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "edge_trim",
+    "label": "Raised edge trim",
+    "section": "Components",
+    "component": "Trim",
+    "type": "bool",
+    "default": false
+  }
+]

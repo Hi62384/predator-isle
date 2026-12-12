@@ -1,0 +1,2 @@
+# Procedural body-hair fields
+These PNGs are deterministic original runtime-data outputs of `scripts/grooming/prepare_body_fields.gd` and `body_hair_masks.gd`. They contain independently generated follicle strokes, not downloaded photos or third-party hair textures. The sparse single-fiber texture is likewise original procedural artwork. Existing authored crop/brows/Long assets retain their separate CC0 provenance records; no license change to those sources is implied.

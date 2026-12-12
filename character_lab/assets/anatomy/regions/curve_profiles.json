@@ -1,0 +1,80 @@
+{
+  "arms": {
+    "offset": 0,
+    "count": 2541,
+    "stride": 92,
+    "knots": [
+      0,
+      0.3,
+      0.505,
+      0.68,
+      1
+    ],
+    "labels": [
+      "Shoulder / deltoid",
+      "Biceps / triceps",
+      "Elbow",
+      "Forearm belly",
+      "Wrist"
+    ]
+  },
+  "legs": {
+    "offset": 233772,
+    "count": 3617,
+    "stride": 92,
+    "knots": [
+      0,
+      0.25,
+      0.5,
+      0.67,
+      1
+    ],
+    "labels": [
+      "Hip / thigh root",
+      "Quadriceps / hamstrings",
+      "Knee",
+      "Calf belly",
+      "Ankle"
+    ]
+  },
+  "torso": {
+    "offset": 566536,
+    "count": 5022,
+    "stride": 92,
+    "knots": [
+      0,
+      0.283,
+      0.455,
+      0.626,
+      0.808,
+      1
+    ],
+    "labels": [
+      "Hips",
+      "Waist",
+      "Abdominals",
+      "Ribs / lats",
+      "Chest / pectorals",
+      "Traps / shoulders"
+    ]
+  },
+  "neck": {
+    "offset": 1028560,
+    "count": 2748,
+    "stride": 92,
+    "knots": [
+      0,
+      0.226,
+      0.516,
+      0.806,
+      1
+    ],
+    "labels": [
+      "Base",
+      "Lower neck",
+      "Middle neck",
+      "Upper neck",
+      "Top"
+    ]
+  }
+}

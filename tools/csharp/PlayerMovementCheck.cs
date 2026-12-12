@@ -224,6 +224,8 @@ public partial class PlayerMovementCheck : Node3D
         var hands = camera.GetNode<FirstPersonHands>("FirstPersonHands");
         hands.SetProcess(false);
         hands.Show();
+        // Red health bars otherwise count as skin when measuring a low pose.
+        camera.GetNode<PlayerInventoryHud>("PlayerInventory").Hide();
         var directory = "res://data/first-person-hands";
         Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory)) == Error.Ok,
             "Could not create visual evidence directory.");
@@ -237,7 +239,7 @@ public partial class PlayerMovementCheck : Node3D
             Require(image!.SavePng($"{directory}/{file}.png") == Error.Ok, "Could not save hand screenshot.");
             int width = image.GetWidth(), height = image.GetHeight(), left = 0, right = 0;
             int leftTop = height, rightTop = height, centralPixels = 0;
-            for (int y = height * 30 / 100; y < height * 92 / 100; y += 2)
+            for (int y = height * 30 / 100; y < height * 99 / 100; y += 2)
             for (int x = width / 16; x < width * 15 / 16; x += 2)
             {
                 Color pixel = image.GetPixel(x, y);
@@ -248,14 +250,12 @@ public partial class PlayerMovementCheck : Node3D
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
-            if (file is "idle-open" or "idle-breath")
-            {
-                Require(leftTop > height * .30f && leftTop < height * .60f &&
-                    rightTop > height * .30f && rightTop < height * .60f,
-                    "Idle hands are positioned too high or too low relative to the reference framing.");
-                Require(centralPixels < (left + right) * .06f,
-                    "The hands obscure the centre of the first-person view.");
-            }
+            float minimumTop = file.StartsWith("idle", StringComparison.Ordinal) ? .70f : .66f;
+            Require(leftTop > height * minimumTop && leftTop < height * .95f &&
+                rightTop > height * minimumTop && rightTop < height * .95f,
+                $"Hands must remain in the lower view during {file}: top={leftTop}/{rightTop}, height={height}.");
+            Require(centralPixels < (left + right) * .03f,
+                "The hands obscure the centre of the first-person view.");
             GD.Print($"Hand framing {file}: top = {leftTop}/{rightTop} of {height}, skin pixels = {left}/{right}.");
             return new Vector2I(left, right);
         }
@@ -380,6 +380,11 @@ public partial class PlayerMovementCheck : Node3D
             var texture = material.GetShaderParameter("skin_albedo").AsGodotObject() as Texture2D;
             Require(texture is not null && texture.GetWidth() >= 400 && texture.GetHeight() >= 1000,
                 "Original arm skin texture is missing or was replaced with a flat color.");
+            var anatomicalNormal = material.GetShaderParameter("skin_anatomical_normal").AsGodotObject() as Texture2D;
+            var poreNormal = material.GetShaderParameter("skin_micro_normal").AsGodotObject() as Texture2D;
+            Require(anatomicalNormal is not null && anatomicalNormal.GetWidth() == 512 &&
+                anatomicalNormal.GetHeight() == 800 && poreNormal is not null && poreNormal.GetWidth() == 128,
+                "Dedicated anatomical and pore normal maps were not bound to the skin.");
             Require(surface.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
                 "First person surface casts unwanted world shadows.");
             GD.Print($"Authored arm {h}: {v.Length} vertices, {ix.Length / 3} triangles, {rig.GetBoneCount()} bones, " +
@@ -450,7 +455,10 @@ public partial class PlayerMovementCheck : Node3D
         Require(panel.GetGlobalRect().Size.X > 0 && panel.GetGlobalRect().Size.Y > 0,
             "Inventory panel was not laid out.");
         Require(!panel.GetGlobalRect().Intersects(hotbar.GetGlobalRect()), "Inventory overlaps the hotbar.");
-        Require(root.FindChild("CharacterPreview", true, false) is TextureRect, "Equipment character preview missing.");
+        Require(root.FindChild("CharacterPreview", true, false) is null, "Removed equipment mannequin returned.");
+        Require(root.FindChildren("Navigation*", "Button", true, false).Count == 2, "Inventory must only show Inventory and Crafting tabs.");
+        Require(root.FindChildren("Category*", "Button", true, false).Count == 0, "Removed category filters returned.");
+        Require(root.FindChild("ItemSearch", true, false) is LineEdit, "Item search missing.");
         Require(root.FindChild("ItemInspectorPanel", true, false) is PanelContainer, "Item inspector missing.");
         Require(root.FindChild("BackpackGrid", true, false) is GridContainer { Columns: 6 }, "Backpack grid must have six columns.");
         Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 30, Value: 0 }, "Empty backpack count is incorrect.");

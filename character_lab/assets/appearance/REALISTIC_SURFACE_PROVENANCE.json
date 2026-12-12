@@ -1,0 +1,10 @@
+{
+  "resolution": 2048,
+  "source_license": "CC0 MakeHuman system assets",
+  "sources": {
+    "young": "skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+    "age": "skins/old_caucasian_male/old_lightskinned_male_diffuse.png"
+  },
+  "derived_maps": "Original regional masks, deterministic pore microrelief, approximate photo-detail height and roughness. Not measured scans.",
+  "coordinates": "Original body rest atlas; features follow UV under morphs."
+}

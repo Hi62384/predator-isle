@@ -1,0 +1,180 @@
+[
+  {
+    "id": "site",
+    "label": "Attachment site",
+    "section": "Placement",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Nostril",
+      "Septum",
+      "Upper lip",
+      "Lower lip",
+      "Eyebrow"
+    ],
+    "default": "Nostril"
+  },
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Shape",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Stud",
+      "Hoop",
+      "Straight bar",
+      "Curved bar",
+      "Open ring",
+      "Facial chain"
+    ],
+    "default": "Stud"
+  },
+  {
+    "id": "diameter",
+    "label": "Diameter / span (mm)",
+    "section": "Shape",
+    "component": "All",
+    "type": "float",
+    "min": 2,
+    "max": 25,
+    "default": 7,
+    "step": 0.1
+  },
+  {
+    "id": "thickness",
+    "label": "Thickness (mm)",
+    "section": "Shape",
+    "component": "Metal",
+    "type": "float",
+    "min": 0.4,
+    "max": 4,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "curvature",
+    "label": "Curvature / opening",
+    "section": "Shape",
+    "component": "Metal",
+    "type": "float",
+    "min": 0.2,
+    "max": 1,
+    "default": 0.85,
+    "step": 0.01
+  },
+  {
+    "id": "angle",
+    "label": "Orientation (degrees)",
+    "section": "Placement",
+    "component": "All",
+    "type": "float",
+    "min": -180,
+    "max": 180,
+    "default": 0,
+    "step": 1
+  },
+  {
+    "id": "offset",
+    "label": "Along-region offset (mm)",
+    "section": "Placement",
+    "component": "All",
+    "type": "float",
+    "min": -12,
+    "max": 12,
+    "default": 0,
+    "step": 0.1
+  },
+  {
+    "id": "ornament_size",
+    "label": "Ornament size (mm)",
+    "section": "Ornament",
+    "component": "Ornament",
+    "type": "float",
+    "min": 1,
+    "max": 12,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "ornament_shape",
+    "label": "Ornament shape",
+    "section": "Ornament",
+    "component": "Ornament",
+    "type": "enum",
+    "options": [
+      "Ball",
+      "Disc",
+      "Gem",
+      "Spike"
+    ],
+    "default": "Ball"
+  },
+  {
+    "id": "ornament",
+    "label": "End ornaments",
+    "section": "Components",
+    "component": "Ornament",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "chain_end",
+    "label": "Other attachment",
+    "section": "Chain",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Ear lobe",
+      "Eyebrow",
+      "Nostril",
+      "Upper lip",
+      "Lower lip"
+    ],
+    "default": "Ear lobe"
+  },
+  {
+    "id": "chain_drop",
+    "label": "Drape (mm)",
+    "section": "Chain",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 70,
+    "default": 18,
+    "step": 0.5
+  },
+  {
+    "id": "chain_bow",
+    "label": "Forward clearance (mm)",
+    "section": "Chain",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 25,
+    "default": 4,
+    "step": 0.5
+  },
+  {
+    "id": "chain_link",
+    "label": "Link length (mm)",
+    "section": "Chain",
+    "component": "All",
+    "type": "float",
+    "min": 1.5,
+    "max": 7,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "chain_gauge",
+    "label": "Wire gauge (% of link)",
+    "section": "Chain",
+    "component": "All",
+    "type": "float",
+    "min": 4,
+    "max": 15,
+    "default": 12,
+    "step": 0.5
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "license": "CC0, explicit September 2020 asset header",
+  "source_pack": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "source_directory": "proxymeshes/male_muscle_13290",
+  "copyright_holders": [
+    "Data Collection AB",
+    "Joel Palmius",
+    "Jonas Hauquier"
+  ],
+  "upstream_application_code_included": false,
+  "source_sha256": {
+    "male_muscle_13290.obj": "4f384d7ec5b0a5f370e24117c8f98dfa7ee2a3b357d9275872ae4393135f2b0e",
+    "male_muscle_13290.proxy": "d8ad7508561445b1739b375618fef0b57e08d15112104ebed01a87286043ed41"
+  },
+  "outputs_sha256": {
+    "muscle_surface.json": "4b4e0fb374fd22d290b6af6bf20b7b48aefa907adeb0610f6ad9081edb2d7a15",
+    "muscle_surface.res": "4d629224dbd59ca687ea8063795a318c7c8ff148bb24fba7cc621756643b99d9"
+  }
+}

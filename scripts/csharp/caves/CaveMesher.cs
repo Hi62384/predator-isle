@@ -279,8 +279,15 @@ public partial class CaveMesher : RefCounted
         _refineGeologicalEdges = false;
         if (RefineGeologicalCrossings && Field is CaveField geologicalField)
             for (int i = 0; i < geologicalField.Kinds.Count; i++)
-                if (geologicalField.Kinds[i] is 4 or 5 or 7 && geologicalField.Styles[i] >= 8)
-                { _refineGeologicalEdges = true; break; }
+                if ((geologicalField.Kinds[i] is 4 or 5 or 7 && geologicalField.Styles[i] >= 8) ||
+                    (geologicalField.Kinds[i]==6 && geologicalField.Styles[i]==1))
+                {
+                    // Tunnel-first regions may have no dissolved volume at
+                    // all. Their finite support top still needs an actual CSG
+                    // root: interpolation across its medial/side planes
+                    // otherwise introduces dents and steep collision facets.
+                    _refineGeologicalEdges = true; break;
+                }
         _shores = Field.PreciseShores;
         _preciseShores = _shores.Count == 0 ? Array.Empty<PreciseShore>() : new PreciseShore[_shores.Count];
         for (int i = 0; i < _shores.Count; i++)

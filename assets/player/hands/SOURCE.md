@@ -18,3 +18,7 @@ The production hand assets have 8,226 vertices and 15,416 triangles each before 
 The runtime C# code loads these imported skinned scenes and applies subtle independent finger flexion, wrist motion, breathing, and gait/sprint blending. Automated render fixtures retain open-air, close-wall, idle, walking, and sprint screenshots for visual review.
 
 The viewmodel pose is framed against the supplied first-person concept: wrist-local models are closer to the eye, angled up/inward, and keep the central aiming region open. Sparse, antialiased forearm hair is an original shader detail applied only to the arm, without extra meshes or draw calls. The result is a real 3D interpretation of the reference, not the generated screenshot itself.
+
+## Follow-up skin detail
+
+The existing MakeHuman CC0 arm topology was refined with position-only, sub-millimetre tendon and approximately 1.2 mm dorsal knuckle sculpting. No additional triangles or changes to the skeleton or weights. The tangent-space anatomical normal maps are original UV-rasterized relief derived from the exact arm geometry, with branched dorsal veins, wrist and palm folds and finger-joint creases. A shared original pore normal tile adds fine relief. These are synthetic anatomical detail maps, not claimed to be scanned skin. All texture sampling uses mipmaps. The offline baker is tools/rendering/bake-hand-relief.mjs; run it only on the original pre-sculpt meshes to avoid applying the sculpt twice.
