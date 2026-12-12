@@ -73,6 +73,16 @@ jobs:
           xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only 2>&1 | tee data/blob-visual-validation/render.log
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Publish early visual review sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-preview
+          path: |
+            data/blob-visual-validation/seeds-23-32-contact-sheet.png
+            data/blob-visual-validation/seed-28-body.png
+            data/blob-visual-validation/seed-28-opposite-side.png
+          retention-days: 7
+          if-no-files-found: error
       - name: Verify real Forward Plus materials and particle path
         timeout-minutes: 8
         run: |
@@ -85,16 +95,6 @@ jobs:
           VK_DRIVER_FILES="$ICD" xvfb-run -a "$GODOT_BIN" --path . --render-thread safe --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only smoke-render 2>&1 | tee data/blob-visual-validation/vulkan-render.log
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/vulkan-render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/vulkan-render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
-      - name: Publish early visual review sheet
-        uses: actions/upload-artifact@v4
-        with:
-          name: blob-preview
-          path: |
-            data/blob-visual-validation/seeds-23-32-contact-sheet.png
-            data/blob-visual-validation/seed-28-body.png
-            data/blob-visual-validation/seed-28-opposite-side.png
-          retention-days: 7
-          if-no-files-found: error
       - name: Render 40-seed comparison with the approved reference
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.reference_gallery) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[reference-gallery]')) }}
         timeout-minutes: 12

@@ -26,7 +26,6 @@ internal static class BlobNetworkChecks
         if(networks.Length==0)return;
         var dna=data["dna"].AsGodotDictionary();float size=dna["size"].AsSingle(),epsilon=Math.Max(1e-5f,size*.00004f);
         var body=data["body"].AsGodotDictionary();var surfaces=new List<Support>{Capture(body)};
-        float bodyCeiling=surfaces[0].Bounds.End.Y;
         var networkSupports=new Dictionary<int,Support>();
         var networkMeshes=new Dictionary<int,D>();
         foreach(var part in parts)
@@ -74,8 +73,11 @@ internal static class BlobNetworkChecks
             }
             return hits.Count%2==1;
         }
-        require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_canopy_arch"))<=6,
-            "Large loop families exceeded their three-family allocation");
+        require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_canopy_arch"))<=4,
+            "Large connective slings exceeded their two-family allocation");
+        require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_canopy_arch")&&
+            part["feature"].AsGodotDictionary()["network_canopy_style"].AsString()=="overhead")<=2,
+            "A specimen repeated its occasional overhead opening");
         using var solver=new BlobSurfaceCirculation();solver.configure(dna,data["rig"].AsGodotDictionary(),body);
         solver.compression=.13;solver.idle_shear=new Vector3(.008f,-.005f,.006f);
         solver.pose_frame=new Basis(new Quaternion(new Vector3(.6f,0,.8f),.17f));
@@ -113,6 +115,10 @@ internal static class BlobNetworkChecks
                 require(BlobOrganism.IsNearDetail(feature),$"{label} lost distance culling");
                 if(Flag(feature,"network_canopy_web"))
                 {
+                    var plane=feature["network_canopy_plane"].AsVector4();var direction=new Vector3(plane.X,plane.Y,plane.Z);
+                    float bodyLimit=surfaces.Max(surface=>surface.Vertices.Max(point=>point.Dot(direction)));
+                    require(Math.Abs(direction.LengthSquared()-1)<.001f&&Math.Abs(plane.W-bodyLimit)<epsilon,
+                        $"{label} uses an exposure plane unrelated to the final solid body");
                     int exposed=0;
                     foreach(var value in rings)
                     {
@@ -120,15 +126,19 @@ internal static class BlobNetworkChecks
                         foreach(var p in ring)
                         {
                             int vertex=Array.FindIndex(middle,q=>q.DistanceSquaredTo(p)<=epsilon*epsilon);
-                            if(vertex<0||Math.Min(vertices[vertex].Y,vertices[vertex+half].Y)<=bodyCeiling+size*.025f){open=false;break;}
+                            if(vertex<0||Math.Min(vertices[vertex].Dot(direction),vertices[vertex+half].Dot(direction))<=bodyLimit+size*.025f){open=false;break;}
                         }
                         if(open)exposed++;
                     }
-                    require(exposed>0,$"{label} has no actual aperture above the final solid body");
+                    require(exposed>0,$"{label} has no actual aperture beyond the final solid body silhouette");
                     var supports=feature["network_supports"].AsGodotArray();
                     int rows=feature["network_sheet_rows"].AsInt32(),columns=feature["network_sheet_columns"].AsInt32(),stride=columns+1;
                     require(supports.Count==2&&supports.All(value=>networkSupports.ContainsKey(value.AsInt32())),
                         $"{label} lost a real arch support");
+                    var firstPath=networkMeshes[supports[0].AsInt32()]["centerline"].AsVector3Array();
+                    var secondPath=networkMeshes[supports[1].AsInt32()]["centerline"].AsVector3Array();
+                    require(firstPath[0].DistanceTo(secondPath[0])>size*.13f&&firstPath[^1].DistanceTo(secondPath[^1])>size*.13f,
+                        $"{label} collapsed its four body seats into a repeated two-root handle");
                     for(int side=0;side<2;side++)for(int row=0;row<=rows;row++)for(int layer=0;layer<2;layer++)
                     {
                         int vertex=layer*half+row*stride+(side==0?0:columns);
@@ -162,7 +172,10 @@ internal static class BlobNetworkChecks
             var path=mesh["centerline"].AsVector3Array();
             if(canopyArch)
             {
-                require(path.Max(p=>p.Y)>bodyCeiling+size*.17f,$"{label} does not form an elevated open arch");
+                var plane=feature["network_canopy_plane"].AsVector4();var direction=new Vector3(plane.X,plane.Y,plane.Z);
+                require(path.Max(p=>p.Dot(direction))>plane.W+size*.14f,$"{label} does not form an exposed connective span");
+                if(feature["network_canopy_style"].AsString()=="overhead")
+                    require(path.Max(p=>p.Y)<plane.W+size*.58f,$"{label} regrew a tall overhead handle");
                 var controls=dna["controls"].AsGodotDictionary();
                 require(controls["membranes"].AsSingle()>.15f&&controls["branches"].AsSingle()>.15f&&controls["tentacles"].AsSingle()>.15f,
                     $"{label} ignored disabled anatomy controls");

@@ -34,6 +34,7 @@ public partial class BlobOrganismPipeline
         }
         uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64());
         float phase=NetworkSheetNoise(seed,0)*MathF.Tau;
+        bool sling=B(feature,"network_canopy_web");
         var surface=new List<NetworkSheetPoint>();var reference=Vector3.Zero;
         for(int row=0;row<=NetworkSheetRows;row++)
         {
@@ -43,22 +44,40 @@ public partial class BlobOrganismPipeline
             var tangent=(Rail(a,Math.Min(1,t+.04f))+Rail(b,Math.Min(1,t+.04f))-
                 Rail(a,Math.Max(0,t-.04f))-Rail(b,Math.Max(0,t-.04f)))*.5f;
             var normal=width.Cross(tangent).Normalized();
-            if(width.Length()<size*.025f||width.Length()>size*.92f||normal.LengthSquared()<.5f)return null;
+            if(width.Length()<size*.025f||width.Length()>size*(sling?1.12f:.92f)||normal.LengthSquared()<.5f)
+            return null;
             if(row==0)reference=normal;
             if(normal.Dot(reference)<.20f)return null;
+            if(sling)reference=normal;
             for(int col=0;col<=NetworkSheetColumns;col++)
             {
                 float u=(float)col/NetworkSheetColumns;
                 u+=.045f*MathF.Sin(u*MathF.PI)*MathF.Sin(t*7.2f+u*8+phase);
                 float span=4*u*(1-u),tension=MathF.Sin(t*MathF.PI);
                 var p=left.Lerp(right,u)+normal*(size*.020f*span*tension*(1+.35f*MathF.Sin(t*9+u*7+phase)));
-                p+=Vector3.Down*(width.Length()*.055f*span*tension);
+                p+=Vector3.Down*(width.Length()*(sling?.15f:.055f)*span*tension);
                 p.Y=Math.Max(p.Y,ground+size*.025f);
-                float optical=.32f+.48f*(1-span)+.12f*MathF.Sin(t*8+u*9+phase);
+                float optical=(sling?.42f:.32f)+(sling?.38f:.48f)*(1-span)+.12f*MathF.Sin(t*8+u*9+phase);
                 surface.Add(new NetworkSheetPoint(p,normal,TissueColor("membrane"),Math.Clamp(optical,.18f,.94f),t));
             }
         }
-        return BuildPerforatedNetworkSheet(surface,feature,materials,size,3);
+        if(sling)
+        {
+            // A draped curtain may turn around a shoulder by more than 90
+            // degrees overall. Adjacent frames and both triangles in every
+            // local cell must still agree; crossed or folded rails are refused.
+            const int stride=NetworkSheetColumns+1;
+            for(int row=0;row<NetworkSheetRows;row++)for(int col=0;col<NetworkSheetColumns;col++)
+            {
+                int index=row*stride+col;var pa=surface[index];var pb=surface[index+1];
+                var pc=surface[index+stride];var pd=surface[index+stride+1];
+                var normal=(pa.Normal+pb.Normal+pc.Normal+pd.Normal).Normalized();
+                if((pb.Position-pa.Position).Cross(pc.Position-pa.Position).Dot(normal)<=size*size*1e-7f||
+                    (pd.Position-pb.Position).Cross(pc.Position-pb.Position).Dot(normal)<=size*size*1e-7f)
+                return null;
+            }
+        }
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,sling?4:3);
     }
 
     /// <summary>
@@ -76,7 +95,7 @@ public partial class BlobOrganismPipeline
         // A range of staggered positions distributes apertures without a
         // repeated rectangular hole pattern, while retaining intact rails.
         var candidates=new[]{1,stride,stride+2,2*stride+1,3*stride,3*stride+2};
-        var required=B(feature,"network_canopy_web")?new[]{2*stride+1}:Array.Empty<int>();
+        var required=B(feature,"network_canopy_web")?new[]{stride+1,2*stride+1}:Array.Empty<int>();
         var holes=required.Concat(candidates.Select((cell,index)=>(Cell:cell,Rank:NetworkSheetNoise(seed,index+1)))
             .OrderBy(x=>x.Rank).Select(x=>x.Cell).Where(cell=>!required.Contains(cell))).Take(holeCount).ToHashSet();
         var faces=new List<(int A,int B,int C)>(100);
@@ -156,6 +175,22 @@ public partial class BlobOrganismPipeline
         var indices=data["indices"].AsInt32Array();
         if(indices.Length/3>240||!BlobLocalRefinement.ValidateClosed(data["vertices"].AsVector3Array(),indices,data["normals"].AsVector3Array()))
         {data.Dispose();return null;}
+        if(feature.TryGetValue("network_canopy_plane",out var measuredPlane))
+        {
+            var plane=measuredPlane.AsVector4();var direction=new Vector3(plane.X,plane.Y,plane.Z);
+            var vertices=data["vertices"].AsVector3Array();bool exposed=false;
+            for(int aperture=0;aperture<holeCount&&!exposed;aperture++)
+            {
+                int first=(rows+1)*stride+aperture*8;bool open=true;
+                for(int k=0;k<8;k++)
+                {
+                    float distance=(Math.Min(vertices[first+k].Dot(direction),vertices[first+k+layerSize].Dot(direction))-plane.W)/size;
+                    if(distance<=.030f)open=false;
+                }
+                exposed=open;
+            }
+            if(!exposed){data.Dispose();return null;}
+        }
         feature["network_topology"]="rounded_openwork_v2";
         feature["network_sheet_rows"]=rows;feature["network_sheet_columns"]=cols;
         feature["network_aperture_count"]=holeCount;feature["network_aperture_sides"]=8;

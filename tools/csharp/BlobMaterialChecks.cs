@@ -17,15 +17,17 @@ internal static class BlobMaterialChecks
         var relief=new double[BlobTissueLibrary.Families];
         for(int layer=0;layer<patterns.Length;layer++)
         {
-            var pixels=patterns[layer];double meanX=0,meanY=0,amplitude=0,maxSlope=0;
-            int wet=0,dry=0;
+            var pixels=patterns[layer];double meanX=0,meanY=0,amplitude=0,maxSlope=0,across=0,along=0;
+            int wet=0,dry=0,furrows=0;
             for(int i=0;i<pixels.Length;i+=4)
             {
                 double x=pixels[i]/127.5-1,y=pixels[i+1]/127.5-1;
                 meanX+=x;meanY+=y;amplitude+=(Math.Abs(x)+Math.Abs(y))*.5;
+                across+=Math.Abs(x);along+=Math.Abs(y);
                 maxSlope=Math.Max(maxSlope,Math.Max(Math.Abs(x),Math.Abs(y)));
                 if(pixels[i+3]>166)wet++;
                 if(pixels[i+3]<38)dry++;
+                if(pixels[i+3]>127)furrows++;
             }
             require(maxSlope<=.85,$"Tissue layer {layer} contains an unbounded encoded slope");
             require(Math.Abs(meanX/count)<.035&&Math.Abs(meanY/count)<.035,$"Tissue layer {layer} has a directional normal bias");
@@ -52,6 +54,11 @@ internal static class BlobMaterialChecks
             }
             if(layer%BlobTissueLibrary.Families==9)
                 require(dry>count*.12&&wet>count*.01&&wet<count*.65,$"Liquid film layer {layer} does not distinguish exposed tissue from pooled mucus");
+            if(layer%BlobTissueLibrary.Families==0)
+            {
+                require(across>along*1.25,$"Exterior tissue layer {layer} lost its longitudinal fold direction");
+                require(furrows>count*.005&&furrows<count*.35,$"Exterior tissue layer {layer} has no narrow separated interbundle furrows");
+            }
         }
         double folded=(relief[0]+relief[7])*.5;
         require(relief[2]<folded*.80,"Thin vascular membranes have the same bump relief as folded exterior tissue");

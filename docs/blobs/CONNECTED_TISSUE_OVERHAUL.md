@@ -14,9 +14,11 @@ unchanged so changes can be judged against the previous seed sheet.
 With default automatic controls, DNA version 5 selects four deterministic growth
 architectures, including a dense heap and three raised forms. Adjacent seed
 selection uses an avalanched hash rather than an affine bit slice that produced long runs of one
-architecture. Raised forms have a smaller elevated core, three substantial
-irregular tissue supports and contact pads beneath those supports. One or two
-bounded subtractive corridors reserve real open space below the upper mass.
+architecture. Raised forms have a smaller elevated core, broad oblique tissue
+curtains and buried contact pads beneath those supports. Bounded subtractive
+corridors reserve real open space below the upper mass. Additional openings
+through the curtains require positive lattice and cavity controls and preserve
+solid tissue around their rims.
 Explicit `mass_count` values of one, two or three disable raised canopy construction.
 Sacs and faces are more deeply assimilated, with flatter surrounding tissue.
 Most ordinary specimens have no recognizable face; occasional faces are small,
@@ -47,10 +49,13 @@ Automatic pointed membrane fins are replaced by webs between body regions.
 Their supporting ribs are seated at both ends on the final extracted shell
 before tubes, sheets and deformation bindings are built. Surface veils bridge
 gaps between supported sides instead of following every intervening depression.
-Selected bodies also grow closed tissue arches above the solid shell with
-perforated bands and sagging connections. Their openings expose space beyond
-the body's outline. This allocation replaces smaller secondary cords inside
-the existing network budget.
+Selected bodies also grow broad perforated side membranes with four distinct
+surface seats and sagging connections. A seeded minority receive one low
+asymmetric overhead web. The membranes have real openings beyond a measured
+support plane of the final solid shell. Each body receives at most two such
+families, and an incomplete family is withdrawn without leaving an isolated
+rib. This allocation replaces smaller secondary cords inside the existing
+network budget.
 
 Rest support comes from the body, or actual supporting legs in limb locomotion.
 Decorative strands no longer lift the entire creature. Mucus bridge drips select
@@ -58,8 +63,9 @@ the hanging portion of the bridge instead of requiring a freely moving tip.
 
 ## Materials and cost controls
 
-The shared atlas remains 22 mipmapped 256 by 256 RGBA layers. Warped fold and
-fiber fields replace repeated stripes, the palette is less saturated, and
+The shared atlas remains 22 mipmapped 256 by 256 RGBA layers. Warped longitudinal
+folds taper and join between narrow furrows, with reduced polygonal cell-edge
+cracking. Fiber fields replace repeated stripes, the palette is less saturated, and
 rough tissue remains visible underneath localized wet film. Membranes use
 thickness, fibers and vascular patterns to vary opacity and roughness. All
 three tissue shaders receive the same material controls. Actual folded lobes
@@ -91,13 +97,17 @@ updates the expected default anatomy, and adds:
 - Deterministic architectures, explicit controls, sparse exposed extremities
   and conservative folded-field owner queries.
 - Diversity across consecutive seed windows, clear corridor samples after late
-  growth, and independent segment tests against the actual final body triangles.
+  growth, and independent segment tests against the actual final body triangles
+  and opaque anatomical patches that could otherwise cap those openings.
 - Atlas memory, seam continuity, neutral bounded normals and separation of
   membrane, liquid and exterior relief.
 - Actual shader uniform reflection in a graphics renderer.
 - Actual material bindings for folds, roughness, veins, detail and translucency.
 - Connected membrane topology and its Euler characteristic, physical aperture
   rings, support-triangle membership and deformation of both bridge ends.
+- Four distinct seats on broad side membranes, aperture clearance beyond the
+  final shell, and population coverage that prevents repeated overhead loops
+  from dominating ordinary specimens.
 - Both published inter-lobe rib endpoints agree with their final body-triangle
   seats; explicit face controls still generate the requested anatomy.
 - Body rest support after switching locomotion modes.

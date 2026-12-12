@@ -158,7 +158,7 @@ public partial class BlobVisualChecks : Node
             Edge(a,b);Edge(b,c);Edge(c,a);
         }
         Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
-        CheckCanopyOpenings(data["dna"].AsGodotDictionary(),vertices,indices);
+        CheckCanopyOpenings(data,vertices,indices);
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
         var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
         var colors=body["colors"].AsColorArray();
@@ -178,6 +178,23 @@ public partial class BlobVisualChecks : Node
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
             var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
             var anatomical=entry["feature"].AsGodotDictionary();
+            if(anatomical["feature_type"].AsString()=="hanging_tissue")
+            {
+                Require(anatomical.ContainsKey("surface_attachment"),"Hanging tissue has no actual surface seat");
+                var seat=anatomical["surface_attachment"].AsGodotDictionary();var supportingVertices=vertices;var supportingIndices=indices;
+                if(seat.TryGetValue("module",out var moduleId))
+                {
+                    var support=data["appendages"].AsGodotArray().Select(raw=>raw.AsGodotDictionary()).FirstOrDefault(part=>part["feature"].AsGodotDictionary()["id"].AsInt32()==moduleId.AsInt32());
+                    Require(support is not null,"Hanging tissue references an absent local module");
+                    var supportMesh=support!["mesh"].AsGodotDictionary();supportingVertices=supportMesh["vertices"].AsVector3Array();supportingIndices=supportMesh["indices"].AsInt32Array();
+                }
+                int triangle=seat["triangle"].AsInt32();var point=seat["point"].AsVector3();
+                Require(triangle>=0&&triangle%3==0&&triangle+2<supportingIndices.Length,"Hanging tissue references an invalid support triangle");
+                var onTriangle=seatingCheck._closest_triangle(point,supportingVertices[supportingIndices[triangle]],supportingVertices[supportingIndices[triangle+1]],supportingVertices[supportingIndices[triangle+2]]);
+                var buried=point-seat["normal"].AsVector3()*seat["burial"].AsSingle();
+                Require(point.DistanceTo(onTriangle)<.0001f&&seat["burial"].AsSingle()>0,"Hanging tissue seat lies outside its final supporting surface");
+                Require(buried.DistanceTo(mesh["centerline"].AsVector3Array()[0])<.0001f,"Hanging tissue geometry detached from its buried root");
+            }
             if(anatomical.TryGetValue("body_seated_rib",out var rib)&&rib.AsBool())
             {
                 Require(anatomical.ContainsKey("surface_attachment")&&anatomical.ContainsKey("end_attachment"),"An inter-lobe rib is missing a final body seat");
@@ -248,34 +265,49 @@ public partial class BlobVisualChecks : Node
         GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} veils={stats["veil_count"]} ms={stats["generation_ms"]}");
         return data;
     }
-    private void CheckCanopyOpenings(D dna,Vector3[] vertices,int[] indices)
+    private void CheckCanopyOpenings(D data,Vector3[] vertices,int[] indices)
     {
+        var dna=data["dna"].AsGodotDictionary();
         if(!dna.TryGetValue("canopy_corridors",out var authored))return;
         var corridors=authored.AsGodotArray();
-        Require(corridors.Count is >=1 and <=2,"Raised body lost its bounded negative-space layout");
+        Require(corridors.Count is >=1 and <=4,"Raised body lost its bounded negative-space layout");
         var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);
+        var patches=new List<(Vector3[] Vertices,int[] Indices)>();
+        foreach(var raw in data["appendages"].AsGodotArray())
+        {
+            var part=raw.AsGodotDictionary();var feature=part["feature"].AsGodotDictionary();
+            if(!feature.TryGetValue("module_kind",out var kind)||kind.AsString() is not ("face" or "nest" or "cavity" or "graft"))continue;
+            var mesh=part["mesh"].AsGodotDictionary();patches.Add((mesh["vertices"].AsVector3Array(),mesh["indices"].AsInt32Array()));
+        }
+        static bool Clear(Vector3 from,Vector3 delta,Vector3[] points,int[] triangles)
+        {
+            for(int i=0;i<triangles.Length;i+=3)
+            {
+                var a=points[triangles[i]];var edge1=points[triangles[i+1]]-a;var edge2=points[triangles[i+2]]-a;
+                var cross=delta.Cross(edge2);double determinant=edge1.Dot(cross);
+                if(Math.Abs(determinant)<1e-10)continue;
+                double inverse=1/determinant;var relative=from-a;
+                double u=relative.Dot(cross)*inverse;if(u<0||u>1)continue;
+                var q=relative.Cross(edge1);double v=delta.Dot(q)*inverse;if(v<0||u+v>1)continue;
+                double t=edge2.Dot(q)*inverse;if(t>0&&t<1)return false;
+            }
+            return true;
+        }
         foreach(var value in corridors)
         {
             var corridor=value.AsGodotDictionary();var center=corridor["center"].AsVector3();
             Require(bounds.HasPoint(center),"Planned arch clearance lies outside the published body's footprint");
             var axis=corridor["direction"].AsVector3();var side=Vector3.Up.Cross(axis).Normalized();
             float length=corridor["length"].AsSingle(),width=corridor["width"].AsSingle();
+            int unoccluded=0;
             foreach(float offset in new[]{-.24f,0,.24f})
             {
                 var from=center+side*width*offset-axis*length*.90f;
-                var delta=axis*length*1.80f;bool clear=true;
-                for(int i=0;i<indices.Length&&clear;i+=3)
-                {
-                    var a=vertices[indices[i]];var edge1=vertices[indices[i+1]]-a;var edge2=vertices[indices[i+2]]-a;
-                    var cross=delta.Cross(edge2);double determinant=edge1.Dot(cross);
-                    if(Math.Abs(determinant)<1e-10)continue;
-                    double inverse=1/determinant;var relative=from-a;
-                    double u=relative.Dot(cross)*inverse;if(u<0||u>1)continue;
-                    var q=relative.Cross(edge1);double v=delta.Dot(q)*inverse;if(v<0||u+v>1)continue;
-                    double t=edge2.Dot(q)*inverse;if(t>0&&t<1)clear=false;
-                }
-                Require(clear,$"Seed {dna["seed"]} published body geometry fills its underbody arch corridor");
+                var delta=axis*length*1.80f;
+                Require(Clear(from,delta,vertices,indices),$"Seed {dna["seed"]} published body geometry fills an architectural passage");
+                if(patches.All(patch=>Clear(from,delta,patch.Vertices,patch.Indices)))unoccluded++;
             }
+            Require(unoccluded>0,$"Seed {dna["seed"]} opaque anatomical patches cap an architectural passage");
         }
     }
     private void CheckFace(D data)
@@ -320,23 +352,37 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,canopyWebs=0,veils=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,curtainFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,canopyWebs=0,sideSlings=0,overheadWebs=0,fenestrations=0,veils=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();networks+=specimen["statistics"].AsGodotDictionary()["network_count"].AsInt32();
             var summary=specimen["statistics"].AsGodotDictionary();veils+=summary["veil_count"].AsInt32();
+            if(specimen["dna"].AsGodotDictionary().TryGetValue("canopy_corridors",out var passages))
+                fenestrations+=passages.AsGodotArray().Count(value=>value.AsGodotDictionary().TryGetValue("kind",out var kind)&&kind.AsString()=="fenestration");
             Require(summary["network_count"].AsInt32()>=12,$"Ordinary seed {seed} lacks minimum connective detail");
             foreach(var entry in specimen["appendages"].AsGodotArray())
             {
                 var part=entry.AsGodotDictionary()["feature"].AsGodotDictionary();
                 if(part["feature_type"].AsString()=="network_fork")forks++;
                 if(part["feature_type"].AsString()=="network_web")networkWebs++;
-                if(part.TryGetValue("network_canopy_web",out var canopy)&&canopy.AsBool())canopyWebs++;
+                if(part.TryGetValue("network_canopy_web",out var canopy)&&canopy.AsBool())
+                {
+                    canopyWebs++;
+                    if(part.TryGetValue("network_canopy_style",out var style))
+                    {if(style.AsString()=="side_sling")sideSlings++;else if(style.AsString()=="overhead")overheadWebs++;}
+                }
             }
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString() is "cavity" or "nest")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
-            seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
+            foreach(var value in specimen["appendages"].AsGodotArray())
+            {
+                var feature=value.AsGodotDictionary()["feature"].AsGodotDictionary();
+                if(feature["feature_type"].AsString()!="hanging_tissue"||!feature.ContainsKey("surface_attachment"))continue;
+                seatedFringes++;
+                var parent=specimen["features"].AsGodotArray()[feature["parent"].AsInt32()].AsGodotDictionary();
+                if(parent.TryGetValue("canopy_curtain",out var curtain)&&curtain.AsBool())curtainFringes++;
+            }
             structuralBands+=specimen["features"].AsGodotArray().Count(v=>{var q=v.AsGodotDictionary();return q["feature_type"].AsString()=="structural_muscle_band"&&q.TryGetValue("fused_path",out var fused)&&fused.AsBool();});
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
             if(faces>0)facialSpecimens++;
@@ -346,14 +392,16 @@ public partial class BlobVisualChecks : Node
         Require(facialSpecimens<=6&&mixedFaces<=2,"Recognizable faces still dominate the ordinary blob population");
         Require(modularFaces>=1&&modularHoles>=11,"Default seeds lost occasional embedded faces or distributed physical cavities");
         GD.Print($"BLOB_ANATOMY_POPULATION facial_specimens={facialSpecimens} multi_face_specimens={mixedFaces} face_modules={modularFaces} cavity_modules={modularHoles} face_styles={string.Join(',',faceStyles.OrderBy(x=>x))}");
+        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs} canopy_webs={canopyWebs} side_slings={sideSlings} overhead_webs={overheadWebs} fenestrations={fenestrations} veils={veils}");
         Require(grafts>=5,"Default seeds lack surface-fitted layered tissue grafts");
-        Require(seatedFringes>=3,"The default population lacks actual module-seated hanging tissue");
+        Require(seatedFringes>=3&&curtainFringes>=6,"The default population lacks actual seated curtain drapes");
         Require(structuralBands>=8,"Default population lacks fused structural muscle composition");
         Require(networks>=55,"Default population lacks densely seated secondary connective anatomy");
         Require(forks>=8,"Default population lacks connected branching tissue");
         Require(veils>=11,"Ordinary population lacks translucent surface coverage");
         Require(canopyWebs>=3,"Ordinary population omits the elevated perforated tissue bands");
-        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs} canopy_webs={canopyWebs} veils={veils}");
+        Require(sideSlings>=3&&overheadWebs<=sideSlings,"Ordinary tissue canopies reverted to repeated overhead handles");
+        Require(fenestrations>=3,"Ordinary population omits physical openings through the tissue canopy");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();

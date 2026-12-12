@@ -147,6 +147,7 @@ internal static class BlobAnatomyChecks
     private static void CheckCanopyClearance(Action<bool,string> require)
     {
         string[] tissues={"flesh","sac","sponge","root","face","membrane","belly","leg","cavity","cartilage","vein","eye","mouth"};
+        int fenestrations=0;
         foreach(int seed in new[]{23,26,28})
         {
             using var pipeline=Grow(seed,"auto",new D());
@@ -156,17 +157,46 @@ internal static class BlobAnatomyChecks
             require(dna["canopy_raised"].AsBool(),"The raised architecture fixture became a solid heap");
             var field=new BlobVisualField(pipeline.features,dna,tissues,unit*.075f,true);
             var core=pipeline.features[0].AsGodotDictionary()["center"].AsVector3();
-            require(field.Evaluate(core)<-.025f*unit,"Canopy clearances removed the supporting overhead mass");
+            float coreDistance=field.Evaluate(core);
+            require(coreDistance<-.025f*unit,coreDistance<-.025f*unit?"":
+                $"Seed {seed} canopy clearances removed the supporting overhead mass: normalized field={coreDistance/unit:F6}, fenestrations={Count(pipeline,"canopy_fenestration")}; {DescribeCutters(pipeline,field,core,unit)}");
+            foreach(var pore in field.All)if(pore.Kind=="lattice_opening")
+                require(pore.Distance(core)>=unit*.059f,$"Seed {seed} late pore {pore.Id} reaches the protected core");
             var corridors=dna["canopy_corridors"].AsGodotArray();
-            require(corridors.Count is >=1 and <=2,"Raised morphology exceeded its bounded corridor budget");
+            require(corridors.Count is >=1 and <=4,"Raised morphology exceeded its bounded corridor budget");
+            require(Count(pipeline,"hanging_tissue")<=12,"Curtain tissue exceeded the existing fringe budget");
             foreach(var value in corridors)
             {
                 var corridor=value.AsGodotDictionary();var center=corridor["center"].AsVector3();var axis=corridor["direction"].AsVector3();
                 var side=Vector3.Up.Cross(axis).Normalized();float length=corridor["length"].AsSingle(),width=corridor["width"].AsSingle();
+                require(center.IsFinite()&&axis.IsFinite()&&side.LengthSquared()>.9f&&float.IsFinite(length)&&float.IsFinite(width)&&width>0&&length>width,
+                    "An architectural passage has invalid dimensions or direction");
                 for(int i=0;i<=24;i++)foreach(float offset in new[]{-.24f,0,.24f})
                 {
                     var point=center+axis*((i/24f*2-1)*length*.90f)+side*width*offset;
-                    require(field.Evaluate(point)>.003f*unit,"Late anatomy refilled a planned underbody arch corridor");
+                    float distance=field.Evaluate(point);
+                    require(distance>.003f*unit,$"Seed {seed} passage {corridor["feature_id"]} ({corridor["kind"]}) was refilled: normalized field={distance/unit:F6}, station={i}, offset={offset:F2}");
+                }
+                if(corridor["kind"].AsString()=="fenestration")
+                {
+                    fenestrations++;
+                    var host=pipeline.features[corridor["host_id"].AsInt32()].AsGodotDictionary();
+                    float cell=corridor["draft_cell"].AsSingle();
+                    require(pipeline._distance(center,host)<-.01f*unit&&corridor["precut_depth"].AsSingle()>=cell*.60f,
+                        "A fenestration was placed in empty space instead of thick curtain tissue");
+                    require(width>=cell*2&&corridor["height"].AsSingle()>=cell*2,
+                        "A canopy opening is too small for the draft extraction grid");
+                    int intact=0;foreach(var probe in corridor["rim_probes"].AsGodotArray())
+                        if(field.Evaluate(probe.AsVector3())<-.003f*unit)intact++;
+                    require(intact>=3,$"Seed {seed} fenestration {corridor["feature_id"]} removed its surrounding tissue bridges: surviving probes={intact}");
+                    foreach(var shoulder in corridor["shoulder_probes"].AsGodotArray())
+                    {
+                        var point=shoulder.AsVector3();float distance=field.Evaluate(point);
+                        require(distance<-.01f*unit,distance<-.01f*unit?"":
+                            $"Seed {seed} fenestration {corridor["feature_id"]} removed its thick upper shoulder: normalized field={distance/unit:F6}; {DescribeCutters(pipeline,field,point,unit)}");
+                        foreach(var pore in field.All)if(pore.Kind=="lattice_opening")
+                            require(pore.Distance(point)>=unit*.039f,$"Seed {seed} late pore {pore.Id} reaches a protected canopy shoulder");
+                    }
                 }
                 pipeline._feature("cavity_organ",0,6,center,Vector3.One*unit*.20f,"sac");
             }
@@ -175,6 +205,31 @@ internal static class BlobAnatomyChecks
                 require(lateOrgan.Evaluate(value.AsGodotDictionary()["center"].AsVector3())>.003f*unit,
                     "A late cavity organ can refill architectural clearance");
         }
+        require(fenestrations>0,"Raised anatomy lost all actual canopy fenestrations");
+        foreach(string control in new[]{"lattice","cavities"})
+        {
+            using var pipeline=Grow(28,"auto",new D{[control]=0.0});
+            require(Count(pipeline,"canopy_fenestration")==0&&Count(pipeline,"underbody_arch")>0,
+                "A zero porous/cavity control still creates canopy fenestrations or disables structural underbody space");
+        }
+        using(var dense=Grow(24,"auto",new D()))
+            require(!dense.dna["canopy_raised"].AsBool()&&Count(dense,"canopy_fenestration","underbody_arch")==0,
+                "The dense body family inherited raised curtain openings");
+    }
+
+    private static string DescribeCutters(BlobOrganismPipeline pipeline,BlobVisualField field,Vector3 point,float unit)
+    {
+        var nearest=new List<(BlobVisualField.Primitive Primitive,float Distance)>();
+        foreach(var primitive in field.All)
+            if(primitive.Subtract&&primitive.Box.HasPoint(point))nearest.Add((primitive,primitive.Distance(point)));
+        nearest.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
+        var descriptions=new List<string>();
+        for(int i=0;i<Math.Min(6,nearest.Count);i++)
+        {
+            var entry=nearest[i];var feature=pipeline.features[entry.Primitive.Id].AsGodotDictionary();
+            descriptions.Add($"{entry.Primitive.Kind}#{entry.Primitive.Id}(parent={feature["parent"]}, pass={entry.Primitive.Pass}, signed_distance={entry.Distance/unit:F6})");
+        }
+        return descriptions.Count>0?"nearby subtractors: "+string.Join(", ",descriptions):"no subtractor bounds contain the protected point";
     }
 
     private static void CheckFoldField(BlobBlueprint blueprint,Action<bool,string> require)

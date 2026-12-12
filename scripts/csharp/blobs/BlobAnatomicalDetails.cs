@@ -162,6 +162,14 @@ internal sealed partial class BlobAnatomicalGrowth
     private void Lattice(D host,bool perforate)
     {
         var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");bool assimilated=B(dna,"reference_growth");int count=Math.Clamp((int)((assimilated?8:6)*N(controls,"detail")),4,assimilated?10:8),parent=host["id"].AsInt32();
+        System.Collections.Generic.List<Vector3>? protectedCanopy=null;
+        if(B(dna,"canopy_raised"))
+        {
+            protectedCanopy=new(){V(F(0),"center")};
+            if(dna.TryGetValue("canopy_corridors",out var corridors))foreach(var value in corridors.AsGodotArray())
+                if(value.AsGodotDictionary().TryGetValue("shoulder_probes",out var shoulders))
+                    foreach(var point in shoulders.AsGodotArray())protectedCanopy.Add(point.AsVector3());
+        }
         if(perforate)
         {
             var sites=new System.Collections.Generic.List<(Vector2 Point,float Radius)>();
@@ -180,11 +188,32 @@ internal sealed partial class BlobAnatomicalGrowth
                 if(sites.Any(s=>s.Point.DistanceTo(q)<(s.Radius+normalized)*(assimilated?1.04f:1.13f)))continue;
                 if(g.features.Any(value=>{var face=value.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.35;}))continue;
                 if(!assimilated)shape=Vec(radius,radius*R(.71,1.29),r.Z*.88);
+                if(!FitCanopyPore(p,direction,ref shape,protectedCanopy))continue;
                 int id=Feature("lattice_opening",parent,5,p,shape,"cavity",true);
                 F(id)["direction"]=direction;g._orient(id,direction);sites.Add((q,normalized));
             }
         }
         for(int i=0;i<5;i++){double a=i*Math.Tau/5+parent*.13,b=a+Math.Tau/6;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
+    }
+    private bool FitCanopyPore(Vector3 center,Vector3 direction,ref Vector3 shape,System.Collections.Generic.List<Vector3>? protectedPoints)
+    {
+        if(protectedPoints is null)return true;
+        var inverse=Frame(direction).Transposed();float depth=shape.Z,unit=(float)size;
+        // Preserve the opening's visible mouth. Shorten only its inward reach
+        // when a late pore would cut the shared core or a canopy shoulder.
+        foreach(float factor in new[]{1f,.80f,.62f,.48f})
+        {
+            shape.Z=depth*factor;float minimum=Math.Min(shape.X,Math.Min(shape.Y,shape.Z));bool safe=true;
+            for(int i=0;i<protectedPoints.Count;i++)
+            {
+                float distance=(((inverse*(protectedPoints[i]-center))/shape).Length()-1)*minimum;
+                // The margin also covers the smooth subtraction blend, whose
+                // support extends 0.018 size beyond the exact ellipsoid.
+                if(distance<unit*(i==0?.060f:.040f)){safe=false;break;}
+            }
+            if(safe)return true;
+        }
+        shape.Z=depth;return false;
     }
     // Sculptural hanging flesh, not random free-floating decorative strands.
     // Face roots are reseated on the actual local face module after meshing.
@@ -198,20 +227,21 @@ internal sealed partial class BlobAnatomicalGrowth
         foreach(var value in g.features.Duplicate())
         {
             var host=value.AsGodotDictionary();string kind=S(host,"feature_type");
-            bool facial=kind=="embedded_face";
-            if(!facial&&!Is(kind,"porous_mantle","hanging_lobe","inflated_sac"))continue;
-            if(!facial&&random.Randf()>.48f)continue;
+            bool facial=kind=="embedded_face",curtain=B(host,"canopy_curtain");
+            if(!facial&&!curtain&&!Is(kind,"porous_mantle","hanging_lobe","inflated_sac"))continue;
+            if(!facial&&!curtain&&random.Randf()>.48f)continue;
             var r=V(host,"radii");if(r.Length()<size*.24)continue;
             var normal=V(host,"direction").Normalized();if(normal.LengthSquared()<.1f)continue;
             var frame=host.TryGetValue("inverse_basis",out var localBasis)?localBasis.AsBasis().Transposed():Frame(normal);
-            int number=facial?random.RandiRange(2,4):random.RandiRange(1,3);
+            int number=curtain?2:facial?random.RandiRange(2,4):random.RandiRange(1,3);
             for(int j=0;j<number&&count<12;j++)
             {
                 float side=j%2==0?-1:1;
-                float x=side*(float)Q(.38,.68),y=(float)Q(-.68,-.36);
+                float x=side*(float)Q(.38,.68),y=(float)Q(curtain?-.42:-.68,curtain?-.20:-.36);
                 float z=MathF.Sqrt(Math.Max(.08f,1-x*x-y*y));
                 var start=V(host,"center")+frame*(new Vector3(x,y,z)*r);
-                float length=(float)(size*Q(canopy?.62:.32,canopy?1.22:.82)),radius=(float)(size*Q(canopy?.046:.027,canopy?.086:.058));
+                float length=(float)(size*Q(curtain?.75:canopy?.62:.32,curtain?1.40:canopy?1.22:.82));
+                float radius=(float)(size*Q(curtain?.035:canopy?.046:.027,curtain?.062:canopy?.086:.058));
                 var outward=(normal+frame.X*side*.40f).Normalized();
                 var end=start+Vector3.Down*length+outward*length*.28f+frame.X*side*length*.12f;
                 end.Y=Math.Max(end.Y,-V(dna,"core_radii").Y*.94f);
@@ -220,7 +250,7 @@ internal sealed partial class BlobAnatomicalGrowth
                 var fold=start.Lerp(end,.65f)+frame.X*(float)(length*Q(-.17,.17));
                 int id=Path("hanging_tissue",host["id"].AsInt32(),new A{start,shoulder,fold,end},radius,j%3==0?"leg":"root","drag",6);
                 var tissue=F(id);tissue["direction"]=outward;tissue["fringe_style"]=random.RandiRange(0,canopy?1:2);
-                tissue["radii_profile"]=new A{radius*1.08,radius*Q(.91,1.35),radius*Q(.42,.73),radius*(canopy?.19:.085)};
+                tissue["radii_profile"]=new A{radius*1.08,radius*Q(.91,1.35),radius*Q(.42,.73),radius*(curtain?.10:canopy?.19:.085)};
                 if(facial)tissue["module_root"]=true;
                 count++;
             }
@@ -236,7 +266,7 @@ internal sealed partial class BlobAnatomicalGrowth
         foreach(var raw in hosts)
         {
             var host=raw.AsGodotDictionary();string kind=S(host,"feature_type");
-            if(!Is(kind,"primary_mass","inflated_sac","hanging_lobe","limb_socket","porous_mantle")||random.Randf()>.58f)continue;
+            if(B(host,"fenestrated_curtain")||!Is(kind,"primary_mass","inflated_sac","hanging_lobe","limb_socket","porous_mantle")||random.Randf()>.58f)continue;
             var r=V(host,"radii");if(r.Length()<size*.20)continue;
             var normal=V(host,"direction").Normalized();if(kind=="primary_mass")normal=V(host,"center").Normalized();
             if(normal.LengthSquared()<.1f)normal=Normal(.2,.6);

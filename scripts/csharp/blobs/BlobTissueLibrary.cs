@@ -127,13 +127,18 @@ internal static class BlobTissueLibrary
                 if(family==0) // folded leathery skin
                 {
                     var cells=Cells(u+dx*2.4f,v+dy*2.0f,variant==0?9:14,variant==0?15:10,seed);
-                    float region=S(.26f,.70f,Noise(u,v,5,7,seed+31));
+                    float region=S(.26f,.70f,Noise(u,v,5,3,seed+31));
                     float creases=(1-S(.02f,.16f,cells.Edge))*(.20f+.65f*region);
-                    // Warped level sets make folds split, taper and end. A
-                    // periodic sine produced evenly spaced corrugated skin.
-                    float fold=Fold(Noise(u+dx*2.2f,v+dy*1.7f,4,variant==0?13:19,seed+43),.21f);
-                    h=.33f*broad+.13f*medium+.035f*fine-.20f*creases+.34f*fold*(.35f+.65f*region);
-                    shade=.27f+broad*.34f+fold*.23f+medium*.07f-creases*.24f;mask=creases;
+                    // Long bundles taper through a slow longitudinal field;
+                    // domain warping lets them bend and join. Cell borders
+                    // only interrupt a few junctions, rather than making a
+                    // large polygonal crack network resemble broken stone.
+                    float bundle=Noise(u+dy*2.1f,v+dx*.75f,variant==0?10:14,3,seed+43);
+                    float fold=Fold(bundle,.11f+.10f*region);
+                    float furrow=(1-S(.02f,.08f,MathF.Abs(bundle-.26f)))*(.40f+.60f*region);
+                    h=.20f*broad+.09f*medium+.035f*fine+.46f*fold*(.30f+.70f*region)-.15f*furrow-.055f*creases;
+                    shade=.28f+.23f*broad+.32f*fold*(.50f+.50f*region)+.07f*medium-.24f*furrow-.07f*creases;
+                    mask=Sat(furrow*.86f+creases*.14f);
                 }
                 else if(family==1) // longitudinal bundled muscles and tendons
                 {
