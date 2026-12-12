@@ -30,12 +30,13 @@ public partial class BlobOrganismPipeline
     private void BuildLocalModules(D body,A output,bool materials)
     {
         var source=new BlobModuleProjection.Source(body);int quality=dna["quality"].AsInt32(),holes=0,nests=0;
+        int nestLimit=B(dna,"reference_growth")?3:2;
         foreach(var raw in features)
         {
             if(Cancelled())return;var host=raw.AsGodotDictionary();string kind=S(host,"feature_type");
             bool face=kind=="embedded_face"&&B(host,"face_relief");
             bool hole=Is(kind,"recess","lattice_opening")&&holes<12&&!B(host,"nest_seated");
-            bool graft=B(host,"surface_graft");bool nest=kind=="porous_mantle"&&nests<2;
+            bool graft=B(host,"surface_graft");bool nest=kind=="porous_mantle"&&nests<nestLimit;
             if(!face&&!hole&&!graft&&!nest)continue;
             var radii=V(host,"radii");if(radii.X<.025f||radii.Y<.025f||radii.Z<.025f)continue;
             var frame=host.TryGetValue("inverse_basis",out var basis)?basis.AsBasis().Transposed():Frame(V(host,"direction"));
@@ -417,16 +418,16 @@ public partial class BlobOrganismPipeline
                 if(projection.Sample(q,out var seat)){rim+=seat.Z;supported++;}
             }
             if(supported<10||floor.Z>rim/supported+.18f)continue;
-            candidates.Add((child,aperture));if(candidates.Count>=6)break;
+            candidates.Add((child,aperture));if(candidates.Count>=8)break;
         }
         // Local meshing is intentionally independent of the coarse SDF
         // grid. Supply additional physically modelled bowls when a tiny
         // subtractive opening was not resolved by that grid. They occupy
         // only an existing porous host with supported, exposed surface.
-        if(candidates.Count<5)
+        if(candidates.Count<6)
         {
-            int wanted=5+owner%2;
-            for(int attempt=0;attempt<28&&candidates.Count<wanted;attempt++)
+            int wanted=6+owner%2;
+            for(int attempt=0;attempt<36&&candidates.Count<wanted;attempt++)
             {
                 float angle=attempt*2.399963f+owner*.71f;
                 float distance=attempt==0?.06f:.24f+.35f*((attempt*7%13)/12f);
@@ -471,7 +472,10 @@ public partial class BlobOrganismPipeline
             foreach(int index in loop.Loop)
             {
                 var d=aperture.Coordinates(xyGrid[index]);
-                foreach(float scale in new[]{.18f,.4f,.62f,.80f})
+                // The final floor only occupies the narrow throat. Sampling
+                // the outer wall here filled a deep opening up to its lip.
+                // Wall rings are constrained separately below.
+                foreach(float scale in new[]{.10f,.22f,.32f})
                 {
                     if(!projection.Sample(aperture.Point(d*scale),out var seat))return null;
                     z=Math.Max(z,seat.Z+.024f);
@@ -555,6 +559,7 @@ public partial class BlobOrganismPipeline
                     var p=original[i];var d=aperture.Coordinates(new Vector2(p.X,p.Y));
                     var q=aperture.Point(d*factor);if(!projection.Sample(q,out var seat))return null;
                     float z=stage==0?p.Z+.023f:Mix(Math.Max(p.Z,floor+.055f),floor,descent);
+                    if(stage>0)z=Math.Max(z,seat.Z+.018f);
                     int category=stage==0?2:8;
                     next[i]=Add(new Vector3(q.X,q.Y,z),category,stage==0?tissue.Lerp(seat.Color,.47f).Lerp(new Color(.068f,.038f,.050f),.40f):TissueColor("cavity").Lerp(tissue,stage==1?.13f:.025f),0,seat);
                     if(stage==0)mesh.Uvs[next[i]]=new Vector2(2,.96f);

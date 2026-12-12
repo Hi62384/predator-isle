@@ -63,17 +63,49 @@ internal static class BlobAnatomyChecks
             require(Count(pipeline,"major_vine","muscular_limb","jointed_limb","vestigial_limb","gripping_palm","gripping_digit")==0,
                 "Zero limb/tentacle controls still generated primary extremities");
         }
-        int palms=0,arms=0;
+        int palms=0,arms=0,faces=0,multipleFaces=0;
         for(int seed=1;seed<=12;seed++)
         {
             using var pipeline=Grow(seed,"auto",defaults);
             int count=Count(pipeline,"gripping_palm");if(count>0)palms++;
             arms+=Count(pipeline,"vestigial_limb");
+            int facial=Count(pipeline,"embedded_face");if(facial>0)faces++;if(facial>1)multipleFaces++;
+            require(Count(pipeline,"porous_mantle") is >=3 and <=4,
+                "Automatic growth lost its distributed porous tissue regions");
+            foreach(var value in pipeline.features)
+            {
+                var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()!="embedded_face")continue;
+                var radius=feature["radii"].AsVector3();
+                require(radius.Z<pipeline.dna["size"].AsDouble()*.23&&radius.X<pipeline.dna["size"].AsDouble()*.53,
+                    "An automatic face again dominates the body silhouette");
+            }
             if(pipeline.dna["locomotion"].AsString()=="limb")
                 require(Count(pipeline,"muscular_limb","jointed_limb")>=2,
                     "Automatic limb locomotion lost its active support chains");
         }
         require(palms<=6&&arms<=6,"Recognizable hands and accessory arms dominate the default population");
+        require(faces<=6&&multipleFaces<=2,"Large facial compositions dominate the default population");
+        var mawStyles=new HashSet<int>();
+        using(var controls=new D{["faces"]=2.0})for(int seed=22;seed<=29;seed++)
+        {
+            using var pipeline=Grow(seed,"auto",controls);
+            require(Count(pipeline,"embedded_face")>=3,"A high face control cannot request recognizable facial anatomy");
+            foreach(var value in pipeline.features)
+            {
+                var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")mawStyles.Add(feature["face_style"].AsInt32());
+            }
+        }
+        require(mawStyles.Contains(4)&&mawStyles.Contains(5),"High-face controlled anatomy lost a nonhuman mouth variant");
+        using(var controls=new D{["profile"]="smooth_mimic",["faces"]=1.0})
+        using(var pipeline=Grow(22,"contractile",controls))
+        {
+            require(Count(pipeline,"embedded_face")>=2,"Explicit face-profile capability was suppressed");
+            foreach(var value in pipeline.features)
+            {
+                var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")
+                    require(!feature["assimilated_face"].AsBool(),"An explicit face profile inherited automatic face suppression");
+            }
+        }
         using(var pipeline=Grow(31,"limb",defaults))
             require(Count(pipeline,"muscular_limb","jointed_limb")>=2,
                 "Explicit limb locomotion lost its active support chains");

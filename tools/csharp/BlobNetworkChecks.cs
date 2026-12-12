@@ -27,10 +27,14 @@ internal static class BlobNetworkChecks
         var dna=data["dna"].AsGodotDictionary();float size=dna["size"].AsSingle(),epsilon=Math.Max(1e-5f,size*.00004f);
         var body=data["body"].AsGodotDictionary();var surfaces=new List<Support>{Capture(body)};
         var networkSupports=new Dictionary<int,Support>();
+        var networkMeshes=new Dictionary<int,D>();
         foreach(var part in parts)
         {
             var feature=part["feature"].AsGodotDictionary();var mesh=part["mesh"].AsGodotDictionary();
-            if(Flag(feature,"surface_network"))networkSupports.Add(feature["id"].AsInt32(),Capture(mesh));
+            if(Flag(feature,"surface_network"))
+            {
+                networkSupports.Add(feature["id"].AsInt32(),Capture(mesh));networkMeshes.Add(feature["id"].AsInt32(),mesh);
+            }
             else if(feature.TryGetValue("module_kind",out var kind)&&kind.AsString() is "face" or "nest" or "cavity")surfaces.Add(Capture(mesh));
         }
         using var closest=new BlobSurfaceAttachments();
@@ -71,7 +75,7 @@ internal static class BlobNetworkChecks
                 require(used.Count-edges.Count+indices.Length/3==2-2*holes,$"{label} does not contain its reported through-openings");
                 var centers=feature["network_aperture_centers"].AsVector3Array();var radii=feature["network_aperture_radii"].AsFloat32Array();
                 var rings=feature["network_aperture_rings"].AsGodotArray();
-                require(holes is 2 or 3&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
+                require(holes is 3 or 4&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
                 int half=vertices.Length/2;
                 require(vertices.Length%2==0,$"{label} lost its paired thin layers");
                 var middle=Enumerable.Range(0,half).Select(i=>(vertices[i]+vertices[i+half])*.5f).ToArray();
@@ -87,9 +91,21 @@ internal static class BlobNetworkChecks
                 require(uv.All(value=>value.X==5&&value.Y>=.17f&&value.Y<=.97f)&&uv.Max(value=>value.Y)-uv.Min(value=>value.Y)>.10f,
                     $"{label} lost variable membrane thickness attributes");
                 require(BlobOrganism.IsNearDetail(feature),$"{label} lost distance culling");
+                if(Flag(feature,"network_mass_span"))
+                {
+                    int rows=feature["network_sheet_rows"].AsInt32(),columns=feature["network_sheet_columns"].AsInt32(),stride=columns+1;
+                    var direction=feature["network_projection_normal"].AsVector3();float bow=0;
+                    for(int row=1;row<rows;row++)for(int col=1;col<columns;col++)
+                    {
+                        var line=vertices[row*stride].Lerp(vertices[row*stride+columns],(float)col/columns);
+                        bow=Math.Max(bow,(vertices[row*stride+col]-line).Dot(direction));
+                    }
+                    require(direction.IsFinite()&&Math.Abs(direction.LengthSquared()-1)<.001f&&bow>=size*.09f,
+                        $"{label} collapsed back onto its supporting rails instead of spanning the masses");
+                }
             }
-            bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch"),mucus=Flag(feature,"persistent_tether");
-            if(!layered&&!mucus)continue;
+            bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch"),mucus=Flag(feature,"persistent_tether"),crosslink=Flag(feature,"network_crosslink");
+            if(!layered&&!mucus&&!crosslink)continue;
             require(Flag(feature,"network_bridge")&&feature.ContainsKey("end_attachment")&&feature["flexibility"].AsSingle()==0,
                 $"{label} can detach from its two supports");
             var start=feature["surface_attachment"].AsGodotDictionary();var end=feature["end_attachment"].AsGodotDictionary();
@@ -100,8 +116,9 @@ internal static class BlobNetworkChecks
             require(path[0].DistanceTo(expectedStart)<=epsilon&&path[^1].DistanceTo(expectedEnd)<=epsilon,
                 $"{label} ({feature["feature_type"]}) does not bury both published tube ends into its supports: start={path[0].DistanceTo(expectedStart):G5}, end={path[^1].DistanceTo(expectedEnd):G5}, tolerance={epsilon:G5}");
             var binds=mesh["binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();var chains=mesh["chain_binds"].AsFloat32Array();
-            require(Enumerable.Range(0,binds.Length/4).All(i=>binds[i*4+2]<.7f)&&chains.All(value=>value==0),
-                $"{label} received an independent chain or tip motion");
+            require(chains.All(value=>value==0),$"{label} received an independent skeletal chain");
+            if(!crosslink)require(Enumerable.Range(0,binds.Length/4).All(i=>binds[i*4+2]<.7f),
+                $"{label} received independent tip motion");
             var bind=new Vector4(binds[0],binds[1],binds[2],binds[3]);var anchor=new Vector4(anchors[0],anchors[1],anchors[2],anchors[3]);
             foreach(double time in new[]{0.0,.7,2.3})
             {
@@ -109,7 +126,15 @@ internal static class BlobNetworkChecks
                 foreach(var seat in new[]{start,end})
                 {
                     var point=seat["point"].AsVector3();
-                    require(solver.MapSurfacePoint(point,bind,anchor).DistanceTo(solver.map_point(point))<=epsilon,
+                    var expected=solver.map_point(point);
+                    if(crosslink)
+                    {
+                        int owner=seat["owner"].AsInt32();require(networkMeshes.ContainsKey(owner),$"{label} lost one of its tube supports");
+                        var source=networkMeshes[owner];var sourceBind=source["binds"].AsFloat32Array();var sourceAnchor=source["anchors"].AsFloat32Array();
+                        expected=solver.MapSurfacePoint(point,new Vector4(sourceBind[0],sourceBind[1],sourceBind[2],sourceBind[3]),
+                            new Vector4(sourceAnchor[0],sourceAnchor[1],sourceAnchor[2],sourceAnchor[3]));
+                    }
+                    require(solver.MapSurfacePoint(point,bind,anchor).DistanceTo(expected)<=epsilon,
                         $"{label} changes deformation at an attached end");
                 }
             }

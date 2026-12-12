@@ -76,14 +76,15 @@ void fragment() {
 	float inner=clamp(cavity+mouth,0.0,1.0);
 	float organ=clamp(inner+eye,0.0,1.0);
 	float outer=1.0-organ;
+	float connective=smoothstep(.18,.88,regional_fields.w);
 	float boil_island=smoothstep(.42,.88,regional_fields.y)*outer*(1.0-face*.82);
 	float sac_w=smoothstep(.12,.82,sac)*outer*(1.0-boil_island*.76);
 	float membrane_w=smoothstep(.14,.82,membrane)*outer*(1.0-sac_w);
 	float pit_w=smoothstep(.14,.82,max(porous,regional_fields.z*.92))*outer*(1.0-sac_w)*(1.0-membrane_w);
 	float boil_w=boil_island*(1.0-pit_w*.96)*(1.0-sac_w*.45);
-	float cord_w=smoothstep(.12,.84,max(root,muscle*.87))*outer*(1.0-sac_w)*(1.0-pit_w);
+	float cord_w=smoothstep(.12,.84,max(max(root,muscle*.87),connective*.48))*outer*(1.0-sac_w*.80)*(1.0-pit_w);
 	float hard_w=smoothstep(.12,.86,armor)*outer*(1.0-sac_w);
-	float scar_w=smoothstep(.46,.96,regional_fields.w)*outer*(1.0-sac_w)*(1.0-pit_w)*(1.0-membrane_w)*.65;
+	float scar_w=connective*outer*(1.0-sac_w*.68)*(1.0-pit_w*.82)*(1.0-membrane_w*.70)*.70;
 	float skin_w=max(.0,outer-max(max(sac_w,membrane_w),max(max(pit_w,cord_w),max(boil_w,max(hard_w,scar_w)))));
 	float sum=max(.001,skin_w+sac_w+membrane_w+pit_w+boil_w+cord_w+hard_w+scar_w+inner+eye);
 	skin_w/=sum;sac_w/=sum;membrane_w/=sum;pit_w/=sum;boil_w/=sum;cord_w/=sum;hard_w/=sum;scar_w/=sum;inner/=sum;eye/=sum;
@@ -118,6 +119,10 @@ void fragment() {
 	float large_pits=pores.pattern*pit_w*rich*pore_scale;
 	float fine_pits=micro_pores.pattern*pit_w*rich*(1.0-pore_scale*.88);
 	float pustules=boils.pattern*boil_w*rich;
+	// A slack sac wrinkles between its taut bulges. This reuses the skin
+	// sample instead of reserving every sac pixel for a smooth balloon.
+	float slack=sac_w*(.22+.56*(1.0-smoothstep(.28,.74,bruise_map.pigment)))*rich;
+	float skin_ridges=smoothstep(.23,.72,skin.pigment);
 	// The same filtered tissue fields carry pigment and fluid variation.
 	// Avoid overlaying periodic stripes that continue through every organ.
 	float mottle=mix(smoothstep(.19,.82,skin.pigment),smoothstep(.18,.77,bruise_map.pigment),wet_detail*.76);
@@ -125,23 +130,25 @@ void fragment() {
 	// Material-specific reflectance, normal amplitude and micro-roughness.
 	// The authored vertex color still gives collars a continuous shared tint.
 	vec3 pigment=tissue_substrate_color(COLOR.rgb);
-	vec3 leather=pigment*(.48+.96*skin.pigment)*(.69+.59*mottle);
+	vec3 leather=pigment*(.36+1.05*skin_ridges)*(.69+.59*mottle);
 	vec3 swollen=mix(pigment,vec3(.047,.035,.044),.49)*(.56+.87*smooth_sac.pigment)*(.65+.58*bruise_map.pigment);
+	swollen*=mix(1.0,.46+.86*skin_ridges,slack*.52);
 	vec3 thin=mix(pigment,vec3(.046,.027,.035),.40)*(.58+.76*smooth_sac.pigment);
-	vec3 fibrous=mix(pigment,vec3(.057,.049,.053),.43)*(.47+1.02*fibers.pigment)*(.70+.49*streak);
+	vec3 fibrous=mix(pigment,vec3(.068,.059,.062),.48)*(.34+1.27*smoothstep(.20,.78,fibers.pigment))*(.70+.49*streak);
 	vec3 spongy=mix(pigment,vec3(.042,.037,.041),.44)*(.37+1.01*mix(micro_pores.pigment,pores.pigment,pore_scale))*(1.0-clamp(large_pits*.90+fine_pits*.68,0.0,.93));
 	vec3 nodule=mix(pigment,vec3(.061,.043,.052),.53)*(.45+1.05*boils.pigment);
 	vec3 cartilage=mix(pigment,vec3(.056,.055,.059),.37)*(.59+.70*hard.pigment);
-	vec3 scar_color=mix(pigment,vec3(.055,.047,.050),.38)*(.48+.99*scar.pigment);
+	vec3 scar_color=mix(pigment,vec3(.063,.054,.057),.43)*(.34+1.20*smoothstep(.20,.77,scar.pigment));
 	vec3 lining=mix(pigment*.56,vec3(.010,.004,.008),.64)*(.54+.80*mucosa.pigment);
 	vec3 color=skin_w*leather+sac_w*swollen+membrane_w*thin+pit_w*spongy+boil_w*nodule+cord_w*fibrous+hard_w*cartilage+scar_w*scar_color+inner*lining+eye*vec3(.006,.004,.010);
 	color=mix(color,vec3(.010,.005,.012),veins*.82);
 	color=mix(color,vec3(.073,.055,.064),pustules*.47);
 	color=mix(color,color*vec3(.56,.48,.59),bruise_map.pattern*.43*outer*(1.0-pit_w*.55)*wet_detail);
-	color*=1.0-skin.pattern*skin_w*.14-scar.pattern*scar_w*.18;
+	color*=1.0-skin.pattern*(skin_w+slack*.55)*.23-scar.pattern*scar_w*.26;
 	// A liquid film darkens the underlying material without erasing it.
 	float hydration=clamp(UV.y,0.0,1.0);
 	float fluid_mask=clamp(film.pattern*(.28+.80*hydration+cord_w*.19+regional_fields.w*.24)+pit_w*smoothstep(.62,.98,hydration)*.30,0.0,1.0)*outer*wet_detail;
+	float pooled_film=smoothstep(.28,.78,fluid_mask);
 	color*=1.0-fluid_mask*.25;
 	ALBEDO=color;
 	if(lens>.5){
@@ -153,26 +160,26 @@ void fragment() {
 		vec3 lens_color=mix(vec3(.007,.005,.012),vec3(.046,.024,.049),iris*(1.0-pupil)*(.28+.60*fiber));
 		ALBEDO=mix(lens_color,vec3(.036,.024,.038),lid);
 	}
-	vec3 slope=skin.slope*skin_w*1.12+smooth_sac.slope*(sac_w*.34+membrane_w*.48)+fibers.slope*cord_w*1.21+mix(micro_pores.slope*.86,pores.slope*1.30,pore_scale)*pit_w+boils.slope*boil_w*.87+hard.slope*hard_w*.88+scar.slope*scar_w*1.18+mucosa.slope*inner*.61;
+	vec3 slope=skin.slope*(skin_w*1.62+slack*.92)+smooth_sac.slope*(sac_w*.34+membrane_w*.48)+fibers.slope*cord_w*1.60+mix(micro_pores.slope*.86,pores.slope*1.30,pore_scale)*pit_w+boils.slope*boil_w*.87+hard.slope*hard_w*.88+scar.slope*scar_w*1.70+mucosa.slope*inner*.61;
 	if(detail_quality>.6&&skin_w+cord_w+scar_w>.15){
 		TissueSample micro=tissue_sample(p,w,0.0,3.2,px,py);
 		slope+=micro.slope*(skin_w+cord_w+scar_w)*.20;
 	}
-	slope=mix(slope,film.slope*.26,fluid_mask*.36)+smooth_sac.slope*veins*.34;
+	slope=mix(slope,film.slope*.26,pooled_film*.28)+smooth_sac.slope*veins*.34;
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail*(1.0-eye));
 	float rim_wet=smoothstep(.62,.98,hydration)*pit_w;
 	float wet=clamp(hydration*(.07+.15*streak)+rim_wet*.49+sac_w*.56+membrane_w*.48+cord_w*(.17+.20*root)+pit_w*.11+inner*.88+eye*.96+pustules*.19+fluid_mask*.73,0.0,1.0);
 	wet=clamp(wet+mouth*.07*(.5+.5*sin(time*1.7+phase*8.0))+regional_fields.w*clamp(tissue_strain*4.0,0.0,1.0)*.04,0.0,1.0);
-	float rough=skin_w*(.67+.16*skin.pattern)+sac_w*(.38+.18*smooth_sac.pigment)+membrane_w*.56+pit_w*(.57+.20*pores.pattern)-rim_wet*.15+boil_w*.47+cord_w*(.56+.17*fibers.pattern-.09*root)+hard_w*.73+scar_w*.77+inner*.38+eye*.24;
-	ROUGHNESS=clamp(rough*roughness_scale-fluid_mask*.15-wet*.035+length(slope)*.09,.20,.96);
+	float rough=skin_w*(.68+.16*skin.pattern)+sac_w*(.46+.17*smooth_sac.pigment)+membrane_w*.59+pit_w*(.57+.20*pores.pattern)-rim_wet*.15+boil_w*.49+cord_w*(.57+.17*fibers.pattern-.09*root)+hard_w*.73+scar_w*.77+inner*.38+eye*.24;
+	ROUGHNESS=clamp(rough*roughness_scale-pooled_film*.22-wet*.025+length(slope)*.075,.20,.96);
 	// Separate the relatively rough substrate from a smoother liquid coat.
 	// Filtered texture variance widens highlights rather than sparkling.
-	CLEARCOAT=clamp(wet*.16+fluid_mask*.80+inner*.24+eye*.40,0.0,.94);
-	CLEARCOAT_ROUGHNESS=clamp(.36-fluid_mask*.20-inner*.10-eye*.15+length(film.slope)*.065,.14,.48);
-	SPECULAR=clamp(.24+wet*.20+fluid_mask*.10-pit_w*.10,.14,.58);
+	CLEARCOAT=clamp(wet*.06+pooled_film*.86+inner*.24+eye*.40,0.0,.94);
+	CLEARCOAT_ROUGHNESS=clamp(.36-pooled_film*.22-inner*.10-eye*.15+length(film.slope)*.065,.14,.48);
+	SPECULAR=clamp(.21+wet*.11+pooled_film*.16-pit_w*.08,.14,.56);
 	RIM=(sac_w+membrane_w)*.08;RIM_TINT=.28;
 	BACKLIGHT=ALBEDO*(sac_w*.32+membrane_w*.57)*translucency;
-	AO=clamp(1.0-inner*.70-large_pits*.63-fine_pits*.35-skin.pattern*skin_w*.10-scar.pattern*scar_w*.24-regional_fields.w*.075,.18,1.0);
+	AO=clamp(1.0-inner*.70-large_pits*.63-fine_pits*.35-skin.pattern*(skin_w+slack*.55)*.20-scar.pattern*scar_w*.31-regional_fields.w*.075,.18,1.0);
 	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.86;SPECULAR=.24;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);AO=1.0;}
 	if(debug_regions){

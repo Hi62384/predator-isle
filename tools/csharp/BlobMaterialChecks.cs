@@ -71,4 +71,28 @@ internal static class BlobMaterialChecks
                 require(uniforms.Contains(control),$"Material shader {name} ignores the shared {control} control");
         }
     }
+
+    internal static void CheckRegionalFolds(Action<bool,string> require)
+    {
+        using var controls=new Godot.Collections.Dictionary
+        {
+            ["veins"]=1.0,["detail"]=1.0,["sacs"]=1.0,["lattice"]=1.0,["cavities"]=1.0,["folds"]=1.0
+        };
+        using var dna=new Godot.Collections.Dictionary{["size"]=1.0,["surface_phase"]=Vector3.Zero,["controls"]=controls};
+        using var feature=new Godot.Collections.Dictionary
+        {
+            ["feature_type"]="primary_mass",["radii"]=Vector3.One,["center"]=Vector3.Zero,["fold_strength"]=1.0
+        };
+        using var features=new Godot.Collections.Array{feature};
+        var field=new BlobRegionalSurface(dna,features);
+        var folded=field.Sample(Vector3.Right);
+        require(folded.W>.35f&&folded.Y==0&&folded.Z==0,"An anatomical fold lacks connective material or gains unrelated pores/pustules");
+        require(field.Sample(Vector3.Right*4).W==0,"Connective material leaks beyond the folded lobe");
+        controls["folds"]=0.0;
+        require(new BlobRegionalSurface(dna,features).Sample(Vector3.Right).W==0,"Disabling folds leaves connective material on the lobe");
+        controls["folds"]=1.0;controls["detail"]=0.0;
+        require(new BlobRegionalSurface(dna,features).Sample(Vector3.Right).W==0,"Disabling detail leaves cosmetic fold material on the lobe");
+        controls["detail"]=1.0;feature.Remove("fold_strength");
+        require(new BlobRegionalSurface(dna,features).Sample(Vector3.Right).W==0,"An explicitly smooth lobe gains blanket connective material");
+    }
 }

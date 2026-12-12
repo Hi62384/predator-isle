@@ -115,6 +115,19 @@ public partial class BlobSurfaceAttachments : RefCounted
             double burial=f["radii"].AsVector3().X*.84;var root=seat["point"].AsVector3()-seat["normal"].AsVector3()*(float)burial;var displacement=root-points[0].AsVector3();
             if(displacement.Length()>size*1.3){failures.Add("Feature "+f["id"].AsInt64()+" is outside its parent surface");continue;}
             for(int i=0;i<points.Count;i++){double t=(double)i/Math.Max(points.Count-1,1);points[i]=points[i].AsVector3()+displacement*(float)(1-t)*(float)(1-t);}
+            if(Get(f,"body_seated_rib",false).AsBool())
+            {
+                var endSeat=nearest(points[^1].AsVector3());
+                if(endSeat.Count==0){failures.Add("No ending surface for rib "+f["id"].AsInt64());continue;}
+                var profile=f["radii_profile"].AsGodotArray();double endBurial=profile[^1].AsDouble()*.84;
+                var end=endSeat["point"].AsVector3()-endSeat["normal"].AsVector3()*(float)endBurial;
+                var endDisplacement=end-points[^1].AsVector3();
+                if(endDisplacement.Length()>size*1.3){failures.Add("Rib "+f["id"].AsInt64()+" ends outside its parent surface");continue;}
+                // Preserve the first seat while easing the other end onto the
+                // extracted shell, before either the tube or its web is built.
+                for(int i=0;i<points.Count;i++){float t=(float)i/Math.Max(points.Count-1,1);points[i]=points[i].AsVector3()+endDisplacement*t*t;}
+                f["end_attachment"]=new D{["point"]=endSeat["point"],["normal"]=endSeat["normal"],["triangle"]=endSeat["triangle"],["burial"]=endBurial};
+            }
             f["center"]=points[0];f["surface_attachment"]=new D{["point"]=seat["point"],["normal"]=seat["normal"],["triangle"]=seat["triangle"],["burial"]=burial};f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];corrected++;
         }
         return new D{["corrected_roots"]=corrected,["failures"]=failures};

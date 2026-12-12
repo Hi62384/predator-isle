@@ -13,14 +13,14 @@ public partial class BlobOrganismPipeline
 
     private D? BuildSurfaceVeil(Vector3[] positions,NetworkSeat[] seats,float[] thickness,D feature,bool materials,float size)
     {
-        var surface=new List<NetworkSheetPoint>(positions.Length+24);
+        var surface=new List<NetworkSheetPoint>(positions.Length+32);
         for(int i=0;i<positions.Length;i++)
         {
             var color=seats[i].Color.Lerp(TissueColor("membrane"),.43f);
             surface.Add(new NetworkSheetPoint(positions[i],seats[i].Normal,color,
                 Math.Clamp(thickness[i],.18f,.94f),(float)(i/(NetworkSheetColumns+1))/NetworkSheetRows));
         }
-        return BuildPerforatedNetworkSheet(surface,feature,materials,size,3);
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,4);
     }
 
     private D? BuildNetworkWeb(Vector3[] a,Vector3[] b,D feature,bool materials,float size,float ground)
@@ -54,18 +54,18 @@ public partial class BlobOrganismPipeline
                 var p=left.Lerp(right,u)+normal*(size*.020f*span*tension*(1+.35f*MathF.Sin(t*9+u*7+phase)));
                 p+=Vector3.Down*(width.Length()*.055f*span*tension);
                 p.Y=Math.Max(p.Y,ground+size*.025f);
-                float optical=.24f+.50f*(1-span)+.13f*MathF.Sin(t*8+u*9+phase);
+                float optical=.32f+.48f*(1-span)+.12f*MathF.Sin(t*8+u*9+phase);
                 surface.Add(new NetworkSheetPoint(p,normal,TissueColor("membrane"),Math.Clamp(optical,.18f,.94f),t));
             }
         }
-        return BuildPerforatedNetworkSheet(surface,feature,materials,size,2);
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,3);
     }
 
     /// <summary>
     /// Adds irregular rounded aperture rings inside a warped tension lattice.
     /// Every boundary receives a side wall between two thin layers. This is
     /// closed geometry, including the holes, rather than alpha-cut squares.
-    /// Three apertures cost 224 triangles; two cost 188. The fixed allocation
+    /// Four apertures cost 220 triangles; three cost 184. The fixed allocation
     /// is independent of creature size, extraction quality and render rate.
     /// </summary>
     private D? BuildPerforatedNetworkSheet(List<NetworkSheetPoint> surface,D feature,bool materials,float size,int holeCount)
@@ -75,7 +75,7 @@ public partial class BlobOrganismPipeline
         uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64()*2891336453U);
         // A range of staggered positions distributes apertures without a
         // repeated rectangular hole pattern, while retaining intact rails.
-        var candidates=new[]{stride,3*stride+2,2*stride+3,stride+2,3*stride,2*stride+1};
+        var candidates=new[]{1,stride,stride+2,2*stride+1,3*stride,3*stride+2};
         var holes=candidates.Select((cell,index)=>(Cell:cell,Rank:NetworkSheetNoise(seed,index+1)))
             .OrderBy(x=>x.Rank).Take(holeCount).Select(x=>x.Cell).ToHashSet();
         var faces=new List<(int A,int B,int C)>(100);
@@ -90,8 +90,8 @@ public partial class BlobOrganismPipeline
             if(!holes.Contains(a)){Face(a,b,c);Face(b,d,c);continue;}
             int hole=apertureCenters.Count;float u0=.45f+.10f*NetworkSheetNoise(seed,30+hole*7);
             float v0=.44f+.12f*NetworkSheetNoise(seed,31+hole*7);
-            float radiusU=.30f+.12f*NetworkSheetNoise(seed,32+hole*7);
-            float radiusV=.29f+.13f*NetworkSheetNoise(seed,33+hole*7);
+            float radiusU=.38f+.08f*NetworkSheetNoise(seed,32+hole*7);
+            float radiusV=.36f+.10f*NetworkSheetNoise(seed,33+hole*7);
             float rotation=(NetworkSheetNoise(seed,34+hole*7)-.5f)*.42f;
             int first=surface.Count;
             var pa=surface[a];var pb=surface[b];var pc=surface[c];var pd=surface[d];
@@ -156,6 +156,7 @@ public partial class BlobOrganismPipeline
         if(indices.Length/3>240||!BlobLocalRefinement.ValidateClosed(data["vertices"].AsVector3Array(),indices,data["normals"].AsVector3Array()))
         {data.Dispose();return null;}
         feature["network_topology"]="rounded_openwork_v2";
+        feature["network_sheet_rows"]=rows;feature["network_sheet_columns"]=cols;
         feature["network_aperture_count"]=holeCount;feature["network_aperture_sides"]=8;
         feature["network_aperture_centers"]=apertureCenters.ToArray();feature["network_aperture_radii"]=apertureRadii.ToArray();
         feature["network_aperture_rings"]=apertureRings;

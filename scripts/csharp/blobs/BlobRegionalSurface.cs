@@ -14,13 +14,14 @@ internal sealed class BlobRegionalSurface
     private readonly record struct Zone(Vector3 Center,Vector3 InverseRadius,Basis Inverse,Vector4 Weight);
     private readonly List<Zone> zones=new();
     private readonly Vector3 phase;
-    private readonly float size,veins,detail,boils,holes;
+    private readonly float size,veins,detail,boils,holes,folds;
     internal BlobRegionalSurface(D dna,A features)
     {
         size=Math.Max(.15f,dna["size"].AsSingle());phase=dna["surface_phase"].AsVector3();
         var controls=dna["controls"].AsGodotDictionary();
         veins=Math.Clamp(controls["veins"].AsSingle(),0,1.6f);
         detail=Math.Clamp(controls["detail"].AsSingle(),0,1.5f);
+        folds=Math.Clamp(controls["folds"].AsSingle(),0,1.5f);
         boils=Math.Clamp(controls["sacs"].AsSingle(),0,1);
         holes=Math.Clamp(Math.Max(controls["lattice"].AsSingle(),controls["cavities"].AsSingle()),0,1);
         foreach(var raw in features)
@@ -42,6 +43,11 @@ internal sealed class BlobRegionalSurface
                 _=>Vector4.Zero
             };
             if(f.TryGetValue("vascular_island",out var vascular)&&vascular.AsBool())weight=new Vector4(1,weight.Y,weight.Z,Math.Max(weight.W,.18f));
+            // A folded anatomical lobe needs connective material across its
+            // folds, not only within a tiny tube's insertion collar. Explicit
+            // smooth specimens have no fold strength and keep their skin.
+            if(f.TryGetValue("fold_strength",out var foldStrength))
+                weight=new Vector4(weight.X,weight.Y,weight.Z,Math.Max(weight.W,Math.Clamp(foldStrength.AsSingle()*folds*detail*.55f,0,.72f)));
             if(weight==Vector4.Zero)continue;
             var r=f["radii"].AsVector3();
             // At an actual opening preserve the broad rim field, while

@@ -177,12 +177,19 @@ internal sealed partial class BlobAnatomicalGrowth
         }
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=territories.Direction(Normal(-.3,.8),0,i,n);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         int mantles=Math.Min(4,Count("lattice",4));
-        if(B(dna,"reference_growth")&&N(controls,"lattice")>.35)mantles=Math.Max(mantles,1);
+        if(assimilated&&N(controls,"lattice")>.35)mantles=Math.Max(mantles,N(controls,"lattice")>1.35?4:3);
         if(!B(dna,"explicit_roll")&&N(controls,"lattice")>.35&&N(controls,"combinations")>.2&&Is(S(dna,"profile"),"clustered","hollow","porous","rooted"))mantles=Math.Max(1,mantles);
+        double mantleAzimuth=assimilated?R(0,Math.Tau):0;
         for(int i=0;i<mantles;i++)
         {
-            var normal=territories.Direction(Normal(.12,1.15),1,i,mantles);var site=g._surface(normal);double radius=size*R(.48,.79);
-            var shape=Vec(radius*(assimilated?1.14:1),radius*R(.88,1.17),radius*(assimilated?.52:.78));
+            var normal=territories.Direction(Normal(.12,1.15),1,i,mantles);
+            if(assimilated)
+            {
+                double angle=mantleAzimuth+i*2.399963+R(-.18,.18);
+                normal=Vec(Math.Cos(angle),i%3==0?.58:i%3==1?.10:-.08,Math.Sin(angle)).Normalized();
+            }
+            var site=g._surface(normal);double radius=size*(assimilated?R(.58,.86):R(.48,.79));
+            var shape=Vec(radius*(assimilated?1.22:1),radius*R(.88,1.17),radius*(assimilated?.46:.78));
             int id=Feature("porous_mantle",0,3,site-normal*(float)radius*(assimilated?.20f:.30f),shape,"sponge");
             F(id)["direction"]=normal;if(territories.Active)F(id)["regional_island"]=2;g._orient(id,normal);
         }
@@ -269,6 +276,17 @@ internal sealed partial class BlobAnatomicalGrowth
             if((variant>>31)%7==0)faces=0;
             else if((variant>>31)%7==1)faces=Math.Min(faces,1);
         }
+        if(assimilated)
+        {
+            // Facial anatomy is an occasional small inclusion, not the default
+            // framework of the organism. High controls still request a face-rich
+            // specimen, while explicit profiles keep their authored behavior.
+            ulong variant=unchecked((ulong)dna["seed"].AsInt64()*7046029254386353131UL+83492791UL);
+            int selection=(int)((variant>>32)%10);
+            int budget=selection<3?1:selection==9&&exposure>.64?2:0;
+            if(N(controls,"faces")>1.2)budget=Math.Clamp(1+(int)Math.Ceiling((N(controls,"faces")-1.2)*3),1,4);
+            faces=N(controls,"faces")>1.2?Math.Max(faces,budget):Math.Min(faces,budget);
+        }
         double faceAzimuth=R(0,Math.Tau);
         for(int i=0;i<faces;i++)
         {
@@ -284,11 +302,11 @@ internal sealed partial class BlobAnatomicalGrowth
             {
                 // Assimilated masks should interrupt a tissue region without
                 // replacing the silhouette with a large recognizable head.
-                radius*=mimic?.78:style<4?.66:.90;
-                burial+=mimic?.14:style<4?.20:.08;
+                radius*=style<4?.48:.52;
+                burial+=.24;
             }
-            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
-            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(mimic?-.32:-.92,mimic?.32:.92);g._orient(id,normal);
+            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*(assimilated?R(.38,.52):R(.69,.91))),"face");
+            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(mimic?-.32:-.92,mimic?.32:.92);face["assimilated_face"]=assimilated;g._orient(id,normal);
         }
     }
     // Broad structural bands are actual fused body volumes. Small muscle
@@ -354,15 +372,17 @@ internal sealed partial class BlobAnatomicalGrowth
         double Q(double a,double b)=>random.RandfRange((float)a,(float)b);
         bool assimilated=B(dna,"reference_growth");
         double exposure=dna.TryGetValue("anatomy_exposure",out var exposureValue)?exposureValue.AsDouble():1;
-        int count=Math.Clamp((int)Math.Round(N(controls,"combinations")*Q(1.5,3.5)),0,5);
+        int count=Math.Clamp((int)Math.Round(N(controls,"combinations")*Q(assimilated?4.0:1.5,assimilated?6.5:3.5)),0,assimilated?8:5);
         double azimuth=Q(0,Math.Tau);
         for(int i=0;i<count;i++)
         {
             double angle=azimuth+i*2.399963+Q(-.4,.4);var n=Vec(Math.Cos(angle),Q(-.52,.38),Math.Sin(angle)).Normalized();
-            var site=g._surface(n);double r=size*Q(.17,.37);string tissue=random.Randf()<.36f&&N(controls,"sacs")>.05?"sac":"flesh";
+            var site=g._surface(n);double r=size*Q(assimilated?.23:.17,.37);string tissue=random.Randf()<.36f&&N(controls,"sacs")>.05?"sac":"flesh";
             var shape=Vec(r*Q(.72,1.35),r*Q(.85,1.75),r*Q(.70,1.1));
-            if(assimilated)shape*=new Vector3(1.20f,.83f,.69f);
-            int id=Feature("hanging_lobe",0,3,site-n*(float)(r*(assimilated?.46:.34))+Vector3.Down*(float)(r*(assimilated?.40:.24)),shape,tissue);
+            if(assimilated)shape*=new Vector3(.94f,1.44f,.58f);
+            var center=site-n*(float)(r*(assimilated?.42:.34))+Vector3.Down*(float)(r*(assimilated?.56:.24));
+            if(assimilated)center.Y=Math.Max(center.Y,-V(dna,"core_radii").Y+shape.Y*.72f);
+            int id=Feature("hanging_lobe",0,3,center,shape,tissue);
             F(id)["direction"]=n;if(assimilated)F(id)["fold_strength"]=1.0;g._orient(id,n);
         }
         if(soft||N(controls,"limbs")<.05)return;

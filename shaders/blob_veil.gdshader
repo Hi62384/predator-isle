@@ -35,9 +35,9 @@ void fragment(){
 	float thick=clamp(UV.y,0.0,1.0);
 	float liquid=1.0-smoothstep(3.3,4.7,UV.x);
 	float fascicle=smoothstep(.28,.78,fibers.pattern)*(.35+.65*thick)*(1.0-liquid);
-	vec3 tint=mix(tissue_substrate_color(COLOR.rgb),vec3(.045,.031,.038),.44);
+	vec3 tint=mix(tissue_substrate_color(COLOR.rgb),vec3(.045,.038,.042),.44);
 	tint*=.57+.69*vascular.pigment;
-	tint=mix(tint,vec3(.079,.065,.072),fascicle*.28);
+	tint=mix(tint,vec3(.110,.090,.100),fascicle*.42);
 	tint=mix(tint,vec3(.012,.007,.014),vein*.68);
 	tint=mix(tint,vec3(.055,.056,.059),liquid*(.40+.24*rim));
 	ALBEDO=tint*(1.0-film.pattern*.18*(1.0-liquid));
@@ -48,8 +48,8 @@ void fragment(){
 	BACKLIGHT=ALBEDO*(.35+.50*(1.0-thick))*translucency;
 	// Dense rims and bundles remain legible while thin centers transmit.
 	// Holes are geometric openings; alpha never cuts fake holes in a sheet.
-	ALPHA=mix(clamp(.10+thick*.40+vein*.22+fascicle*.17+rim*.16+film.pattern*.06-translucency*.15,.10,.88),clamp(.12+rim*.46+thick*.11,.14,.72),liquid);
-	vec3 slope=mix(vascular.slope*.26+fibers.slope*.60+film.slope*.10,film.slope*.05,liquid);
+	ALPHA=mix(clamp(.22+thick*.44+vein*.22+fascicle*.19+rim*.14+film.pattern*.04-translucency*.09,.23,.93),clamp(.20+rim*.42+thick*.12,.22,.76),liquid);
+	vec3 slope=mix(vascular.slope*.26+fibers.slope*.91+film.slope*.10,film.slope*.05,liquid);
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail);
 	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.85;SPECULAR=.24;ALPHA=.82;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);}

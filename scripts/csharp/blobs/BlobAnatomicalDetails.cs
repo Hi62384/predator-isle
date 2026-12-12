@@ -25,6 +25,7 @@ internal sealed partial class BlobAnatomicalGrowth
         GrowTissueFringes();
         if(N(controls,"membranes")>.05&&N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
         {
+            if(B(dna,"reference_growth")){GrowInterlobeWebs();return;}
             using var webRandom=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*86028121UL+9349UL)};
             int webCount=S(dna,"profile")=="membranous"&&N(controls,"membranes")>.65?2:1;
             for(int web=0;web<webCount;web++)
@@ -49,17 +50,51 @@ internal sealed partial class BlobAnatomicalGrowth
             }
         }
     }
+    private void GrowInterlobeWebs()
+    {
+        using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*86028121UL+9349UL)};
+        float Q(float a,float b)=>random.RandfRange(a,b);
+        int count=N(controls,"membranes")>.65?2:1;
+        float azimuth=Q(0,MathF.Tau);
+        for(int web=0;web<count;web++)
+        {
+            float angle=azimuth+web*2.399963f;
+            var normal=Vec(Math.Cos(angle),Q(.17f,.46f),Math.Sin(angle)).Normalized();
+            var frame=Frame(normal);var supports=new A();
+            float span=Q(.27f,.35f),descent=Q(.44f,.63f),airgap=(float)size*Q(.21f,.32f);
+            foreach(float side in new[]{-1f,1f})
+            {
+                var upper=(normal+frame.X*side*span+frame.Y*.29f).Normalized();
+                var lower=(normal+frame.X*side*span*Q(.92f,1.08f)-frame.Y*descent).Normalized();
+                var root=g._surface(upper)-upper*(float)size*.036f;
+                var tip=g._surface(lower)-lower*(float)size*.026f;
+                var middleNormal=upper.Lerp(lower,.50f).Normalized();
+                var middle=g._surface(middleNormal)+normal*airgap;
+                int id=Path("membrane_support",0,new A{root,middle,tip},size*.041,"root","coupled",6);
+                var support=F(id);support["radii_profile"]=new A{size*.046,size*.032,size*.037};
+                support["body_seated_rib"]=true;support["direction"]=normal;supports.Add(id);
+            }
+            var a=F(supports[0].AsInt32())["points"].AsGodotArray()[0].AsVector3();
+            var b=F(supports[1].AsInt32())["points"].AsGodotArray()[0].AsVector3();
+            int membrane=Feature("supported_membrane",supports[0].AsInt32(),6,(a+b)*.5f,Vector3.One*(float)size*.5f,"membrane");
+            var sheet=F(membrane);sheet["sheet"]=true;sheet["points"]=new A{a,b};sheet["support_ids"]=supports;
+            sheet["web_notch"]=Q(.08f,.16f);sheet["web_holes"]=true;sheet["interlobe_web"]=true;
+        }
+    }
     private void Face(D host)
     {
         int style=host["face_style"].AsInt32();
+        bool assimilated=B(host,"assimilated_face");
         // Narrow masks, wide amphibious faces, long angular faces and soft rounded faces.
         float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):style==3?R(.43,.50):style==4?R(.43,.57):style==5?R(.27,.48):R(.36,.45));
         float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):style==3?R(.20,.26):style>=4?R(.10,.17):R(.18,.23));
         float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):style==3?R(.23,.32):style>=4?R(.17,.25):R(.28,.38));
         float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):style==4?R(.47,.61):style==5?R(.30,.43):R(.40,.53));
+        if(assimilated)nose*=.62f;
         host["face_proportions"]=new Vector4(spacing,eyeWidth,nose,mouth);
         float eyeHeight=(float)R(.18,.28),mouthHeight=(float)R(-.49,-.37),intensity=(float)R(.86,1.18),jaw=(float)R(.72,1.2);
         if(style>=4){eyeHeight+=.24f;mouthHeight+=.19f;}
+        if(assimilated){intensity*=.58f;jaw*=.61f;}
         host["face_traits"]=new Vector4(eyeHeight,mouthHeight,intensity,jaw);
         host["face_relief"]=true;host["eye_spacing"]=spacing;host["nose_length"]=nose;
         bool mimic=S(dna,"profile")=="smooth_mimic";int index=host["face_index"].AsInt32();
@@ -80,6 +115,7 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         var frame=host["inverse_basis"].AsBasis().Transposed();
         var radius=V(host,"radii");var center=V(host,"center");int parent=host["id"].AsInt32();
+        bool assimilated=B(host,"assimilated_face");
         void Organ(string kind,string tissue,Vector3 q,Vector3 dimensions,int direction,Basis? orientation=null)
         {
             var point=center+frame*(q*radius);
@@ -98,13 +134,13 @@ internal sealed partial class BlobAnatomicalGrowth
         // Crooked, partially submerged tooth fragments rather than a standard jaw.
         if(shape.IsMaw)
         {
-            int teeth=8+parent%5;
+            int teeth=assimilated?3+parent%3:8+parent%5;
             for(int i=0;i<teeth;i++)
             {
                 // Unequal upper/lower groups with gaps, not a radial saw blade.
                 bool upper=i<teeth/2+1;int groupCount=upper?teeth/2+1:teeth-(teeth/2+1),slot=upper?i:i-(teeth/2+1);
                 float angle=(upper?.18f:MathF.PI+.24f)+(slot+.45f+.16f*MathF.Sin(i*2.4f+parent))*(MathF.PI-.48f)/Math.Max(1,groupCount);
-                float w=radius.X*(.021f+.010f*((parent+i)%3));float h=radius.Y*(.088f+.022f*((parent+2*i)%5));
+                float w=radius.X*(.021f+.010f*((parent+i)%3))*(assimilated?.74f:1);float h=radius.Y*(.088f+.022f*((parent+2*i)%5))*(assimilated?.58f:1);
                 var outward=(frame.X*MathF.Cos(angle)+frame.Y*MathF.Sin(angle)).Normalized();
                 var toothFrame=new Basis(outward.Cross(frame.Z).Normalized(),outward,frame.Z);
                 Organ("mouth_tooth","cartilage",shape.MawToothSite(angle),new Vector3(w,h,w*.85f),-1,toothFrame);
@@ -118,28 +154,33 @@ internal sealed partial class BlobAnatomicalGrowth
                 bool upper=(i+parent)%3!=0;
                 float x=((i+.5f)/teeth*1.6f-.8f)*shape.Proportions.W;
                 float w=radius.X*(.035f+.009f*((parent+i)%3));
-                float h=radius.Y*(.052f+.013f*((parent+2*i)%4));
+                float h=radius.Y*(.052f+.013f*((parent+2*i)%4))*(assimilated?.58f:1);
                 Organ("mouth_tooth","cartilage",shape.ToothSite(x,upper),new Vector3(w,h,w*.72f),upper?-1:1);
             }
         }
     }
     private void Lattice(D host,bool perforate)
     {
-        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(6*N(controls,"detail")),4,8),parent=host["id"].AsInt32();
+        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");bool assimilated=B(dna,"reference_growth");int count=Math.Clamp((int)((assimilated?8:6)*N(controls,"detail")),4,assimilated?10:8),parent=host["id"].AsInt32();
         if(perforate)
         {
             var sites=new System.Collections.Generic.List<(Vector2 Point,float Radius)>();
             for(int i=0;i<count;i++)
             {
                 double angle=(i-1)*Math.Tau/Math.Max(1,count-1)+parent*.37+R(-.14,.14),spread=i==0?R(.025,.10):R(.52,.64);
+                if(assimilated){angle=i*2.399963+parent*.37+R(-.16,.16);spread=i==0?R(.13,.21):R(.58,.77);}
                 double u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));
                 var direction=(frame*Vec(u*.24,v*.24,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);
                 double radius=Math.Min(r.X,r.Y)*R(i==0?.26:.115,i==0?.35:.245);
-                float normalized=(float)(radius/Math.Min(r.X,r.Y));
+                if(assimilated)radius=Math.Min(r.X,r.Y)*(i==0?R(.29,.40):i==1?R(.20,.30):R(.105,.22));
+                var shape=assimilated?Vec(radius,radius*R(.71,1.29),r.Z*R(.98,1.24)):Vector3.Zero;
+                if(assimilated)shape.X*=(float)(i==0?R(1.05,1.32):R(.80,1.25));
+                float normalized=assimilated?Math.Max(shape.X/r.X,shape.Y/r.Y):(float)(radius/Math.Min(r.X,r.Y));
                 var q=new Vector2((float)u,(float)v);
-                if(sites.Any(s=>s.Point.DistanceTo(q)<(s.Radius+normalized)*1.13f))continue;
+                if(sites.Any(s=>s.Point.DistanceTo(q)<(s.Radius+normalized)*(assimilated?1.04f:1.13f)))continue;
                 if(g.features.Any(value=>{var face=value.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.35;}))continue;
-                int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.71,1.29),r.Z*.88),"cavity",true);
+                if(!assimilated)shape=Vec(radius,radius*R(.71,1.29),r.Z*.88);
+                int id=Feature("lattice_opening",parent,5,p,shape,"cavity",true);
                 F(id)["direction"]=direction;g._orient(id,direction);sites.Add((q,normalized));
             }
         }

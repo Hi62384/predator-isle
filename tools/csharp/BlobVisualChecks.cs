@@ -46,6 +46,7 @@ public partial class BlobVisualChecks : Node
         Require(patterns.Select(p=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(p))).Distinct().Count()==patterns.Length,"Tissue patterns are not independently authored");
         foreach(var pattern in patterns){int low=0,high=0;for(int i=0;i<pattern.Length;i+=4){if(pattern[i+2]<80)low++;if(pattern[i+2]>155)high++;}Require(low+high>pattern.Length/400,"Tissue pattern has no meaningful spatial contrast");}
         BlobMaterialChecks.Run(Require,patterns);
+        BlobMaterialChecks.CheckRegionalFolds(Require);
         BlobAnatomyChecks.Run(Require);
         // Deterministic, non-silent, bounded PCM for every biological sound.
         foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
@@ -170,11 +171,27 @@ public partial class BlobVisualChecks : Node
         }
         int chainCount=data["rig"].AsGodotDictionary()["chains"].AsGodotArray().Count;
         Require(chainCount<=BlobDeformationBindings.MAX_CHAINS,"Generated chain count exceeded the shader allocation");
+        using var seatingCheck=new BlobSurfaceAttachments();
         foreach(var value in data["appendages"].AsGodotArray())
         {
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
             var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
             var anatomical=entry["feature"].AsGodotDictionary();
+            if(anatomical.TryGetValue("body_seated_rib",out var rib)&&rib.AsBool())
+            {
+                Require(anatomical.ContainsKey("surface_attachment")&&anatomical.ContainsKey("end_attachment"),"An inter-lobe rib is missing a final body seat");
+                var path=mesh["centerline"].AsVector3Array();var planned=anatomical["points"].AsGodotArray();
+                foreach(bool atEnd in new[]{false,true})
+                {
+                    var seat=anatomical[atEnd?"end_attachment":"surface_attachment"].AsGodotDictionary();
+                    int triangle=seat["triangle"].AsInt32();var point=seat["point"].AsVector3();
+                    Require(triangle>=0&&triangle%3==0&&triangle+2<indices.Length,"Inter-lobe rib seat references an invalid body triangle");
+                    var onTriangle=seatingCheck._closest_triangle(point,vertices[indices[triangle]],vertices[indices[triangle+1]],vertices[indices[triangle+2]]);
+                    var buried=point-seat["normal"].AsVector3()*seat["burial"].AsSingle();
+                    Require(point.DistanceTo(onTriangle)<.0001f&&seat["burial"].AsSingle()>0,"Inter-lobe rib seat lies outside the final body surface");
+                    Require(buried.DistanceTo(atEnd?path[^1]:path[0])<.0001f&&buried.DistanceTo(planned[atEnd?planned.Count-1:0].AsVector3())<.0001f,"Published inter-lobe rib geometry detached from its body seat");
+                }
+            }
             if(anatomical.TryGetValue("surface_network",out var network)&&network.AsBool())
             {
                 Require(anatomical.ContainsKey("surface_attachment")&&anatomical["module_seated"].AsBool(),"Connective tissue has no real surface seat");
@@ -272,7 +289,7 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,veils=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,veils=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
@@ -290,12 +307,13 @@ public partial class BlobVisualChecks : Node
             seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
             structuralBands+=specimen["features"].AsGodotArray().Count(v=>{var q=v.AsGodotDictionary();return q["feature_type"].AsString()=="structural_muscle_band"&&q.TryGetValue("fused_path",out var fused)&&fused.AsBool();});
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
+            if(faces>0)facialSpecimens++;
             if(faces>=2)mixedFaces++;
             foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
         }
-        Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
-        Require(faceStyles.Contains(4)&&faceStyles.Contains(5),"Default seeds did not generate both nonhuman mouth variants");
-        Require(modularFaces>=8&&modularHoles>=2,"Default seeds lost the dedicated anatomical modules");
+        Require(facialSpecimens<=6&&mixedFaces<=2,"Recognizable faces still dominate the ordinary blob population");
+        Require(modularFaces>=1&&modularHoles>=11,"Default seeds lost occasional embedded faces or distributed physical cavities");
+        GD.Print($"BLOB_ANATOMY_POPULATION facial_specimens={facialSpecimens} multi_face_specimens={mixedFaces} face_modules={modularFaces} cavity_modules={modularHoles} face_styles={string.Join(',',faceStyles.OrderBy(x=>x))}");
         Require(grafts>=5,"Default seeds lack surface-fitted layered tissue grafts");
         Require(seatedFringes>=3,"The default population lacks actual module-seated hanging tissue");
         Require(structuralBands>=8,"Default population lacks fused structural muscle composition");
