@@ -30,17 +30,32 @@ public partial class BlobBlueprint : RefCounted
     {
         using var rng=new RandomNumberGenerator{Seed=("predator_blob_v2:"+seed.ToString(CultureInfo.InvariantCulture)).Hash()};var c=CONTROL_DEFAULTS.Duplicate();
         foreach(var key in c.Keys)if(options.TryGetValue(key,out var option)){string name=key.AsString();c[key]=Math.Clamp(option.AsDouble(),name=="palette"?-1:0,name=="mass_count"?12:name=="palette"?4:2);}
-        string profile=Get(options,"profile","auto").AsString();if(!Has(PROFILES,profile))profile=PROFILES[rng.RandiRange(0,PROFILES.Count-1)].AsString();int primary=PROFILES.IndexOf(profile),secondary=rng.RandiRange(0,PROFILES.Count-1);
+        string profile=Get(options,"profile","auto").AsString();bool automaticProfile=!Has(PROFILES,profile);
+        if(automaticProfile)profile=PROFILES[rng.RandiRange(0,PROFILES.Count-1)].AsString();
+        bool richGrowth=automaticProfile&&mode!="roll"&&N(c,"combinations")>.35&&N(c,"detail")>.35;
+        // Smooth-mimic is a deliberately isolated face fixture, not a
+        // normal ecological specimen. Leave it selectable explicitly.
+        if(richGrowth&&profile=="smooth_mimic")profile="mimic";
+        int primary=PROFILES.IndexOf(profile),secondary=rng.RandiRange(0,PROFILES.Count-1);
         double mix=Math.Min(.50,rng.RandfRange(.04f,.36f)*N(c,"diversity"));var weights=new D();double[] multipliers={N(c,"sacs"),N(c,"lattice"),N(c,"faces"),N(c,"tentacles"),N(c,"membranes"),N(c,"stalks"),N(c,"limbs"),1,N(c,"cavities"),N(c,"folds")};
         var first=PRIORS[primary].AsGodotArray();var second=PRIORS[secondary].AsGodotArray();for(int i=0;i<FAMILIES.Count;i++)weights[FAMILIES[i]]=(first[i].AsDouble()+(second[i].AsDouble()-first[i].AsDouble())*mix)*multipliers[i];
         string plan=Get(options,"body_plan","auto").AsString();if(!Has(PLANS,plan)){var choices=PREFERRED_PLANS[primary].AsGodotArray();plan=(rng.Randf()<.8?choices[rng.RandiRange(0,choices.Count-1)]:PLANS[rng.RandiRange(0,PLANS.Count-1)]).AsString();}
         var dimensions=plan switch{"compact"=>new Vector3(1,.86f,.95f),"flattened"=>new Vector3(1.65f,.43f,1.25f),"tower"=>new Vector3(.78f,1.65f,.8f),"multilobe"=>new Vector3(1.35f,.84f,1.22f),"elongated"=>new Vector3(.82f,.66f,1.95f),"lopsided"=>new Vector3(1.35f,1.05f,.86f),"cluster"=>new Vector3(1.2f,1.1f,1.05f),"muscular"=>new Vector3(1.26f,1.03f,1.15f),"sagging"=>new Vector3(1.25f,.73f,1.5f),"asymmetric"=>new Vector3(1.1f,1.32f,1.5f),_=>Vector3.One};
         dimensions*=new Vector3((float)(rng.RandfRange(.72f,1.32f)*N(c,"width")),(float)(rng.RandfRange(.74f,1.28f)*N(c,"height")),(float)(rng.RandfRange(.72f,1.32f)*N(c,"length")));dimensions=dimensions.Max(Vector3.One*.22f);
+        if(richGrowth&&Get(options,"body_plan","auto").AsString()=="auto")
+        {
+            // A grounded heap, not an upright bean or a flattened platform.
+            float footprint=Math.Max(dimensions.X,dimensions.Z);
+            dimensions.Y=Math.Min(dimensions.Y,footprint*1.17f);
+            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*.53f);
+        }
         string locomotion=mode=="creep"?"limb":mode;
         if(!Has(MODES,locomotion))locomotion=plan is "compact" or "multilobe" or "lopsided"?"roll":profile=="muscular"?"limb":new[]{"drag","undulate","hybrid"}[rng.RandiRange(0,2)];
+        if(richGrowth&&mode=="auto"&&locomotion=="roll")locomotion=profile=="porous"?"undulate":"contractile";
         if(mode=="auto"&&(profile is "rooted" or "tendril"))locomotion="vine";if(locomotion is "vine" or "multicontact")weights["tendril"]=Math.Max(N(weights,"tendril"),.85);if(locomotion=="limb")weights["limb"]=Math.Max(N(weights,"limb"),.65);
         if(locomotion=="roll")dimensions.Z=(float)Math.Max(dimensions.Z,dimensions.Y*.8);
-        double size=rng.RandfRange(1.05f,1.55f);int count=plan is "cluster" or "multilobe" or "asymmetric"?rng.RandiRange(4,8):rng.RandiRange(2,5);if((int)N(c,"mass_count")>0)count=Math.Clamp((int)N(c,"mass_count"),1,12);
+        double size=rng.RandfRange(1.05f,1.55f);int count=plan is "cluster" or "multilobe" or "asymmetric"?rng.RandiRange(4,8):rng.RandiRange(2,5);if(richGrowth)count=Math.Max(count,4+(int)(unchecked((ulong)seed*11400714819323198485UL)>>61)%3);
+        if((int)N(c,"mass_count")>0)count=Math.Clamp((int)N(c,"mass_count"),1,12);
         var dna=new D{["version"]=VERSION,["seed"]=seed,["controls"]=c,["body_plan"]=plan,["profile"]=profile,["secondary_profile"]=PROFILES[secondary],["mix"]=mix,["weights"]=weights,["size"]=size,["core_radii"]=dimensions*(float)size,["locomotion"]=locomotion,["mass_count"]=count,["squishiness"]=c["softness"],["irregularity"]=rng.RandfRange(.25f,.65f),["asymmetry"]=rng.RandfRange(.18f,.75f)*N(c,"asymmetry"),["wetness"]=c["wetness"],["palette"]=(int)N(c,"palette")<0?rng.RandiRange(0,4):(int)N(c,"palette"),["center_of_mass"]=Vector3.Zero,["rolling_axis"]=Vector3.Right,["ground_contact"]=new Vector3(0,(float)(-dimensions.Y*size),0),["detail_intensity"]=rng.RandfRange(.55f,1)*N(c,"detail")};
         // Independent appearance stream: cosmetic changes never consume anatomy/gait draws.
         using var appearance=new RandomNumberGenerator{Seed=("blob_appearance_v5:"+seed.ToString(CultureInfo.InvariantCulture)).Hash()};
@@ -48,7 +63,21 @@ public partial class BlobBlueprint : RefCounted
         int style=profile switch{"smooth_mimic"=>0,"swollen"=>1,"porous"=>2,"rooted" or "tendril"=>3,"muscular"=>4,"membranous"=>5,_=>appearance.RandiRange(0,5)};
         if(appearance.Randf()<.25*N(c,"diversity"))style=appearance.RandiRange(0,5);
         if(options.TryGetValue("surface_style",out var selectedStyle)&&selectedStyle.AsInt32() is >=0 and <=5)style=selectedStyle.AsInt32();
-        dna["surface_style"]=style;dna["explicit_roll"]=mode=="roll";
+        dna["surface_style"]=style;dna["explicit_roll"]=mode=="roll";dna["reference_growth"]=richGrowth;
+        if(richGrowth)
+        {
+            // Each ordinary profile retains its dominant tissue, but can no
+            // longer collapse to a bald single-material specimen.
+            ulong mixSeed=unchecked((ulong)seed*11400714819323198485UL);
+            float blendFloor=.28f+.12f*(float)((mixSeed>>29)%5)/4;
+            void Floor(string family,string control,double value)=>weights[family]=Math.Max(N(weights,family),value*N(c,control));
+            Floor("sac","sacs",profile=="porous"?.23:.43);
+            Floor("lattice","lattice",profile=="swollen"?.24:.39);
+            Floor("tendril","tentacles",blendFloor+.22);
+            Floor("membrane","membranes",blendFloor);
+            Floor("cavity","cavities",.20);
+            Floor("fold","folds",.45);
+        }
         dna["surface_phase"]=new Vector3(appearance.RandfRange(-12,12),appearance.RandfRange(-12,12),appearance.RandfRange(-12,12));
         dna["surface_scale"]=appearance.RandfRange(.76f,1.35f);
         dna["pigment_shift"]=appearance.RandfRange(-.16f,.16f);

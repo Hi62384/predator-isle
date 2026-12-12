@@ -58,11 +58,19 @@ public partial class BlobVisualChecks : Node
         {
             using var options=new D();using var dna=blueprint.plan(seed,"auto",options);
             plans.Add(dna["body_plan"].AsString());profiles.Add(dna["profile"].AsString());styles.Add(dna["surface_style"].AsInt32());
+            Require(dna["reference_growth"].AsBool()&&dna["profile"].AsString()!="smooth_mimic"&&dna["locomotion"].AsString()!="roll","Ordinary generation selected an isolated or detail-suppressed preset");
+            Require(dna["mass_count"].AsInt32()>=4,"Ordinary generation lacks overlapping anatomical masses");
             fingerprints.Add(dna["core_radii"].AsVector3());
             using var repeat=blueprint.plan(seed,"auto",options);
             Require(dna["surface_phase"].AsVector3()==repeat["surface_phase"].AsVector3()&&dna["core_radii"].AsVector3()==repeat["core_radii"].AsVector3(),"Seed appearance is nondeterministic");
         }
         Require(plans.Count>=6&&profiles.Count>=8&&styles.Count==6&&fingerprints.Count>=60,"Appearance planning did not produce diverse identities");
+        using(var isolated=blueprint.plan(22,"contractile",FaceOptions()))
+            Require(!isolated["reference_growth"].AsBool()&&isolated["profile"].AsString()=="smooth_mimic","Explicit isolated face mode changed");
+        using(var roll=blueprint.plan(22,"roll",new D()))
+            Require(!roll["reference_growth"].AsBool()&&roll["locomotion"].AsString()=="roll","Explicit roll mode changed");
+        var source=FileAccess.GetFileAsString("res://shaders/blob_surface_circulation.gdshaderinc");
+        Require(!source.Contains("pow(p.")&&source.Contains("dot(yz,yz)")&&source.Contains("dot(xy,xy)")&&source.Contains("dot(xz,xz)"),"Signed GPU rest coordinates use an undefined square operation");
         var signatures=new HashSet<string>();
         for(int style=0;style<6;style++)
         {
@@ -387,6 +395,7 @@ public partial class BlobVisualChecks : Node
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                     var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;
+                    float wholeBodySize=camera.Size;
                     actor.Visible=false;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
@@ -431,7 +440,7 @@ public partial class BlobVisualChecks : Node
                         // Capture the real native effect geometry at a
                         // reproducible live playback interval as well.
                         actor.rest_pose_enabled=false;actor.simulation_enabled=true;actor.effects_enabled=true;actor.biological_audio_enabled=false;
-                        actor.UpdateUniforms();camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                        actor.UpdateUniforms();camera.Size=wholeBodySize;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                         for(int frame=0;frame<18;frame++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,item.Item2+"-live-wetness");
                         Require(actor.DetachedSalivaCount<=12&&actor.SalivaFilamentSegments<=60,"Live mucus exceeded its allocation");

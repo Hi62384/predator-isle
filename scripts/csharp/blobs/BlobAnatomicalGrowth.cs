@@ -74,7 +74,19 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         var r=V(dna,"core_radii");string plan=S(dna,"body_plan");bool weighted=N(controls,"combinations")>.15&&S(dna,"profile")!="smooth_mimic"&&S(dna,"locomotion")!="roll";
         int contacts=Is(plan,"elongated","sagging")?3:1;
-        for(int i=0;i<contacts;i++)
+        if(B(dna,"reference_growth"))
+        {
+            // Overlapping asymmetric basal lobes, fused above a broad
+            // support region. Do not create a uniform flat oval pedestal.
+            int pads=4;
+            for(int i=0;i<pads;i++)
+            {
+                float angle=(float)(i*Math.Tau/pads+N(dna,"asymmetry")*.76);
+                var p=Vec(Math.Cos(angle)*r.X*.32,-r.Y*.65,Math.Sin(angle)*r.Z*.38);
+                Feature("belly_contact",0,2,p,Vec(r.X*(.43+.07*Math.Sin(angle*2)),r.Y*(.42+.045*Math.Cos(angle)),r.Z*.47),i%2==0?"flesh":"belly");
+            }
+        }
+        else for(int i=0;i<contacts;i++)
         {
             double z=contacts>1?((double)i/Math.Max(contacts-1,1)-.5)*r.Z*1.1:0;
             Feature("belly_contact",0,2,Vec(0,-r.Y*(weighted?.79:.72),z),Vec(r.X*(weighted?.77:.68),r.Y*(weighted?.36:.28),r.Z*(contacts>1?.39:.72)),"belly");
@@ -84,7 +96,7 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         var territories=new BlobRegionalComposition(dna);
         int sacs=Math.Min(9,Count("sac",9));
-        if(territories.Active&&N(controls,"sacs")>.35&&N(weights,"sac")>.19)sacs=Math.Max(sacs,2);
+        if(territories.Active&&N(controls,"sacs")>.35&&N(weights,"sac")>.19)sacs=Math.Max(sacs,B(dna,"reference_growth")?3:2);
         // Plan against the pre-sac shell, so a cluster grows sideways into
         // its neighbours rather than piling spheres endlessly onto spheres.
         var sacSites=new List<(Vector3 Normal,Vector3 Center,Vector3 Radii,double Exposure)>();
@@ -104,6 +116,7 @@ internal sealed partial class BlobAnatomicalGrowth
         }
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=territories.Direction(Normal(-.3,.8),0,i,n);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         int mantles=Math.Min(4,Count("lattice",4));
+        if(B(dna,"reference_growth")&&N(controls,"lattice")>.35)mantles=Math.Max(mantles,1);
         if(!B(dna,"explicit_roll")&&N(controls,"lattice")>.35&&N(controls,"combinations")>.2&&Is(S(dna,"profile"),"clustered","hollow","porous","rooted"))mantles=Math.Max(1,mantles);
         for(int i=0;i<mantles;i++)
         {
@@ -118,7 +131,7 @@ internal sealed partial class BlobAnatomicalGrowth
         if(!soft&&N(controls,"limbs")>.01)
         {
             int minimum=S(dna,"locomotion")=="limb"?2:(int)Math.Round(N(controls,"limbs")*R(1,2.8));
-            limbs=Math.Clamp(Math.Max(minimum,limbs),0,7);
+            limbs=Math.Clamp(Math.Max(minimum,limbs),0,B(dna,"reference_growth")&&S(dna,"profile")!="muscular"?4:7);
         }
         else limbs=0;
         for(int i=0;i<limbs;i++)
@@ -128,7 +141,7 @@ internal sealed partial class BlobAnatomicalGrowth
             var start=g._surface(normal)*.92f;
             bool thick=rng.Randf()<(S(dna,"profile")=="muscular"?.68:.43);
             double radius=size*(thick?R(.18,.32):R(.075,.155));
-            double reach=R(.60,1.24);
+            double reach=R(.60,1.24);if(B(dna,"reference_growth"))reach*=.78;
             var end=Vec(start.X+normal.X*size*reach,-V(dna,"core_radii").Y*.97,start.Z+normal.Z*size*reach);
             var side=Vector3.Up.Cross(normal).Normalized();
             var joint=start.Lerp(end,(float)R(.34,.61))+Vector3.Up*(float)(size*R(.20,.55))+normal*(float)(size*R(.13,.36))+side*(float)(size*R(-.20,.20));
@@ -176,6 +189,7 @@ internal sealed partial class BlobAnatomicalGrowth
             double radius=size*R(i==0?.48:.28,i==0?.78:.59);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
             double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):style==4?R(.98,1.25):style==5?R(1.18,1.48):R(1.14,1.40);
             double burial=R(.025,.12);if(!mimic)burial+=i==0?.13:.26+.06*(i%3);
+            if(B(dna,"reference_growth")&&!mimic&&style<4){radius*=.81;burial+=.09;}
             int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
             var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(mimic?-.32:-.92,mimic?.32:.92);g._orient(id,normal);
         }

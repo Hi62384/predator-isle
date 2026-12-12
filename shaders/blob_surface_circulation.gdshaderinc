@@ -75,13 +75,19 @@ vec3 base_deform(vec3 p){
 		float derivative=1.0-a*(1.0-th*th);
 		p.z-=a*width*th;p.xy*=inversesqrt(derivative);
 	}
-	p.x+=body_radii.x*idle_shear.x*exp(-pow(p.y/body_radii.y,2.0)-pow(p.z/body_radii.z,2.0));
-	p.z+=body_radii.z*idle_shear.z*exp(-pow(p.x/body_radii.x,2.0)-pow(p.y/body_radii.y,2.0));
-	p.y+=body_radii.y*idle_shear.y*exp(-pow(p.x/body_radii.x,2.0)-pow(p.z/body_radii.z,2.0));
+	// GLSL pow(x,2) is undefined for x<0, even with an integer
+	// exponent. Negative rest coordinates previously disappeared on Vulkan
+	// when the rest-pose branch was disabled. Match CPU square arithmetic.
+	vec2 yz=p.yz/body_radii.yz;
+	p.x+=body_radii.x*idle_shear.x*exp(-dot(yz,yz));
+	vec2 xy=p.xy/body_radii.xy;
+	p.z+=body_radii.z*idle_shear.z*exp(-dot(xy,xy));
+	vec2 xz=p.xz/body_radii.xz;
+	p.y+=body_radii.y*idle_shear.y*exp(-dot(xz,xz));
 	float width=body_radii.y*.9;
 	float v=(p.y+body_radii.y)/width;
 	float derivative=1.0-2.0*compression*body_radii.y*v/width*exp(-v*v);
-	p.y+=compression*body_radii.y*exp(-v*v);p.xz*=inversesqrt(derivative);
+	p.y+=compression*body_radii.y*exp(-v*v);p.xz*=inversesqrt(max(derivative,.12));
 	return pose_frame*p;
 }
 vec3 chain_point(int id,float t,bool posed){
