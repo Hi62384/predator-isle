@@ -95,6 +95,14 @@ public partial class MigrationChecks : Node
                 GD.Print($"Production ocean surface checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "worker-exit-fence") >= 0)
+            {
+                _mode="worker-exit-fence";
+                using var evidence=WorkerExitFenceChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Native worker exit fence checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-ocean-render") >= 0)
             {
                 Require(DisplayServer.GetName()!="headless","Cave ocean rendering requires a graphical renderer");
@@ -933,6 +941,15 @@ public partial class MigrationChecks : Node
         System.GC.Collect(); System.GC.WaitForPendingFinalizers();
         if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_DONE");Console.Out.Flush();}
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if((_mode is "ocean-surface" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
+        {
+            // Fixture resources and their finalizers are already released.
+            // Flush renderer submissions, then drain the single LP queue
+            // before Godot enters the affected native pre-exit boundary.
+            if(DisplayServer.GetName()!="headless")RenderingServer.ForceSync();
+            WorkerExitFenceChecks.Drain();
+            Console.WriteLine("OCEAN_FIXTURE_LOW_PRIORITY_EXIT_FENCE_COMPLETE");
+        }
         // Return from the managed async continuation before engine teardown.
         // Otherwise its live camera/tree references retain the root render target.
         if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH QUIT_REQUEST");Console.Out.Flush();}

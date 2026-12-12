@@ -64,6 +64,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     // Includes the production terrain/beach material and four connected-shore
     // phases as well as the original ocean optics and coverage fixture.
     ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,240),
+    ["worker-exit-fence"]=(migrationScene,"worker-exit-fence",new[]{"worker-exit-fence"},false,false,90),
     ["shoreline-field"]=(migrationScene,"shoreline-field",new[]{"shoreline-field"},false,false,90),
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
     ["terrain-flight"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-flight",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","flight-evidence-label=terrain-flight"},false,true,300),

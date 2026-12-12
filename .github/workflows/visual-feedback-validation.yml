@@ -104,7 +104,7 @@ jobs:
           test ! -e override.cfg
           trap 'rm -f override.cfg' EXIT
           printf '[threading]\nworker_pool/max_threads=2\n' > override.cfg
-          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- ocean-surface
+          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- worker-exit-fence ocean-surface
       - name: Render hand position through idle walking sprint and nearby walls
         if: ${{ !cancelled() && matrix.renderer == 'gl_compatibility' }}
         timeout-minutes: 3

@@ -73,6 +73,16 @@ Sky and water timing reports identify renderer, adapter and software fixture
 conditions. Their numbers must not be reported as the user's gameplay FPS.
 Screenshots and detailed measurements are retained in the workflow artifacts.
 
+The two-worker ocean fixture also drains its pending low-priority work before
+requesting exit. Godot's upstream [worker-pool shutdown issue #126038](https://github.com/godotengine/godot/issues/126038)
+can otherwise leave the process waiting after every assertion has passed. A
+native stack capture and disassembly of the matching 4.6.1 executable located
+the observed Mobile stall in the pool's pre-exit idle wait. With this fixture's
+single low-priority slot, an owned low-priority FIFO fence completes only after
+earlier queued work; the fixture then requests normal shutdown. This does not
+change the game's worker configuration or relax timeouts, native exit checks,
+runtime-error checks, or visual assertions.
+
 ## Practical limits
 
 Beach runup is a terrain-aware visual water film with retained wetness. It is not
