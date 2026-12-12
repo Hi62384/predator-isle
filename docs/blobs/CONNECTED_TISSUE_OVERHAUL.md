@@ -11,26 +11,29 @@ unchanged so changes can be judged against the previous seed sheet.
 
 ## Generator changes
 
-Automatic DNA version 5 selects four deterministic growth architectures,
-including a dense heap and three raised forms. Adjacent seed selection uses an
-avalanched hash rather than an affine bit slice that produced long runs of one
+With default automatic controls, DNA version 5 selects four deterministic growth
+architectures, including a dense heap and three raised forms. Adjacent seed
+selection uses an avalanched hash rather than an affine bit slice that produced long runs of one
 architecture. Raised forms have a smaller elevated core, three substantial
 irregular tissue supports and contact pads beneath those supports. One or two
 bounded subtractive corridors reserve real open space below the upper mass.
+Explicit `mass_count` values of one, two or three disable raised canopy construction.
 Sacs and faces are more deeply assimilated, with flatter surrounding tissue.
 Most ordinary specimens have no recognizable face; occasional faces are small,
 shallow and partially buried. High face controls and explicit facial profiles
-remain available. Most ordinary specimens have no recognizable hands. Explicit
-limb locomotion,
-selected specimens and high limb controls can still generate them. Explicit
-profiles, body plans and rolling remain available. Zero limb and tentacle
-controls also disable locomotion-driven anatomical minimums.
+remain available. Most ordinary specimens have no recognizable hands. Limb
+locomotion retains active support chains; selected high-exposure specimens and
+high limb controls can still generate hands. Explicit profiles and body plans
+bypass automatic architecture replacement, and explicit rolling remains
+available. Zero limb and tentacle controls also disable locomotion-driven
+anatomical minimums.
 
 Broad folds alter the real extracted shell. Their amplitude is bounded by local
 feature size and extraction resolution, and their displacement participates in
 the field acceleration bounds. Local cavity patches now connect neighboring
-openings with raised, irregular septa in the same closed mesh. Three or four
-porous host regions are distributed around ordinary bodies. Cavity floors
+openings with raised, irregular septa in the same closed mesh. With default
+lattice controls, three or four porous host regions are distributed around
+ordinary bodies; lattice values of 0.35 or less remove that minimum. Cavity floors
 follow their narrow throats instead of being raised to the outer cavity wall.
 
 Surface networks add branches seated on existing trunks, ribs seated on actual
@@ -77,7 +80,8 @@ The existing limits remain in force:
 - Six active biological sources per blob and 42 globally, with bounded droplet
   and filament pools.
 
-These bounds constrain allocations; they are not a hardware frame-rate claim.
+These component budgets constrain allocations. They do not define an overall
+organism triangle cap, a generation-time cap, or a hardware frame-rate claim.
 
 ## Verification
 

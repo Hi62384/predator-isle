@@ -320,7 +320,7 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,veils=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,canopyWebs=0,veils=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
@@ -332,6 +332,7 @@ public partial class BlobVisualChecks : Node
                 var part=entry.AsGodotDictionary()["feature"].AsGodotDictionary();
                 if(part["feature_type"].AsString()=="network_fork")forks++;
                 if(part["feature_type"].AsString()=="network_web")networkWebs++;
+                if(part.TryGetValue("network_canopy_web",out var canopy)&&canopy.AsBool())canopyWebs++;
             }
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString() is "cavity" or "nest")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
@@ -351,7 +352,8 @@ public partial class BlobVisualChecks : Node
         Require(networks>=55,"Default population lacks densely seated secondary connective anatomy");
         Require(forks>=8,"Default population lacks connected branching tissue");
         Require(veils>=11,"Ordinary population lacks translucent surface coverage");
-        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs} veils={veils}");
+        Require(canopyWebs>=3,"Ordinary population omits the elevated perforated tissue bands");
+        GD.Print($"BLOB_NETWORK_POPULATION forks={forks} webs={networkWebs} canopy_webs={canopyWebs} veils={veils}");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();

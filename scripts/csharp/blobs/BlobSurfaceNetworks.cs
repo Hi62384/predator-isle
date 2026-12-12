@@ -673,7 +673,6 @@ public partial class BlobOrganismPipeline
             using var curve=new D{["points"]=points,["radii"]=widths};
             var mesh=otherRail is null?Tube(curve,feature,materials):BuildNetworkWeb(points,otherRail,feature,materials,size,ground);
             if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Unsuitable web rails";return null;}
-            if(otherRail is null)mesh["network_radii"]=widths;
             Integrity.orient(mesh);Integrity.recompute_normals(mesh);
             var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();var ids=mesh["indices"].AsInt32Array();
             if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>240||triangles+ids.Length/3>NetworkTriangleLimit)

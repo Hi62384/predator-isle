@@ -44,9 +44,14 @@ internal static class BlobEffectMeshes
         for(int i=0;i<indices.Count;i+=3)
         {int a=indices[i],b=indices[i+1],c=indices[i+2];var n=-(vertices[b]-vertices[a]).Cross(vertices[c]-vertices[a]);smooth[a]+=n;smooth[b]+=n;smooth[c]+=n;}
         for(int i=0;i<smooth.Length;i++)smooth[i]=smooth[i].Normalized();
-        var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
+        using var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex]=vertices.ToArray();arrays[(int)Mesh.ArrayType.Normal]=smooth;arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();
-        var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+        // Supply and retain optional containers as well: affected Godot
+        // bindings create otherwise unrooted temporaries for null arguments.
+        var blendShapes=new Godot.Collections.Array<A>();
+        using var blendShapeStorage=(A)blendShapes;
+        using var lods=new Godot.Collections.Dictionary();
+        var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,blendShapes,lods);
         using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
         mesh.SurfaceSetMaterial(0,material);return mesh;
     }

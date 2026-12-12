@@ -175,16 +175,23 @@ public partial class BlobOrganism : CharacterBody3D
     }
     private MeshInstance3D MakeInstance(D data,Material material)
     {
-        var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);foreach(var pair in new[]{("vertices",Mesh.ArrayType.Vertex),("normals",Mesh.ArrayType.Normal),("indices",Mesh.ArrayType.Index),("colors",Mesh.ArrayType.Color),("uvs",Mesh.ArrayType.TexUV),("uvs2",Mesh.ArrayType.TexUV2),("anchors",Mesh.ArrayType.Custom0),("binds",Mesh.ArrayType.Custom1),("chain_binds",Mesh.ArrayType.Custom2),("regions",Mesh.ArrayType.Custom3)})arrays[(int)pair.Item2]=data[pair.Item1];
+        using var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);foreach(var pair in new[]{("vertices",Mesh.ArrayType.Vertex),("normals",Mesh.ArrayType.Normal),("indices",Mesh.ArrayType.Index),("colors",Mesh.ArrayType.Color),("uvs",Mesh.ArrayType.TexUV),("uvs2",Mesh.ArrayType.TexUV2),("anchors",Mesh.ArrayType.Custom0),("binds",Mesh.ArrayType.Custom1),("chain_binds",Mesh.ArrayType.Custom2),("regions",Mesh.ArrayType.Custom3)})arrays[(int)pair.Item2]=data[pair.Item1];
         ulong flags=((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom0Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom2Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom3Shift);
-        var lods=new D();var indices=data["indices"].AsInt32Array();int previous=indices.Length;
+        using var lods=new D();var indices=data["indices"].AsInt32Array();int previous=indices.Length;
         foreach(var level in new[]{("lod_medium",.045f),("lod_far",.14f)})
         {
             if(!data.TryGetValue(level.Item1,out var value))continue;var reduced=value.AsInt32Array();
             if(reduced.Length>0&&reduced.Length<previous){lods[level.Item2]=reduced;previous=reduced.Length;}
         }
-        using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),lods,material,"anatomical_surface",flags);
-        lod_count+=importer.GetSurfaceLodCount(0);var core=Dna["core_radii"].AsVector3();return new MeshInstance3D{Mesh=importer.GetMesh(),MaterialOverride=material,ExtraCullMargin=(float)(Math.Max(core.Y,core.Z)*1.5),LodBias=.8f};
+        // Godot 4.x bindings do not fence every native-call argument's
+        // managed lifetime (godotengine/godot#125198). Keep all input
+        // containers, including optional ones, owned until import returns.
+        var blendShapes=new Godot.Collections.Array<A>();
+        using var blendShapeStorage=(A)blendShapes;
+        using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,blendShapes,lods,material,"anatomical_surface",flags);
+        lod_count+=importer.GetSurfaceLodCount(0);var core=Dna["core_radii"].AsVector3();var mesh=importer.GetMesh();
+        var instance=new MeshInstance3D{Mesh=mesh,MaterialOverride=material,ExtraCullMargin=(float)(Math.Max(core.Y,core.Z)*1.5),LodBias=.8f};
+        GC.KeepAlive(mesh);GC.KeepAlive(material);return instance;
     }
     // Copy each native packed buffer once. Repeated Concat on the accumulated
     // group was quadratic in appendage count and caused large temporary RAM spikes.
