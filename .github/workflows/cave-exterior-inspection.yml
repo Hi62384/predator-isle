@@ -60,7 +60,7 @@ jobs:
           ROOT="$RUNNER_TEMP/cave-inspection"
           mkdir -p "$ROOT"
           if [ "$MODE" = whole-region ]; then
-            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world cases=1 all-cells projection-only seed="$SEED" region="$REGION" revision=23554ee8fea9354adba0a3569fc9cbe12fb29ca1 output="$ROOT" 2>&1 | tee "$ROOT/export.log"
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world cases=1 all-cells projection-only seed="$SEED" region="$REGION" revision=11c5d2a323735f02b00d4dff018717d50a81822c output="$ROOT" 2>&1 | tee "$ROOT/export.log"
             python3 - "$ROOT/evidence.json" <<'PY'
           import json,sys
           d=json.load(open(sys.argv[1]))["cases"][0]
@@ -71,7 +71,7 @@ jobs:
             for view in connector gallery vault room; do
               FOLDER="$ROOT/$view"
               mkdir -p "$FOLDER"
-              "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior clear-views cases=1 max-cells=27 seed="$SEED" region="$REGION" walkable-view="$view" revision=23554ee8fea9354adba0a3569fc9cbe12fb29ca1 output="$FOLDER" 2>&1 | tee "$FOLDER/export.log"
+              "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior clear-views cases=1 max-cells=27 seed="$SEED" region="$REGION" walkable-view="$view" revision=11c5d2a323735f02b00d4dff018717d50a81822c output="$FOLDER" 2>&1 | tee "$FOLDER/export.log"
               "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_render.tscn -- input="$FOLDER" output="$FOLDER" cases=1 2>&1 | tee "$FOLDER/render.log"
               test -n "$(find "$FOLDER" -name '*-depth-view-*.png' -print -quit)"
               if [ "$view" = connector ] || [ "$view" = gallery ]; then
@@ -82,7 +82,7 @@ jobs:
             done
             FOLDER="$ROOT/local-exterior"
             mkdir -p "$FOLDER"
-            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior projection-only max-cells=16 cases=1 seed="$SEED" region="$REGION" walkable-view=connector revision=23554ee8fea9354adba0a3569fc9cbe12fb29ca1 output="$FOLDER" 2>&1 | tee "$FOLDER/export.log"
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_export.tscn -- world interior projection-only max-cells=16 cases=1 seed="$SEED" region="$REGION" walkable-view=connector revision=11c5d2a323735f02b00d4dff018717d50a81822c output="$FOLDER" 2>&1 | tee "$FOLDER/export.log"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

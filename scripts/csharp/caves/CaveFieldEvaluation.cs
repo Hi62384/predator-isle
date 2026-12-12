@@ -161,8 +161,8 @@ internal static class CaveFieldEvaluation
             if(sculptedVolume)
             {
                 double d=VolumeDistance(point,a,b,size);
-                double slack=Math.Min(size.X,size.Y)*CavePassageProfile.VolumeNoiseBound+.122;
-                sculptedLow=Math.Min(sculptedLow,d-slack);sculptedHigh=Math.Min(sculptedHigh,d+slack);
+                double sculptedSlack=Math.Min(size.X,size.Y)*CavePassageProfile.VolumeNoiseBound+.122;
+                sculptedLow=Math.Min(sculptedLow,d-sculptedSlack);sculptedHigh=Math.Min(sculptedHigh,d+sculptedSlack);
                 continue;
             }
             if(kind is not (4 or 5 or 7))

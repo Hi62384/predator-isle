@@ -285,6 +285,7 @@ public partial class CaveMesher : RefCounted
         if (RefineGeologicalCrossings && Field is CaveField geologicalField)
             for (int i = 0; i < geologicalField.Kinds.Count; i++)
                 if ((geologicalField.Kinds[i] is 4 or 5 or 7 && geologicalField.Styles[i] >= 8) ||
+                    CavePassageProfile.RockArch(geologicalField.Kinds[i],geologicalField.Styles[i]) ||
                     (geologicalField.Kinds[i]==6 && (geologicalField.Styles[i]==1||
                         CavePassageProfile.Applies(6,geologicalField.Styles[i]))))
                 {
