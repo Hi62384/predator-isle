@@ -105,7 +105,28 @@ internal static class CaveWorkloadChecks
             }
         }
         require(hotSamples>0,"Heat fixture never reached a witnessed active source");
-        require(GD.VarToBytes(originalHeat.Call("annotate_region",region)).SequenceEqual(GD.VarToBytes(nativeHeat.annotate_region(region))),"Complete cave heat annotation differs");
+        // Keep exact legacy annotation parity on the unchanged legacy
+        // input contract. The natural-passage extension additionally
+        // samples low air and floor witnesses when the old station probes
+        // miss every source, and must prove every recovered source.
+        using var legacyRegion=region.Duplicate();
+        legacyRegion.Remove("tunnel_first");legacyRegion.Remove("cave_thermal_sources");
+        require(GD.VarToBytes(originalHeat.Call("annotate_region",legacyRegion)).SequenceEqual(
+            GD.VarToBytes(nativeHeat.annotate_region(legacyRegion))),"Complete legacy cave heat annotation differs");
+        using var unannotated=region.Duplicate();unannotated.Remove("cave_thermal_sources");
+        var annotated=nativeHeat.annotate_region(unannotated);
+        require(annotated.ContainsKey("cave_thermal_sources"),"Natural cave heat recovery found no independently witnessed source");
+        require(GD.VarToBytes(annotated["cave_thermal_sources"]).SequenceEqual(
+            GD.VarToBytes(region.GetValueOrDefault("cave_thermal_sources"))),"Configured worker disagrees with independent native heat reconstruction");
+        foreach(var raw in annotated["cave_thermal_sources"].AsGodotArray())
+        {
+            var source=raw.AsGodotDictionary();
+            if(!source.TryGetValue("heat_probe",out var probe))continue;
+            var witness=nativeHeat.sample(probe.AsVector3());
+            require(witness["heat"].AsDouble()>.01&&witness["id"].AsString()==source["surface_source"].AsString()&&
+                witness["surface_witness"].AsVector3()==source["surface_witness"].AsVector3(),
+                "Recovered natural cave thermal source has no actual independent volcanic witness");
+        }
         require(nativeHeat.sample(Vector3.Inf)["heat"].AsDouble()==0,"Invalid cave point received heat");
         nativeHeat.geological_intrusions=false;require(nativeHeat.cache_counts()==Vector2I.Zero,"Changing intrusion settings retained stale heat caches");
         var volcanicSampler=builder.Get("_extras").AsGodotArray()[2].AsGodotObject();

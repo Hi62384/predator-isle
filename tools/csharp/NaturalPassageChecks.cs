@@ -58,7 +58,13 @@ internal static class NaturalPassageChecks
                 double exact=CavePassageProfile.Distance(r,y,size,noise);
                 CavePassageProfile.Bounds(r,y,size,out var low,out var high);
                 require(exact>=low&&exact<=high,"Natural passage escaped conservative GPU sign bounds");
-                boundChecks++;
+                // Check the larger independent chamber profile as well,
+                // including all extreme combinations of bounded noise.
+                var chamberSize=new Vector2(19,12);
+                double chamber=CavePassageProfile.Distance(r,y,chamberSize,noise,true);
+                CavePassageProfile.Bounds(r,y,chamberSize,out var roomLow,out var roomHigh,true);
+                require(chamber>=roomLow&&chamber<=roomHigh,"Weathered chamber escaped conservative sign bounds");
+                boundChecks+=2;
             }
         }
         require(widths.Max()-widths.Min()>=1.0,"Actual passage width remains effectively constant");

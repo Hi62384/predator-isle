@@ -121,6 +121,49 @@ public partial class MagmaCaveHeat : RefCounted
                 distance+=length;
             }
         }
+        // The legacy centre-of-room and 32m route probes can miss a real
+        // intrusion intersecting only the low part of a weathered passage.
+        // Retain the original annotation whenever it found a source. For
+        // natural walking caves with no such source, inspect the actual
+        // route stations and the floor/low air at underground landmarks.
+        // Do not invent a source from biome eligibility or depth alone.
+        if(sources.Count==0&&region.TryGetValue("tunnel_first",out var natural)&&natural.AsBool())
+        {
+            int probes=0;
+            const int MaximumRecoveryProbes=2048;
+            void Recover(string id,Vector3 point,double width,double room)
+            {
+                if(sources.Count>=64||probes>=MaximumRecoveryProbes||!point.IsFinite())return;
+                foreach(float rise in new[]{.25f,0f,1.5f})
+                {
+                    if(probes++>=MaximumRecoveryProbes)break;
+                    var witnessPoint=point+Vector3.Up*rise;
+                    var source=sample(witnessPoint);
+                    if(N(source,"heat")<=.01)continue;
+                    sources.Add(new D{["id"]=id+"/intrusive_heat/recovered",
+                        ["point"]=point,["radius"]=Math.Min(32,width+16),["height"]=Math.Min(96,room+8),
+                        ["heat"]=source["heat"],["surface_source"]=source["id"],
+                        ["surface_witness"]=source["surface_witness"],["kind"]=source["kind"],
+                        ["heat_probe"]=witnessPoint});
+                    break;
+                }
+            }
+            foreach(var room in rooms.Select(v=>v.AsGodotDictionary()).OrderBy(d=>d["id"].AsString(),StringComparer.Ordinal))
+            {
+                if(!room.ContainsKey("level")||room["level"].AsInt64()<0)continue;
+                Recover(room["id"].AsString(),room["point"].AsVector3(),N(room,"chamber_radius"),N(room,"chamber_height"));
+            }
+            // Stop once the missed region has a witnessed source rather
+            // than rescan all kilometre-scale routes every time.
+            foreach(var edge in edges.Select(v=>v.AsGodotDictionary()).OrderBy(d=>d["from"].AsString()+"/"+d["to"].AsString(),StringComparer.Ordinal))
+            {
+                if(sources.Count>0||probes>=MaximumRecoveryProbes)break;
+                var points=edge["points"].AsVector3Array();
+                for(int i=0;i<points.Length&&sources.Count<64&&probes<MaximumRecoveryProbes;i++)
+                    Recover(edge["from"].AsString()+"/"+edge["to"].AsString()+"/station/"+i,
+                        points[i],N(edge,"half_width"),N(edge,"headroom"));
+            }
+        }
         if(sources.Count==0)return region;var result=region.Duplicate();result["cave_thermal_sources"]=sources;return result;
     }
 }
