@@ -37,7 +37,7 @@ internal sealed class BlobModuleProjection
             Colors=mesh["colors"].AsColorArray();Uv=mesh["uvs"].AsVector2Array();Uv2=mesh["uvs2"].AsVector2Array();
         }
     }
-    internal readonly record struct Seat(float Z,Vector3 Normal,Color Color,int Tissue,int Owner,int Triangle);
+    internal readonly record struct Seat(float Z,Vector3 Normal,Color Color,int Tissue,int Owner,int Triangle,Vector2 MaterialUv=default,Vector2 MaterialUv2=default);
     private const int Cells=28;
     private const float Extent=1.60f;
     private readonly Source source;
@@ -84,7 +84,8 @@ internal sealed class BlobModuleProjection
             var normal=(source.Normals[ia]*wa+source.Normals[ib]*wb+source.Normals[ic]*wc).Normalized();
             if(!normal.IsFinite()||normal.LengthSquared()<.1f)normal=Frame.Z;
             var color=source.Colors[ia]*wa+source.Colors[ib]*wb+source.Colors[ic]*wc;
-            best=z;result=new Seat(z,normal,color,(int)source.Uv[dominant].X,source.Owners[dominant],t);
+            var material=BlobMaterialMix.Triangle(source.Uv[ia],source.Uv2[ia],source.Uv[ib],source.Uv2[ib],source.Uv[ic],source.Uv2[ic],new Vector3(wa,wb,wc));
+            best=z;result=new Seat(z,normal,color,(int)source.Uv[dominant].X,source.Owners[dominant],t,material.Primary,material.Secondary);
         }
         return float.IsFinite(best);
     }

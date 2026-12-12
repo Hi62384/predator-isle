@@ -16,12 +16,12 @@ public partial class BlobSurfaceAttachments : RefCounted
     private Vector3[] _vertices=System.Array.Empty<Vector3>(),_normals=System.Array.Empty<Vector3>();
     private int[] _indices=System.Array.Empty<int>(),_owners=System.Array.Empty<int>();
     private Color[] _colors=System.Array.Empty<Color>();
-    private Vector2[] _uvs=System.Array.Empty<Vector2>();
+    private Vector2[] _uvs=System.Array.Empty<Vector2>(),_uvs2=System.Array.Empty<Vector2>();
     private readonly OrganicCurveGeometry Curves=new();
     private static Variant Get(D d,string key,Variant fallback)=>d.TryGetValue(key,out var v)?v:fallback;
     public void configure(D body,double size)
     {
-        mesh=body;cell=Math.Max(.2,size*.35);_vertices=body["vertices"].AsVector3Array();_indices=body["indices"].AsInt32Array();_normals=body["normals"].AsVector3Array();_colors=body["colors"].AsColorArray();_uvs=body["uvs"].AsVector2Array();_owners=body["feature_ids"].AsInt32Array();_buckets.Clear();
+        mesh=body;cell=Math.Max(.2,size*.35);_vertices=body["vertices"].AsVector3Array();_indices=body["indices"].AsInt32Array();_normals=body["normals"].AsVector3Array();_colors=body["colors"].AsColorArray();_uvs=body["uvs"].AsVector2Array();_uvs2=body.TryGetValue("uvs2",out var secondary)?secondary.AsVector2Array():new Vector2[_uvs.Length];_owners=body["feature_ids"].AsInt32Array();_buckets.Clear();
         for(int triangle=0;triangle<_indices.Length;triangle+=3)
         {
             var a=_vertices[_indices[triangle]];var b=_vertices[_indices[triangle+1]];var c=_vertices[_indices[triangle+2]];var low=(Vector3I)(a.Min(b).Min(c)/(float)cell).Floor();var high=(Vector3I)(a.Max(b).Max(c)/(float)cell).Floor();
@@ -65,7 +65,8 @@ public partial class BlobSurfaceAttachments : RefCounted
         var color=_colors[ia]*w.X+_colors[ib]*w.Y+_colors[ic]*w.Z;
         var normal=(_normals[ia]*w.X+_normals[ib]*w.Y+_normals[ic]*w.Z).Normalized();
         int dominant=w.X>=w.Y&&w.X>=w.Z?ia:w.Y>=w.Z?ib:ic;
-        return new D{["point"]=nearest,["normal"]=normal,["distance"]=Math.Sqrt(best),["color"]=color,["tissue"]=(int)_uvs[dominant].X,["owner"]=_owners[dominant],["triangle"]=chosen,["weights"]=w};
+        var material=BlobMaterialMix.Triangle(_uvs[ia],_uvs2[ia],_uvs[ib],_uvs2[ib],_uvs[ic],_uvs2[ic],w);
+        return new D{["point"]=nearest,["normal"]=normal,["distance"]=Math.Sqrt(best),["color"]=color,["tissue"]=(int)_uvs[dominant].X,["owner"]=_owners[dominant],["triangle"]=chosen,["weights"]=w,["material_uv"]=material.Primary,["material_uv2"]=material.Secondary};
     }
     private float FaceOwnerWeight(D seat,int owner)
     {

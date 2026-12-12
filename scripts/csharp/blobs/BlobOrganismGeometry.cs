@@ -130,6 +130,13 @@ public partial class BlobOrganismPipeline
         }
         int quality=dna["quality"].AsInt32();
         int sides=B(f,"surface_network")?(kind=="network_drape"?8:6):Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")?(quality==0?10:quality==1?14:18):quality==0?8:10;
+        // Spend extra radial segments only on substantial close-range anatomy.
+        // The 240-triangle network pieces and draft body are unchanged.
+        if(quality>0&&!B(f,"surface_network")&&!B(f,"ribbon"))
+        {
+            float widest=0;foreach(float r in radii)widest=Math.Max(widest,r);
+            if(widest>Size*.055)sides=Math.Max(sides,quality==1?18:24);
+        }
         var previousAxis=Vector3.Zero;var bound=f.TryGetValue("binding_curve",out var binding)?binding.AsVector3Array():Array.Empty<Vector3>();var axes=bound.Length>0?Frames.normals(bound):Array.Empty<Vector3>();
         for(int i=0;i<points.Length;i++)
         {

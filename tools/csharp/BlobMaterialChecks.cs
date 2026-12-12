@@ -12,6 +12,7 @@ internal static class BlobMaterialChecks
     internal static void Run(Action<bool,string> require,byte[][]? suppliedPatterns=null)
     {
         CheckMicroAtlas(require);
+        CheckMixture(require);
         var patterns=suppliedPatterns??BlobTissueLibrary.Build();
         int n=BlobTissueLibrary.Resolution,count=n*n;
         require(patterns.Sum(p=>(long)p.Length)<=6*1024*1024,"Shared tissue atlas exceeded its fixed CPU pixel budget");
@@ -67,6 +68,19 @@ internal static class BlobMaterialChecks
         Console.WriteLine($"BLOB_MATERIAL_RELIEF folded={folded:F4} membrane={relief[2]:F4} film={relief[9]:F4}");
     }
 
+    private static void CheckMixture(Action<bool,string> require)
+    {
+        var a=new Vector2(0,.35f);var a2=new Vector2(3,.25f);
+        var b=new Vector2(3,.75f);var b2=new Vector2(0,.25f);
+        var c=new Vector2(3,.55f);var c2=new Vector2(0,.5f);
+        var sample=BlobMaterialMix.Triangle(a,a2,b,b2,c,c2,new Vector3(.25f,.50f,.25f));
+        require(sample.Primary.X==3&&sample.Secondary.X==0&&Math.Abs(sample.Secondary.Y-.4375f)<.00001f&&Math.Abs(sample.Primary.Y-.60f)<.00001f,
+            "Triangle collar sampling did not blend real anatomical mixtures and wetness");
+        var seam=BlobMaterialMix.Blend(new Vector2(5,.9f),new Vector2(5,0),sample.Primary,sample.Secondary,1);
+        require(seam.Primary==sample.Primary&&seam.Secondary==sample.Secondary,"A fully seated root retained its unrelated material");
+        var blend=BlobMaterialMix.Blend(a,a2,b,b2,.5f);
+        require(Math.Abs(blend.Secondary.Y-.5f)<.00001f&&Math.Abs(blend.Primary.Y-.55f)<.00001f,"Transition material lost its intermediate mixture");
+    }
     private static void CheckMicroAtlas(Action<bool,string> require)
     {
         var atlas=BlobTissueLibrary.BuildMicro();

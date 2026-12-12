@@ -270,7 +270,7 @@ public partial class BlobOrganismPipeline
         var outer=loops.Single(l=>l.Aperture<0).Loop;
         int back=Put(new Vector3(0,0,lowest-.28f),4,faceColor,0,default);
         Cap(outer,back);
-        var result=CompleteModule(mesh,projection);
+        var result=CompleteModule(mesh,projection,materials);
         if(result is null)return null;
         host["module_apertures"]=sockets.Count;
         host["module_depth"]=sockets.Max(s=>Math.Max(0,(s.Rim-s.Floor)*projection.Radii.Z));
@@ -391,7 +391,7 @@ public partial class BlobOrganismPipeline
         for(int i=0;i<rows;i++)for(int j=0;j<columns;j++)
         {int a=offset+i*stride+j,b=a+1,c=a+stride,d=c+1;mesh.Tri(a,b,c,b,d,c);}
         for(int i=0;i<edge.Count;i++){int a=edge[i],b=edge[(i+1)%edge.Count];mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}
-        var result=CompleteModule(mesh,projection);
+        var result=CompleteModule(mesh,projection,materials);
         if(result is not null)host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;
     }
@@ -571,7 +571,7 @@ public partial class BlobOrganismPipeline
         }
         var exterior=loops.Single(x=>x.Aperture<0).Loop;
         Cap(exterior,Add(new Vector3(0,0,minimum-.24f),2,tissue,0,default));
-        var result=CompleteModule(mesh,projection);
+        var result=CompleteModule(mesh,projection,materials);
         if(result is null)return null;
         foreach(var child in candidates)if(child.Feature is D authored)authored["nest_seated"]=true;
         host["local_only_apertures"]=candidates.Count(x=>x.Feature is null);
@@ -630,28 +630,37 @@ public partial class BlobOrganismPipeline
         int cap=Put(Vector2.Zero,floor,8,TissueColor("cavity"),0,centerSeat);
         int back=Put(Vector2.Zero,lowest-.2f,0,TissueColor("flesh"),0,fallback);
         for(int i=0;i<sides;i++){int j=(i+1)%sides;mesh.Tri(ring[i],ring[j],cap);mesh.Tri(outside[j],outside[i],back);}
-        var result=CompleteModule(mesh,projection);
+        var result=CompleteModule(mesh,projection,materials);
         if(result is not null){host["module_apertures"]=1;host["module_depth"]=(mean-floor)*projection.Radii.Z;host["module_triangles"]=result["indices"].AsInt32Array().Length/3;}
         return result;
     }
-    private D? CompleteModule(MeshBuffer mesh,BlobModuleProjection projection)
+    private D? CompleteModule(MeshBuffer mesh,BlobModuleProjection projection,bool materials)
     {
         var result=mesh.Finish();
         Integrity._compact(result);Integrity.orient(result);Integrity.recompute_normals(result);
         var vertices=result["vertices"].AsVector3Array();var normals=result["normals"].AsVector3Array();var indices=result["indices"].AsInt32Array();
         if(!BlobLocalRefinement.ValidateClosed(vertices,indices,normals)){result.Dispose();return null;}
         var mechanics=result["mechanics"].AsFloat32Array();
+        var uv=result["uvs"].AsVector2Array();var uv2=result["uvs2"].AsVector2Array();var colors=result["colors"].AsColorArray();
         for(int i=0;i<vertices.Length;i++)
         {
             float collar=mechanics[i*4+3];if(collar<.36f)continue;
             var q=projection.Local(vertices[i]);
             if(projection.Sample(new Vector2(q.X,q.Y),out var seat))
             {
-                var normal=normals[i].Lerp(seat.Normal,Smooth01(.36f,.94f,collar)).Normalized();
+                float gain=Smooth01(.36f,.94f,collar);
+                var normal=normals[i].Lerp(seat.Normal,gain).Normalized();
                 if(normal.IsFinite()&&normal.LengthSquared()>.1f)normals[i]=normal;
+                if(materials)
+                {
+                    var blend=BlobMaterialMix.Blend(uv[i],uv2[i],seat.MaterialUv,seat.MaterialUv2,gain);
+                    uv[i]=blend.Primary;uv2[i]=blend.Secondary;
+                    colors[i]=colors[i].Lerp(seat.Color,gain*.75f);
+                }
             }
         }
         result["normals"]=normals;
+        if(materials){result["uvs"]=uv;result["uvs2"]=uv2;result["colors"]=colors;}
         result["module_seated"]=true;
         return result;
     }

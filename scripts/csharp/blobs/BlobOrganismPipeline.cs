@@ -78,6 +78,8 @@ public partial class BlobOrganismPipeline : RefCounted
         }
         dna["center_of_mass"]=moment/(float)Math.Max(totalMass,.001);rig["center_of_mass"]=dna["center_of_mass"];dna["estimated_mass"]=totalMass*4*Math.PI/3;var result=new D{["dna"]=dna.Duplicate(true),["features"]=features.Duplicate(true),["stages"]=stages.Duplicate(true),["body"]=mesh,["appendages"]=appendages,["rig"]=rig,["descriptor"]=Blueprint.descriptor(dna)};var obstacles=new A();rig["obstacle_volumes"]=obstacles;
         foreach(var value in features){var f=value.AsGodotDictionary();var r=V(f,"radii");if(f.ContainsKey("points")||B(f,"subtract")||r[(int)r.MaxAxisIndex()]<Size*.18)continue;obstacles.Add(new D{["center"]=f["center"],["radii"]=r,["basis"]=(f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity).Transposed(),["feature_id"]=f["id"]});}rig["attachment_validation"]=attachmentReport;
+        if(lastPass>=7)FinishAttachmentMaterials(appendages,surface);
+        if(Cancelled())return new D{["cancelled"]=true};
         var regionalSurface=new BlobRegionalSurface(dna,features);regionalSurface.Paint(mesh,lastPass>=7);
         foreach(var value in appendages)regionalSurface.Paint(value.AsGodotDictionary()["mesh"].AsGodotDictionary(),lastPass>=7);
         result["finalization"]=Bindings.finalize(result);Mark("regional_bindings");
