@@ -14,7 +14,10 @@ internal static class CaveWalkableNetworkChecks
     internal static D Run(Action<bool,string> require)
     {
         int admitted=0,flat=0,sloped=0,walkable=0,collapses=0,branches=0,scalarSamples=0;
-        int sculptedRooms=0,reliefSegments=0;
+        int sculptedRooms=0,reliefSegments=0,macroVolumes=0,windingReaches=0,wideChambers=0;
+        var shapes=new System.Collections.Generic.HashSet<string>();
+        var layouts=new System.Collections.Generic.HashSet<int>();
+        double largestWidth=0,largestCeiling=0;
         double maxGrade=0;
         bool meshChecked=false;
         var evidence=new A();
@@ -65,8 +68,42 @@ internal static class CaveWalkableNetworkChecks
             // production-shaped inputs actually select the scalar features.
             var interiorNodes=nodes.Values.Where(n=>n["level"].AsInt32()>=0).ToArray();
             Verify(interiorNodes.All(n=>n.ContainsKey("geological_seed")&&
-                n["chamber_radius"].AsDouble()<=24&&n["chamber_height"].AsDouble()<=18),
+                n["chamber_radius"].AsDouble()<=36.001&&n["chamber_height"].AsDouble()<=36.001),
                 "Walking chambers lost their bounded irregular erosion profiles");
+            wideChambers+=interiorNodes.Count(n=>n["chamber_radius"].AsDouble()>24);
+            layouts.Add(region["walking_layout"].AsInt32());
+            windingReaches+=ordinary.Count(e=>e.TryGetValue("winding_reach",out var winding)&&winding.AsBool());
+            foreach(var edge in edges)
+            {
+                if(!edge.TryGetValue("walking_morphology",out var value))continue;
+                var volumes=value.AsGodotArray();
+                Verify(volumes.Count<=CaveWalkingMorphology.MaximumVolumesPerEdge,"Unbounded macro excavation");
+                foreach(var raw in volumes)
+                {
+                    var shape=raw.AsGodotDictionary();
+                    shapes.Add(shape["shape"].AsString());macroVolumes++;
+                    var p=shape["anchor"].AsVector3();var direction=shape["direction"].AsVector3();
+                    var lateral=new Vector3(-direction.Z,0,direction.X);
+                    double width=0,ceiling=0;
+                    // Measure the actual connected air at player height and
+                    // above the route. A metadata label is not a visual gate.
+                    foreach(float sign in new[]{-1f,1f})
+                        for(int m=1;m<=48;m++)
+                        {
+                            if(field.sample(p+lateral*(sign*m)+Vector3.Up*2)>=0)break;
+                            width++;
+                        }
+                    for(int m=2;m<=48;m++)
+                    {if(field.sample(p+Vector3.Up*m)>=0)break;ceiling=m;}
+                    largestWidth=Math.Max(largestWidth,width);largestCeiling=Math.Max(largestCeiling,ceiling);
+                    int kind=shape["primitive"].AsInt32();var a=shape["a"].AsVector3();
+                    Verify(Enumerable.Range(0,field.Kinds.Count).Any(k=>field.Kinds[k]==kind&&field.Begins[k]==a),
+                        "Macro excavation absent from actual compiled field");
+                    if(edge["entrance"].AsBool())
+                        Verify(shape["start_station"].AsInt32()>=edge["natural_entry_station"].AsInt32()+5,
+                            "Macro excavation intruded on the surface mouth");
+                }
+            }
             sculptedRooms+=interiorNodes.Length;
             bool expectsRelief=ordinary.Any(e=>e["walkable_relief"].AsBool());
             int actualRelief=Enumerable.Range(0,field.Kinds.Count).Count(k=>field.Kinds[k]==6&&field.Styles[k]==9);
@@ -178,6 +215,10 @@ internal static class CaveWalkableNetworkChecks
         }
         require(meshChecked&&scalarSamples>0&&branches>=admitted,"No actual traversable cave geometry tested");
         require(sculptedRooms>0&&reliefSegments>0,"Natural walking-cave geometry was never exercised");
+        require(macroVolumes>=admitted*3&&shapes.Count==3&&layouts.Count==3&&windingReaches>0&&wideChambers>0,
+            "Cave generation collapsed to a uniform corridor/room template");
+        require(largestWidth>=18&&largestCeiling>=16,
+            "Actual compiled cave air never reached genuinely broad and tall cross sections");
         require(walkable>=admitted&&collapses>0&&collapses<walkable*.35,
             "The fixed collapse-opportunity cohort must retain occasional openings without dominating walking entrances");
         using var flooded=new CaveNetwork{WalkableTunnelNetworks=true,activity=1};
@@ -187,6 +228,10 @@ internal static class CaveWalkableNetworkChecks
         return new D{["admitted_regions"]=admitted,["flat_regions"]=flat,["sloped_regions"]=sloped,
             ["walkable_mouths"]=walkable,["collapse_mouths"]=collapses,["interior_routes"]=branches,
             ["max_centerline_grade"]=maxGrade,["scalar_capsule_samples"]=scalarSamples,
-            ["sculpted_rooms"]=sculptedRooms,["relief_segments"]=reliefSegments,["mesh_collision"]=evidence};
+            ["sculpted_rooms"]=sculptedRooms,["relief_segments"]=reliefSegments,
+            ["macro_volumes"]=macroVolumes,["morphology_types"]=shapes.Count,["region_layout_types"]=layouts.Count,
+            ["winding_reaches"]=windingReaches,["wide_chambers"]=wideChambers,
+            ["largest_measured_cross_section_width_m"]=largestWidth,["largest_measured_ceiling_m"]=largestCeiling,
+            ["mesh_collision"]=evidence};
     }
 }

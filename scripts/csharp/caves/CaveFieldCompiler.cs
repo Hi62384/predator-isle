@@ -234,6 +234,31 @@ internal static class CaveFieldCompiler
             bool procedural=Flag(edge,"procedural_profile") && !protectedPath;
             double phase = Num(edge,"profile_phase");
             if (f.BiomeFields.Count > 0) for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]);
+            // The path is the invariant walkable core, not the cave boundary.
+            // Union sparse, independently oriented macro excavations with it.
+            // Never add a second retained support or an open-surface feature.
+            var morphology=Arr(edge,"walking_morphology");
+            if(morphology.Count>CaveWalkingMorphology.MaximumVolumesPerEdge||
+                morphology.Count>0&&!Flag(edge,"tunnel_first"))return Failed();
+            foreach(var rawShape in morphology)
+            {
+                var shape=rawShape.AsGodotDictionary();
+                var a=shape["a"].AsVector3();var b=shape["b"].AsVector3();
+                var dimensions=new Vector2((float)Num(shape,"radius"),(float)Num(shape,"height"));
+                int kind=Int(shape,"primitive"),style=Int(shape,"style");
+                if(kind is not (0 or 4)||style<0||style>15||kind==4&&style>=8||
+                    dimensions.X>CaveWalkingMorphology.MaximumRadius||dimensions.Y>CaveWalkingMorphology.MaximumRoofHeight||
+                    !f.append_feature(a,b,dimensions,kind,style))return Failed();
+                if(f.BiomeFields.Count>0)
+                {
+                    int startIndex=Math.Clamp(Int(shape,"start_station"),0,points.Length-1);
+                    int endIndex=Math.Clamp(Int(shape,"end_station"),startIndex,points.Length-1);
+                    double begin=0,end=0;
+                    for(int j=1;j<=endIndex;j++)
+                    {end+=points[j-1].DistanceTo(points[j]);if(j==startIndex)begin=end;}
+                    f.bind_feature_biomes(f.Begins.Count-1,Text(edge,"from"),Text(edge,"to"),begin,end,length);
+                }
+            }
             for (int i = 0; i < points.Length - 1; i++)
             {
                 // A surveyed weathering bench has natural upper-body air.

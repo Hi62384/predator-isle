@@ -27,7 +27,7 @@ public partial class CaveLiveInspection : Node
     {
         long seed=73921;var region=Vector2I.Zero;var eye=Vector3.Inf;var look=Vector3.Forward;
         string folder=ProjectSettings.GlobalizePath("res://.godot/cave-visual-evidence");
-        Node? world=null;bool neutral=false,automatic=false;
+        Node? world=null;bool neutral=false,automatic=false,captureOnly=false;
         var captures=new A();evidence["captures"]=captures;
         var startup=new D();evidence["startup_phases_ms"]=startup;
         ulong phase=Time.GetTicksUsec();
@@ -47,6 +47,7 @@ public partial class CaveLiveInspection : Node
                 else if(arg.StartsWith("capture-dir="))folder=ProjectSettings.GlobalizePath(arg[12..]);
                 else if(arg=="neutral")neutral=true;
                 else if(arg=="automatic")automatic=true;
+                else if(arg=="capture-only")captureOnly=true;
             }
             Require(DisplayServer.GetName()!="headless","Live visual inspection requires a graphical Godot environment");
             Require(eye.IsFinite()&&look.IsFinite()&&look.LengthSquared()>.5f,"A finite recorded eye and view direction are required");
@@ -186,6 +187,14 @@ public partial class CaveLiveInspection : Node
                 GD.Print($"LIVE_CAVE_CAPTURE {file} eye={camera.GlobalPosition}");
             }
             await Capture();
+            if(captureOnly)
+            {
+                neutral=!neutral;await Capture();
+                evidence["control_mode"]="fixed validated eye, actual game and neutral viewport";
+                MigrationEvidence.Write("live-inspection-"+seed,checks,true,evidence);
+                world.QueueFree();world=null;
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);GetTree().Quit();return;
+            }
             evidence["control_mode"]=automatic?"automatic canonical-air flight with live collision rays":"manual free camera";
             if(automatic)
             {

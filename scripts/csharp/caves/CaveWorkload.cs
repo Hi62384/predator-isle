@@ -225,9 +225,9 @@ public partial class CaveWorkload : RefCounted
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
-    // Revision 6 includes irregular walkable chamber and wall geometry.
-    // An old baked portal must not be mixed with freshly carved cells.
-    internal const int EntranceGeometryRevision=6;
+    // Revision 7 includes macro-scale excavation and new route topology.
+    // Old meshes must never be mixed with freshly carved cells.
+    internal const int EntranceGeometryRevision=7;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);

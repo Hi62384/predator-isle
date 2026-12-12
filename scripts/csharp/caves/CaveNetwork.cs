@@ -375,6 +375,8 @@ public partial class CaveNetwork : RefCounted
                     if(!CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),(float)half_width,(float)headroom,maximum_grade))continue;
                 }
                 if(!supported_join(solved,protectedEdges))continue;
+                if(Get(solved,"tunnel_first",false).AsBool()&&geological_morphology)
+                    solved["walking_morphology"]=CaveWalkingMorphology.Build(solved,Height,seed_id,minimum_roof);
                 solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
                 if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
                 return solved;
