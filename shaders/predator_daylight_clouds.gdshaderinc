@@ -209,8 +209,20 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.06,0.19,footprint));
         float end_altitude=cloud_altitude(origin+dir*finish);
         float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*0.5));
-        float density=cloud_density_interval(p,weather,lod,detail,footprint,
+        // Integrate the nonlinear weather/height density, not just its
+        // vertical envelope. Two Gauss nodes remove the coherent radial
+        // comb left by one point per interval, without another shadow ray.
+        vec3 near_point=origin+dir*(start+ds*0.2113248654);
+        vec3 far_point=origin+dir*(start+ds*0.7886751346);
+        float near_density=cloud_density_interval(near_point,weather,lod,detail,footprint,
             start_altitude,midpoint_altitude,end_altitude);
+        float far_density=cloud_density_interval(far_point,weather,lod,detail,footprint,
+            start_altitude,midpoint_altitude,end_altitude);
+        float density=0.5*(near_density+far_density);
+        float far_weight=far_density/max(near_density+far_density,0.000001);
+        float source_density=mix(near_density,far_density,far_weight);
+        t=mix(start+ds*0.2113248654,start+ds*0.7886751346,far_weight);
+        p=origin+dir*t;
         start=finish;
         start_altitude=end_altitude;
         if(density<0.002)continue;
@@ -219,7 +231,9 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         if(broad_light<0.999)optical=cloud_light_depth(p,light,weather,quality);
         if(broad_light>0.001)optical=mix(optical,
             column_optical_depth(p.xz+light.xz*0.8,weather,lod)*0.65,broad_light);
-        vec3 color=cloud_source(optical,density,cloud_altitude(p),alignment,weather,solar_t,day,moon);
+        // One illumination query follows the integrated density centroid;
+        // an empty midpoint must not shade a cloud on either interval side.
+        vec3 color=cloud_source(optical,source_density,cloud_altitude(p),alignment,weather,solar_t,day,moon);
         float alpha=1.0-exp(-density*4.5*ds);
         float visibility=exp(-t*(0.018+weather.y*0.012));
         float weight=transmission*alpha*visibility;

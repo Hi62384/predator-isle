@@ -7,22 +7,33 @@ namespace PredatorIsle.Checks;
 /// Finds repeated, locally parallel cloud slices without treating a smooth
 /// horizon or a single long cloud edge as a banding defect. Rotation-invariant
 /// spectral concentration is measured in bounded, overlapping 64-pixel tiles.
-/// Input is display-referred luminance sampled at a common 480-pixel width.
+/// Broad slices use display luminance at a common 480-pixel width; fine
+/// integration ridges are checked independently at native capture resolution.
 /// </summary>
 public static class SkyBandingMetrics
 {
     public readonly record struct Result(double Coherence, int Candidates, int Tiles);
     public const double MaximumCoherence = .92;
+    public const double MaximumFineCoherence = .70;
     private const int TileSize = 64;
 
     public static Result Measure(double[] luminance, int width, int height,
-        Func<int, int, bool>? includeCenter = null)
+        Func<int, int, bool>? includeCenter = null) =>
+        MeasureBand(luminance, width, height, includeCenter, 6, .006, 1, 18, 3);
+
+    public static Result MeasureFine(double[] luminance, int width, int height,
+        Func<int, int, bool>? includeCenter = null) =>
+        MeasureBand(luminance, width, height, includeCenter, 2, .002, 4, 28, 8);
+
+    private static Result MeasureBand(double[] luminance, int width, int height,
+        Func<int, int, bool>? includeCenter, double broadSigma, double minimumRms,
+        int minimumRadius, int maximumRadius, int minimumPeakRadius)
     {
         if (width < TileSize || height < TileSize || luminance.Length != width * height)
             throw new ArgumentException("Banding input must contain complete 64-pixel tiles.");
 
         var fine = Blur(luminance, width, height, .5);
-        var broad = Blur(luminance, width, height, 6);
+        var broad = Blur(luminance, width, height, broadSigma);
         for (int i = 0; i < fine.Length; i++) fine[i] -= broad[i];
         var taper = new double[TileSize];
         for (int i = 0; i < TileSize; i++)
@@ -47,7 +58,7 @@ public static class SkyBandingMetrics
                 energy += value * value;
             }
             // Sub-visible structure and output dithering are not cloud bands.
-            if (Math.Sqrt(energy / spectrum.Length) < .006) continue;
+            if (Math.Sqrt(energy / spectrum.Length) < minimumRms) continue;
             for (int y = 0; y < TileSize; y++)
             {
                 Array.Copy(spectrum, y * TileSize, line, 0, TileSize);
@@ -69,7 +80,7 @@ public static class SkyBandingMetrics
                 int fy = y <= TileSize / 2 ? y : y - TileSize;
                 int radiusSquared = fx * fx + fy * fy;
                 var value = spectrum[y * TileSize + x];
-                double p = radiusSquared is >= 1 and <= 324
+                double p = radiusSquared >= minimumRadius * minimumRadius && radiusSquared <= maximumRadius * maximumRadius
                     ? value.Real * value.Real + value.Imaginary * value.Imaginary : 0;
                 power[y * TileSize + x] = p;
                 total += p;
@@ -79,9 +90,9 @@ public static class SkyBandingMetrics
                 peakY = y;
                 peakRadiusSquared = radiusSquared;
             }
-            // Keep low-frequency power in the denominator. Otherwise an
-            // isolated billow or a smooth horizon falsely becomes a stripe.
-            if (peakRadiusSquared < 9 || total <= 0) continue;
+            // Keep the lower passband power in the denominator, even below
+            // the minimum peak frequency, to distinguish isolated edges.
+            if (peakRadiusSquared < minimumPeakRadius * minimumPeakRadius || total <= 0) continue;
             candidates++;
             double concentrated = 0;
             for (int y = -1; y <= 1; y++)

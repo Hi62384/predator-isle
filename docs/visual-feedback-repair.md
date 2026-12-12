@@ -22,9 +22,15 @@ systems for each observation. The base is main commit `7d1880b`.
 
 - New runtime logic and regression checks are C#. GPU shading remains in the
   project's existing Godot shader resources.
-- The cloud ray limits are unchanged. The 3D density texture adds roughly
-  150 KiB including its mip levels. This is a storage/work bound, not a measured
-  hardware frame-rate guarantee.
+- The cloud interval and shadow-tap limits are unchanged. Each interval now
+  integrates two density samples and shades their weighted centre to remove
+  fine curved ridges; this adds density work while retaining one illumination
+  evaluation per interval. The 3D density texture adds roughly 150 KiB including
+  its mip levels. These are work/storage bounds, not a measured hardware
+  frame-rate guarantee. The matched warmed 960×540 upward sky fixture on
+  llvmpipe measured about 47% more isolated shader time than its old midpoint
+  integrator; this is a known quality/cost tradeoff, not a measured change in
+  total game frame time. Hardware GPU profiling remains outstanding.
 - The ocean remains a 16,641-vertex / 32,768-triangle near grid with the existing
   two-triangle extreme-altitude path. No wider ocean tessellation is added.
 - The 512² ocean texture occupies about 1.33 MiB including mip levels. Its baker
@@ -53,8 +59,9 @@ Mobile and Forward+. Each graphics job captures actual shader output.
   recentering, amplitude bounds, sample limits and scan timing.
 - `player-movement`: actual player movement, flight, inventory and articulated
   hand visibility/asset regression checks.
-- Rendered sky: native 3D texture/mip readback, the reported low ground view in
-  four wide-FOV directions, native/direct night cloud precision, moon tint,
+- Rendered sky: native 3D texture/mip readback, four wide-FOV ground views and
+  four upward views matching the report, broad and native-resolution fine-band
+  checks, native/direct night cloud precision, moon tint,
   weather/altitude/quality transitions and cloud shadow rays.
 - `ocean-surface`: original ocean coverage/refraction/breaker checks, texture
   filtering and distant swell animation, plus connected shoreline phases using

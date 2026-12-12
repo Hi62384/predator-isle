@@ -74,7 +74,13 @@ atmospheric_sky_material.tres on entering the scene.
   eight-stratum distant field has been removed: the same density model now
   covers overhead and grazing views. Each interval integrates its complete
   vertical profile over two equal geometric halves, independent of the
-  jittered density sample; this avoids an unequal-interval weighting bias.
+  texture quadrature positions; this avoids an unequal-interval weighting bias.
+  Two Gauss density samples also integrate the nonlinear weather-dependent
+  mask and cloud top within every interval. Its one illumination query and
+  distance attenuation follow the density-weighted centroid, preventing an
+  empty interval midpoint from shading an occupied interval edge. This
+  removes the finer radial comb that vertical-profile averaging alone left
+  behind, without doubling the nested cloud-shadow queries.
   Longer rays spend more of the bounded sample budget
   near their entry point. Broad distant intervals use the volume mip chain
   and filtered weather instead of revealing camera-centred sampling shells.
@@ -100,7 +106,8 @@ atmospheric_sky_material.tres on entering the scene.
   return transparent immediately. Compatibility uses a bounded
   full-resolution cloud path. Maximum resolved steps: RD 16/32/48/72;
   Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
-  short intervals use fewer 75m strata. Weather and volume mip filtering,
+  short intervals use fewer 75m strata. Each stratum resolves two density
+  points and one lighting point. Weather and volume mip filtering,
   erosion suppression and light-depth approximation depend on the actual
   integration footprint. Pixel footprints use derivatives of the actual eye
   ray, including each subpass resolution and camera FOV. Weather-map mip
@@ -119,8 +126,8 @@ atmospheric_sky_material.tres on entering the scene.
   Forward+ keeps full RGB and alpha. This preserves
   the existing reduced-resolution performance strategy.
   Low-density rejection and early transmittance termination reduce work.
-  Small stable ranked spatial offsets decorrelate sampling; no per-frame random
-  flicker. Radiance remains a 64px incremental cubemap with throttled local
+  Density quadrature and its lighting centroid are deterministic, with no
+  per-frame random flicker. Radiance remains a 64px incremental cubemap with throttled local
   uniforms, and does not execute the cloud march.
 - Explicit limitations: Godot's native sky subpass does not expose temporal
   history or depth. Custom temporal reprojection, depth-aware cloud
@@ -155,8 +162,28 @@ approximately 0.96, versus at most 0.85 on the repaired ground captures.
 Raw horizontal/vertical curvature remains logged for low-angle views, but
 its ratio is not a banding classifier: physical horizon foreshortening and
 filtering change that ratio even when absolute high-frequency contrast falls.
+The native-resolution companion gate detects fine 5–8-pixel integration
+ridges that disappear in a downsampled preview. It isolates visible high
+frequencies, requires at least eight cycles per tile, and rejects opposed
+peak concentration at or above 0.70 down to 0.10 elevation sine. Its sharp
+curved silhouettes, narrow ellipse boundaries, nonperiodic noise, and fine
+curved-band controls keep edge contrast separate from repeated ridges.
+On the matched upward view, the old midpoint integrator scored 0.856,
+density-only two-point integration scored 0.736, and the density-weighted
+lighting centroid scored 0.366; a 160-step reference scored 0.358. Optional
+`cloud-quadrature-diagnostic` mode in the C# sky scene renders these variants
+from temporary expanded shaders, with no diagnostic branches in production.
+Use `cloud-variant=Midpoint,Production` to compare just the old and current
+integrators. Alpha captures isolate density from illumination.
+The warmed matched 960×540 upward-view comparison on local llvmpipe measured
+542.713 ms for the old midpoint shader and 796.230 ms for the corrected shader
+(six-frame GPU medians). This isolated software-rendered sky is about 47%
+more expensive; it is not a game-frame or hardware-GPU measurement. A bounded
+Balanced-budget reduction was tested but rejected because its upward capture
+reintroduced more visible side-cloud ridges, even though it passed the numerical
+banding limits. The production interval budgets therefore remain unchanged.
 Native low-angle and night captures also report six-frame median/maximum
-render timings as evidence, without claiming software-rendered FPS as a
+render timings after eight warmup frames as evidence, without claiming software-rendered FPS as a
 hardware performance guarantee.
 
 ## Compatibility resource lifetime

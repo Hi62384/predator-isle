@@ -16,6 +16,15 @@ public partial class SkyWeatherChecks : Node
     {
         try
         {
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cloud-quadrature-diagnostic") >= 0)
+            {
+                await CheckCloudQuadrature();
+                if(visualFailures.Count!=0)
+                    throw new InvalidOperationException("Cloud quadrature appearance failures: "+string.Join(" | ",visualFailures));
+                GD.Print("Cloud quadrature diagnostics completed.");
+                GetTree().CallDeferred(SceneTree.MethodName.Quit, 0);
+                return;
+            }
             CheckSchedule();
             CheckCelestialClock();
             CheckGraphicsProfiles();
@@ -221,6 +230,52 @@ public partial class SkyWeatherChecks : Node
             Require(result.Coherence < SkyBandingMetrics.MaximumCoherence,
                 "Cloud banding detector confused a broad " + (cloud ? "cloud edge" : "horizon") + " with repeated slices.");
         }
+        // Native-resolution ridges can disappear in the broad detector's
+        // 480px resampling. Calibrate the separate fine band against sharp,
+        // curved silhouettes, not only easy smooth Gaussian negatives.
+        double maximumFineNegative = 0;
+        foreach (double angle in new[] { 0.0, .4, .8, 1.2, 1.6 })
+        {
+            var fineBands = Field((x, y) =>
+            {
+                double cx=x-width*.5,cy=y-height*.5;
+                double u=cx*Math.Sin(angle)+cy*Math.Cos(angle),v=cx*Math.Cos(angle)-cy*Math.Sin(angle);
+                return .45+.035*Math.Sin(2*Math.PI*(u+.001*v*v)/6);
+            });
+            var fine = SkyBandingMetrics.MeasureFine(fineBands,width,height);
+            Require(fine.Coherence>SkyBandingMetrics.MaximumFineCoherence,
+                "Fine cloud band detector missed curved native-resolution ridges.");
+            foreach(double softness in new[]{.55,1.2,3.0})
+            {
+                var edge = Field((x,y) =>
+                {
+                    double cx=x-width*.5,cy=y-height*.5;
+                    double u=cx*Math.Sin(angle)+cy*Math.Cos(angle),v=cx*Math.Cos(angle)-cy*Math.Sin(angle);
+                    return .22+.275*(1+Math.Tanh((u-.003*v*v)/softness));
+                });
+                var negative=SkyBandingMetrics.MeasureFine(edge,width,height);
+                maximumFineNegative=Math.Max(maximumFineNegative,negative.Coherence);
+                Require(negative.Coherence<SkyBandingMetrics.MaximumFineCoherence,
+                    "Fine cloud band detector confused a sharp curved silhouette with ridges.");
+            }
+        }
+        var ellipse=Field((x,y) =>
+        {
+            double cx=x-width*.5,cy=y-height*.5;
+            return .22+.275*(1+Math.Tanh((1-Math.Sqrt(cx*cx/(108*108)+cy*cy/(75*75)))*75/.55));
+        });
+        var ellipseResult=SkyBandingMetrics.MeasureFine(ellipse,width,height);
+        maximumFineNegative=Math.Max(maximumFineNegative,ellipseResult.Coherence);
+        Require(ellipseResult.Coherence<SkyBandingMetrics.MaximumFineCoherence,
+            "Fine cloud band detector confused an isolated sharp billow with ridges.");
+        var random=new Random(491);
+        var grain=Field((x,y) => .45+.028*Math.Sqrt(-2*Math.Log(Math.Max(random.NextDouble(),1e-12)))
+            *Math.Cos(2*Math.PI*random.NextDouble()));
+        var grainResult=SkyBandingMetrics.MeasureFine(grain,width,height);
+        maximumFineNegative=Math.Max(maximumFineNegative,grainResult.Coherence);
+        Require(grainResult.Coherence<SkyBandingMetrics.MaximumFineCoherence,
+            "Fine cloud band detector confused nonperiodic grain with repeated ridges.");
+        GD.Print($"Fine cloud band detector hard-negative maximum: {maximumFineNegative:F5}");
     }
 
     private void CheckGraphicsProfiles()
@@ -839,9 +894,10 @@ public partial class SkyWeatherChecks : Node
         double[] cpu=new double[6],gpu=new double[6];
         try
         {
-            // Let the native timestamp query pass through the renderer's
-            // in-flight frames before collecting the six measured frames.
-            for(int i=0;i<3;i++)
+            // Native timestamp results are delayed by several frames. Three
+            // frames still returned zeros or the previous shader's timings
+            // on GLES3; drain that queue before collecting the six samples.
+            for(int i=0;i<8;i++)
             {
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
@@ -947,6 +1003,24 @@ public partial class SkyWeatherChecks : Node
         Require(metrics.Tiles>10,"Cloud slice fixture missed the reported mid-sky view: "+label);
         RequireVisual(metrics.Coherence<SkyBandingMetrics.MaximumCoherence,
             "Coherent repeated cloud slices returned in "+label);
+
+        int nativeWidth=image.GetWidth(),nativeHeight=image.GetHeight();
+        var nativeLuminance=new double[nativeWidth*nativeHeight];
+        for(int y=0;y<nativeHeight;y++)for(int x=0;x<nativeWidth;x++)
+        {
+            var pixel=image.GetPixel(x,y);
+            nativeLuminance[y*nativeWidth+x]=.2126*pixel.R+.7152*pixel.G+.0722*pixel.B;
+        }
+        var fine=SkyBandingMetrics.MeasureFine(nativeLuminance,nativeWidth,nativeHeight,(x,y)=>
+        {
+            float elevation=camera.ProjectRayNormal(new Vector2(x,y)).Y;
+            return elevation>.10f && elevation<.85f;
+        });
+        GD.Print($"Fine cloud ridge coherence {label}: {fine.Coherence:F5}, "+
+            $"candidates {fine.Candidates}, examined tiles {fine.Tiles}");
+        Require(fine.Tiles>10,"Fine cloud ridge fixture missed the cloud view: "+label);
+        RequireVisual(fine.Coherence<SkyBandingMetrics.MaximumFineCoherence,
+            "Fine repeated cloud integration ridges returned in "+label);
     }
 
     private static double Difference(Image a, Image b)
