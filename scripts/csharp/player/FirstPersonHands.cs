@@ -89,6 +89,8 @@ public partial class FirstPersonHands : Node3D
         var albedo = GD.Load<Texture2D>(AssetPath + asset + "_albedo.png")
             ?? throw new InvalidOperationException("Missing original human skin texture: " + asset);
         var anatomicalNormal = LoadNormalMap(AssetPath + asset + "_normal.png");
+        var detail = GD.Load<Texture2D>(AssetPath + asset + "_detail.png")
+            ?? throw new InvalidOperationException("Missing UV anatomical pigment/nail atlas: " + asset);
         var microNormal = LoadNormalMap(AssetPath + "skin_micro_normal.png");
         var root = new Node3D { Name = name };
         AddChild(root);
@@ -101,6 +103,7 @@ public partial class FirstPersonHands : Node3D
         var material = new ShaderMaterial { Shader = shader };
         material.SetShaderParameter("skin_albedo", albedo);
         material.SetShaderParameter("skin_anatomical_normal", anatomicalNormal);
+        material.SetShaderParameter("skin_detail", detail);
         material.SetShaderParameter("skin_micro_normal", microNormal);
         material.SetShaderParameter("hand_side", side);
         surface.MaterialOverride = material;

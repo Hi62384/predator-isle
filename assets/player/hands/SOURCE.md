@@ -22,3 +22,7 @@ The viewmodel pose is framed against the supplied first-person concept: wrist-lo
 ## Follow-up skin detail
 
 The existing MakeHuman CC0 arm topology was refined with position-only, sub-millimetre tendon and approximately 1.2 mm dorsal knuckle sculpting. No additional triangles or changes to the skeleton or weights. The tangent-space anatomical normal maps are original UV-rasterized relief derived from the exact arm geometry, with branched dorsal veins, wrist and palm folds and finger-joint creases. A shared original pore normal tile adds fine relief. These are synthetic anatomical detail maps, not claimed to be scanned skin. All texture sampling uses mipmaps. The offline baker is tools/rendering/bake-hand-relief.mjs; run it only on the original pre-sculpt meshes to avoid applying the sculpt twice.
+
+## Reference-fidelity follow-up
+
+`node tools/rendering/bake-hand-anatomy.mjs` regenerates 1024×1600 tangent-space normal and RGB anatomical masks from the existing skinned geometry (without sculpting it again). Mask channels contain dorsal veins, knuckle/crease pigmentation and nail plate regions, anchored to joints and UV charts. A 256×256 pore tile is separately mip-filtered. Original photographic albedo imports losslessly. The relief is synthetic anatomy, not a new photographic scan. Approved pose and geometry remain unchanged.

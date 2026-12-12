@@ -6,6 +6,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // tangent space, and skeletal weights rather than generated tissue spheres.
 uniform sampler2D skin_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D skin_anatomical_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D skin_detail : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D skin_micro_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float hand_side = 1.0;
 varying vec3 skin_local;
@@ -55,24 +56,29 @@ float forearm_hair(vec3 p) {
 }
 
 void fragment() {
-    vec3 skin = texture(skin_albedo, UV).rgb;
-    skin *= vec3(0.91, 0.88, 0.85);
-    float hair = forearm_hair(skin_local);
-    ALBEDO = mix(skin, skin * vec3(0.42, 0.36, 0.31), hair * 0.72);
-    // Separate UV-aligned macro relief (dorsal veins, creases and wrist)
-    // and tileable pore microstructure. Mip filtering suppresses aliasing.
-    vec3 anatomical = texture(skin_anatomical_normal, UV).xyz * 2.0 - 1.0;
-    vec3 pores = texture(skin_micro_normal, UV * vec2(18.0, 27.0)).xyz * 2.0 - 1.0;
-    float nail_area = smoothstep(0.37, 0.53, luminance(skin)) *
-        (1.0 - smoothstep(-0.17, -0.115, skin_local.z));
-    vec3 relief = normalize(vec3(anatomical.xy * 1.25 + pores.xy * (0.47 - 0.32 * nail_area),
-        max(0.25, anatomical.z * pores.z)));
-    NORMAL_MAP = relief * 0.5 + 0.5;
-    NORMAL_MAP_DEPTH = 1.0;
-    // The original authored nail/pigmentation atlas remains the color
-    // source; the smoother distal nail area has a tighter highlight.
-    float pale = smoothstep(0.20, 0.46, luminance(skin));
-    ROUGHNESS = mix(mix(0.65, 0.48, pale), 0.39, nail_area * 0.72);
-    SPECULAR = mix(0.34, 0.46, nail_area);
-    METALLIC = 0.0;
+    vec3 skin=texture(skin_albedo,UV).rgb;
+    vec3 anatomy=texture(skin_detail,UV).rgb;
+    float vein=anatomy.r,flush=anatomy.g,nail_area=anatomy.b;
+    skin*=vec3(.91,.88,.85);
+    skin=mix(skin,skin*vec3(.73,.88,.92),vein*.48);
+    skin=mix(skin,skin*vec3(1.06,.79,.77),flush*.62);
+    float hair=forearm_hair(skin_local);
+    vec2 relief_tex=texture(skin_anatomical_normal,UV).rg*2.0-1.0;
+    // Separate microstructure at a readable scale and a weaker fine layer.
+    vec2 pores=texture(skin_micro_normal,UV*vec2(5.0,18.0)).rg*2.0-1.0;
+    vec2 micro2=texture(skin_micro_normal,UV*vec2(13.0,39.0)+vec2(.37,.61)).rg*2.0-1.0;
+    vec2 gradient=relief_tex*1.12+(pores*.43+micro2*.18)*(1.0-.94*nail_area);
+    vec3 relief=normalize(vec3(gradient,max(.40,sqrt(max(1.0-dot(relief_tex,relief_tex),.0)))));
+    NORMAL_MAP=relief*.5+.5;
+    NORMAL_MAP_DEPTH=1.0;
+    float microTone=clamp(length(pores)*1.8,0.0,1.0);
+    skin*=mix(1.025,.91,microTone*(1.0-nail_area));
+    ALBEDO=mix(skin,skin*vec3(.43,.36,.30),hair*.70*(1.0-nail_area));
+    float pale=smoothstep(.20,.46,luminance(skin));
+    float rough=clamp(mix(.62,.45,pale)+.12*microTone+.10*flush-.06*vein,.35,.78);
+    ROUGHNESS=mix(rough,.28+.09*microTone,nail_area*.92);
+    SPECULAR=mix(.34+.06*vein,.50,nail_area);
+    RIM=.09*(1.0-nail_area);
+    RIM_TINT=.57;
+    METALLIC=0.0;
 }
