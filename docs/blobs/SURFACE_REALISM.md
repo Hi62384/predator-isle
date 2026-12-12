@@ -65,3 +65,11 @@ certify nearby hits or empty results, instead of scanning distant irrelevant
 triangles, and are tested against the existing exact query. The gallery
 holds the shared micro atlas lease across specimens. The dielectric hydration
 response is monotonic through the full 0–1 control range.
+
+The close-range studio captures additionally use a small original floating-point
+panorama of softbox reflection lobes (Godot Environment sky reflection source,
+128 radiance cubemap). This is validation lighting only. The regular gray lab
+remains unchanged. The renderer also captures the largest material-finished
+attachment insertion when the viewpoint is usable and reports permanent liquid
+fringe coverage across the rendered population. See Godot 4.6 Environment and
+Sky documentation for the IBL mechanism.

@@ -526,6 +526,28 @@ public partial class BlobVisualChecks : Node
             actor.UpdateUniforms();actor.SetPhysicsProcess(true);actor.SetProcess(true);
         }
     }
+    // Original, bounded HDR studio environment. The neutral lab remains
+    // the control. These softbox lobes provide actual view-dependent
+    // reflections to the wet shaders, not image postprocessing.
+    private static ImageTexture MakeStudioPanorama()
+    {
+        const int width=256,height=128;
+        using var image=Image.CreateEmpty(width,height,false,Image.Format.Rgbaf);
+        var key=new Vector3(-.55f,.72f,.42f).Normalized();
+        var fill=new Vector3(.83f,.37f,.36f).Normalized();
+        var rim=new Vector3(.16f,.52f,-.84f).Normalized();
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++)
+        {
+            float longitude=MathF.Tau*(x+.5f)/width,latitude=MathF.PI*(y+.5f)/height;
+            var direction=new Vector3(MathF.Cos(longitude)*MathF.Sin(latitude),MathF.Cos(latitude),MathF.Sin(longitude)*MathF.Sin(latitude));
+            float a=MathF.Pow(Math.Max(0,direction.Dot(key)),27)*3.4f;
+            float b=MathF.Pow(Math.Max(0,direction.Dot(fill)),47)*1.25f;
+            float c=MathF.Pow(Math.Max(0,direction.Dot(rim)),65)*3.0f;
+            float floor=.015f+.025f*Math.Max(0,direction.Y);
+            image.SetPixel(x,y,new Color(floor+a+b*.82f+c*.78f,floor+a*.91f+b*.89f+c*.88f,floor+a*.87f+b+c,1));
+        }
+        return ImageTexture.CreateFromImage(image);
+    }
     // Close-range evidence uses the real material and fixed rest geometry,
     // never a synthetic portrait or a brightness-only screenshot assertion.
     private async Task CheckWetSurface(SubViewport viewport,Node3D lab,BlobOrganism actor,BlobLabCamera camera,string label)
@@ -585,7 +607,13 @@ public partial class BlobVisualChecks : Node
             using var studio=(Godot.Environment)original.Duplicate();
             using var floorMaterial=new StandardMaterial3D{AlbedoColor=new Color(.035f,.028f,.038f),Roughness=.24f,Metallic=0};
             studio.BackgroundColor=new Color(.018f,.018f,.023f);studio.Set("ambient_light_source",2);
+            studio.Set("ambient_light_sky_contribution",0.0f);
             studio.AmbientLightColor=new Color(.62f,.58f,.68f);studio.AmbientLightEnergy=.26f;
+            using var panorama=MakeStudioPanorama();
+            using var skyMaterial=new PanoramaSkyMaterial{Panorama=panorama};
+            using var sky=new Sky{SkyMaterial=skyMaterial};
+            sky.Set("radiance_size",2);sky.Set("process_mode",1);
+            studio.Sky=sky;studio.Set("reflected_light_source",2);
             var rim=new DirectionalLight3D{RotationDegrees=new Vector3(-34,165,0),LightColor=new Color(.79f,.85f,1),LightEnergy=1.6f};
             try
             {
@@ -594,6 +622,26 @@ public partial class BlobVisualChecks : Node
                 await Capture(viewport,label+"-studio-body");
                 camera.Size=oldCameraSize*.58f;
                 await Capture(viewport,label+"-studio-macro");
+                // Inspect a substantial attachment insertion on the real
+                // mesh under the same lights. No new geometry or retouching.
+                var parts=actor.anatomy["appendages"].AsGodotArray();
+                var attachment=parts.Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary())
+                    .Where(v=>v.ContainsKey("surface_finish_vertices")&&v.ContainsKey("surface_attachment"))
+                    .OrderByDescending(v=>v["radii"].AsVector3().X).FirstOrDefault();
+                if(attachment is not null)
+                {
+                    var seat=attachment["surface_attachment"].AsGodotDictionary();
+                    var focus=actor.body.GlobalPosition+seat["point"].AsVector3();
+                    var outward=(seat["normal"].AsVector3()+Vector3.Up*.14f).Normalized();
+                    if(outward.LengthSquared()>.5f&&Math.Abs(outward.Y)<.95f)
+                    {
+                        float scale=actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle();
+                        camera.Size=Math.Max(scale*.52f,attachment["radii"].AsVector3().X*7f);
+                        camera.GlobalPosition=focus+outward*Math.Max(scale*3,3);
+                        camera.LookAt(focus);
+                        await Capture(viewport,label+"-studio-attachment");
+                    }
+                }
             }
             finally
             {
@@ -627,12 +675,22 @@ public partial class BlobVisualChecks : Node
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
+            int fringeSpecimens=0,ordinarySpecimens=0;
             var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
             foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
                 using var data=Generate(item.Item1,!wide&&(item.Item3<0||item.Item2=="mimic")?1:0,options,item.Item3<0?"auto":"contractile");
-                if(item.Item3<0){var metrics=data["statistics"].AsGodotDictionary();Require(metrics["network_count"].AsInt32()>=12,$"Ordinary render seed {item.Item1} lacks connective coverage");Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");}
+                if(item.Item3<0)
+                {
+                    var metrics=data["statistics"].AsGodotDictionary();
+                    Require(metrics["network_count"].AsInt32()>=12,$"Ordinary render seed {item.Item1} lacks connective coverage");
+                    Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");
+                    int fringe=data["appendages"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary().TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool());
+                    ordinarySpecimens++;if(fringe>0)fringeSpecimens++;
+                    Require(fringe<=(wide?8:12),"Permanent liquid fringe exceeded its local allocation");
+                    GD.Print($"BLOB_LIQUID_FRINGE seed={item.Item1} pieces={fringe}");
+                }
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
                 lab.AddChild(actor);
                 try
@@ -760,6 +818,8 @@ public partial class BlobVisualChecks : Node
                 await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
+            Require(ordinarySpecimens==0||fringeSpecimens>0,"The wet population omitted all permanent liquid fringes");
+            GD.Print($"BLOB_LIQUID_POPULATION {fringeSpecimens}/{ordinarySpecimens}");
             if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.
