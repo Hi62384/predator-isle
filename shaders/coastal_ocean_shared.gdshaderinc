@@ -1,3 +1,4 @@
+#define OCEAN_DEPTH_AWARE
 #include "res://shaders/ocean_surface.gdshaderinc"
 #include "res://shaders/cave_ocean_mask.gdshaderinc"
 

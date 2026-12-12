@@ -3,6 +3,10 @@
 uniform float wave_height = 1.0;
 uniform float wave_speed = 1.0;
 uniform float ocean_time_override = -1.0;
+uniform bool ocean_spectrum_enabled=false;
+uniform sampler2D ocean_spectral_swell : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ocean_spectral_wind : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ocean_spectral_chop : repeat_enable, filter_linear_mipmap_anisotropic;
 
 float ocean_time(){
     return (ocean_time_override >= 0.0 ? ocean_time_override : ocean_world_time()) * clamp(wave_speed,0.0,5.0);
@@ -38,7 +42,7 @@ vec4 ocean_filtered_band(vec2 p,float t,vec2 k,float amplitude,float omega,float
     if(fade<=.001)return vec4(0.0);
     return ocean_band(p,t,k,amplitude,omega,phase,bend)*fade;
 }
-vec4 ocean_swell_low(vec2 p,float t,float footprint){
+vec4 ocean_swell_legacy(vec2 p,float t,float footprint){
     // Continue the same resolved spectrum after the mesh becomes a quad.
     // Small bands are individually filtered; no distance-based ripple comb.
     return ocean_filtered_band(p,t,vec2(.071,.063),.25,.964,.7,.022,footprint)
@@ -49,6 +53,36 @@ vec4 ocean_swell_low(vec2 p,float t,float footprint){
           +ocean_filtered_band(p,t,vec2(-.311,.476),.075,2.362,5.6,.079,footprint)
           +ocean_filtered_band(p,t,vec2(.693,.266),.045,2.699,2.1,.094,footprint)
           +ocean_filtered_band(p,t,vec2(-.507,-.707),.030,2.923,4.9,.118,footprint);
+}
+// Baked directional spectra are sampled at three independent spatial scales.
+// Unlike a sum of a few fixed sinusoids, each tile contains 56-80 modes.
+// Two noncommensurate world-space warps break the repeated tile boundaries.
+// Band displacement and exact slopes share coordinates and mip level.
+vec4 ocean_spectral_band(sampler2D map,vec2 p,float t,float footprint,float period,
+    float height_range,float slope_range,float angle,float velocity,vec2 phase,float foam_weight){
+    float cs=cos(angle),sn=sin(angle);
+    mat2 rotation=mat2(vec2(cs,sn),vec2(-sn,cs));
+    vec2 q=rotation*p;
+    vec2 k0=vec2(.0079,.0113),k1=vec2(-.0127,.0061);
+    float a=dot(q,k0)+t*.014+phase.x*6.2831853;
+    float b=dot(q,k1)-t*.011+phase.y*6.2831853;
+    float warp_size=period*.035;
+    vec2 warp=warp_size*vec2(sin(a),sin(b));
+    vec2 uv=(q+warp-vec2(velocity*t,0.0))/period+phase;
+    // Conservative footprint filtering of the height/slope and positive
+    // crest coverage. Mip filtering does not cancel the latter to zero.
+    float mip=clamp(log2(max(footprint*512.0/period,1.0)),0.0,9.0);
+    vec4 encoded=textureLod(map,uv,mip);
+    vec2 slope=(encoded.gb*2.0-1.0)*slope_range;
+    vec2 grad=slope+warp_size*(slope.x*cos(a)*k0+slope.y*cos(b)*k1);
+    return vec4((encoded.r*2.0-1.0)*height_range,transpose(rotation)*grad,encoded.a*foam_weight);
+}
+vec4 ocean_swell_low(vec2 p,float t,float footprint){
+    if(!ocean_spectrum_enabled)return ocean_swell_legacy(p,t,footprint);
+    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.56);
+    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.78);
+    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.26);
+    return swell;
 }
 vec4 ocean_swell(vec2 p,float t){return ocean_swell_low(p,t,0.0);}
 

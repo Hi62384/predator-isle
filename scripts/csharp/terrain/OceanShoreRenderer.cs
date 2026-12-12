@@ -46,6 +46,7 @@ internal sealed class OceanShoreRenderer
         {
             sprayMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean_spray.gdshader"),RenderPriority=2};
             Copy(source,sprayMaterial,"wave_height","wave_speed");
+            ChunkTerrain.BindOceanSpectrum(sprayMaterial);
             spray=Instances(CreateSpray(sprayMaterial));
             sprayNode=new MultiMeshInstance3D{Name="BreakerSpray",Multimesh=spray,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};

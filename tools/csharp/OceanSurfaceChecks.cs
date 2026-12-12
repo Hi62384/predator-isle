@@ -109,9 +109,18 @@ internal static class OceanSurfaceChecks
             "Opaque aerial ocean did not respect the coastal depth fade and altitude hysteresis.");
         require(ChunkTerrain.OceanIntervalsForAltitude(2,0)==256&&ChunkTerrain.OceanIntervalsForAltitude(35,256)==256&&
             ChunkTerrain.OceanIntervalsForAltitude(35,128)==128&&ChunkTerrain.OceanIntervalsForAltitude(135,256)==128&&
-            ChunkTerrain.OceanIntervalsForAltitude(338,128)==0&&ChunkTerrain.OceanIntervalsForAltitude(260,0)==0,
+            ChunkTerrain.OceanIntervalsForAltitude(338,128)==128&&ChunkTerrain.OceanIntervalsForAltitude(260,0)==128&&
+            ChunkTerrain.OceanIntervalsForAltitude(910,128)==0&&ChunkTerrain.OceanIntervalsForAltitude(850,0)==0,
             "Near-player ocean mesh tier/altitude hysteresis failed.");
         var coastDetail=ChunkTerrain.BindOceanDetail(coast);
+        foreach(string name in new[]{"swell","wind","chop"})
+        {
+            var spectrum=coast.GetShaderParameter("ocean_spectral_"+name).AsGodotObject() as Texture2D;
+            require(spectrum is not null&&spectrum.GetWidth()==512&&spectrum.GetHeight()==512,
+                "Directional spectral cascade missing: "+name);
+            using var image=spectrum!.GetImage();
+            require(image.HasMipmaps(),"Spectral cascade has no filtered coverage mip chain: "+name);
+        }
         var openDetail=ChunkTerrain.BindOceanDetail(open);
         require(coastDetail is not null&&openDetail==coastDetail,
             "Ocean shaders did not share the imported packed detail texture.");

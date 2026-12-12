@@ -201,7 +201,7 @@ public partial class ChunkTerrain
     internal static int OceanIntervalsForAltitude(float altitude,int current)
     {
         if(!float.IsFinite(altitude))return 0;
-        if(altitude>=(current==0?245f:280f))return 0;
+        if(altitude>=(current==0?820f:900f))return 0;
         if(altitude<=(current==OceanGridIntervals?38f:28f))return OceanGridIntervals;
         return OceanGridMediumIntervals;
     }
@@ -253,9 +253,40 @@ public partial class ChunkTerrain
     // The imported, original RGBA data tile is shared by both ocean
     // variants. Only rendered worlds load it; server/headless startup
     // remains on the existing flat water and cave-mask path.
+    private static Texture2D[]? oceanSpectrumTextures;
+    internal static void BindOceanSpectrum(ShaderMaterial material)
+    {
+        if(DisplayServer.GetName()=="headless")return;
+        if(oceanSpectrumTextures is null)
+        {
+            string[] names={"swell","wind","chop"};
+            var textures=new Texture2D[names.Length];
+            for(int i=0;i<names.Length;i++)
+            {
+                var source=GD.Load<Texture2D>($"res://materials/ocean_spectral_{names[i]}.png")
+                    ?? throw new InvalidOperationException("Missing baked spectral ocean cascade: "+names[i]);
+                using var image=source.GetImage();
+                if(image is null||image.IsEmpty())throw new InvalidOperationException("Empty spectral ocean cascade.");
+                if(image.HasMipmaps())textures[i]=source;
+                else
+                {
+                    if(image.IsCompressed()&&image.Decompress()!=Error.Ok)throw new InvalidOperationException("Cannot decompress spectral ocean cascade.");
+                    image.GenerateMipmaps(false);
+                    textures[i]=ImageTexture.CreateFromImage(image);
+                }
+            }
+            oceanSpectrumTextures=textures;
+        }
+        material.SetShaderParameter("ocean_spectral_swell",oceanSpectrumTextures[0]);
+        material.SetShaderParameter("ocean_spectral_wind",oceanSpectrumTextures[1]);
+        material.SetShaderParameter("ocean_spectral_chop",oceanSpectrumTextures[2]);
+        material.SetShaderParameter("ocean_spectrum_enabled",true);
+    }
+
     internal static Texture2D? BindOceanDetail(ShaderMaterial material)
     {
         if(DisplayServer.GetName()=="headless")return null;
+        BindOceanSpectrum(material);
         var texture=GD.Load<Texture2D>("res://materials/ocean_detail.png");
         if(texture is null)return null;
         material.SetShaderParameter("ocean_detail_map",texture);

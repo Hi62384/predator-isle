@@ -151,7 +151,7 @@ internal static class OceanAppearanceChecks
                     await Frame("reference-shore-advancing",groundEye,groundTarget,3.5f,256);
                     await Frame("reference-shore-backwash",groundEye,groundTarget,5.1f,256);
                     await Frame("reference-shore-135m",new Vector3(38,135,-40),new Vector3(-130,0,18),3.5f,128);
-                    await Frame("reference-ocean-338m",new Vector3(-45,338,-25),new Vector3(-415,0,105),3.5f,0);
+                    await Frame("reference-ocean-338m",new Vector3(-45,338,-25),new Vector3(-415,0,105),3.5f,128);
                     return new D{["captures"]=images,["resolution"]="960x540",["render_scale"]=viewport.Scaling3DScale,
                         ["scope"]="Production ocean, terrain beach textures, atmosphere, direct light, sky reflection and GPU surf. Synthetic continuous curved coast at reference viewing heights; no claim of full island capture or hardware FPS."};
                 }
