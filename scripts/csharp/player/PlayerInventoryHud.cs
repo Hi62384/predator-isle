@@ -373,13 +373,14 @@ public partial class PlayerInventoryHud : CanvasLayer
         splitButton.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         splitButton.Pressed += () =>
         {
+            amount.Apply();
             if (selectedAddress is { } address && Inventory.Split(address, (int)amount.Value)) ShowNotice("Stack split into a new slot.");
         };
         actions.AddChild(splitButton);
         dropButton = ButtonFor("ActionDrop", "Drop ↓", new Vector2(64, 34));
         dropButton.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         dropButton.AddThemeColorOverride("font_color", Danger);
-        dropButton.Pressed += () => { var stack = SelectedStack(); if (!stack.IsEmpty) RequestDrop(new InventoryDropRequest(selectedAddress, stack.Kind, (int)amount.Value, Inventory.Revision)); };
+        dropButton.Pressed += () => { amount.Apply(); var stack = SelectedStack(); if (!stack.IsEmpty) RequestDrop(new InventoryDropRequest(selectedAddress, stack.Kind, (int)amount.Value, Inventory.Revision)); };
         actions.AddChild(dropButton);
         pinButton = ButtonFor("ActionEquip", "Move to hotbar", new Vector2(0, 32));
         pinButton.Pressed += () =>

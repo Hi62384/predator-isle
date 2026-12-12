@@ -457,7 +457,7 @@ public partial class FreeCamera : Camera3D
             queuedResourceDrop = null;
             if (Flying || AwaitingGround || groundPlayer?.IsOnFloor() != true)
                 inventory.CompleteDrop(false, "Stand on solid ground before dropping a resource.");
-            else if (!resourcePiles.FindDropPosition(GlobalPosition, GlobalBasis, out var position))
+            else if (!resourcePiles.FindDropPosition(GlobalPosition, GlobalBasis, out var position, request.Kind))
                 inventory.CompleteDrop(false, "No clear ground in front of you. Nothing was removed.");
             else if (resourcePiles.TryDrop(inventory.Inventory, request, position))
                 inventory.CompleteDrop(true, $"Dropped {request.Quantity:N0} × {InventoryResources.Get(request.Kind).Name}.");

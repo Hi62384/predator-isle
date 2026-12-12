@@ -463,7 +463,7 @@ public partial class PlayerMovementCheck : Node3D
         Require(root.FindChild("ItemSearch", true, false) is LineEdit, "Item search missing.");
         Require(root.FindChild("ItemInspectorPanel", true, false) is PanelContainer, "Item inspector missing.");
         Require(root.FindChild("BackpackGrid", true, false) is GridContainer { Columns: 6 }, "Backpack grid must have six columns.");
-        Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 30, Value: 0 }, "Empty backpack count is incorrect.");
+        Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 1000, Value: 680 }, "Space capacity meter is incorrect.");
         camera._Input(KeyPress(Key.F));
         camera._UnhandledInput(KeyPress(Key.F));
         var previousRotation = camera.Rotation;
@@ -599,6 +599,26 @@ public partial class PlayerMovementCheck : Node3D
             Require(pile is not null && piles.Pickup(inv, pile) == 1, "Could not recover a resource model.");
         }
         Require(piles.PileCount == 0 && inv.UsedSpace == 680, "Resource roundtrip did not conserve used space.");
+
+        // A hostile drop pattern at widely separated coordinates still cannot
+        // create an unbounded number of nodes. Rejection must preserve items.
+        var stress = new WorldResourcePiles { Name = "PileLimitFixture" };
+        AddChild(stress);
+        var large = new SpaceInventory();
+        large.Add(ResourceKind.Wood, WorldResourcePiles.MaximumPiles + 2);
+        for (int i = 0; i < WorldResourcePiles.MaximumPiles; i++)
+            Require(stress.TryDrop(large, new InventoryDropRequest(null, ResourceKind.Wood, 1, large.Revision),
+                new Vector3(100 + i*3f, 0, 100)), "World pile limit rejected an available slot.");
+        Require(stress.PileCount == WorldResourcePiles.MaximumPiles && large.Count(ResourceKind.Wood) == 2,
+            "World pile limit fixture did not conserve quantities.");
+        Require(!stress.TryDrop(large, new InventoryDropRequest(null, ResourceKind.Wood, 1, large.Revision),
+            new Vector3(-100, 0, 100)) && large.Count(ResourceKind.Wood) == 2,
+            "World pile cap lost a resource.");
+        Require(stress.TryDrop(large, new InventoryDropRequest(null, ResourceKind.Wood, 1, large.Revision),
+            new Vector3(100, 0, 100)) && stress.PileCount == WorldResourcePiles.MaximumPiles &&
+            large.Count(ResourceKind.Wood) == 1, "Existing piles cannot merge at the world cap.");
+        stress.QueueFree();
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
     private async Task<D> CheckSavedWorld(SceneTree tree)

@@ -50,18 +50,15 @@ public partial class WorldResourcePiles : Node3D
             ? stack.Kind != request.Kind || stack.Quantity < request.Quantity
             : inventory.Count(request.Kind) < request.Quantity) return false;
 
-        // Keep floors apart even if their horizontal coordinates coincide.
-        Pile? nearest = null;
-        float best = MergeRadius * MergeRadius;
-        foreach (var pile in Nearby(position, MergeRadius))
-        {
-            if (pile.Kind != request.Kind || Math.Abs(pile.Position.Y - position.Y) > .65f ||
-                pile.Quantity > int.MaxValue - request.Quantity) continue;
-            float distance = pile.Position.DistanceSquaredTo(position);
-            if (distance > best || !VisibleBetween(position + Vector3.Up*.18f, pile.AimPoint)) continue;
-            nearest = pile; best = distance;
-        }
+        var nearest = MergeTarget(request.Kind, position, request.Quantity);
         if (nearest is null && PileCount >= MaximumPiles) return false;
+        // Prepare shared render data before taking anything from the player.
+        if (nearest is null && !meshes.ContainsKey(request.Kind))
+        {
+            var mesh = ResourcePileMeshes.Build(request.Kind);
+            if (mesh.GetSurfaceCount() == 0) { mesh.Dispose(); return false; }
+            meshes.Add(request.Kind, mesh);
+        }
 
         // Validate before committing. No asynchronous yield between debit and placement.
         bool removed = request.Address.HasValue
@@ -77,17 +74,30 @@ public partial class WorldResourcePiles : Node3D
         return true;
     }
 
+    private Pile? MergeTarget(ResourceKind kind, Vector3 position, int quantity)
+    {
+        // Keep different floors and opposite sides of cave walls apart.
+        Pile? nearest = null;
+        float best = MergeRadius * MergeRadius;
+        foreach (var pile in Nearby(position, MergeRadius))
+        {
+            if (pile.Kind != kind || Math.Abs(pile.Position.Y - position.Y) > .65f ||
+                pile.Quantity > int.MaxValue - quantity) continue;
+            float distance = pile.Position.DistanceSquaredTo(position);
+            if (distance > best || !VisibleBetween(position + Vector3.Up*.18f, pile.AimPoint)) continue;
+            nearest = pile; best = distance;
+        }
+        return nearest;
+    }
+
     private void CreatePile(ResourceKind kind, Vector3 position, int quantity)
     {
-        if (!meshes.TryGetValue(kind, out var mesh))
-        {
-            mesh = ResourcePileMeshes.Build(kind);
-            meshes.Add(kind, mesh);
-        }
+        var mesh = meshes[kind];
         var visual = new MeshInstance3D
         {
             Name = kind + "Pile", Mesh = mesh,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            VisibilityRangeEnd = 75f, VisibilityRangeEndMargin = 8f,
             Rotation = new Vector3(0, Mathf.Sin(position.X * 12.3f + position.Z * 4.7f) * Mathf.Pi, 0)
         };
         AddChild(visual);
@@ -128,6 +138,8 @@ public partial class WorldResourcePiles : Node3D
 
     internal Pile? Target(Vector3 eye, Vector3 direction)
     {
+        if (PileCount == 0 || !eye.IsFinite() || !direction.IsFinite() || direction.LengthSquared() < .001f) return null;
+        direction = direction.Normalized();
         Pile? result = null;
         float best = float.PositiveInfinity;
         foreach (var pile in Nearby(eye, PickupRange))
@@ -154,22 +166,35 @@ public partial class WorldResourcePiles : Node3D
         return hit.Count == 0;
     }
 
-    internal bool FindDropPosition(Vector3 eye, Basis view, out Vector3 position)
+    private static readonly (float Forward, float Side)[] PlacementOffsets =
+    {
+        (1.15f, 0), (1.15f, .82f), (1.15f, -.82f), (1.85f, 0),
+        (1.85f, .82f), (1.85f, -.82f), (.45f, .82f), (.45f, -.82f),
+        (1.15f, 1.50f), (1.15f, -1.50f), (.45f, 0)
+    };
+
+    internal bool FindDropPosition(Vector3 eye, Basis view, out Vector3 position, ResourceKind kind = ResourceKind.None)
     {
         var forward = -view.Z;
         forward.Y = 0;
         forward = forward.Normalized();
+        var right = forward.Cross(Vector3.Up);
         var feet = eye - Vector3.Up * GroundPlayer.EyeHeight;
         // Place on published collision, not on a terrain heightmap or inside a cave wall.
-        foreach (float distance in new[] { 1.15f, .70f, .35f })
+        foreach (var offset in PlacementOffsets)
         {
-            var target = feet + forward * distance;
+            var target = feet + forward * offset.Forward + right * offset.Side;
             if (!VisibleBetween(feet + Vector3.Up*.65f, target + Vector3.Up*.65f)) continue;
             using var query = PhysicsRayQueryParameters3D.Create(target + Vector3.Up*.65f, target - Vector3.Up*1.6f, 1);
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
             if (hit.Count == 0 || hit["normal"].AsVector3().Y < .45f) continue;
             position = hit["position"].AsVector3();
-            if (VisibleBetween(eye, position + Vector3.Up*.20f)) return true;
+            if (!VisibleBetween(eye, position + Vector3.Up*.20f)) continue;
+            if (kind == ResourceKind.None || MergeTarget(kind, position, 1) is not null) return true;
+            bool crowded = false;
+            foreach (var pile in Nearby(position, .72f))
+                if (pile.Position.DistanceSquaredTo(position) < .72f * .72f) { crowded = true; break; }
+            if (!crowded) return true;
         }
         position = default;
         return false;
