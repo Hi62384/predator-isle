@@ -67,7 +67,7 @@ public partial class FirstPersonHands : Node3D
         return null;
     }
 
-    private static Texture2D LoadNormalMap(string path)
+    private static Texture2D LoadNormalMap(string path,bool normal=true)
     {
         var texture = GD.Load<Texture2D>(path)
             ?? throw new InvalidOperationException("Missing baked skin normal map: " + path);
@@ -76,7 +76,7 @@ public partial class FirstPersonHands : Node3D
         if (image == null || image.IsEmpty() || image.HasMipmaps()) return texture;
         if (image.IsCompressed() && image.Decompress() != Error.Ok)
             throw new InvalidOperationException("Cannot decompress skin normal map: " + path);
-        image.GenerateMipmaps(true);
+        image.GenerateMipmaps(normal);
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -89,7 +89,10 @@ public partial class FirstPersonHands : Node3D
         var albedo = GD.Load<Texture2D>(AssetPath + asset + "_albedo.png")
             ?? throw new InvalidOperationException("Missing original human skin texture: " + asset);
         var anatomicalNormal = LoadNormalMap(AssetPath + asset + "_normal.png");
+        var detail = LoadNormalMap(AssetPath + asset + "_detail.png",false);
         var microNormal = LoadNormalMap(AssetPath + "skin_micro_normal.png");
+        var epidermisNormal = LoadNormalMap(AssetPath + "skin_epidermis_normal.png");
+        var epidermisChannels = LoadNormalMap(AssetPath + "skin_epidermis_channels.png",false);
         var root = new Node3D { Name = name };
         AddChild(root);
         var model = packed.Instantiate<Node3D>();
@@ -101,7 +104,10 @@ public partial class FirstPersonHands : Node3D
         var material = new ShaderMaterial { Shader = shader };
         material.SetShaderParameter("skin_albedo", albedo);
         material.SetShaderParameter("skin_anatomical_normal", anatomicalNormal);
+        material.SetShaderParameter("skin_detail", detail);
         material.SetShaderParameter("skin_micro_normal", microNormal);
+        material.SetShaderParameter("skin_epidermis_normal", epidermisNormal);
+        material.SetShaderParameter("skin_epidermis_channels", epidermisChannels);
         material.SetShaderParameter("hand_side", side);
         surface.MaterialOverride = material;
         surface.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -191,11 +197,17 @@ public partial class FirstPersonHands : Node3D
         float relax = Mathf.Sin(time * Mathf.Tau / 3.9f + side * 1.1f);
         float swing = Mathf.Sin(step) * gaitBlend;
         float rise = Mathf.Cos(step * 2) * gaitBlend;
-        hand.Pivot.Position = new Vector3(side * (.260f + drift * .003f + sprintBlend * .012f),
-            -.305f + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f,
+        // Reference 16:9 framing, adjusted for the actual camera frustum.
+        Vector2 size = camera.GetViewport().GetVisibleRect().Size;
+        float aspect = size.X / Math.Max(size.Y, 1f);
+        float fovScale = Mathf.Tan(Mathf.DegToRad(camera.Fov * .5f)) / Mathf.Tan(Mathf.DegToRad(72f * .5f));
+        float horizontal = Mathf.Clamp(aspect / (16f / 9f) * fovScale, .65f, 1.8f);
+        float vertical = Mathf.Clamp(fovScale, .72f, 1.4f);
+        hand.Pivot.Position = new Vector3(side * (.365f * horizontal + drift * .003f + sprintBlend * .012f),
+            -.315f * vertical + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f,
             -.365f + side * .008f + drift * .004f + swing * (.022f + sprintBlend * .027f));
         hand.Pivot.Rotation = new Vector3(.83f + side * .035f + breath * .012f + swing * .045f - sprintBlend * .10f,
-            side * (.43f + drift * .012f), side * (-.13f + relax * .014f) + swing * .022f);
+            side * (.29f + drift * .012f), side * (-.13f + relax * .014f) + swing * .022f);
 
         hand.Skeleton.SetBonePoseRotation(hand.Wrist, hand.WristRest *
             new Quaternion(Vector3.Right, breath * .018f + swing * .03f) *
@@ -207,9 +219,9 @@ public partial class FirstPersonHands : Node3D
             // modest flexion, with the ring and little fingers naturally
             // curling more than the index. The thumb remains opposed/open.
             float baseCurl = finger.Digit == 1
-                ? (finger.Segment == 1 ? 11f : 8f)
-                : finger.Segment == 1 ? 13f + (finger.Digit - 2) * 2.5f
-                : finger.Segment == 2 ? 16f + (finger.Digit - 2) * 2f : 7f;
+                ? (finger.Segment == 1 ? 8f : 6f)
+                : finger.Segment == 1 ? 11f + (finger.Digit - 2) * 3f
+                : finger.Segment == 2 ? 14f + (finger.Digit - 2) * 2f : 7f;
             float pulse = Mathf.Sin(time * Mathf.Tau / (4.3f + finger.Digit * .27f)
                 + finger.Digit * .73f + side * .95f + finger.Segment * .34f);
             float movingCurl = gaitBlend * (finger.Digit == 1 ? 1.5f : 3f)
