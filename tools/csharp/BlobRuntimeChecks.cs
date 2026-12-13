@@ -18,6 +18,44 @@ internal static class BlobRuntimeChecks
         try
         {
             actor.configure(result);require(actor.render_instances.Count>0&&actor.skeleton.GetBoneCount()>0,"Blob rendering or skeleton did not initialize");
+            // The cached validator must retain every original edge/face
+            // threshold, not replace them with a sparse sample.
+            using(var guard=new BlobCurveGuard())
+            {
+                int prepared=0;
+                foreach(var raw in actor.contacts.chains)
+                {
+                    using var chain=raw.AsGodotDictionary().Duplicate(true);
+                    if(!chain.ContainsKey("qa"))continue;
+                    int id=chain["feature_id"].AsInt32();
+                    var part=result["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary())
+                        .FirstOrDefault(v=>v["feature"].AsGodotDictionary()["id"].AsInt32()==id);
+                    if(part is null)continue;
+                    guard.prepare(chain,part["mesh"].AsGodotDictionary());prepared++;
+                    var rest=chain["rest"].AsVector3Array();var seed=chain["frame_seed"].AsVector3();
+                    foreach(float scale in new[]{1f,.94f,1.12f,3.5f})
+                    {
+                        var posed=rest.Select(p=>rest[0]+(p-rest[0])*scale).ToArray();
+                        require(guard.ValidPrepared(chain,posed,seed)==guard.valid(chain,posed,seed),
+                            "Prepared curve validation changed a full-mesh decision");
+                    }
+                }
+                require(guard.PreparedCount==prepared&&prepared>0,"Runtime curve cache missed the configured mesh");
+                guard.ClearPrepared();require(guard.PreparedCount==0,"Runtime curve cache retained an old creature");
+            }
+            var support=actor.solver;support._solve_support(0,true);
+            double expected=0;
+            foreach(var sample in support.support_samples)
+            {
+                var p=support.map_point(sample["p"].AsVector3());expected=Math.Max(expected,support.ground_at(p.X,p.Z)-p.Y);
+            }
+            if(!support.use_leg_support)require(Math.Abs(support.height-(expected+.006))<1e-6,"Single-pass ground solve changed support height");
+            int contacts=0;
+            foreach(var sample in support.support_samples)
+            {
+                var p=support.map_point(sample["p"].AsVector3());if(Math.Abs(p.Y+support.height-support.ground_at(p.X,p.Z))<.06)contacts++;
+            }
+            require(contacts==support.contact_count,"Single-pass support lost a ground contact");
             var collisionNodes=actor.GetChildren().OfType<CollisionShape3D>().ToArray();
             require(collisionNodes.Length==Math.Min(5,result["rig"].AsGodotDictionary()["collision_proxies"].AsGodotArray().Count)&&collisionNodes.Length>0,"Blob lost its native collision proxies");
             foreach(var collision in collisionNodes)

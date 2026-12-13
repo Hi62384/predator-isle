@@ -46,7 +46,7 @@ public partial class BlobAppendageContacts : RefCounted
     public void configure(Node3D ownerActor,A definitions)
     {
         if(definitions.Count>MAX_CHAINS)throw new ArgumentException("An organism cannot exceed sixteen anatomical chains.");
-        actor=ownerActor;Anatomy=actor.Get("anatomy").AsGodotDictionary();Solver=actor.Get("solver").AsGodotObject() as BlobSurfaceCirculation??throw new ArgumentException("Contacts require the native circulation solver.");
+        Guard.ClearPrepared();actor=ownerActor;Anatomy=actor.Get("anatomy").AsGodotDictionary();Solver=actor.Get("solver").AsGodotObject() as BlobSurfaceCirculation??throw new ArgumentException("Contacts require the native circulation solver.");
         noise.Seed=(int)Anatomy["dna"].AsGodotDictionary()["seed"].AsInt64();noise.Frequency=.4f;
         foreach(var value in definitions)
         {
@@ -73,8 +73,11 @@ public partial class BlobAppendageContacts : RefCounted
     }
     private bool Active(D c,string mode)
     {
-        string kind=S(c,"kind");if(!gait_enabled||(kind!="vine"&&kind!="leg")||!B(c,"motor"))return false;var root=Root(c);if(root.Y-TerrainTarget(root).Y>N(c,"length")*(kind=="vine"?.82:.94))return false;
-        return kind=="leg"?mode is "limb" or "hybrid" or "multicontact":mode is "vine" or "hybrid" or "drag" or "multicontact";
+        string kind=S(c,"kind");
+        if(!gait_enabled||(kind!="vine"&&kind!="leg")||!B(c,"motor"))return false;
+        bool relevant=kind=="leg"?mode is "limb" or "hybrid" or "multicontact":mode is "vine" or "hybrid" or "drag" or "multicontact";
+        if(!relevant)return false;
+        var root=Root(c);return root.Y-TerrainTarget(root).Y<=N(c,"length")*(kind=="vine"?.82:.94);
     }
     public double traction(string mode)
     {
@@ -110,13 +113,13 @@ public partial class BlobAppendageContacts : RefCounted
             else Passive(c,root,dt,i);
             if(collision_enabled&&B(c,"active"))AvoidObstacles(c);
             var current=c["points"].AsVector3Array();var origin=Origin;var local=current.Select(p=>p-origin).ToArray();var seed=V(c,"frame_seed");bool guarded=B(c,"active");if(guarded)full_guard_checks++;
-            if(guarded&&!Guard.valid(c,local,seed))
+            if(guarded&&!Guard.ValidPrepared(c,local,seed))
             {
                 corrected_poses++;var rootDelta=root-previous[0];bool accepted=false;
                 for(int attempt=0;attempt<4;attempt++)
                 {
                     double blend=Math.Pow(.5,attempt+1);for(int j=0;j<JOINTS;j++)local[j]=(previous[j]+rootDelta).Lerp(current[j],(float)blend)-origin;
-                    if(!Guard.valid(c,local,seed))continue;for(int j=0;j<JOINTS;j++)current[j]=local[j]+origin;accepted=true;break;
+                    if(!Guard.ValidPrepared(c,local,seed))continue;for(int j=0;j<JOINTS;j++)current[j]=local[j]+origin;accepted=true;break;
                 }
                 if(!accepted){rejected_poses++;for(int j=0;j<JOINTS;j++)current[j]=previous[j]+rootDelta;}
                 c["points"]=current;c["previous"]=(Vector3[])current.Clone();if(B(c,"active"))BeginReach(c,root,travel,speed);

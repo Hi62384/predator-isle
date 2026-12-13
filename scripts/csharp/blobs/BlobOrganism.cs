@@ -238,7 +238,7 @@ public partial class BlobOrganism : CharacterBody3D
     public void simulate(double delta)
     {
         if(anatomy.Count==0)return;ulong started=Time.GetTicksUsec();double dt=Math.Clamp(delta*playback_rate,0,.04);if(dt<=0)return;
-        if(direction.LengthSquared()>.01){double desired=Math.Atan2(-direction.X,-direction.Z);solver.heading+=Math.Clamp(Mathf.AngleDifference(solver.heading,desired),-dt*.65,dt*.65);}var steering=Vector3.Forward.Rotated(Vector3.Up,(float)solver.heading);SampleGround();double traction=gait_enabled?contacts.traction(locomotion):0,drive=1;
+        if(direction.LengthSquared()>.01){double desired=Math.Atan2(-direction.X,-direction.Z);solver.heading+=Math.Clamp(Mathf.AngleDifference(solver.heading,desired),-dt*.65,dt*.65);}var steering=Vector3.Forward.Rotated(Vector3.Up,(float)solver.heading);SampleGround();double traction=gait_enabled&&Is(locomotion,"limb","vine","drag","multicontact","hybrid")?contacts.traction(locomotion):0,drive=1;
         if(Is(locomotion,"limb","vine","drag","multicontact"))drive=traction;else if(locomotion=="hybrid")drive=.55+.45*traction;
         // Body contact is used exclusively by contractile movement. Other
         // locomotion modes previously copied the full body mesh and bind

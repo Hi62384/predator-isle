@@ -105,16 +105,22 @@ public partial class BlobSurfaceCirculation : RefCounted
     public Vector3 map_base(Vector3 rest)=>map_base(rest,1);
     public Vector3 map_base(Vector3 rest,double gain)
     {
-        var p=idle_enabled?facialMotion.Apply(rest,(float)facial_detail):rest;for(int i=0;i<pulse_cells.Length;i++){var cell=pulse_cells[i];var d=p-new Vector3(cell.X,cell.Y,cell.Z);p+=d*(float)(pulse_values[i]*Math.Exp(-2*d.LengthSquared()/((double)cell.W*cell.W)));}
+        var p=idle_enabled?facialMotion.Apply(rest,(float)facial_detail):rest;for(int i=0;i<pulse_cells.Length;i++){if(pulse_values[i]==0)continue;var cell=pulse_cells[i];var d=p-new Vector3(cell.X,cell.Y,cell.Z);p+=d*(float)(pulse_values[i]*Math.Exp(-2*d.LengthSquared()/((double)cell.W*cell.W)));}
         var r=Radii;double angle=roll_safe?-circulation:0,co=Math.Cos(angle),si=Math.Sin(angle),y=p.Y/(double)r.Y,z=p.Z/(double)r.Z;p.Y=(float)((co*y-si*z)*r.Y);p.Z=(float)((si*y+co*z)*r.Z);
         for(int i=0;i<3;i++)
         {
-            double w=r.Z*.6,center=(i-1)*r.Z*.5,th=Math.Tanh((p.Z-center)/w),a=Math.Clamp(strain[i],-.1,.22),derivative=1-a*(1-th*th);p.Z=(float)(p.Z-a*w*th);p.X=(float)(p.X/Math.Sqrt(derivative));p.Y=(float)(p.Y/Math.Sqrt(derivative));
+            double a=Math.Clamp(strain[i],-.1,.22);if(a==0)continue;double w=r.Z*.6,center=(i-1)*r.Z*.5,th=Math.Tanh((p.Z-center)/w),derivative=1-a*(1-th*th),root=Math.Sqrt(derivative);p.Z=(float)(p.Z-a*w*th);p.X=(float)(p.X/root);p.Y=(float)(p.Y/root);
         }
-        p.X=(float)(p.X+r.X*(double)idle_shear.X*Math.Exp(-Math.Pow(p.Y/(double)r.Y,2)-Math.Pow(p.Z/(double)r.Z,2)));
-        p.Z=(float)(p.Z+r.Z*(double)idle_shear.Z*Math.Exp(-Math.Pow(p.X/(double)r.X,2)-Math.Pow(p.Y/(double)r.Y,2)));
-        p.Y=(float)(p.Y+r.Y*(double)idle_shear.Y*Math.Exp(-Math.Pow(p.X/(double)r.X,2)-Math.Pow(p.Z/(double)r.Z,2)));
-        double width=r.Y*.9,v=(p.Y+(double)r.Y)/width,dv=1-2*compression*r.Y*v/width*Math.Exp(-v*v);p.Y=(float)(p.Y+compression*r.Y*Math.Exp(-v*v));p.X=(float)(p.X/Math.Sqrt(Math.Max(dv,.12)));p.Z=(float)(p.Z/Math.Sqrt(Math.Max(dv,.12)));return pose_frame*p;
+        static double Square(double x)=>x*x;
+        if(idle_shear.X!=0)p.X=(float)(p.X+r.X*(double)idle_shear.X*Math.Exp(-Square(p.Y/(double)r.Y)-Square(p.Z/(double)r.Z)));
+        if(idle_shear.Z!=0)p.Z=(float)(p.Z+r.Z*(double)idle_shear.Z*Math.Exp(-Square(p.X/(double)r.X)-Square(p.Y/(double)r.Y)));
+        if(idle_shear.Y!=0)p.Y=(float)(p.Y+r.Y*(double)idle_shear.Y*Math.Exp(-Square(p.X/(double)r.X)-Square(p.Z/(double)r.Z)));
+        if(compression!=0)
+        {
+            double width=r.Y*.9,v=(p.Y+(double)r.Y)/width,exponential=Math.Exp(-v*v),dv=1-2*compression*r.Y*v/width*exponential;
+            double root=Math.Sqrt(Math.Max(dv,.12));p.Y=(float)(p.Y+compression*r.Y*exponential);p.X=(float)(p.X/root);p.Z=(float)(p.Z/root);
+        }
+        return pose_frame*p;
     }
     public Vector3 map_point(Vector3 rest)=>map_base(rest);
     public Vector3 map_bound(Vector3 rest,int group,double weight)=>map_base(rest);
@@ -140,10 +146,19 @@ public partial class BlobSurfaceCirculation : RefCounted
     {double e=Math.Max(.0003,N(dna,"size")*.0005);var p=map_point(rest);var jacobian=new Basis((map_point(rest+Vector3.Right*(float)e)-p)/(float)e,(map_point(rest+Vector3.Up*(float)e)-p)/(float)e,(map_point(rest+Vector3.Back*(float)e)-p)/(float)e);return (jacobian.Inverse().Transposed()*normal).Normalized();}
     public void _solve_support(double dt,bool initial)
     {
-        double required=0;contact_count=0;foreach(var sample in support_samples){var p=map_point(sample["p"].AsVector3());required=Math.Max(required,ground_at(p.X,p.Z)-p.Y);}
+        double required=0;contact_count=0;
+        // Keep exact support and contact-count semantics. Both depend on
+        // the same mapped point and ground sample within this solve.
+        int count=support_samples.Count;
+        Span<double> gaps=count<=256?stackalloc double[count]:new double[count];
+        for(int i=0;i<count;i++)
+        {
+            var p=map_point(support_samples[i]["p"].AsVector3());
+            gaps[i]=ground_at(p.X,p.Z)-p.Y;required=Math.Max(required,gaps[i]);
+        }
         if(use_leg_support)foreach(var item in Get(rig,"chains",new A()).AsGodotArray()){var chain=item.AsGodotDictionary();if(chain["kind"].AsString()!="leg")continue;var rest=chain["rest"].AsVector3Array();var tip=map_point(rest[^1]);required=Math.Max(required,ground_at(tip.X,tip.Z)-tip.Y);}
         double desired=required+.006;if(initial)height=desired;else{_height_velocity+=((desired-height)*70-_height_velocity*17)*dt;height=Math.Max(height+_height_velocity*dt,required-.008);}
-        foreach(var sample in support_samples){var p=map_point(sample["p"].AsVector3());if(Math.Abs(p.Y+height-ground_at(p.X,p.Z))<.06)contact_count++;}
+        for(int i=0;i<count;i++)if(Math.Abs(height-gaps[i])<.06)contact_count++;
     }
     public double ground_at(double x,double z)
     {double u=Math.Clamp(x/footprint.X+1,0,2),v=Math.Clamp(z/footprint.Y+1,0,2);int ix=Math.Min((int)u,1),iz=Math.Min((int)v,1),i=iz*3+ix;return L(L(ground[i],ground[i+1],u-ix),L(ground[i+3],ground[i+4],u-ix),v-iz);}

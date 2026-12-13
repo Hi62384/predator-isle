@@ -95,3 +95,19 @@ images also exposed excessive magenta saturation. Muted mauve pigment
 constants and a shared linear-color saturation adjustment preserve
 regional variation while avoiding the saturated pink/purple cast.
 Actual reference parity remains an artistic goal, not a numeric guarantee.
+
+## Runtime allocation and deformation cost
+
+The detailed seed-22 benchmark showed a recurring CPU step cost of roughly
+15–17 ms on the software-rendered runner, independent of the isolated
+3.8-second Forward+ frame. Chain QA previously copied every packed edge,
+face and offset array on each candidate pose, and rebuilt per-vertex frame
+maps on every retry. Runtime chains now cache immutable QA arrays, parameter
+slots and reusable scratch buffers at configuration time; every original
+edge and face check remains. Public inspection still reads its supplied
+QA dictionary. Body support now maps each sample once per solve and reuses
+its computed ground gap. Irrelevant gait modes skip traction evaluation,
+and identity deformation terms avoid redundant exponential/square-root work.
+Added regressions compare cached and uncached full-mesh guard decisions
+and the independent two-pass ground contact calculation. These are CPU
+cost reductions, not a claim about the original hardware-specific spike.
