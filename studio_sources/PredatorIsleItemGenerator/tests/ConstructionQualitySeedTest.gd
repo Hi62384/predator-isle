@@ -8,6 +8,8 @@ func digest(root:Node)->String:
 	var h:=HashingContext.new()
 	h.start(HashingContext.HASH_SHA256)
 	var pending:Array=[root]
+	var signatures:Dictionary={}
+	var textures:Dictionary={}
 	while not pending.is_empty():
 		var n:Node=pending.pop_back()
 		pending.append_array(n.get_children())
@@ -17,11 +19,20 @@ func digest(root:Node)->String:
 				h.update(var_to_bytes(n.mesh.surface_get_arrays(i)))
 				var mat=n.get_active_material(i)
 				if mat is StandardMaterial3D:
-					h.update(var_to_bytes([mat.albedo_color,mat.metallic,mat.roughness,mat.normal_scale]))
-					for tex in [mat.albedo_texture,mat.normal_texture,mat.roughness_texture,mat.metallic_texture]:
-						if tex:
-							var img:Image=tex.get_image()
-							if img:h.update(img.get_data())
+					var key:int=mat.get_instance_id()
+					if not signatures.has(key):
+						var state:Array=[mat.albedo_color,mat.metallic,mat.roughness,mat.normal_scale,mat.uv1_scale,mat.uv1_triplanar]
+						for tex in [mat.albedo_texture,mat.normal_texture,mat.roughness_texture,mat.metallic_texture]:
+							if not tex:state.append("");continue
+							var tex_key:int=tex.get_instance_id()
+							if not textures.has(tex_key):
+								var img:Image=tex.get_image()
+								var image_hash:=HashingContext.new();image_hash.start(HashingContext.HASH_SHA256)
+								if img:image_hash.update(img.get_data())
+								textures[tex_key]=image_hash.finish().hex_encode()
+							state.append(textures[tex_key])
+						signatures[key]=var_to_bytes(state)
+					h.update(signatures[key])
 	return h.finish().hex_encode()
 func run()->void:
 	var checked_count:int=0;var unavailable:int=0

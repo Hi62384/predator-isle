@@ -3,6 +3,7 @@ extends RefCounted
 const G=preload('res://studio_sources/PredatorIsleItemGenerator/scripts/generation/ProceduralGeometry.gd')
 const M=preload('res://studio_sources/PredatorIsleItemGenerator/scripts/core/MaterialLibrary.gd')
 const S=preload('res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/ShelterTransportProfiles.gd')
+const AX=preload('res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/MaterialToolConstruction.gd')
 static var _torch_texture_cache:Dictionary={}
 static func supports(id:String)->bool:return id in ['torch_profile_backend','fishing_profile_backend']
 static func p(c:Dictionary,k:String,d:float)->float:return float(c.get('parameters',{}).get(k,d))
@@ -52,7 +53,13 @@ static func torch(r:Node3D,c:Dictionary):
   elif M.material_family(material_id)=='metals':radius=diameter*.46
   elif material_id=='bone':radius*=1+.17*exp(-pow((t-.13)*12,2))+.12*exp(-pow((t-.88)*12,2))
   rings.append(Vector3(shaft_top*t,radius,radius*(.91 if material_id=='hardwood' else 1)))
- part(r,c,G.loft(rings,16,curve,.012 if material_id=='hardwood' else 0,seed_value),'ShapedTorchHandle','handle','hardwood')
+ if material_id=='stick':
+  var branch:Dictionary=c.duplicate(true);branch.parameters.length=shaft_top;branch.parameters.thickness=diameter;branch.parameters.curvature=0.0
+  var design:=AX.design(branch)
+  AX.build_handle(r,branch,design)
+  var handle:=r.get_node("Handle") as MeshInstance3D
+  handle.name="ShapedTorchHandle";handle.set_meta("component_id","handle")
+ else:part(r,c,G.loft(rings,16,curve,.012 if material_id=='hardwood' else 0,seed_value),'ShapedTorchHandle','handle','hardwood')
  if material_id=='bamboo':bamboo_nodes(r,c,'handle',shaft_top,diameter*.5,.11,0)
  var base=length-head_height;var head_id='torch_head_cordage' if M.material_family(mid(c,'covering','cloth'))=='cordage' else 'torch_head';var head=module(r,c,head_id,'AuthoredBoundHead','covering','cloth');head.position=Vector3(curve*.75,base,0);scale_module(head,Vector3(head_width,head_height,head_width));torch_textile_maps(head,c,head_width,head_height)
  var collar=part(r,c,G.pipe([Vector3(curve*.75,base+.004,0),Vector3(curve*.75,base+.029,0)],head_width*.535,.004,24),'HeadRetainingCollar','retainer','iron');collar.scale.z=.9

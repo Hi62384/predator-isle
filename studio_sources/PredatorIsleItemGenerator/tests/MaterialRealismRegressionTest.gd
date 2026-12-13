@@ -42,5 +42,14 @@ func run()->void:
 	var canvas:=M.make("canvas",1.0,731,1.0)
 	if composite.albedo_texture==canvas.albedo_texture:failures.append("Carbon composite reused canvas")
 	if M.make("granite",1.0,731,1.0).albedo_texture==M.make("obsidian",1.0,731,1.0).albedo_texture:failures.append("Granite and obsidian still share surface")
+	var weathered:=M.make("steel",.25,731,1.0)
+	if not weathered.get_meta("oxide_roughness_baked",false) or not weathered.metallic_texture or not weathered.roughness_texture:failures.append("Rust does not modify spatial roughness and metal coverage")
+	var torch:=R.default_config("torch","small")
+	torch.components.handle.material_id="stick"
+	var torch_result:=G.generate(torch)
+	if torch_result.root==null or torch_result.status!="ready":failures.append("Raw branch torch unavailable")
+	else:
+		if torch_result.root.get_node_or_null("ShapedTorchHandle")==null:failures.append("Missing raw branch torch assembly")
+		torch_result.root.free()
 	print("MATERIAL_REALISM_REGRESSION ",material_count," materials; ",failures)
 	quit(0 if failures.is_empty() else 1)

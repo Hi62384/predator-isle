@@ -7,7 +7,7 @@
 - Compact Parts and Design controls, automatic hidden rear-face state in the axe editor, and explicit independent decorative form presets for eligible static profiles.
 - Material-aware geometry, raw branch handles with integrated local knots/branch scars and a separate end-grain surface, plus periodic circumference texture coordinates.
 - Distinct geology materials from the embedded Environment Studio, including existing licensed Poly Haven CC0 Cliff Side and Rock Boulder Cracked textures; original composite weave and bark artwork; preserve metal base-normal information when applying workmanship.
-- Smoothed exterior visual cord paths, shared rounded primitive geometry, and revised static compound-prop art. No real operating mechanisms are introduced.
+- Smoothed exterior visual cord paths, shared rounded primitive geometry, material-family exterior contours, spatial oxide roughness/normal relief, and revised static compound-prop art. No real operating mechanisms are introduced.
 - Native triplanar mapping with an explicit GLB UV fallback disclosure. Native scene exports retain the Godot projection.
 
 ## Verification and acceptance

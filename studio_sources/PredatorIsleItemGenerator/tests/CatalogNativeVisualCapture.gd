@@ -4,7 +4,7 @@ const R=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/Blu
 const G=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ItemGenerator.gd")
 const V=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/ui/ItemViewer.gd")
 const M=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/MaterialLibrary.gd")
-var viewer:SubViewportContainer
+var viewer: V
 var output:String="user://item_studio_realism_review"
 var report:Array=[]
 var failed:int=0

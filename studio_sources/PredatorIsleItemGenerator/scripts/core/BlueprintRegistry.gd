@@ -28,7 +28,7 @@ static func profiles(id:String)->Array:
  for source in _profiles.get(id,[]):
   var p:Dictionary=source.duplicate(true)
   var bp:Dictionary=Backends.get_blueprint(str(p.get("backend_id","")))
-  if "stick" in bp.get("materials",{}).get("handle",[]):
+  if "stick" in bp.get("materials",{}).get("handle",[]) and not (id=="torch" and str(p.id)=="wall"):
    for component in p.get("components",[]):
     if str(component.get("backend_material",component.id))=="handle" and "hardwood" in component.get("materials",[]) and not "stick" in component.materials:component.materials.append("stick")
   if str(bp.get("method",""))!="premade":p.decorative_forms=Forms.decorative_options(id,str(p.id))

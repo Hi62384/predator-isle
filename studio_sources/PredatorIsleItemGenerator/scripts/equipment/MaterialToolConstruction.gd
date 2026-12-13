@@ -99,6 +99,7 @@ static func build(root:Node3D,cfg:Dictionary)->void:
 		if is_fiber(rd.fittings):neck_rope(root,rc,rd,hd.cy-hd.height*1.2-.04,.065,"ReinforcementBinding")
 		else:collar(root,rc,rd,"ReinforcementSleeve","fittings",hd.cy-hd.height*1.2-.04,.065,.0025)
 	if bool(cfg.get("optional_components",{}).get("grip_wrap",false)):grip_wrap(root,cfg)
+	root.set_meta("head_art_family",head_art_family(d.head))
 	root.set_meta("shape_profile",str(cfg.get("profile_id","legacy_seeded")))
 	root.set_meta("axe_design",d)
 static func build_handle(root:Node3D,cfg:Dictionary,d:Dictionary)->void:
@@ -168,6 +169,14 @@ static func build_handle(root:Node3D,cfg:Dictionary,d:Dictionary)->void:
 			collar(root,cfg,d,"BambooNode%d"%i,"handle",d.length*t,maxf(.003,d.radius*.20),.0012)
 		root.set_meta("handle_construction","Nodal culm with genuinely recessed cut-end pith cavity")
 
+static func head_art_family(material_id:String)->String:
+	if is_stone(material_id):return "natural_stone"
+	if M.canonical_id(material_id) in ["copper","bronze","brass"]:return "cast_metal"
+	if is_metal(material_id):return "formed_metal"
+	if is_wood(material_id) or material_id=="bamboo":return "carved_wood"
+	if M.material_family(material_id)=="biological_solids":return "organic_solid"
+	return "molded_solid"
+
 static func head_design(d:Dictionary)->Dictionary:
 	var s:float=d.size;var r:float=d.radius
 	var halfheight:float=maxf(float(d.get("head_height",0))*.5,r*1.35) if float(d.get("head_height",0))>0 else maxf(s*.22,r*1.35)
@@ -199,6 +208,22 @@ static func head_design(d:Dictionary)->Dictionary:
 		sections[4].z=-.78;sections[5].z=heel*.97
 	if is_stone(d.head):
 		sections=[Vector4(-poll*.67,.52,-.49,.38),Vector4(-r*.80,.86,-.80,.82),Vector4(0,1.0,-.94,1.04),Vector4(maxf(r*.85,s*.17),1.12*variation,-1.08*variation,.90),Vector4(maxf(r*1.5,s*.34),1.25*variation,-1.24*variation,.52),Vector4(maxf(r*1.9,s*.50),1.13*variation,-1.16*variation,.04)]
+	# Material-aware exterior silhouettes: outer contours vary by the visual
+	# construction family while the shared central attachment envelope stays intact.
+	var art:String=head_art_family(d.head)
+	if art!="natural_stone" and art!="formed_metal":
+		for j in range(sections.size()):
+			var section:Vector4=sections[j]
+			var u:float=smoothstep(r*.78,maxf(r*1.5,s*.62),absf(section.x))
+			if art=="carved_wood":
+				section.y*=1.0-.16*u;section.z*=1.0+.09*u;section.w*=1.0+.22*u
+			elif art=="organic_solid":
+				section.y*=1.0+.14*u*sin(float(j)*.76);section.z*=1.0-.15*u;section.w*=1.0+.24*u
+			elif art=="cast_metal":
+				section.y*=1.0+.08*u;section.z*=1.0-.08*u;section.w*=1.0+.12*u
+			else:
+				section.y*=1.0-.12*u;section.z*=1.0-.12*u;section.w*=1.0+.20*u
+			sections[j]=section
 	var double_bit:bool=bool(d.get("optional_components",{}).get("second_blade",named=="double_bit"))
 	if not named.is_empty() and not double_bit and not bool(d.get("optional_components",{}).get("blunt_rear_face",true)):
 		var rear:Vector4=sections[0];sections[0]=Vector4(rear.x,rear.y*.9,rear.z*.9,rear.w*.8)

@@ -87,6 +87,31 @@ static func _combined_roughness(base:Texture2D,detail:Image,amount:float)->Image
 			a.set_pixel(x,y,Color(r,r,r,1))
 	a.generate_mipmaps();return a
 
+# Oxide coverage drives roughness and microrelief in the same spatial domain
+# as the color/metal mask, instead of leaving brown patches uniformly glossy.
+static func _oxide_surface(mat:StandardMaterial3D,metal_mask:Image,_condition:float)->void:
+	var size:int=256
+	var mask:Image=metal_mask.duplicate();mask.clear_mipmaps();mask.resize(size,size,Image.INTERPOLATE_BILINEAR)
+	var rough:=_prepared(mat.roughness_texture,size,size,Color.WHITE)
+	var normal:=_prepared(mat.normal_texture,size,size,Color(.5,.5,1))
+	var source_roughness:float=mat.roughness
+	var preserve:bool=bool(mat.get_meta("preserve_authored_surface_maps",false))
+	for y in range(size):
+		for x in range(size):
+			var oxidized:float=clampf(1.0-mask.get_pixel(x,y).r,0.0,1.0)
+			var r:float=lerpf(rough.get_pixel(x,y).r*source_roughness,.96,oxidized)
+			rough.set_pixel(x,y,Color(r,r,r,1))
+			if not preserve and oxidized>.005:
+				var gx:float=mask.get_pixel((x+1)%size,y).r-mask.get_pixel(posmod(x-1,size),y).r
+				var gy:float=mask.get_pixel(x,(y+1)%size).r-mask.get_pixel(x,posmod(y-1,size)).r
+				var n:=_normal_vector(normal.get_pixel(x,y))
+				var detail:=Vector3(n.x+gx*.55,n.y+gy*.55,n.z).normalized()
+				normal.set_pixel(x,y,Color(detail.x*.5+.5,detail.y*.5+.5,detail.z*.5+.5,1))
+	rough.generate_mipmaps();mat.roughness_texture=ImageTexture.create_from_image(rough);mat.roughness=1.0
+	if not preserve:
+		normal.generate_mipmaps();mat.normal_texture=ImageTexture.create_from_image(normal);mat.normal_enabled=true
+	mat.set_meta("oxide_roughness_baked",true)
+
 static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float,seed_value:int)->void:
 	var wear:=clampi(roundi((1.0-condition)*20),0,20)
 	var craft:=clampi(roundi((1.0-quality)*20),0,20)
@@ -124,6 +149,7 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 			if variant%3==1:metal.flip_y()
 			metal.generate_mipmaps();mat.metallic_texture=ImageTexture.create_from_image(metal)
 			mat.metallic_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
+			_oxide_surface(mat,metal,condition)
 	mat.roughness=clampf(mat.roughness+(1-condition)*.14+(1-quality)*.12,.08,.98)
 	mat.normal_scale*=1.0+(1-quality)*.65
 	mat.set_meta("wear_family",surface)
