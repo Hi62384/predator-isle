@@ -248,7 +248,36 @@ public partial class BlobVisualChecks : Node
                 Require(depths.Length==diameters.Length&&depths.Length==anatomical["module_apertures"].AsInt32()&&depths.All(x=>float.IsFinite(x)&&x>0)&&diameters.All(x=>float.IsFinite(x)&&x>0),"Nest has invalid physical aperture measurements");
                 GD.Print($"BLOB_NEST seed={seed} apertures={depths.Length} diameters={diameters.Min():F3}..{diameters.Max():F3} depths={depths.Min():F3}..{depths.Max():F3}");
             }
-            if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
+            if(anatomical.TryGetValue("web_hole_cells",out var cells))
+            {
+                Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
+                if(cells.AsInt32()>0)
+                {
+                    Require(anatomical.TryGetValue("organic_sheet_apertures",out var apertures)&&apertures.AsGodotArray().Count==2,"Supported membrane retained rectangular cell cutouts");
+                    foreach(var raw in apertures.AsGodotArray())
+                    {
+                        var ring=raw.AsVector2Array();
+                        Require(ring.Length>=16&&ring.All(q=>q.IsFinite()),"Membrane aperture lacks a rounded contour");
+                        Require(ring.Distinct().Count()==ring.Length,"Membrane contour contains repeated vertices");
+                    }
+                }
+            }
+            if(anatomical["feature_type"].AsString()=="mouth_tooth")
+            {
+                Require(anatomical.TryGetValue("tooth_contained",out var flag)&&flag.AsBool(),"Published tooth was not fitted inside its mouth");
+                var host=data["features"].AsGodotArray()[anatomical["parent"].AsInt32()].AsGodotDictionary();
+                var inverse=host["inverse_basis"].AsBasis();var center=host["center"].AsVector3();var radii=host["radii"].AsVector3();
+                var opening=anatomical["tooth_aperture_center"].AsVector2();var extent=anatomical["tooth_aperture_radius"].AsVector2();var shape=anatomical["tooth_aperture_shape"].AsVector4();
+                float scale=anatomical["tooth_aperture_scale"].AsSingle(),rim=anatomical["tooth_rim_limit"].AsSingle();
+                bool organic=anatomical["tooth_aperture_organic"].AsBool();
+                Require(v.All(vertex=>{
+                    var q=(inverse*(vertex-center))/radii;var d=new Vector2(q.X,q.Y)-opening;
+                    var normalized=new Vector2(d.X/extent.X,(d.Y-shape.X*Math.Clamp(d.X*d.X/(extent.X*extent.X),0,1)-d.X*shape.Y)/extent.Y);
+                    float angle=MathF.Atan2(normalized.Y,normalized.X);
+                    float contour=organic?1+.14f*MathF.Sin(angle*2+shape.Z*5)+.09f*MathF.Sin(angle*3+shape.W*4)+.045f*MathF.Cos(angle*5-shape.Z*3):1;
+                    return normalized.Length()/contour<=scale*1.025f&&q.Z<=rim+.002f;
+                }),"Actual tooth mesh protrudes outside its fitted mouth aperture");
+            }
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
             Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
             bool valid=true;

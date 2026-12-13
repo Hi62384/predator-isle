@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
 
@@ -22,6 +23,11 @@ public partial class BlobOrganismPipeline
     {
         string tissue=S(f,"tissue");var color=TissueColor(tissue);var root=f.TryGetValue("root_color",out var rootColor)?rootColor.AsColor():color;double blend=1-Smooth(0,.32,t);mesh.Vertices.Add(p);mesh.Normals.Add(normal);mesh.Colors.Add(materials?root.Lerp(color,(float)(1-blend)):new Color(.36f,.32f,.26f));int tissueId=Array.IndexOf(Tissues,tissue);mesh.Uvs.Add(new Vector2(tissueId,(float)N(dna,"wetness")));mesh.Uvs2.Add(new Vector2(f.TryGetValue("root_tissue",out var rt)?(float)rt.AsDouble():tissueId,(float)blend));mesh.Owners.Add(f["id"].AsInt32());var center=V(f,"center");double freedom=(f.TryGetValue("flexibility",out var flex)?flex.AsDouble():0)*Smooth(0,.8,t);mesh.Anchors.AddRange(new[]{center.X,center.Y,center.Z,(float)freedom});mesh.Mechanics.AddRange(new[]{(float)Stiffness(tissue),S(f,"slide_coupling")=="active"?1f:0,(float)((f["id"].AsInt32()%2)*Math.PI),(float)t});
     }
+    private static Vector3 ToothLocalVertex(Vector3 q,float direction)
+    {
+        float tip=Math.Clamp((q.Y*direction+1)*.5f,0,1);
+        q.X*=1-.64f*tip;q.Z=q.Z*(1-.48f*tip)+.22f*tip*tip;return q;
+    }
     private D SurfaceOrgan(D f,bool materials)
     {
         var mesh=new MeshBuffer();var center=V(f,"center");var radii=V(f,"radii");var frame=f["surface_basis"].AsBasis();
@@ -29,7 +35,7 @@ public partial class BlobOrganismPipeline
         int sides=eye?16+quality*8:10+quality*2,rings=eye?8+quality*4:6+quality;
         void Vertex(Vector3 q)
         {
-            if(!eye){float direction=f["organ_direction"].AsInt32();float tip=Math.Clamp((q.Y*direction+1)*.5f,0,1);q.X*=1-.64f*tip;q.Z=q.Z*(1-.48f*tip)+.22f*tip*tip;}
+            if(!eye)q=ToothLocalVertex(q,f["organ_direction"].AsInt32());
             var position=center+frame*(q*radii);
             var normal=(frame*(q/radii)).Normalized();
             AppendVertex(mesh,position,normal,f,1,materials);
@@ -78,39 +84,86 @@ public partial class BlobOrganismPipeline
             if(a.DistanceTo(b)>Size*1.85||a.DistanceTo(b)<Size*.06||normal.LengthSquared()<.5||normal.Dot(reference)<.34)
             {f["omitted"]=true;f["omission_reason"]="Incompatible web supports";return mesh.Finish();}
         }
-        for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++)
+        // The tension lattice is only a support for an authored contour,
+        // not the final shape of the holes. Replace each cut rectangle with
+        // an annulus around a curved, asymmetrical physical aperture.
+        var parameters=new List<Vector2>();var faces=new List<(int A,int B,int C)>();
+        for(int row=0;row<=rows;row++)for(int col=0;col<=columns;col++)
+            parameters.Add(new Vector2((float)col/columns,(float)row/rows));
+        bool fenestrated=B(f,"web_holes");int removed=0;
+        var openings=new List<Vector2[]>();
+        void AddFace(int a,int b,int c)=>faces.Add((a,b,c));
+        for(int row=0;row<rows;row++)for(int col=0;col<columns;col++)
         {
-            double v=(double)row/rows;
-            for(int column=0;column<=columns;column++)
+            bool hole=fenestrated&&((row>=6&&row<=8&&col>=3&&col<=4)||(row>=11&&row<=12&&col>=9&&col<=10));
+            if(hole){removed++;continue;}
+            int a=row*stride+col,b=a+1,c=a+stride,d=c+1;
+            AddFace(a,c,b);AddFace(b,c,d);
+        }
+        if(fenestrated)
+        {
+            RoundOpening(6,9,3,5,0);
+            RoundOpening(11,13,9,11,1);
+        }
+        void RoundOpening(int loRow,int hiRow,int loCol,int hiCol,int ordinal)
+        {
+            var perimeter=new List<int>();
+            for(int row=loRow;row<hiRow;row++)perimeter.Add(row*stride+loCol);
+            for(int col=loCol;col<hiCol;col++)perimeter.Add(hiRow*stride+col);
+            for(int row=hiRow;row>loRow;row--)perimeter.Add(row*stride+hiCol);
+            for(int col=hiCol;col>loCol;col--)perimeter.Add(loRow*stride+col);
+            int count=perimeter.Count;
+            var center=new Vector2((loCol+hiCol)*.5f/columns,(loRow+hiRow)*.5f/rows);
+            var radius=new Vector2((hiCol-loCol)*.5f/columns,(hiRow-loRow)*.5f/rows);
+            float phase=(f["id"].AsInt32()*.618f+ordinal*2.71f);
+            var ring=new Vector2[count*2];
+            for(int k=0;k<count;k++)
             {
-                double u=(double)column/columns,span=4*u*(1-u);
-                // Scalloped edge with an organic asymmetric notch; the roots
-                // and the side rails keep identical support parameters.
-                double t=tMin+(tMax-tMin)*v-notch*v*span-.035*v*span*Math.Sin(u*3*Math.PI);
-                var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);
-                var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();
-                float bend=(float)(sag*Math.Sin(v*Math.PI)*(1+.19*Math.Sin(u*8+v*5)));
-                float half=(float)(thickness*(layer==0?1:-1));
-                mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2(half,bend));
-                var p=a.Lerp(b,(float)u)+normal*(half-bend*(float)span);
-                AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);
+                var a=((parameters[perimeter[k]]-center)/radius).Normalized();
+                var b=((parameters[perimeter[(k+1)%count]]-center)/radius).Normalized();
+                for(int half=0;half<2;half++)
+                {
+                    var d=half==0?a:(a+b).Normalized();
+                    float angle=MathF.Atan2(d.Y,d.X);
+                    float edge=.77f+.085f*MathF.Sin(angle*3+phase)+.04f*MathF.Cos(angle*5-phase);
+                    ring[k*2+half]=center+d*radius*edge;
+                }
+            }
+            int first=parameters.Count;parameters.AddRange(ring);openings.Add(ring);
+            for(int k=0;k<count;k++)
+            {
+                int next=(k+1)%count,a=perimeter[k],b=perimeter[next],u=first+k*2,mid=u+1,v=first+next*2;
+                AddFace(a,b,mid);AddFace(a,mid,u);AddFace(b,v,mid);
             }
         }
-        int offset=(rows+1)*stride;
+        int offset=parameters.Count;
+        for(int layer=0;layer<2;layer++)foreach(var parameter in parameters)
+        {
+            double u=parameter.X,v=parameter.Y,span=4*u*(1-u);
+            double t=tMin+(tMax-tMin)*v-notch*v*span-.035*v*span*Math.Sin(u*3*Math.PI);
+            var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);
+            var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();
+            float bend=(float)(sag*Math.Sin(v*Math.PI)*(1+.19*Math.Sin(u*8+v*5)));
+            float half=(float)(thickness*(layer==0?1:-1));
+            mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2(half,bend));
+            var position=a.Lerp(b,(float)u)+normal*(half-bend*(float)span);
+            AppendVertex(mesh,position,normal*(layer==0?1:-1),f,t,materials);
+            // Wet, thin membrane centers; reinforced irregular rims.
+            float tension=(float)(1-Math.Sin(Math.PI*u)*Math.Sin(Math.PI*v));
+            mesh.Uvs[^1]=new Vector2(5,.26f+.61f*tension);
+        }
         var edges=new Dictionary<long,(int A,int B,int Count)>();
         void Edge(int a,int b){long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);if(edges.TryGetValue(key,out var e))edges[key]=(e.A,e.B,e.Count+1);else edges[key]=(a,b,1);}
-        void Front(int a,int b,int c){mesh.Tri(a,b,c,a+offset,c+offset,b+offset);Edge(a,b);Edge(b,c);Edge(c,a);}
-        bool fenestrated=B(f,"web_holes");int removed=0;
-        for(int row=0;row<rows;row++)for(int column=0;column<columns;column++)
+        foreach(var face in faces)
         {
-            // Two well-separated, non-boundary holes. Each cut edge is
-            // sealed between the thin front and back surfaces below.
-            bool hole=fenestrated&&((row>=6&&row<=8&&column>=3&&column<=4)||(row>=11&&row<=12&&column>=9&&column<=10));
-            if(hole){removed++;continue;}
-            int a=row*stride+column,b=a+1,c=a+stride,d=c+1;
-            Front(a,c,b);Front(b,c,d);
+            int a=face.A,b=face.B,c=face.C;mesh.Tri(a,b,c,a+offset,c+offset,b+offset);Edge(a,b);Edge(b,c);Edge(c,a);
         }
         foreach(var e in edges.Values)if(e.Count==1)mesh.Tri(e.B,e.A,e.A+offset,e.B,e.A+offset,e.B+offset);
+        if(fenestrated)
+        {
+            f["organic_sheet_apertures"]=new A{openings[0],openings[1]};
+            f["organic_sheet_rim_samples"]=openings.Sum(r=>r.Length);
+        }
         var result=mesh.Finish();result["sheet_params"]=mesh.SheetParameters.ToArray();result["sheet_offsets"]=mesh.SheetOffsets.ToArray();f["web_hole_cells"]=removed;return result;
     }
     private static Basis Frame(Vector3 normal){var side=Vector3.Up.Cross(normal).Normalized();if(side.LengthSquared()<.1)side=Vector3.Right;return new Basis(side,normal.Cross(side).Normalized(),normal);}

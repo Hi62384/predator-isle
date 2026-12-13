@@ -22,7 +22,7 @@ public partial class BlobOrganismPipeline
             var d=q*Contour(MathF.Atan2(q.Y,q.X))*Radius;return Center+new Vector2(d.X,d.Y+Offset(d.X));
         }
     }
-    private readonly record struct ApertureSeat(Aperture Shape,float Rim,float Floor);
+    private readonly record struct ApertureSeat(Aperture Shape,float Rim,float Floor,float OpeningScale=1);
     private static float Smooth01(float a,float b,float v)
     {float t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
     private static float Mix(float a,float b,float t)=>a+(b-a)*t;
@@ -109,7 +109,102 @@ public partial class BlobOrganismPipeline
             }
             loops.Add((loop.ToArray(),aperture));
         }
-        return outer==1&&usedApertures.Count==apertures.Count;
+        if(outer!=1||usedApertures.Count!=apertures.Count)return false;
+        // Add a rounded contour INSIDE the cut-cell boundary. The outer
+        // staircase becomes ordinary connected front triangles, not the
+        // visible lip. Angular samples follow the actual warped aperture.
+        var points=xy.ToList();
+        var rounded=new List<(int[] Loop,int Aperture)>();
+        foreach(var boundary in loops)
+        {
+            if(boundary.Aperture<0){rounded.Add(boundary);continue;}
+            var opening=apertures[boundary.Aperture];var old=boundary.Loop;int count=old.Length;
+            var directions=old.Select(id=>opening.Coordinates(points[id])).ToArray();
+            float sign=0,minRadius=float.PositiveInfinity;
+            for(int i=0;i<count;i++)
+            {
+                var a=directions[i];var b=directions[(i+1)%count];sign+=a.Cross(b);
+                var edge=b-a;
+                float t=Math.Clamp(-a.Dot(edge)/Math.Max(1e-9f,edge.LengthSquared()),0,1);
+                minRadius=Math.Min(minRadius,(a+edge*t).Length());
+            }
+            sign=MathF.Sign(sign);
+            if(sign==0||minRadius<.12f){rounded.Add(boundary);continue;}
+            float[] angles=new float[count+1];angles[0]=MathF.Atan2(directions[0].Y,directions[0].X);
+            bool ordered=true;
+            for(int i=1;i<=count;i++)
+            {
+                var a=directions[i-1];var b=directions[i%count];
+                float delta=MathF.Atan2(a.Cross(b),a.Dot(b))*sign;
+                if(delta<-.02f){ordered=false;break;}
+                angles[i]=angles[i-1]+sign*Math.Max(0,delta);
+            }
+            bool fitted=false;
+            if(ordered&&Math.Abs(Math.Abs(angles[^1]-angles[0])-MathF.Tau)<.12f)
+            {
+                foreach(float radiusFactor in new[]{.91f,.83f,.72f})
+                {
+                    var ring=new Vector2[count*2];
+                    for(int i=0;i<count;i++)for(int half=0;half<2;half++)
+                    {
+                        float t=half*.5f;
+                        float a=angles[i]+(angles[i+1]-angles[i])*t;
+                        float uniform=angles[0]+sign*MathF.Tau*(i+t)/count;
+                        a=Mix(a,uniform,.12f);
+                        ring[i*2+half]=opening.Point(new Vector2(MathF.Cos(a),MathF.Sin(a))*Math.Min(shrink,minRadius*radiusFactor));
+                    }
+                    // All annulus triangles must preserve front winding.
+                    bool valid=true;
+                    for(int i=0;i<count;i++)
+                    {
+                        int j=(i+1)%count;var a=points[old[i]];var b=points[old[j]];
+                        var u=ring[i*2];var mid=ring[i*2+1];var v=ring[j*2];
+                        if((a-b).Cross(mid-b)>=-1e-9f||(u-a).Cross(mid-a)>=-1e-9f||(mid-b).Cross(v-b)>=-1e-9f){valid=false;break;}
+                    }
+                    if(!valid)continue;
+                    int first=points.Count;points.AddRange(ring);
+                    for(int i=0;i<count;i++)
+                    {
+                        int j=(i+1)%count,a=old[i],b=old[j],u=first+i*2,mid=u+1,v=first+j*2;
+                        tris.AddRange(new[]{b,a,mid,a,u,mid,b,mid,v});
+                    }
+                    rounded.Add((Enumerable.Range(first,ring.Length).ToArray(),boundary.Aperture));fitted=true;break;
+                }
+            }
+            if(!fitted)rounded.Add(boundary);
+        }
+        xy=points.ToArray();front=tris.ToArray();loops=rounded;
+        // Relax any very concave fallback rims without flipping adjacent
+        // triangles. Each move is bounded by the original incident areas.
+        var incident=new List<int>?[xy.Length];
+        for(int at=0;at<front.Length;at+=3)for(int j=0;j<3;j++)
+            (incident[front[at+j]]??=new List<int>()).Add(at);
+        foreach(var boundary in loops.Where(x=>x.Aperture>=0))
+        {
+            var opening=apertures[boundary.Aperture];
+            if(boundary.Loop.All(id=>id>=row*row))continue;
+            var ring=boundary.Loop;
+            for(int pass=0;pass<4;pass++)for(int i=0;i<ring.Length;i++)
+            {
+                int id=ring[i];var oldPoint=xy[id];
+                var target=(xy[ring[(i+ring.Length-1)%ring.Length]]+xy[ring[(i+1)%ring.Length]])*.5f;
+                var radial=opening.Coordinates(oldPoint);
+                if(radial.LengthSquared()>.0001f)target=target.Lerp(opening.Point(radial.Normalized()*Math.Min(radial.Length(),shrink)),.35f);
+                foreach(float amount in new[]{.5f,.25f,.10f})
+                {
+                    var candidate=oldPoint.Lerp(target,amount);bool safe=true;
+                    foreach(int at in incident[id]!)
+                    {
+                        int a=front[at],b=front[at+1],c=front[at+2];
+                        float before=(xy[b]-xy[a]).Cross(xy[c]-xy[a]);
+                        var va=a==id?candidate:xy[a];var vb=b==id?candidate:xy[b];var vc=c==id?candidate:xy[c];
+                        if(before*(vb-va).Cross(vc-va)<=0||Math.Abs((vb-va).Cross(vc-va))<Math.Abs(before)*.35f){safe=false;break;}
+                    }
+                    if(safe){xy[id]=candidate;break;}
+                }
+            }
+        }
+        return true;
     }
 
     private D? FaceModule(D host,BlobModuleProjection projection,int quality,bool materials)
@@ -132,28 +227,6 @@ public partial class BlobOrganismPipeline
             if(FaceTopology(n,apertures,1,out xy,out front,out loops)){fitted=true;break;}
         }
         if(!fitted)return null;
-        // Remove the staircase at cut-cell boundaries, but preserve the actual
-        // front topology and fall back if a planar triangle would invert.
-        var smoothed=(Vector2[])xy.Clone();
-        foreach(var boundary in loops.Where(l=>l.Aperture>=0))
-        {
-            var ring=boundary.Loop;
-            for(int i=0;i<ring.Length;i++)
-            {
-                var a=xy[ring[(i+ring.Length-1)%ring.Length]];
-                var b=xy[ring[(i+1)%ring.Length]];
-                smoothed[ring[i]]=xy[ring[i]].Lerp((a+b)*.5f,.22f);
-            }
-        }
-        bool planar=true;
-        for(int i=0;i<front.Length;i+=3)
-        {
-            int a=front[i],b=front[i+1],c=front[i+2];
-            float old=(xy[b]-xy[a]).Cross(xy[c]-xy[a]);
-            float now=(smoothed[b]-smoothed[a]).Cross(smoothed[c]-smoothed[a]);
-            if(old*now<=0||Math.Abs(now)<Math.Abs(old)*.12f){planar=false;break;}
-        }
-        if(planar)xy=smoothed;
         var mesh=new MeshBuffer();var local=new List<Vector3>();var faceColor=TissueColor("face");
         int missing=0;float lowest=float.PositiveInfinity;
         int Put(Vector3 q,int tissue,Color color,float collar,BlobModuleProjection.Seat seat)
@@ -265,7 +338,7 @@ public partial class BlobOrganismPipeline
                 Join(ring,next);ring=next;
             }
             int center=Put(new Vector3(opening.Center.X,opening.Center.Y,floor),opening.EyeSide==0?12:8,TissueColor("cavity"),0,floorSeat);
-            Cap(ring,center);sockets.Add(new ApertureSeat(opening,rim,floor));
+            Cap(ring,center);sockets.Add(new ApertureSeat(opening,rim,floor,original.Min(v=>opening.Coordinates(new Vector2(v.X,v.Y)).Length())));
         }
         var outer=loops.Single(l=>l.Aperture<0).Loop;
         int back=Put(new Vector3(0,0,lowest-.28f),4,faceColor,0,default);
@@ -273,6 +346,7 @@ public partial class BlobOrganismPipeline
         var result=CompleteModule(mesh,projection,materials);
         if(result is null)return null;
         host["module_apertures"]=sockets.Count;
+        host["rounded_apertures"]=loops.Count(l=>l.Aperture>=0&&l.Loop.All(id=>id>=(n+1)*(n+1)));
         host["module_depth"]=sockets.Max(s=>Math.Max(0,(s.Rim-s.Floor)*projection.Radii.Z));
         host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         SeatFacialOrgans(host,result,projection,sockets);
@@ -294,7 +368,7 @@ public partial class BlobOrganismPipeline
             float z;
             if(eye)
             {
-                r.X=Math.Min(r.X,socket.Shape.Radius.X*projection.Radii.X*.78f);r.Y=Math.Min(r.Y,socket.Shape.Radius.Y*projection.Radii.Y*.79f);r.Z=Math.Min(r.Z,Math.Min(r.X,r.Y)*.92f);
+                r.X=Math.Min(r.X,socket.Shape.Radius.X*projection.Radii.X*.78f*socket.OpeningScale);r.Y=Math.Min(r.Y,socket.Shape.Radius.Y*projection.Radii.Y*.79f*socket.OpeningScale);r.Z=Math.Min(r.Z,Math.Min(r.X,r.Y)*.92f);
                 f["radii"]=r;f["radii_profile"]=new A{r.X,r.X*.6f};
                 float lens=r.Z/projection.Radii.Z;
                 z=Math.Min(socket.Rim-.035f-lens*.65f,Math.Max(socket.Floor+.045f,socket.Rim-.15f));
@@ -303,8 +377,57 @@ public partial class BlobOrganismPipeline
             {
                 var d=socket.Shape.Coordinates(new Vector2(q.X,q.Y));
                 if(d.LengthSquared()<.001f)d=Vector2.Up;
-                location=socket.Shape.Point(d.Normalized()*.87f);
-                z=projection.Sample(location,out var lip)?lip.Z-r.Z/projection.Radii.Z*.40f:socket.Rim-.10f;
+                d=d.Normalized();
+                float opening=Math.Clamp(socket.OpeningScale,.1f,1);
+                location=socket.Shape.Point(d*opening*.83f);
+                if(!projection.Sample(location,out var lip)||socket.Rim-socket.Floor<.065f)
+                {f["omitted"]=true;f["omission_reason"]="No safe inward-facing tooth seat";continue;}
+                var root=projection.World(new Vector3(location.X,location.Y,lip.Z));
+                var inward=projection.World(new Vector3(socket.Shape.Center.X,socket.Shape.Center.Y,lip.Z))-root;
+                float reach=inward.Length();if(reach<.012f){f["omitted"]=true;continue;}
+                inward=inward.Normalized();
+                var right=inward.Cross(projection.Frame.Z).Normalized();
+                var orientation=new Basis(right,inward,right.Cross(inward).Normalized());
+                r.Y=Math.Min(r.Y,reach*.30f);r.X=Math.Min(r.X,r.Y*.44f);r.Z=Math.Min(r.Z,r.Y*.48f);
+                float maxZ=socket.Rim-.018f;
+                // Move the tooth into the hollow rather than tilting it
+                // toward the viewer. Test the entire transformed envelope
+                // against the real cutout and rim, shortening if necessary.
+                bool seated=false;
+                for(int attempt=0;attempt<5;attempt++)
+                {
+                    if(r.Y<.005f||r.X<.002f)break;
+                    var center=root+inward*r.Y*.42f+projection.Frame.Z*r.Z*.28f;
+                    var localCenter=projection.Local(center);
+                    float front=projection.Local(center+projection.Frame.Z*r.Z*1.10f).Z;
+                    if(front>maxZ)center-=projection.Frame.Z*((front-maxZ)*projection.Radii.Z);
+                    bool contained=true,exposed=false;
+                    for(int row=0;row<=8&&contained;row++)for(int col=0;col<16;col++)
+                    {
+                        float theta=MathF.PI*row/8,phi=MathF.Tau*col/16;
+                        var unit=new Vector3(MathF.Sin(theta)*MathF.Cos(phi),MathF.Cos(theta),MathF.Sin(theta)*MathF.Sin(phi));
+                        var vertex=center+orientation*(ToothLocalVertex(unit,1)*r);
+                        var v=projection.Local(vertex);var uv=new Vector2(v.X,v.Y);
+                        if(socket.Shape.Coordinates(uv).Length()>opening*1.005f||v.Z>maxZ+.0001f||v.Z<socket.Floor-.04f){contained=false;break;}
+                        if(unit.Y>.15f&&projection.Sample(uv,out var interior)&&v.Z>interior.Z+.008f)exposed=true;
+                    }
+                    if(contained&&exposed)
+                    {
+                        f["radii"]=r;f["radii_profile"]=new A{r.X,r.X*.6f};f["surface_basis"]=orientation;f["organ_direction"]=1;
+                        f["center"]=center;var toothPoints=f["points"].AsGodotArray();toothPoints[0]=center;toothPoints[1]=center+orientation.Z*r.Z;
+                        f["module_seated"]=true;f["root_color"]=TissueColor("mouth");f["root_tissue"]=12;
+                        f["surface_attachment"]=new D{["point"]=root,["normal"]=lip.Normal,["triangle"]=lip.Triangle,["burial"]=r.Z*.35f,["module"]=host["id"]};
+                        f["tooth_contained"]=true;
+                        f["tooth_aperture_center"]=socket.Shape.Center;f["tooth_aperture_radius"]=socket.Shape.Radius;
+                        f["tooth_aperture_shape"]=new Vector4(socket.Shape.Curve,socket.Shape.Slope,socket.Shape.Distortion.X,socket.Shape.Distortion.Y);
+                        f["tooth_aperture_organic"]=socket.Shape.Organic;f["tooth_aperture_scale"]=opening;
+                        f["tooth_rim_limit"]=maxZ;
+                        seated=true;break;
+                    }
+                    r*=.78f;
+                }
+                if(!seated){f["omitted"]=true;f["omission_reason"]="Tooth would intersect exterior or leave mouth aperture";}
+                continue;
             }
             var point=projection.World(new Vector3(location.X,location.Y,z));
             var points=f["points"].AsGodotArray();var orientation=f["surface_basis"].AsBasis();
@@ -576,7 +699,7 @@ public partial class BlobOrganismPipeline
         foreach(var child in candidates)if(child.Feature is D authored)authored["nest_seated"]=true;
         host["local_only_apertures"]=candidates.Count(x=>x.Feature is null);
         host["aperture_depths"]=depth;host["aperture_diameters"]=apertures.Select(x=>2*Math.Min(x.Radius.X*projection.Radii.X,x.Radius.Y*projection.Radii.Y)).ToArray();
-        host["module_apertures"]=apertures.Count;host["cavity_septa"]=septa.Count;host["module_depth"]=depth.Max();host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
+        host["module_apertures"]=apertures.Count;host["rounded_apertures"]=loops.Count(l=>l.Aperture>=0&&l.Loop.All(id=>id>=(n+1)*(n+1)));host["cavity_septa"]=septa.Count;host["module_depth"]=depth.Max();host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;
     }
     private D? HoleModule(D host,BlobModuleProjection projection,int quality,bool materials)
