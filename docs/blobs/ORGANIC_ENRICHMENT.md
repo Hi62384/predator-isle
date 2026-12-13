@@ -77,3 +77,21 @@ The same minimum population requirement now runs in the early geometry
 stage, with independent compact-profile regression checks and real mesh
 bladder cross-section checks. No triangle, transparency or emitter caps
 were raised to fix the failure.
+
+## Final visual review and distribution correction
+
+Reviewed the actual run-46 gallery and original neutral/Forward+ studio
+close-ups from c3f7338 against the supplied reference. All ordinary drafts
+had 24 secondary growths, all eleven detailed specimens had 32, but
+only 16/40 draft specimens had translucent sacs. Rejection diagnostics
+showed many zero-sac specimens had no compact rejection at all: network
+roots consumed the allocation before lower-ranked shell sites were
+considered. The new shell-first compact pass reserves preferred sites
+for two draft or three detailed sacs without increasing the existing
+piece, triangle or transparent-area caps. The population gate now requires
+at least eight of eleven draft specimens and at least 75% of the rendered
+ordinary population to have a physical translucent sac. The reviewed
+images also exposed excessive magenta saturation. Muted mauve pigment
+constants and a shared linear-color saturation adjustment preserve
+regional variation while avoiding the saturated pink/purple cast.
+Actual reference parity remains an artistic goal, not a numeric guarantee.

@@ -459,7 +459,7 @@ public partial class BlobVisualChecks : Node
         // Fail early in headless geometry, rather than rendering every
         // specimen before discovering that compact organs were all rejected.
         Require(enriched>=6,"Most ordinary draft specimens lost layered secondary biology");
-        Require(sacSpecimens>0,"Ordinary draft specimens lack any translucent sac");
+        Require(sacSpecimens>=8,"Translucent sac placement still starves most ordinary draft specimens");
         GD.Print($"BLOB_ENRICHED_GEOMETRY_POPULATION extra={enriched}/11 sac={sacSpecimens}/11");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
@@ -1000,7 +1000,7 @@ public partial class BlobVisualChecks : Node
             Require(ordinarySpecimens==0||fringeSpecimens>0,"The wet population omitted all permanent liquid fringes");
             GD.Print($"BLOB_LIQUID_POPULATION {fringeSpecimens}/{ordinarySpecimens}");
             Require(ordinarySpecimens==0||enrichedSpecimens*2>=ordinarySpecimens,"Most ordinary specimens lost their layered secondary biology");
-            Require(ordinarySpecimens==0||sacSpecimens>0,"No ordinary rendered specimen has a real translucent sac");
+            Require(ordinarySpecimens==0||sacSpecimens*4>=ordinarySpecimens*3,"Translucent sacs are missing from too many ordinary rendered specimens");
             GD.Print($"BLOB_ENRICHED_POPULATION extra={enrichedSpecimens}/{ordinarySpecimens} sac={sacSpecimens}/{ordinarySpecimens}");
             if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has

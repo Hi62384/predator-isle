@@ -64,12 +64,13 @@ void fragment(){
 	if(sac>.01){
 		// Pigmented fluid under a smooth translucent bladder. Veins
 		// remain visible, but the film has less wrinkled surface relief.
-		ALBEDO=mix(ALBEDO,vec3(.074,.019,.048)*(.66+.72*vascular.pigment)*(1.0-vein*.64),sac*.79);
+		ALBEDO=mix(ALBEDO,vec3(.058,.034,.049)*(.66+.72*vascular.pigment)*(1.0-vein*.64),sac*.79);
 		ROUGHNESS=mix(ROUGHNESS,.16+film.pattern*.08,sac);
 		ALPHA=mix(ALPHA,clamp(.40+vein*.23+rim*.42+thick*.08,.40,.94),sac);
 		CLEARCOAT=mix(CLEARCOAT,.90,sac);CLEARCOAT_ROUGHNESS=mix(CLEARCOAT_ROUGHNESS,.12,sac);
 	}
 	vec3 slope=mix(vascular.slope*.26+fibers.slope*.98+micro.slope*.48+film.slope*.14,film.slope*.10,liquid);
+	ALBEDO=tissue_mute_pigment(ALBEDO,.22);
 	slope*=1.0-sac*.72;
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail);
 	}

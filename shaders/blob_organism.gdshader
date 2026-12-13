@@ -138,23 +138,23 @@ void fragment() {
 	// The authored vertex color still gives collars a continuous shared tint.
 	vec3 pigment=tissue_substrate_color(COLOR.rgb);
 	vec3 leather=pigment*(.36+1.05*skin_ridges)*(.69+.59*mottle);
-	vec3 swollen=mix(pigment,vec3(.078,.024,.051),.49)*(.56+.87*smooth_sac.pigment)*(.65+.58*bruise_map.pigment);
+	vec3 swollen=mix(pigment,vec3(.061,.034,.049),.49)*(.56+.87*smooth_sac.pigment)*(.65+.58*bruise_map.pigment);
 	swollen*=mix(1.0,.46+.86*skin_ridges,slack*.52);
-	vec3 thin=mix(pigment,vec3(.079,.023,.043),.40)*(.58+.76*smooth_sac.pigment);
-	vec3 fibrous=mix(pigment,vec3(.066,.029,.037),.48)*(.34+1.27*smoothstep(.20,.78,fibers.pigment))*(.70+.49*streak);
+	vec3 thin=mix(pigment,vec3(.058,.031,.041),.40)*(.58+.76*smooth_sac.pigment);
+	vec3 fibrous=mix(pigment,vec3(.059,.039,.044),.48)*(.34+1.27*smoothstep(.20,.78,fibers.pigment))*(.70+.49*streak);
 	vec3 spongy=mix(pigment,vec3(.042,.037,.041),.44)*(.37+1.01*mix(micro_pores.pigment,pores.pigment,pore_scale))*(1.0-clamp(large_pits*.90+fine_pits*.68,0.0,.93));
 	spongy=mix(spongy,leather*(1.0+skin_ridges*.12),septa_fraction*.68);
-	vec3 nodule=mix(pigment,vec3(.115,.040,.064),.53)*(.45+1.05*boils.pigment);
+	vec3 nodule=mix(pigment,vec3(.081,.044,.055),.53)*(.45+1.05*boils.pigment);
 	vec3 cartilage=mix(pigment,vec3(.056,.055,.059),.37)*(.59+.70*hard.pigment);
 	vec3 scar_color=mix(pigment,vec3(.063,.054,.057),.43)*(.34+1.20*smoothstep(.20,.77,scar.pigment));
 	vec3 lining=mix(pigment*.56,vec3(.010,.004,.008),.64)*(.54+.80*mucosa.pigment);
 	vec3 color=skin_w*leather+sac_w*swollen+membrane_w*thin+pit_w*spongy+boil_w*nodule+cord_w*fibrous+hard_w*cartilage+scar_w*scar_color+inner*lining+eye*vec3(.006,.004,.010);
-	color=mix(color,vec3(.019,.004,.030),veins*.91);
-	color=mix(color,vec3(.108,.038,.061),pustules*.66);
+	color=mix(color,vec3(.014,.005,.020),veins*.86);
+	color=mix(color,vec3(.078,.041,.054),pustules*.62);
 	float bruise=smoothstep(.26,.76,bruise_map.pattern)*outer*wet_detail;
-	color=mix(color,color*vec3(.87,.47,.76),bruise*.64*(1.0-pit_w*.42));
+	color=mix(color,color*vec3(.83,.66,.79),bruise*.58*(1.0-pit_w*.42));
 	float pigmented=smoothstep(.38,.73,bruise_map.pigment)*outer*wet_detail;
-	color=mix(color,color*vec3(1.26,.78,1.12),pigmented*.38);
+	color=mix(color,color*vec3(1.12,.88,1.06),pigmented*.32);
 	color*=1.0-skin.pattern*(skin_w+slack*.55+porous_septa*.70)*.23-scar.pattern*scar_w*.26;
 	// A liquid film darkens the underlying material without erasing it.
 	float hydration=clamp(UV.y,0.0,1.0);
@@ -169,7 +169,7 @@ void fragment() {
 	// and mottled pigment continue over the shared rest-space surface.
 	float fine_pigment=(micro.pigment-.5)*.85+(grain.pigment-.5)*.38;
 	color*=coat.tint*clamp(1.0+micro_amount*(fine_pigment-micro.pattern*.27),.57,1.30);
-	ALBEDO=color;
+	ALBEDO=tissue_mute_pigment(color,.16*outer);
 	if(lens>.5){
 		vec2 gaze=biology_idle&&!rest_pose?vec2(sin(time*.73+phase*11.0),sin(time*.51+phase*17.0))*.09:vec2(0.0);
 		vec2 q=(lens_coordinates.xy*2.0-1.0)-gaze;float r=length(q*vec2(1.0,.84));

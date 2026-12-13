@@ -12,7 +12,14 @@ vec3 tissue_substrate_color(vec3 pigment){
 	// Preserve the seed palette and collar blending, while reducing the
 	// saturated purple cast shared by otherwise unrelated tissues.
 	float luminance=dot(pigment,vec3(.2126,.7152,.0722));
-	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.24)*.78;
+	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.37)*.78;
+}
+// Desaturate the underlying tissue, not the dielectric highlights.
+// This keeps distinct mauve sacs, warm membranes and dark veins without
+// the uniform magenta tint exposed in the actual enrichment gallery.
+vec3 tissue_mute_pigment(vec3 pigment,float amount){
+	float l=dot(pigment,vec3(.2126,.7152,.0722));
+	return mix(pigment,vec3(l)*vec3(1.03,.97,1.04),clamp(amount,0.0,1.0));
 }
 vec3 tissue_output_color(vec3 linear_color,bool srgb){
 	vec3 c=max(linear_color,vec3(0.0));

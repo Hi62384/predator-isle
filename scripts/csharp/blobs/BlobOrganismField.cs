@@ -114,16 +114,16 @@ public partial class BlobOrganismPipeline
         baseColor=baseColor.Lerp(shift>0?new Color(.056f,.031f,.057f):new Color(.035f,.041f,.048f),Math.Abs(shift));
         return tissue switch
         {
-            "sac"=>baseColor.Lerp(new Color(.094f,.037f,.065f),.82f),
+            "sac"=>baseColor.Lerp(new Color(.073f,.044f,.057f),.82f),
             "sponge"=>baseColor.Lerp(new Color(.055f,.047f,.050f),.71f),
-            "root"=>baseColor.Lerp(new Color(.075f,.035f,.041f),.78f),
+            "root"=>baseColor.Lerp(new Color(.059f,.038f,.045f),.78f),
             "cavity"=>new Color(.0045f,.0026f,.0060f),
             "face"=>baseColor.Lerp(new Color(.068f,.054f,.057f),.60f),
-            "membrane"=>baseColor.Lerp(new Color(.105f,.043f,.068f),.78f),
+            "membrane"=>baseColor.Lerp(new Color(.078f,.047f,.060f),.78f),
             "belly"=>baseColor.Lerp(new Color(.022f,.019f,.027f),.65f),
             "leg"=>baseColor.Lerp(new Color(.046f,.040f,.044f),.60f),
             "cartilage"=>baseColor.Lerp(new Color(.067f,.067f,.072f),.72f),
-            "vein"=>new Color(.026f,.006f,.033f),
+            "vein"=>new Color(.018f,.009f,.023f),
             "eye"=>new Color(.007f,.005f,.011f),
             "mouth"=>new Color(.012f,.0038f,.009f),
             _=>baseColor

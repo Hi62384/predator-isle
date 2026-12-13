@@ -375,12 +375,23 @@ public partial class BlobOrganismPipeline
             candidates.Sort((a,b)=>b.Score.CompareTo(a.Score));
             var used=new List<Vector3>();var sectorCounts=new int[sectors];var sacSeats=new List<Vector3>();
             int built=0,sacs=0,knots=0,attempts=0,compactRejected=0,strandRejected=0,clearanceRejected=0,meshRejected=0;float translucentArea=0;
-            // Distribute across sectors before a second pass fills gaps.
-            foreach(int quota in new[]{2,4})
+            // A sac-first pass uses exposed shell triangles before the
+            // higher-ranked network-tip candidates can fill the entire
+            // draft allocation. Ordinary dry or sac-disabled specimens
+            // still preserve their authored controls.
+            int preferredSacs=N(Controls,"sacs")>.15?Math.Min(quality==0?2:3,extra/5):0;
+            foreach(int quota in new[]{1,2,4})
             foreach(var candidate in candidates)
             {
                 if(Cancelled())return;
                 if(built>=extra||total>=target||triangles>=activeTriangleLimit)break;
+                bool compactPass=quota==1;
+                if(compactPass)
+                {
+                    if(sacs>=preferredSacs)break;
+                    if(candidate.Motion is not null)continue;
+                    if(!sacSeats.All(q=>q.DistanceSquaredTo(candidate.Seat.Point)>size*size*.12f))continue;
+                }
                 if(sectorCounts[candidate.Sector]>=quota)continue;
                 var seat=candidate.Seat;if(used.Any(q=>q.DistanceSquaredTo(seat.Point)<size*size*.009f))continue;
                 var projection=projections[candidate.Sector];
@@ -392,13 +403,13 @@ public partial class BlobOrganismPipeline
                 // narrow network hosts receive smaller branching strands.
                 int ordinal=attempts++;
                 bool sac=N(Controls,"sacs")>.15&&candidate.Motion is null&&sacs<EnrichmentSacLimit&&
-                    (sacs==0?ordinal%2==0:ordinal%5==1)&&sacSeats.All(q=>q.DistanceSquaredTo(seat.Point)>size*size*.12f);
+                    (compactPass||(sacs==0?ordinal%2==0:ordinal%5==1))&&sacSeats.All(q=>q.DistanceSquaredTo(seat.Point)>size*size*.12f);
                 bool knot=!sac&&N(Controls,"sacs")>.15&&knots<6&&
                     (knots==0?ordinal%3==1:ordinal%4==2);
                 string kind=sac?"network_sac":knot?"network_tissue_knot":"network_rootlet";
                 bool transparent=sac&&N(Controls,"translucency")>.15;
-                float radius=size*(sac?R(.042f,.083f):knot?R(.025f,.044f):R(.007f,.020f));
-                float length=sac?radius*3.3f:knot?radius*2.4f:size*R(.19f,.55f);
+                float radius=size*(sac?(compactPass?R(.037f,.064f):R(.042f,.083f)):knot?R(.025f,.044f):R(.007f,.018f));
+                float length=sac?radius*3.6f:knot?radius*2.4f:size*R(.19f,.55f);
                 if(!sac&&!knot)length=Math.Min(length,Math.Max(size*.10f,(seat.Point.Y-ground)*1.4f));
                 int rings=sac?10:knot?8:9;var points=new Vector3[rings];var widths=new float[rings];
                 float bend=R(-.50f,.50f),curl=R(-1.7f,1.7f);
@@ -414,7 +425,7 @@ public partial class BlobOrganismPipeline
                     }
                     else
                     {
-                        points[j]=seat.Point+outward*(radius+length*(.22f*t+.20f*wave))+tangent*(length*(bend*t+.21f*MathF.Sin(t*3.6f+curl)*wave))-Vector3.Up*(length*.72f*t);
+                        points[j]=seat.Point+outward*(radius+length*(.22f*t+.20f*wave))+tangent*(length*(bend*t+.21f*MathF.Sin(t*3.6f+curl)*wave))-Vector3.Up*(length*.84f*t);
                         widths[j]=Math.Max(size*.0018f,radius*(1-.90f*t)*(.90f+.19f*MathF.Sin(t*9+curl)));
                     }
                     if(j>0)
@@ -472,7 +483,7 @@ public partial class BlobOrganismPipeline
                 var twig=AddNetwork(feature,root,null,branchPoints,branchRadii,"network_rootlet","root",false,feature);
                 if(twig is not null){twig["feature"].AsGodotDictionary()["organic_enrichment"]=true;built++;}
             }
-            dna["enrichment_diagnostics"]=new D{["attempts"]=attempts,["published"]=built,["sacs"]=sacs,["knots"]=knots,
+            dna["enrichment_diagnostics"]=new D{["attempts"]=attempts,["published"]=built,["preferred_sacs"]=preferredSacs,["sacs"]=sacs,["knots"]=knots,
                 ["compact_rejected"]=compactRejected,["strand_rejected"]=strandRejected,["clearance_rejected"]=clearanceRejected,
                 ["mesh_rejected"]=meshRejected,["covered_sectors"]=sectorCounts.Count(n=>n>0),["translucent_area"]=translucentArea};
         }
