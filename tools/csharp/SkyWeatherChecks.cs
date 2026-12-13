@@ -337,6 +337,17 @@ public partial class SkyWeatherChecks : Node
             Require(Math.Abs(weather.Hour - hour - 1.2) < .001, "Headless day/night clock stopped advancing.");
             for(int i=0;i<300;i++)weather._Process(1);
             Require(weather.CurrentSample!=startingWeather,"Headless weather stopped advancing its deterministic cycle");
+            weather.SetWorldTime(12);
+            weather.SetDayCycle(true, 5f);
+            Require(Math.Abs(weather.Hour-12)<.001, "Manual time did not update the clock.");
+            weather._Process(60);
+            Require(Math.Abs(weather.Hour-12)<.001, "Frozen solar clock moved.");
+            weather.SetDayCycle(false, 10f);
+            weather._Process(2);
+            Require(Math.Abs(weather.Hour-12.4)<.001, "Solar rate is not independent of real time.");
+            weather.SetWorldTime(23.9);
+            weather._Process(2);
+            Require(Math.Abs(weather.Hour-.3)<.001, "Manual time/rate failed to wrap midnight.");
             Require(env.Sky is null&&weather.RadianceWrites==0,"Headless weather updates allocated render resources");
         }
         finally
@@ -396,6 +407,19 @@ public partial class SkyWeatherChecks : Node
             camera._PhysicsProcess(1);
             Require(camera.move_speed == originalSpeed && camera.Flying && camera.GlobalPosition == position,
                 "Menu leaked input to the flight camera.");
+            var time = (HSlider)menu.FindChild("WorldTime", true, false);
+            var freeze = (CheckButton)menu.FindChild("FreezeWorldTime", true, false);
+            var rate = (OptionButton)menu.FindChild("DayCycleSpeed", true, false);
+            var weather = world.GetNode<WorldWeather>("Weather");
+            time.Value = 12;
+            Require(Math.Abs(weather.Hour-12)<.02, "Time slider did not seek immediately.");
+            freeze.ButtonPressed = true;
+            Require(weather.TimeFrozen, "Freeze control did not stop the solar clock.");
+            rate.Select(4);
+            rate.EmitSignal(OptionButton.SignalName.ItemSelected, 4L);
+            Require(weather.DayCycleSpeed == 5f, "Rate selection did not reach the live clock.");
+            freeze.ButtonPressed = false;
+            Require(!weather.TimeFrozen, "Unfreeze control did not resume the clock.");
             var quality = (HSlider)menu.FindChild("GraphicsPreset", true, false);
             quality.Value = 0;
             Require(menu.Draft.PresetIndex == 0 && menu.Applied.PresetIndex == 1,
@@ -602,6 +626,67 @@ public partial class SkyWeatherChecks : Node
             RequireVisual(extendedDisk.R + extendedDisk.G + extendedDisk.B > nearby.R + nearby.G + nearby.B + 0.12f,
                 "The solar disk shrank back to a pinprick.");
 
+            // The clear disk must stay visible, but the same angular core
+            // must disappear in an actually opaque cloud (not just globally
+            // dimmed sun light). Use the native sky alpha and a core A/B.
+            weather.Preview(SkyWeather.Overcast);
+            // Rank actual integrated cloud-density paths, not a fixed camera
+            // coordinate whose solar ray may pass through a hole. Verify the
+            // selected candidate with rendered opacity on each backend.
+            var solarField=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");
+            var solarSample=SkyWeatherSample.Preset(SkyWeather.Overcast);
+            Vector3 coveredDirection=sun.GlobalTransform.Basis.Z.Normalized();
+            var candidates=new List<(Vector3 Position,float Depth)>();
+            for(int z=-8;z<=8;z++)for(int x=-8;x<=8;x++)
+            {
+                var pos=new Vector3(x*750,32,z*750);
+                float optical=0;
+                for(int k=0;k<64;k++)
+                {
+                    float distance=(k+.5f)*150f;
+                    optical+=solarField.DensityAt(pos+coveredDirection*distance,weather.WindOffset,solarSample)*.675f;
+                }
+                candidates.Add((pos,optical));
+            }
+            candidates.Sort((a,b)=>b.Depth.CompareTo(a.Depth));
+            skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",true);
+            float bestOpacity=-1;Vector3 bestPosition=candidates[0].Position;
+            for(int i=0;i<Math.Min(12,candidates.Count);i++)
+            {
+                camera.Position=candidates[i].Position;
+                weather.PublishView();
+                camera.LookAt(camera.GlobalPosition+coveredDirection,Vector3.Up);
+                using var candidate=await Capture(viewport,directory+$"/CoveredSunCandidate-{i:00}.png");
+                int ax=candidate.GetWidth()/2,ay=candidate.GetHeight()/2;
+                float opacity=1f;
+                for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++)
+                    opacity=Math.Min(opacity,candidate.GetPixel(ax+x,ay+y).R);
+                if(opacity>bestOpacity){bestOpacity=opacity;bestPosition=camera.Position;}
+                if(opacity>.82f)break;
+            }
+            camera.Position=bestPosition;
+            weather.PublishView();
+            camera.LookAt(camera.GlobalPosition+coveredDirection,Vector3.Up);
+            using(var alpha=await Capture(viewport,directory+"/CoveredSun-OpticalAlpha.png"))
+            {
+                GD.Print($"Covered solar minimum center opacity: {bestOpacity:F4}");
+                RequireVisual(bestOpacity>.78f,"Solar occlusion fixture did not encounter a dense cloud.");
+            }
+            skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",false);
+            using var coveredSun=await Capture(viewport,directory+"/CoveredSun.png");
+            skyMaterial.SetShaderParameter("sky_direct_sun",false);
+            using var coveredNoCore=await Capture(viewport,directory+"/CoveredSun-NoCore.png");
+            skyMaterial.SetShaderParameter("sky_direct_sun",true);
+            float coreDelta=0;
+            for(int y=cy-4;y<=cy+4;y++)for(int x=cx-4;x<=cx+4;x++)
+            {
+                Color a=coveredSun.GetPixel(x,y),b=coveredNoCore.GetPixel(x,y);
+                coreDelta=Math.Max(coreDelta,Math.Max(Math.Abs(a.R-b.R),Math.Max(Math.Abs(a.G-b.G),Math.Abs(a.B-b.B))));
+            }
+            RequireVisual(coreDelta<.025f,"The direct HDR solar core leaked through an opaque cloud.");
+            camera.Position=new Vector3(18,38,86);
+            weather.PublishView();
+
             // Capture the real cloud model at the approved reference framing,
             // then disable only atmospheric shafts to measure their contribution.
             weather.Preview(SkyWeather.PartlyCloudy);
@@ -742,7 +827,7 @@ public partial class SkyWeatherChecks : Node
                 using var upward=await Capture(viewport,directory+$"/ReportedUpwardCloudEdges-{yaw:F0}.png");
                 CheckCloudBanding(camera,upward,"reported upward direction "+yaw);
             }
-            viewport.Size=new Vector2I(480,270);
+            viewport.Size=new Vector2I(640,360);
             foreach(var (height,pitch) in new[]{(32f,.5f),(1700f,.25f),(5200f,-.42f)})
             {
                 camera.Position=new Vector3(1254,height,828);
@@ -753,6 +838,7 @@ public partial class SkyWeatherChecks : Node
                 weather.Preview(SkyWeather.Overcast);
                 using var thick=await Capture(viewport,directory+$"/Altitude-{height:F0}-Cloud.png");
                 RequireVisual(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
+                if(height>1000)CheckCloudBanding(camera,thick,"flight altitude "+height,true);
             }
             // Find a dense point in the actual baked volume, then exercise
             // the world fog on entering and leaving it.
@@ -980,7 +1066,7 @@ public partial class SkyWeatherChecks : Node
         return(count,curtain/Math.Max(count,1),vertical/Math.Max(stripes,1),horizontal/Math.Max(stripes,1));
     }
 
-    private void CheckCloudBanding(Camera3D camera,Image image,string label)
+    private void CheckCloudBanding(Camera3D camera,Image image,string label,bool flight=false)
     {
         const int width=480;
         int height=(int)Math.Round((double)image.GetHeight()*width/image.GetWidth());
@@ -996,7 +1082,7 @@ public partial class SkyWeatherChecks : Node
         var metrics=SkyBandingMetrics.Measure(luminance,width,height,(x,y)=>
         {
             float elevation=camera.ProjectRayNormal(new Vector2(x*scale,y*scale)).Y;
-            return elevation>.25f && elevation<.85f;
+            return flight?Math.Abs(elevation)>.08f&&Math.Abs(elevation)<.85f:elevation>.25f&&elevation<.85f;
         });
         GD.Print($"Cloud slice coherence {label}: {metrics.Coherence:F5}, "+
             $"candidates {metrics.Candidates}, examined tiles {metrics.Tiles}");
@@ -1014,7 +1100,7 @@ public partial class SkyWeatherChecks : Node
         var fine=SkyBandingMetrics.MeasureFine(nativeLuminance,nativeWidth,nativeHeight,(x,y)=>
         {
             float elevation=camera.ProjectRayNormal(new Vector2(x,y)).Y;
-            return elevation>.10f && elevation<.85f;
+            return flight?Math.Abs(elevation)>.08f&&Math.Abs(elevation)<.85f:elevation>.10f&&elevation<.85f;
         });
         GD.Print($"Fine cloud ridge coherence {label}: {fine.Coherence:F5}, "+
             $"candidates {fine.Candidates}, examined tiles {fine.Tiles}");
