@@ -127,11 +127,13 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 		mat.set_meta("physical_tile_m_uv",Vector2(.18,.60))
 		mat.set_meta("surface_source","Poly Haven fine_grained_wood CC0")
 	elif key=="stick":
-		var bark:=_bark_maps()
+		# Share the embedded environment studio's existing artist-authored bark
+		# instead of duplicating textures. Retain a deterministic fallback.
+		var bark:=_shared_bark_maps()
 		mat.albedo_texture=bark[0];mat.normal_texture=bark[1];mat.roughness_texture=bark[2]
-		mat.albedo_color=Color.WHITE;mat.roughness=.94;mat.normal_scale=.75
+		mat.albedo_color=Color.WHITE;mat.roughness=.94;mat.normal_scale=.62
 		mat.set_meta("physical_tile_m",.20);mat.set_meta("physical_tile_m_uv",Vector2(.12,.28))
-		mat.set_meta("surface_source","Original periodic bark surface")
+		mat.set_meta("surface_source","Embedded Prop Studio oak bark artwork or original periodic fallback")
 	elif key in ["leather","rawhide"]:
 		mat.albedo_texture=_texture("photographic/brown_leather_albedo_1k.png")
 		mat.normal_texture=_texture("photographic/brown_leather_nor_gl_1k.png")
@@ -200,6 +202,17 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 
 
 ## Cached, tileable original bark PBR. Detail is shared by all raw branch handles.
+static func _shared_bark_maps()->Array:
+	var path:String="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/textures/oak_bark_"
+	var maps:Array=[]
+	for suffix in ["albedo","normal","roughness"]:
+		var source:String=path+suffix+".png"
+		if not ResourceLoader.exists(source):return _bark_maps()
+		var texture:Texture2D=load(source) as Texture2D
+		if not texture:return _bark_maps()
+		maps.append(texture)
+	return maps
+
 static func _bark_maps()->Array:
 	if _textures.has("_bark_color"):return [_textures["_bark_color"],_textures["_bark_normal"],_textures["_bark_roughness"]]
 	var w:int=128;var h:int=256

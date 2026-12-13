@@ -318,30 +318,58 @@ static func build_fittings(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)
 static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,y:float)->void:
 	var detail:int=clampi(int(cfg.get("lod",1)),0,2)
 	var rr:float=minf(.0013,d.radius*.07)
+	var clearance:float=rr+.0006
 	for lane in range(3):
 		var x:float=(lane-1.0)*d.radius*.52
 		var return_y:float=y+(lane-1)*.004
+		var t:float=clampf(return_y/d.length,0,1)
+		var section:=shaft(d,t)
 		var samples:=PackedVector2Array()
 		for dx:float in [-rr,0.0,rr]:
 			for k in range(64):
 				var point:=head_at_x(h,x+dx,TAU*k/64,d)
 				samples.append(Vector2(point.y,point.z))
-		for k in range(64):
-			var point:=shaft_point(d,return_y/d.length,TAU*k/64)
-			samples.append(Vector2(point.y,point.z))
+		# Include the neck envelope along the transition to the head.
+		for j in range(9):
+			var at:float=lerpf(t,1.0,float(j)/8)
+			for k in range(16):
+				var point:=shaft_point(d,at,TAU*k/16)
+				samples.append(Vector2(point.y,point.z))
 		var hull:=Geometry2D.convex_hull(samples)
 		if hull.size()<4:continue
 		if hull[0].is_equal_approx(hull[-1]):hull.resize(hull.size()-1)
-		# Geometry2D polygon offsets use a polygonal exterior; never interpolate through the host.
-		var outlines:=Geometry2D.offset_polygon(hull,rr+.0006,Geometry2D.JOIN_ROUND)
+		var outlines:=Geometry2D.offset_polygon(hull,clearance,Geometry2D.JOIN_ROUND)
 		if outlines.is_empty():continue
 		var outline:PackedVector2Array=outlines[0]
 		if outline.size()<3:continue
+		# Only follow the upper exterior arc. The lower projected chord would
+		# intersect the handle, so replace it with a full three-dimensional return.
+		var angle:float=acos(clampf((x-section.x)/maxf(section.z,.0001),-.88,.88))
+		var pos:=shaft_point(d,t,angle)+Vector3(cos(angle),0,sin(angle))*clearance
+		var neg:=shaft_point(d,t,-angle)+Vector3(cos(angle),0,-sin(angle))*clearance
+		var first:int=0;var last:int=0;var top:int=0
+		for k in range(outline.size()):
+			if outline[k].distance_squared_to(Vector2(pos.y,pos.z))<outline[first].distance_squared_to(Vector2(pos.y,pos.z)):first=k
+			if outline[k].distance_squared_to(Vector2(neg.y,neg.z))<outline[last].distance_squared_to(Vector2(neg.y,neg.z)):last=k
+			if outline[k].x>outline[top].x:top=k
+		if first==last:continue
+		var step:int=1
+		if posmod(top-first,outline.size())>posmod(last-first,outline.size()):step=-1
 		var path:Array=[]
-		for point:Vector2 in outline:path.append(Vector3(x,point.x,point.y))
-		if not path[0].is_equal_approx(path[-1]):path.append(path[0])
+		var index:int=first
+		for k in range(outline.size()):
+			path.append(Vector3(x,outline[index].x,outline[index].y))
+			if index==last:break
+			index=posmod(index+step,outline.size())
+		var end_angle:float=angle if x>=section.x else angle-TAU
+		for k in range(33):
+			var a:float=lerpf(-angle,end_angle,float(k)/32)
+			path.append(shaft_point(d,t,a)+Vector3(cos(a),0,sin(a))*clearance)
+		path.append(path[0])
 		var rope:=part(root,cfg,metric_tube(G.tube(resample_path(path,[.003,.002,.0015][detail]),rr,[6,8,10][detail]),rr),"HeadLashing%d"%lane,"fittings")
-		rope.set_meta("visual_clearance_m",rr+.0006)
+		rope.set_meta("visual_clearance_m",clearance)
+		rope.set_meta("binding_path", "exterior_contour_and_curved_return")
+		contact(root,"HeadLashingReturn%d"%lane,neg,"Handle",clearance+.0015)
 static func resample_path(path:Array,spacing:float)->Array:
 	# Uniform arc-length stations prevent frames from leaning toward long return segments.
 	var lengths:Array=[0.0]

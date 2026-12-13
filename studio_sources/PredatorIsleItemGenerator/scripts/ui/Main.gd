@@ -814,6 +814,7 @@ func _file_selected(path: String) -> void:
 			var success: bool = bool(exported.get("success",exported.get("ok",false)))
 			status.text = "Exported model and item data: "+path if success else "Export failed: "+str(exported.get("error",exported))
 			if not success: _show_notice(status.text)
+			elif bool(exported.get("projection_fallback",false)):_show_notice(str(exported.get("note","GLB uses UV fallback for triplanar surfaces.")))
 
 func _show_notice(message: String) -> void:
 	notice.dialog_text = message

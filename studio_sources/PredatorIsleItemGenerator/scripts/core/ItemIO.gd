@@ -55,7 +55,7 @@ static func export_item(result: Dictionary, path: String) -> Dictionary:
 	if file == null: return {"error":"Mesh exported, but cannot write item metadata: "+sidecar,"partial":true,"path":path}
 	file.store_string(JSON.stringify(metadata,"\t",true))
 	file.close()
-	return {"ok":true,"path":path,"metadata_path":sidecar,"bytes":exported.get("bytes",0),"triangles":fresh.triangles}
+	return {"ok":true,"path":path,"metadata_path":sidecar,"bytes":exported.get("bytes",0),"triangles":fresh.triangles,"projection_fallback":exported.get("projection_fallback",false),"note":exported.get("note","")}
 
 static func _strip_preview(node: Node) -> void:
 	for child in node.get_children():
