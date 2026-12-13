@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "definition_count": 870,
+  "exact_source_entries_checked": 695,
+  "biomes": 36,
+  "resources": 32,
+  "expected_missing_external_assets": 174,
+  "methods": {
+    "hybrid": 211,
+    "procedural": 500,
+    "premade": 159
+  },
+  "errors": [],
+  "scope": "Data and source registration only; no geometry/render/model-availability claim."
+}

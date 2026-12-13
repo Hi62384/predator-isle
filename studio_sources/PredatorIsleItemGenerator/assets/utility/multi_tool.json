@@ -1,0 +1,14 @@
+{
+  "id": "multi_tool",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/multi_tool.glb",
+  "triangles": 1456,
+  "components": 10,
+  "dimensions_blender_xyz": [
+    0.060999996960163116,
+    0.030499999411404133,
+    0.19223818741738796
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "bash",
+    "-c",
+    "set -e; cd prop_generator_20261027; godot --headless --path . --editor --import --quit > reports/visual_repair097/normal_import.log 2>&1; python tests/test_geology_normal_maps097.py; godot --headless --path . --script res://tests/CuratedActualUIExports.gd -- --ids rock_granite,ore_sulfur__ore_cluster,crystal_crystal_clusters,cave_stalagmites --quality 1 --seed 731 --output res://reports/visual_repair097/normal_export > reports/visual_repair097/normal_export.log 2>&1; python tools/audit_curated_exports.py --directory reports/visual_repair097/normal_export --strict; for id in rock_granite ore_sulfur__ore_cluster crystal_crystal_clusters cave_stalagmites; do python tests/test_material_glb_contract.py reports/visual_repair097/normal_export/$id.glb --skip-legacy-filename-source-check; done; python tools/run_repair_integration.py --phase focused --output reports/visual_repair097; python tools/verify_visual097_unchanged.py; python tools/run_release_regressions.py; python tools/build_release_checkpoint.py --expect-version 0.9.7"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 757035008,
+  "elapsed_seconds": 200.69816703099968,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 9,
+  "total_elapsed_seconds": 200.69896778099974
+}

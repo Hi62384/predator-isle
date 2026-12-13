@@ -1,0 +1,149 @@
+{
+  "mode": "Diagnostics, not universal closed-manifold gate: leaves/membranes/webs legitimately open",
+  "rows": [
+    {
+      "prop_id": "rock_granite",
+      "family": "rock",
+      "triangles": 2250,
+      "min_y": 0.0,
+      "height": 1.75071632862091,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 granite2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur__ore_cluster",
+      "family": "ore",
+      "triangles": 2204,
+      "min_y": 0.0,
+      "height": 2.31807899475098,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 341,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 96,
+          "nonmanifold": 0,
+          "components": 24
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 20,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 76,
+          "nonmanifold": 0,
+          "components": 19
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 341,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 28
+        }
+      ]
+    },
+    {
+      "prop_id": "crystal_crystal_clusters",
+      "family": "crystal",
+      "triangles": 2574,
+      "min_y": 0.0,
+      "height": 1.61588335037231,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Crystal prism facets2",
+          "boundary": 54,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Termination _ growth zoning2",
+          "boundary": 54,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Host matrix \u00b7 Host rock \u00b7 basalt2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 10
+        }
+      ]
+    },
+    {
+      "prop_id": "cave_stalagmites",
+      "family": "cave",
+      "triangles": 612,
+      "min_y": 0.0,
+      "height": 2.15842247009277,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Deposited calcite2",
+          "boundary": 180,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Accretion bands _ mineral staining2",
+          "boundary": 172,
+          "nonmanifold": 0,
+          "components": 19
+        },
+        {
+          "name": "Fresh wet growth2",
+          "boundary": 18,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    }
+  ]
+}

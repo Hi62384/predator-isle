@@ -31,7 +31,7 @@ void vertex(){
     float fade=breaker_eye_fade(anchor,CAMERA_POSITION_WORLD)*
         (1.0-smoothstep(18.0,30.0,length(anchor.xz-CAMERA_POSITION_WORLD.xz)));
     droplet_alpha=live_drop*fade*smoothstep(.015,.16,q)*(1.0-smoothstep(.48,1.0,q))*
-        smoothstep(.04,.2,wave_height)*mix(.83,.18,droplet_mist);
+        smoothstep(.04,.2,wave_height)*mix(.83,.18,droplet_mist)*breaker_packet(anchor.xz,t);
     // The same two triangles form a view-facing drop at every instance.
     vec3 view_center=(VIEW_MATRIX*vec4(center,1.0)).xyz;
     VERTEX=view_center+vec3(VERTEX.xy*radius*live_drop,0.0);

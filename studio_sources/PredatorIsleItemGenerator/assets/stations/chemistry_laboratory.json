@@ -1,0 +1,14 @@
+{
+  "id": "chemistry_laboratory",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/chemistry_laboratory.glb",
+  "triangles": 6632,
+  "components": 44,
+  "dimensions_blender_xyz": [
+    1.5499999523162842,
+    0.7488082051277161,
+    1.562999963760376
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

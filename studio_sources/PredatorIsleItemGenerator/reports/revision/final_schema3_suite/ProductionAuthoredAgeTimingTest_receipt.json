@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/ProductionAuthoredAgeTimingTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 228524032,
+  "elapsed_seconds": 2.5190051819990913,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 315,
+  "total_elapsed_seconds": 2.5200138430009247
+}

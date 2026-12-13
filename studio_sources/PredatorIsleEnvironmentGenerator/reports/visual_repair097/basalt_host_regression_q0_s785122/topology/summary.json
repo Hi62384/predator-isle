@@ -1,0 +1,569 @@
+{
+  "mode": "Diagnostics, not universal closed-manifold gate: leaves/membranes/webs legitimately open",
+  "rows": [
+    {
+      "prop_id": "rock_basalt",
+      "family": "rock",
+      "triangles": 360,
+      "min_y": 0.0,
+      "height": 1.35034823417664,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium",
+      "family": "ore",
+      "triangles": 962,
+      "min_y": 0.0,
+      "height": 1.48466348648071,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 268,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 222,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 76,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium__loose_fragment",
+      "family": "ore",
+      "triangles": 856,
+      "min_y": 0.0,
+      "height": 0.302426218986511,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 256,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 198,
+          "nonmanifold": 0,
+          "components": 10
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 106,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 3
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium__ore_rock",
+      "family": "ore",
+      "triangles": 962,
+      "min_y": 0.0,
+      "height": 0.816564917564392,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 268,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 222,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 76,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium__ore_boulder",
+      "family": "ore",
+      "triangles": 962,
+      "min_y": 0.0,
+      "height": 1.48466348648071,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 268,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 222,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 76,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium__ore_cluster",
+      "family": "ore",
+      "triangles": 796,
+      "min_y": 0.0,
+      "height": 2.48691654205322,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 254,
+          "nonmanifold": 0,
+          "components": 8
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 164,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 126,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 4
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium__placer",
+      "family": "ore",
+      "triangles": 2274,
+      "min_y": 0.0,
+      "height": 0.564529001712799,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 654,
+          "nonmanifold": 0,
+          "components": 16
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 498,
+          "nonmanifold": 0,
+          "components": 40
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 220,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 9
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_titanium__gravel",
+      "family": "ore",
+      "triangles": 2274,
+      "min_y": 0.0,
+      "height": 0.564529001712799,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 654,
+          "nonmanifold": 0,
+          "components": 16
+        },
+        {
+          "name": "Exposed irregular titanium mineral crust2",
+          "boundary": 498,
+          "nonmanifold": 0,
+          "components": 40
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 220,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 9
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur",
+      "family": "ore",
+      "triangles": 896,
+      "min_y": 0.0,
+      "height": 1.34792256355286,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 48,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 4,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 44,
+          "nonmanifold": 0,
+          "components": 11
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur__loose_fragment",
+      "family": "ore",
+      "triangles": 646,
+      "min_y": 0.0,
+      "height": 0.23246593773365,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 110,
+          "nonmanifold": 0,
+          "components": 3
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 28,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 8,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 20,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 110,
+          "nonmanifold": 0,
+          "components": 3
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 10
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur__ore_rock",
+      "family": "ore",
+      "triangles": 896,
+      "min_y": 0.0,
+      "height": 0.741357445716858,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 48,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 4,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 44,
+          "nonmanifold": 0,
+          "components": 11
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur__crust",
+      "family": "ore",
+      "triangles": 1024,
+      "min_y": 0.0,
+      "height": 0.397487848997116,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 111,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 96,
+          "nonmanifold": 0,
+          "components": 24
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 16,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 80,
+          "nonmanifold": 0,
+          "components": 20
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 111,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 25
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur__ore_cluster",
+      "family": "ore",
+      "triangles": 768,
+      "min_y": 0.0,
+      "height": 2.39339423179626,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 175,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 48,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 8,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 10
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 175,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 16
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_sulfur__crystal_bearing",
+      "family": "ore",
+      "triangles": 896,
+      "min_y": 0.0,
+      "height": 1.34792256355286,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Primary mineral \u00b7 sulfur2",
+          "boundary": 48,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "Secondary alteration minerals2",
+          "boundary": 4,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Mineral growth _ fresh break2",
+          "boundary": 44,
+          "nonmanifold": 0,
+          "components": 11
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    }
+  ]
+}

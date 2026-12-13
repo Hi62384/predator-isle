@@ -106,6 +106,10 @@ vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
     float phase_fraction=clamp(0.5-0.5*dot(sun_dir,moon_dir),0.0,1.0);
     float visibility=smoothstep(-0.018,0.025,moon_dir.y);
     vec3 trans=atmosphere_transmission(km,moon_dir.y);
+    // Extinction still dims the rising moon, but preserve the requested
+    // silver surface instead of reusing the strongly orange solar tint.
+    float transmission_luma=dot(trans,vec3(0.2126,0.7152,0.0722));
+    trans=mix(vec3(transmission_luma),trans,0.12);
     // Visible surface contrast rather than an HDR clipped white disc.
     // Deliberate slight angular enlargement for recognition at gameplay FOV.
     const float radius=0.013;
@@ -114,7 +118,10 @@ vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
     vec2 uv=vec2(dot(dir,east),dot(dir,north))/radius;
     float r2=dot(uv,uv);
     float disk=1.0-smoothstep(0.91,1.04,r2);
-    vec3 result=vec3(0.21,0.25,0.33)*(pow(md,3400.0)*0.35+pow(md,600.0)*0.12+pow(md,70.0)*0.022)*phase_fraction;
+    float angle_squared=max(2.0*(1.0-md),0.0);
+    float aureole=0.075/pow(1.0+angle_squared*1800.0,1.45)+
+        0.0045*exp(-angle_squared*38.0);
+    vec3 result=vec3(0.84,0.91,1.0)*aureole*phase_fraction;
     if(disk>0.0) {
         float sphere=sqrt(max(0.0,1.0-r2));
         vec3 normal=east*uv.x+north*uv.y-moon_dir*sphere;
@@ -124,7 +131,7 @@ vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
         float lighting=incident/max(incident+sphere,0.001);
         float maria=texture(moon_surface_map,vec2(0.5+uv.x*0.5,0.5-uv.y*0.5)).r;
         float surface=mix(0.065,0.83,maria)*(0.012+1.7*lighting);
-        result+=disk*vec3(1.0,0.98,0.92)*surface;
+        result+=disk*vec3(0.96,0.98,1.0)*surface;
     }
     return result*trans*visibility;
 }
@@ -164,9 +171,18 @@ vec3 sky_output(vec3 linear_color) {
 // The cloud radiance has a smooth atmospheric tint: preserve exact luma
 // and red/blue contrast, approximating green between the two. Both
 // quantities are premultiplied, so bilinear upsampling stays valid.
+float mobile_cloud_exposure() {
+    // Ten-bit linear color formerly gave a night cloud only a handful of
+    // luminance/chroma codes. A frame-constant exposure preserves linear
+    // premultiplied interpolation while allocating 16x more precision at
+    // night. It is reversed before the full-resolution atmospheric composite.
+    float day=smoothstep(-0.19,0.16,normalize(predator_sky_sun).y);
+    return 1.0/mix(0.0625,1.0,day);
+}
 vec3 pack_mobile_cloud(vec4 cloud) {
-    float y=dot(cloud.rgb,vec3(0.2126,0.7152,0.0722));
-    float rb=clamp(cloud.b-cloud.r,-cloud.a,cloud.a);
+    float exposure=mobile_cloud_exposure();
+    float y=dot(cloud.rgb,vec3(0.2126,0.7152,0.0722))*exposure;
+    float rb=clamp((cloud.b-cloud.r)*exposure,-cloud.a,cloud.a);
     return vec3(y,0.5*(cloud.a+rb),cloud.a);
 }
 vec4 unpack_mobile_cloud(vec3 packed_cloud) {
@@ -174,7 +190,22 @@ vec4 unpack_mobile_cloud(vec3 packed_cloud) {
     float rb=clamp(2.0*packed_cloud.g-alpha,-alpha,alpha);
     float red=packed_cloud.r-0.4298*rb;
     vec3 rgb=max(vec3(red,red+0.5*rb,red+rb),vec3(0.0));
-    return vec4(rgb,alpha);
+    return vec4(rgb/mobile_cloud_exposure(),alpha);
+}
+
+vec3 sky_deband(vec3 color,vec2 uv) {
+    // Dither only the final target's quantization, at native pixel scale.
+    // No temporal noise is injected into the cloud density or lighting.
+    vec2 pixel=floor(uv/max(fwidth(uv),vec2(0.000001)));
+    float noise=fract(52.9829189*fract(dot(pixel,vec2(0.06711056,0.00583715))))-0.5;
+#if CURRENT_RENDERER == RENDERER_MOBILE
+    // Mobile stores linear color with a 0.5 scale in a 10-bit UNORM target.
+    color+=vec3(noise*(2.0/1023.0));
+#else
+    // About one display-code step after linear-to-sRGB conversion.
+    color+=noise*(0.0003+0.0065*sqrt(max(color,vec3(0.0))));
+#endif
+    return max(color,vec3(0.0));
 }
 
 void sky() {
@@ -236,6 +267,6 @@ void sky() {
         }
 #endif
         COLOR=sky_debug_cloud_alpha?sky_output(vec3(clamp(clouds.a,0.0,1.0))):
-            sky_output(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds));
+            sky_output(sky_deband(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds),SCREEN_UV));
     }
 }

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python",
+    "tools/verify_schema3_bundle.py",
+    "--source-baseline",
+    "--full-catalog",
+    "--output",
+    "../item_release_v03/clean_export_source_baseline"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 567971840,
+  "elapsed_seconds": 42.63505860200166,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 8,
+  "total_elapsed_seconds": 42.63798915499865
+}

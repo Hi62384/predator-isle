@@ -25,6 +25,7 @@ public partial class CaveMeshEvidenceExport : Node
     private int start, count = 1, maximumCells = 27;
     private bool world, interior, fixedEye, ordinaryEye, floorEye, searchAir, surveySchedule, allCells, projectionOnly, formationAudit;
     private string walkingView="";
+    private bool clearViews;
     private long? explicitSeed;
     private Vector2I? explicitRegion;
     private Vector3? explicitAnchor;
@@ -48,6 +49,7 @@ public partial class CaveMeshEvidenceExport : Node
                 else if (arg == "all-cells") allCells = true;
                 else if (arg == "projection-only") projectionOnly = true;
                 else if (arg == "formation-audit") formationAudit = true;
+                else if (arg=="clear-views") clearViews=true;
                 else if (arg.StartsWith("walkable-view=")) { walkingView=arg[14..];interior=true; }
                 else if (arg.StartsWith("output=")) output = arg[7..];
                 else if (arg.StartsWith("revision=")) revision = arg[9..];
@@ -366,6 +368,46 @@ public partial class CaveMeshEvidenceExport : Node
         }
         record["anchor_world_metres"] = Vec(anchor);
         if (interior) record["camera_field_profiles"] = CameraProfiles(field, anchor);
+        if (interior&&clearViews)
+        {
+            // Fixed, geometry-measured sightlines rather than blindly aiming
+            // along cardinal axes, the floor, or the closest wall.
+            var ranked=new System.Collections.Generic.List<(Vector3 Direction,double Score,double Centre)>();
+            double Ray(Vector3 direction)
+            {
+                for(double t=.5;t<=120;t+=.5)
+                    if(field.sample(anchor+direction*(float)t)>=0)return t;
+                return 120;
+            }
+            for(int i=0;i<48;i++)
+            {
+                double angle=i*Math.Tau/48;
+                var dir=new Vector3((float)Math.Cos(angle),0,(float)Math.Sin(angle));
+                double center=Ray(dir);
+                var side=new Vector3(-dir.Z,0,dir.X);
+                double l=Ray((dir-side*.18f).Normalized()),r=Ray((dir+side*.18f).Normalized());
+                double score=center*.5+Math.Min(l,r)*.3+(l+r)*.1;
+                ranked.Add((dir,score,center));
+            }
+            var views=new A();
+            var chosen=new System.Collections.Generic.List<Vector3>();
+            foreach(var candidate in ranked.OrderByDescending(v=>v.Score))
+            {
+                if(candidate.Centre<4||chosen.Any(d=>d.Dot(candidate.Direction)>.60f))continue;
+                chosen.Add(candidate.Direction);
+                views.Add(new D{["direction"]=Vec(candidate.Direction),["center_sightline_metres"]=candidate.Centre,
+                    ["visibility_score"]=candidate.Score});
+                if(chosen.Count>=3)break;
+            }
+            if(chosen.Count==0)
+            {
+                var best=ranked.OrderByDescending(v=>v.Score).First();
+                views.Add(new D{["direction"]=Vec(best.Direction),["center_sightline_metres"]=best.Centre,
+                    ["visibility_score"]=best.Score,["warning"]="No long horizontal sightline at the fixed eye"});
+            }
+            record["clear_views"]=views;
+            record["clear_view_policy"]="Fixed validated eye; visibility-ranked horizontal directions only; no cave or eye replacement";
+        }
         var keys = field.chunks.Keys.Select(v => v.AsVector3I()).ToArray();
         record["total_indexed_chunks"] = keys.Length;
         if (keys.Length == 0) throw new InvalidDataException("Admitted region produced no indexed field chunks");
@@ -381,9 +423,11 @@ public partial class CaveMeshEvidenceExport : Node
         var camera = new Vector3(.6f, .7f, .4f).Normalized();
         var rightAxis = new Vector3(camera.Z, 0, -camera.X).Normalized();
         var projections = projectionOnly ? new[] {
-            new CaveMeshEvidenceProjection(box, Vector3.Right, Vector3.Back, Vector3.Up, "top"),
-            new CaveMeshEvidenceProjection(box, Vector3.Right, Vector3.Up, Vector3.Forward, "side"),
-            new CaveMeshEvidenceProjection(box, rightAxis, camera.Cross(rightAxis), camera, "oblique")
+            new CaveMeshEvidenceProjection(box, Vector3.Right, Vector3.Back, Vector3.Up, "top",2048),
+            new CaveMeshEvidenceProjection(box, Vector3.Right, Vector3.Up, Vector3.Forward, "side",2048),
+            new CaveMeshEvidenceProjection(box, rightAxis, camera.Cross(rightAxis), camera, "oblique",2048),
+            new CaveMeshEvidenceProjection(box, -rightAxis, new Vector3(-camera.X,camera.Y,-camera.Z).Cross(-rightAxis),
+                new Vector3(-camera.X,camera.Y,-camera.Z), "reverse-oblique",2048)
         } : Array.Empty<CaveMeshEvidenceProjection>();
         var chunks = new A(); int totalVertices = 0;
         string prefix = record["id"].AsString();

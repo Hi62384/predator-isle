@@ -1,0 +1,14 @@
+{
+  "id": "medical_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/medical_station.glb",
+  "triangles": 5080,
+  "components": 38,
+  "dimensions_blender_xyz": [
+    1.350000023841858,
+    0.7076935768127441,
+    1.2680000066757202
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

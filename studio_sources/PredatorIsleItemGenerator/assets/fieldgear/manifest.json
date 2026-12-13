@@ -1,0 +1,226 @@
+[
+  {
+    "id": "portable_stove",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/portable_stove.glb",
+    "triangles": 3560,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "swimming_fins",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/swimming_fins.glb",
+    "triangles": 1384,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "dive_mask",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/dive_mask.glb",
+    "triangles": 2432,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "filter_bottle",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/filter_bottle.glb",
+    "triangles": 4400,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "prepared_vegetable_meals",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/prepared_vegetable_meals.glb",
+    "triangles": 4576,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "fire_starting_kit",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/fire_starting_kit.glb",
+    "triangles": 1024,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "water_purifier",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/water_purifier.glb",
+    "triangles": 2800,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "food_preparation_kit",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/food_preparation_kit.glb",
+    "triangles": 1536,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "herbal_poultice_item",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/herbal_poultice_item.glb",
+    "triangles": 1160,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "prepared_antiseptic_dressing",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/prepared_antiseptic_dressing.glb",
+    "triangles": 788,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "insect_repellent_container",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/insect_repellent_container.glb",
+    "triangles": 5572,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "tripwire_alarm",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/tripwire_alarm.glb",
+    "triangles": 1408,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "climbing_anchor_kit",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/climbing_anchor_kit.glb",
+    "triangles": 1244,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "grappling_device",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/grappling_device.glb",
+    "triangles": 3464,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "climbing_footwear",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/climbing_footwear.glb",
+    "triangles": 9064,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "portable_winch",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/portable_winch.glb",
+    "triangles": 9524,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "surveying_tool",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/surveying_tool.glb",
+    "triangles": 1324,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "breathing_equipment",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/breathing_equipment.glb",
+    "triangles": 5224,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "cooked_meat",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/cooked_meat.glb",
+    "triangles": 1722,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "cooked_fish",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/cooked_fish.glb",
+    "triangles": 2392,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "mixed_stew",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/mixed_stew.glb",
+    "triangles": 4566,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "roasted_vegetables",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/roasted_vegetables.glb",
+    "triangles": 2982,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "preserved_food",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/preserved_food.glb",
+    "triangles": 5104,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "dried_meat",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/dried_meat.glb",
+    "triangles": 868,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "dried_fish",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/dried_fish.glb",
+    "triangles": 1116,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "herbal_drinks",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/herbal_drinks.glb",
+    "triangles": 2080,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "boiled_water",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/boiled_water.glb",
+    "triangles": 1720,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "filtered_water",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/filtered_water.glb",
+    "triangles": 4400,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "portable_rations",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/portable_rations.glb",
+    "triangles": 480,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "standard_manufactured_firearm_ammunition",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/standard_manufactured_firearm_ammunition.glb",
+    "triangles": 2940,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "shotgun_ammunition",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/shotgun_ammunition.glb",
+    "triangles": 3636,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  },
+  {
+    "id": "fictional_specialized_ammunition",
+    "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/consumables/fictional_specialized_ammunition.glb",
+    "triangles": 3108,
+    "visual_review": "pending",
+    "source": "Original Blender exterior game prop"
+  }
+]

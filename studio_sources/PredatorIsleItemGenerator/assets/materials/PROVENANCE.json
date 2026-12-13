@@ -1,0 +1,202 @@
+{
+  "authoring": "Original deterministic textile, leather, bone, chitin, rope, polymer, tissue and satin-steel surfaces authored by author_surfaces.py. Walnut/steel/stainless maps reused from user-owned firearm art source. Stone derived from Poly Haven CC0 Rock Boulder Cracked; see source provenance.",
+  "color_space": {
+    "albedo": "sRGB",
+    "normal": "OpenGL tangent-space linear",
+    "roughness": "linear red channel"
+  },
+  "maps": {
+    "steel_roughness_multiplier.png": {
+      "sha256": "aa41adba95e9a21d78566c98c7b560aa185d0828426272f54f51c3bb3647d7c3",
+      "size_bytes": 98344
+    },
+    "walnut_roughness.png": {
+      "sha256": "84bd19401ed23c3eb72e37ebf99a62bea883240f5f394f0624134e0d19af221b",
+      "size_bytes": 88076
+    },
+    "chitin_normal.png": {
+      "sha256": "3bb0fd148898e23c8dc24350d64fea0f4c9dbeac2b049d0312fd24da201dd599",
+      "size_bytes": 108534
+    },
+    "tissue_roughness_multiplier.png": {
+      "sha256": "834ec5d38d32b687a933216a512b5b1ca7d1621b899105a7b13d54aa3e656455",
+      "size_bytes": 26886
+    },
+    "steel_roughness.png": {
+      "sha256": "86fbbdbd7b1708520f6f22b4828727ead472c62088993389a47472a591f33b17",
+      "size_bytes": 226986
+    },
+    "rope_normal.png": {
+      "sha256": "920d2f38fce88d8f8a5ce86db4680fed12d473d6157870d293483e56c4fc278f",
+      "size_bytes": 114939
+    },
+    "walnut_normal.png": {
+      "sha256": "0e53d3d776a0d8184a436def32fd97245e1caa19433f500df9ba48ab06a19c5f",
+      "size_bytes": 105605
+    },
+    "bone_roughness_multiplier.png": {
+      "sha256": "930c3cb873094ea9ecf3d5e880523dc1f83167a5c635aeddcc05a93c3b9d850a",
+      "size_bytes": 21338
+    },
+    "chitin_roughness.png": {
+      "sha256": "83da59802ef7ecfe0e0a13aa08051fbcbc29829b42f0fbed33f995950a9152f3",
+      "size_bytes": 29352
+    },
+    "bone_normal.png": {
+      "sha256": "ede66872ddf840603db08291fd8043fa81d20ffbb22bd1b9194464a46f27bbaa",
+      "size_bytes": 90221
+    },
+    "tissue_albedo.png": {
+      "sha256": "f2ae0797cabe473baf575b9633299358048d45db9a7256782ff61bc3a00ee39f",
+      "size_bytes": 62169
+    },
+    "bone_roughness.png": {
+      "sha256": "d8ca9f2d20cb63f72642415266d2780312e54a91e8bb130bc018eaad5d0d6152",
+      "size_bytes": 29383
+    },
+    "canvas_roughness.png": {
+      "sha256": "e0bb33a9bd9642d16c79cd7b3c80d30331b9c726ab458452bc4ca3d7948673a1",
+      "size_bytes": 69087
+    },
+    "canvas_normal.png": {
+      "sha256": "4ce3988d0bf5df1b440d97f04136d5251df113f0b97c9ab2247bffbe1a4506cf",
+      "size_bytes": 120301
+    },
+    "steel_normal.png": {
+      "sha256": "c6a5f751911ed9aaebeee5f2210c194fa39a583e7587e768190d9afcf1d298a9",
+      "size_bytes": 170827
+    },
+    "leather_roughness.png": {
+      "sha256": "8365584735e920adbee7d9e0db32a48e6388d4c378b500107c3d43504c41deef",
+      "size_bytes": 56037
+    },
+    "rope_roughness_multiplier.png": {
+      "sha256": "003253d541239eb4ff7eb86d35f9665a0621bb9625da62c21cf8aca68429c199",
+      "size_bytes": 1302
+    },
+    "leather_normal.png": {
+      "sha256": "f061640d78eb8fd579e9f673fdfabc09c4c271d3bbb792047271999799bc2f91",
+      "size_bytes": 232744
+    },
+    "polymer_albedo.png": {
+      "sha256": "f3d6a876c0b012b23a6994ec24ad94700390a7ca7809ca674640e40b0687447a",
+      "size_bytes": 18970
+    },
+    "tissue_normal.png": {
+      "sha256": "72f03257969cc40b02b4ec1cb7e800dbc69cad6ef6f688b59355b50f67decb0c",
+      "size_bytes": 74588
+    },
+    "polymer_normal.png": {
+      "sha256": "8df723e7c4091aef98d91e9a4e36c31542b932e4b89ec9149e404fe0f24c3ab2",
+      "size_bytes": 156944
+    },
+    "leather_roughness_multiplier.png": {
+      "sha256": "8c000f0e26e2779b9c22bf5a5a6f7f80494842d9dc8d07d79d92eb256797b42c",
+      "size_bytes": 42437
+    },
+    "steel_albedo.png": {
+      "sha256": "de8d8e77f2a31d075e36e70f26cd386322e3098b7de76a4c709a4329b753fc7e",
+      "size_bytes": 156351
+    },
+    "canvas_albedo.png": {
+      "sha256": "3f9f25d8c624bb47fe4809c425bffb4143c22fdd57d5c12c265967879e6fdad5",
+      "size_bytes": 157676
+    },
+    "satin_roughness_multiplier.png": {
+      "sha256": "ec85adae026842f0657116c143d529c18b82c6bc796a0e210de4c02e6014f114",
+      "size_bytes": 2347
+    },
+    "bone_albedo.png": {
+      "sha256": "fb376448c03eae4908e52d9c1f4cf2ffee6b74ac685027c1ab2e3427bfe84a50",
+      "size_bytes": 121549
+    },
+    "stainless_albedo.png": {
+      "sha256": "9ed29e753e8cef9d766b0d736dac99ea06159dcabbdffb2ec9fc2b09c2d1ea7f",
+      "size_bytes": 157589
+    },
+    "stainless_roughness_multiplier.png": {
+      "sha256": "582d5015a3ffac7b850cae97f2eddf61420c5ecf15e46714305d40ca3f05a68a",
+      "size_bytes": 100406
+    },
+    "stone_roughness.jpg": {
+      "sha256": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+      "size_bytes": 379850
+    },
+    "polymer_roughness_multiplier.png": {
+      "sha256": "076b9fdb77b47a0adce5a45b532fed215740e682e0b5f2ca49887fb47fb4a6fa",
+      "size_bytes": 17956
+    },
+    "chitin_roughness_multiplier.png": {
+      "sha256": "eab24a1c0696f4df1348b85beb6a5328eb654838429bbe08d935d96819b74937",
+      "size_bytes": 21396
+    },
+    "stone_normal.png": {
+      "sha256": "aab02f21f56b8f9f04461cda9796be9c2e0cb5559fdd4baca6c500d132dcb717",
+      "size_bytes": 1953914
+    },
+    "walnut_roughness_multiplier.png": {
+      "sha256": "16f6606f43d5739bceeda38646d6db2bc49a419f7e3f98e98596ee83e8b522dd",
+      "size_bytes": 55593
+    },
+    "tissue_roughness.png": {
+      "sha256": "8691379ea62764ed93a85c4b64ca3253f1f7a5edb6f59f31a37b748d552afcc8",
+      "size_bytes": 35384
+    },
+    "rope_albedo.png": {
+      "sha256": "be82bc22a9232115183d12d2631733c86d0a9dde966d900b4c215303daee3c16",
+      "size_bytes": 136127
+    },
+    "satin_albedo.png": {
+      "sha256": "21a81da625b1fcea1e56734dab3cb8cc4b070371e725bb3925ec3dca8289bcfd",
+      "size_bytes": 3706
+    },
+    "satin_roughness.png": {
+      "sha256": "937818bf6b0175051190f925f2479a6b9f57bd2bd2c294e4d256d23982d40604",
+      "size_bytes": 2777
+    },
+    "satin_normal.png": {
+      "sha256": "47075b27a9e5f3fc912f9ec698a167debd1a0f1aa26617cad43298394ce29ef4",
+      "size_bytes": 2503
+    },
+    "stone_roughness_multiplier.png": {
+      "sha256": "61961088add9ad559586e43bec218e83dae62c50cb7539628b6102cb0c68b3db",
+      "size_bytes": 332358
+    },
+    "stainless_normal.png": {
+      "sha256": "c6a5f751911ed9aaebeee5f2210c194fa39a583e7587e768190d9afcf1d298a9",
+      "size_bytes": 170827
+    },
+    "stainless_roughness.png": {
+      "sha256": "7e7033828b0b3bdbf7643a9611eb4753018179a0b31b3fb23dfcb0628d059e57",
+      "size_bytes": 168795
+    },
+    "canvas_roughness_multiplier.png": {
+      "sha256": "ed3382ffb210ed4c24ea1ac90168833ccfc0724c9eaba488562512a1d275a069",
+      "size_bytes": 54635
+    },
+    "leather_albedo.png": {
+      "sha256": "07deb8704984249aea0865575a1a4e4331db704e38f65154004d7ad3e460d1c2",
+      "size_bytes": 137915
+    },
+    "walnut_albedo.png": {
+      "sha256": "ed60cdd6b7669d2417e7232e7f3027a81d0d17682364a478d3750b62d7e6ef24",
+      "size_bytes": 2909231
+    },
+    "stone_albedo.png": {
+      "sha256": "342b12d317669803a54462e0dff79974f4a86248ee23b09c148cc9fb287e55fa",
+      "size_bytes": 2234573
+    },
+    "chitin_albedo.png": {
+      "sha256": "f9d75a80646e66009abe904ade0b6f847e789d6c58cf3cc56cb29d10d89f4062",
+      "size_bytes": 75360
+    },
+    "rope_roughness.png": {
+      "sha256": "7c00e74eac990ffd16d25c5e51e782ff1b8c1633a56613a59a02c8bcf27f2f45",
+      "size_bytes": 1302
+    },
+    "polymer_roughness.png": {
+      "sha256": "ca0bb5c90647b4b776eeb80aa40b8c0573966434b68e45a7ff3a6a52e6ffd551",
+      "size_bytes": 25648
+    }
+  }
+}

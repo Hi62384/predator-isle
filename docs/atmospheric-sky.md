@@ -68,11 +68,25 @@ atmospheric_sky_material.tres on entering the scene.
   guttered atlas, erosion channels, a spatial coverage/type map with curl
   distortion, and continuous integer-period wind. The 16km weather tile
   and 2km density tile repeat together (exactly eight density periods).
-  Far cloud strata are analytically integrated over their vertical density
-  profile and use a horizontal weather mip matched to the entire ray
-  footprint. Distant opacity and atmospheric haze use physical distance
-  rather than a clamped horizon projection. The base 3D density octave is
-  also progressively filtered when its voxel/billow frequency is unresolved.
+  The runtime reconstructs a 32-cubed density texture and all six true 3D
+  mip levels from the existing guttered atlas once per sky (about 150 KiB).
+  Its mip filtering averages X, Y and Z together. The earlier separate
+  eight-stratum distant field has been removed: the same density model now
+  covers overhead and grazing views. Each interval integrates its complete
+  vertical profile over two equal geometric halves, independent of the
+  texture quadrature positions; this avoids an unequal-interval weighting bias.
+  Two Gauss density samples also integrate the nonlinear weather-dependent
+  mask and cloud top within every interval. Its one illumination query and
+  distance attenuation follow the density-weighted centroid, preventing an
+  empty interval midpoint from shading an occupied interval edge. This
+  removes the finer radial comb that vertical-profile averaging alone left
+  behind, without doubling the nested cloud-shadow queries.
+  Longer rays spend more of the bounded sample budget
+  near their entry point. Broad distant intervals use the volume mip chain
+  and filtered weather instead of revealing camera-centred sampling shells.
+  Erosion and jitter are restrained to keep visible cloud surfaces soft.
+  Distant opacity and atmospheric haze use physical distance rather than a
+  clamped horizon projection.
 - Beer-Lambert extinction, cloud self-shadow rays, approximate multiple
   scattering, blue-sky ambient fill and forward scattering, including
   shadowed-air integration beneath the clouds. Direct sky rays and terrain
@@ -92,16 +106,28 @@ atmospheric_sky_material.tres on entering the scene.
   return transparent immediately. Compatibility uses a bounded
   full-resolution cloud path. Maximum resolved steps: RD 16/32/48/72;
   Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
-  short intervals use fewer 75m strata. Weather mip filtering and erosion
-  suppression depend on actual integration footprint. Long paths blend
-  into the distant integrated field as required sample spacing crosses
-  120–250m. Mobile stores low-resolution cloud opacity in a 10-bit RGB
+  short intervals use fewer 75m strata. Each stratum resolves two density
+  points and one lighting point. Weather and volume mip filtering,
+  erosion suppression and light-depth approximation depend on the actual
+  integration footprint. Pixel footprints use derivatives of the actual eye
+  ray, including each subpass resolution and camera FOV. Weather-map mip
+  selection also accounts for the grazing projection onto the cloud shell,
+  preventing small distant coverage features from aliasing into horizontal
+  bands. Mobile stores low-resolution cloud opacity in a 10-bit RGB
   channel (rather than Godot's 2-bit alpha), with luminance and red/blue
-  chroma reconstruction. Forward+ keeps full RGB and alpha. This preserves
+  chroma reconstruction. A reversible, frame-constant night exposure assigns
+  up to sixteen times more precision to low-light cloud luminance and chroma
+  while preserving premultiplied bilinear interpolation. Final native-pixel
+  dithering masks the remaining display/target quantization without adding
+  animated density noise. The lunar disc uses dimmed silver extinction with
+  slight horizon warming and a continuous aureole. Solar glare has wider
+  atmospheric shoulders, and shafts require actual shadow-edge variation;
+  uniform clear or overcast columns do not create an artificial curtain.
+  Forward+ keeps full RGB and alpha. This preserves
   the existing reduced-resolution performance strategy.
   Low-density rejection and early transmittance termination reduce work.
-  Stable ranked spatial jitter decorrelates sampling; no per-frame random
-  flicker. Radiance remains a 64px incremental cubemap with throttled local
+  Density quadrature and its lighting centroid are deterministic, with no
+  per-frame random flicker. Radiance remains a 64px incremental cubemap with throttled local
   uniforms, and does not execute the cloud march.
 - Explicit limitations: Godot's native sky subpass does not expose temporal
   history or depth. Custom temporal reprojection, depth-aware cloud
@@ -122,6 +148,43 @@ the CI evidence and emitted in bounded log chunks for visual review.
 Compare rendered images against the approved reference before calling
 the appearance final. Mesa software tests do not establish a hardware
 GPU frame-time budget or photorealism score.
+
+Reported cloud-edge fixtures include the original ground coordinate in four
+directions, both a low-angle 95-degree view and the approximately 36-degree
+upward pitch / default 75-degree FOV visible in the user's image. A bounded
+64-by-64 FFT classifier checks repeated mid-sky slices regardless of their
+orientation. It requires visible contrast, at least three cycles per tile,
+and excessive power concentrated in one opposed frequency pair. Smooth
+horizons and isolated broad cloud edges are negative controls; slanted and
+curved repeated bands are positive controls, run even without a renderer.
+The threshold is 0.92; calibration on the original striped screenshot was
+approximately 0.96, versus at most 0.85 on the repaired ground captures.
+Raw horizontal/vertical curvature remains logged for low-angle views, but
+its ratio is not a banding classifier: physical horizon foreshortening and
+filtering change that ratio even when absolute high-frequency contrast falls.
+The native-resolution companion gate detects fine 5–8-pixel integration
+ridges that disappear in a downsampled preview. It isolates visible high
+frequencies, requires at least eight cycles per tile, and rejects opposed
+peak concentration at or above 0.70 down to 0.10 elevation sine. Its sharp
+curved silhouettes, narrow ellipse boundaries, nonperiodic noise, and fine
+curved-band controls keep edge contrast separate from repeated ridges.
+On the matched upward view, the old midpoint integrator scored 0.856,
+density-only two-point integration scored 0.736, and the density-weighted
+lighting centroid scored 0.366; a 160-step reference scored 0.358. Optional
+`cloud-quadrature-diagnostic` mode in the C# sky scene renders these variants
+from temporary expanded shaders, with no diagnostic branches in production.
+Use `cloud-variant=Midpoint,Production` to compare just the old and current
+integrators. Alpha captures isolate density from illumination.
+The warmed matched 960×540 upward-view comparison on local llvmpipe measured
+542.713 ms for the old midpoint shader and 796.230 ms for the corrected shader
+(six-frame GPU medians). This isolated software-rendered sky is about 47%
+more expensive; it is not a game-frame or hardware-GPU measurement. A bounded
+Balanced-budget reduction was tested but rejected because its upward capture
+reintroduced more visible side-cloud ridges, even though it passed the numerical
+banding limits. The production interval budgets therefore remain unchanged.
+Native low-angle and night captures also report six-frame median/maximum
+render timings after eight warmup frames as evidence, without claiming software-rendered FPS as a
+hardware performance guarantee.
 
 ## Compatibility resource lifetime
 Godot 4.6.1 GLES3 queues a dirty Sky pointer when its radiance size/material changes; its RID-free path does not remove a pending dirty-list entry. The renderer reports two 21,844-byte allocations for a 64-pixel RGBA8 mip chain (radiance and raw radiance). This matches the two repeated shutdown diagnostics on the combined ocean/sky PR. The runtime now holds a temporary native reference only until a completed render, including cancellation before the first frame. An interrupted process startup drains the remaining dirty work before releasing those references. The rendered sky test creates and frees detached and just-entered production sky worlds before the first draw, verifies the pending-reference lifecycle, and then retains every existing weather appearance assertion. The renderer leak/error gates remain unchanged. This is a source-supported targeted repair; clean CI exits are still required to verify it.

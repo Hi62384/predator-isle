@@ -1,0 +1,2769 @@
+{
+  "families": {
+    "storage_container": [
+      {
+        "id": "basket",
+        "name": "Basket",
+        "backend_id": "container_storage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "materials": [
+              "bamboo",
+              "plant_fiber",
+              "hardwood"
+            ],
+            "default_material": "bamboo",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "body"
+          },
+          {
+            "id": "rim",
+            "label": "Rim",
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "bamboo"
+            ],
+            "default_material": "braided_natural_rope",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "rim"
+          },
+          {
+            "id": "handles",
+            "label": "Handles",
+            "materials": [
+              "hardwood",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "handles"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.38,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.16,
+            "max": 0.75,
+            "default": 0.32,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "min": 0.18,
+            "max": 0.6,
+            "default": 0.29,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "container_lock",
+            "label": "Container Lock",
+            "socket_id": "container_lock_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "carrying_strap",
+            "label": "Carrying Strap",
+            "socket_id": "carrying_strap_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "container_label",
+            "label": "Container Label",
+            "socket_id": "container_label_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          }
+        ],
+        "seed_behavior": "Bounded woven/stave construction variation; fixed box profile retains chosen design."
+      },
+      {
+        "id": "box",
+        "name": "Box",
+        "backend_id": "container_storage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "body"
+          },
+          {
+            "id": "rim",
+            "label": "Rim",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "rim"
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "connections"
+          },
+          {
+            "id": "handles",
+            "label": "Handles",
+            "materials": [
+              "hardwood",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "handles"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "lid"
+          },
+          {
+            "id": "dividers",
+            "label": "Dividers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "dividers"
+          },
+          {
+            "id": "reinforcement",
+            "label": "Reinforcement",
+            "materials": [
+              "steel",
+              "bronze",
+              "leather"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "reinforcement"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.42,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.16,
+            "max": 0.75,
+            "default": 0.3,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "min": 0.18,
+            "max": 0.6,
+            "default": 0.3,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.003,
+            "max": 0.024,
+            "default": 0.012,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "container_lock",
+            "label": "Container Lock",
+            "socket_id": "container_lock_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "carrying_strap",
+            "label": "Carrying Strap",
+            "socket_id": "carrying_strap_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "container_label",
+            "label": "Container Label",
+            "socket_id": "container_label_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          }
+        ],
+        "seed_behavior": "Bounded woven/stave construction variation; fixed box profile retains chosen design."
+      },
+      {
+        "id": "crate",
+        "name": "Crate",
+        "backend_id": "container_storage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "body"
+          },
+          {
+            "id": "rim",
+            "label": "Rim",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "rim"
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "connections"
+          },
+          {
+            "id": "handles",
+            "label": "Handles",
+            "materials": [
+              "hardwood",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "handles"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "lid"
+          },
+          {
+            "id": "dividers",
+            "label": "Dividers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "dividers"
+          },
+          {
+            "id": "reinforcement",
+            "label": "Reinforcement",
+            "materials": [
+              "steel",
+              "bronze",
+              "leather"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "reinforcement"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.6,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.16,
+            "max": 0.75,
+            "default": 0.36,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "min": 0.18,
+            "max": 0.6,
+            "default": 0.4,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.003,
+            "max": 0.024,
+            "default": 0.012,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "container_lock",
+            "label": "Container Lock",
+            "socket_id": "container_lock_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "carrying_strap",
+            "label": "Carrying Strap",
+            "socket_id": "carrying_strap_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "container_label",
+            "label": "Container Label",
+            "socket_id": "container_label_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          }
+        ],
+        "seed_behavior": "Bounded woven/stave construction variation; fixed box profile retains chosen design."
+      },
+      {
+        "id": "chest",
+        "name": "Chest",
+        "backend_id": "container_storage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "body"
+          },
+          {
+            "id": "rim",
+            "label": "Rim",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "rim"
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "connections"
+          },
+          {
+            "id": "handles",
+            "label": "Handles",
+            "materials": [
+              "hardwood",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "handles"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "lid"
+          },
+          {
+            "id": "dividers",
+            "label": "Dividers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "dividers"
+          },
+          {
+            "id": "reinforcement",
+            "label": "Reinforcement",
+            "materials": [
+              "steel",
+              "bronze",
+              "leather"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "reinforcement"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.72,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.16,
+            "max": 0.75,
+            "default": 0.34,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "min": 0.18,
+            "max": 0.6,
+            "default": 0.4,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.003,
+            "max": 0.024,
+            "default": 0.012,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "container_lock",
+            "label": "Container Lock",
+            "socket_id": "container_lock_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "carrying_strap",
+            "label": "Carrying Strap",
+            "socket_id": "carrying_strap_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "container_label",
+            "label": "Container Label",
+            "socket_id": "container_label_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          }
+        ],
+        "seed_behavior": "Bounded woven/stave construction variation; fixed box profile retains chosen design."
+      },
+      {
+        "id": "barrel",
+        "name": "Barrel",
+        "backend_id": "container_storage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "body"
+          },
+          {
+            "id": "rim",
+            "label": "Rim",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "rim"
+          },
+          {
+            "id": "handles",
+            "label": "Handles",
+            "materials": [
+              "hardwood",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "handles"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "lid"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.38,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.16,
+            "max": 0.75,
+            "default": 0.5,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "min": 0.18,
+            "max": 0.6,
+            "default": 0.38,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.003,
+            "max": 0.024,
+            "default": 0.012,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "container_lock",
+            "label": "Container Lock",
+            "socket_id": "container_lock_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "carrying_strap",
+            "label": "Carrying Strap",
+            "socket_id": "carrying_strap_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "container_label",
+            "label": "Container Label",
+            "socket_id": "container_label_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          }
+        ],
+        "seed_behavior": "Bounded woven/stave construction variation; fixed box profile retains chosen design."
+      },
+      {
+        "id": "equipment_case",
+        "name": "Equipment Case",
+        "backend_id": "container_storage_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Body",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hard_polymer",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "body"
+          },
+          {
+            "id": "rim",
+            "label": "Rim",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "rim"
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "connections"
+          },
+          {
+            "id": "handles",
+            "label": "Handles",
+            "materials": [
+              "hardwood",
+              "steel",
+              "hard_polymer"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "handles"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "lid"
+          },
+          {
+            "id": "dividers",
+            "label": "Dividers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "iron",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "bronze",
+              "hard_polymer",
+              "fiberglass_composite",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "dividers"
+          },
+          {
+            "id": "reinforcement",
+            "label": "Reinforcement",
+            "materials": [
+              "steel",
+              "bronze",
+              "leather"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "reinforcement"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.43,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.16,
+            "max": 0.75,
+            "default": 0.19,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Depth",
+            "min": 0.18,
+            "max": 0.6,
+            "default": 0.31,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.003,
+            "max": 0.024,
+            "default": 0.012,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "container_lock",
+            "label": "Container Lock",
+            "socket_id": "container_lock_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "carrying_strap",
+            "label": "Carrying Strap",
+            "socket_id": "carrying_strap_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          },
+          {
+            "id": "container_label",
+            "label": "Container Label",
+            "socket_id": "container_label_mount",
+            "available": false,
+            "reason": "Distinct removable accessory model is not yet implemented."
+          }
+        ],
+        "seed_behavior": "Bounded woven/stave construction variation; fixed box profile retains chosen design."
+      }
+    ],
+    "water_container": [
+      {
+        "id": "waterskin",
+        "name": "Waterskin",
+        "backend_id": "container_water_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "leather",
+              "rawhide",
+              "flexible_polymer",
+              "waterproof_fabric"
+            ],
+            "default_material": "leather",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "neck",
+            "label": "Neck",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "neck"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "closure"
+          },
+          {
+            "id": "seal",
+            "label": "Seal",
+            "materials": [
+              "natural_rubber",
+              "resin"
+            ],
+            "default_material": "resin",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "seal"
+          },
+          {
+            "id": "strap",
+            "label": "Strap",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "strap"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.15,
+            "max": 0.48,
+            "default": 0.32,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Body diameter",
+            "min": 0.07,
+            "max": 0.32,
+            "default": 0.22,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth_ratio",
+            "label": "Body depth ratio",
+            "min": 0.3,
+            "max": 1,
+            "default": 0.55,
+            "unit": "ratio",
+            "step": 0.001
+          },
+          {
+            "id": "opening_diameter",
+            "label": "Opening diameter",
+            "min": 0.018,
+            "max": 0.055,
+            "default": 0.03,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.008,
+            "default": 0.003,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "filter",
+            "label": "Filter",
+            "socket_id": "filter_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "drinking_cup",
+            "label": "Drinking Cup",
+            "socket_id": "drinking_cup_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carrier_sling",
+            "label": "Carrier Sling",
+            "socket_id": "carrier_sling_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; chosen manufactured profile silhouette is stable."
+      },
+      {
+        "id": "bottle",
+        "name": "Bottle",
+        "backend_id": "container_water_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "glass",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "hard_polymer"
+            ],
+            "default_material": "stainless_steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "neck",
+            "label": "Neck",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "stainless_steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "neck"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "closure"
+          },
+          {
+            "id": "seal",
+            "label": "Seal",
+            "materials": [
+              "natural_rubber",
+              "resin"
+            ],
+            "default_material": "natural_rubber",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "seal",
+            "active_when": "closure",
+            "required_when": "closure"
+          },
+          {
+            "id": "strap",
+            "label": "Strap",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "strap"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.15,
+            "max": 0.48,
+            "default": 0.28,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Body diameter",
+            "min": 0.07,
+            "max": 0.32,
+            "default": 0.1,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth_ratio",
+            "label": "Body depth ratio",
+            "min": 0.3,
+            "max": 1,
+            "default": 1,
+            "unit": "ratio",
+            "step": 0.001
+          },
+          {
+            "id": "opening_diameter",
+            "label": "Opening diameter",
+            "min": 0.018,
+            "max": 0.055,
+            "default": 0.03,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.008,
+            "default": 0.003,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "filter",
+            "label": "Filter",
+            "socket_id": "filter_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "drinking_cup",
+            "label": "Drinking Cup",
+            "socket_id": "drinking_cup_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carrier_sling",
+            "label": "Carrier Sling",
+            "socket_id": "carrier_sling_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; chosen manufactured profile silhouette is stable."
+      },
+      {
+        "id": "canteen",
+        "name": "Canteen",
+        "backend_id": "container_water_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "glass",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "hard_polymer"
+            ],
+            "default_material": "stainless_steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "neck",
+            "label": "Neck",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "stainless_steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "neck"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "closure"
+          },
+          {
+            "id": "seal",
+            "label": "Seal",
+            "materials": [
+              "natural_rubber",
+              "resin"
+            ],
+            "default_material": "natural_rubber",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "seal",
+            "active_when": "closure",
+            "required_when": "closure"
+          },
+          {
+            "id": "strap",
+            "label": "Strap",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "strap"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.15,
+            "max": 0.48,
+            "default": 0.22,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Body diameter",
+            "min": 0.07,
+            "max": 0.32,
+            "default": 0.17,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth_ratio",
+            "label": "Body depth ratio",
+            "min": 0.3,
+            "max": 1,
+            "default": 0.55,
+            "unit": "ratio",
+            "step": 0.001
+          },
+          {
+            "id": "opening_diameter",
+            "label": "Opening diameter",
+            "min": 0.018,
+            "max": 0.055,
+            "default": 0.03,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.008,
+            "default": 0.003,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "filter",
+            "label": "Filter",
+            "socket_id": "filter_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "drinking_cup",
+            "label": "Drinking Cup",
+            "socket_id": "drinking_cup_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carrier_sling",
+            "label": "Carrier Sling",
+            "socket_id": "carrier_sling_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; chosen manufactured profile silhouette is stable."
+      },
+      {
+        "id": "flask",
+        "name": "Flask",
+        "backend_id": "container_water_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "glass",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "hard_polymer"
+            ],
+            "default_material": "stainless_steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "neck",
+            "label": "Neck",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "stainless_steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "neck"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "closure"
+          },
+          {
+            "id": "seal",
+            "label": "Seal",
+            "materials": [
+              "natural_rubber",
+              "resin"
+            ],
+            "default_material": "natural_rubber",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "seal",
+            "active_when": "closure",
+            "required_when": "closure"
+          },
+          {
+            "id": "strap",
+            "label": "Strap",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "strap"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.15,
+            "max": 0.48,
+            "default": 0.18,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Body diameter",
+            "min": 0.07,
+            "max": 0.32,
+            "default": 0.13,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth_ratio",
+            "label": "Body depth ratio",
+            "min": 0.3,
+            "max": 1,
+            "default": 0.35,
+            "unit": "ratio",
+            "step": 0.001
+          },
+          {
+            "id": "opening_diameter",
+            "label": "Opening diameter",
+            "min": 0.018,
+            "max": 0.055,
+            "default": 0.03,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.008,
+            "default": 0.003,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "filter",
+            "label": "Filter",
+            "socket_id": "filter_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "drinking_cup",
+            "label": "Drinking Cup",
+            "socket_id": "drinking_cup_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carrier_sling",
+            "label": "Carrier Sling",
+            "socket_id": "carrier_sling_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; chosen manufactured profile silhouette is stable."
+      },
+      {
+        "id": "jug",
+        "name": "Jug",
+        "backend_id": "container_water_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "glass",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "hard_polymer"
+            ],
+            "default_material": "fired_clay",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "neck",
+            "label": "Neck",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "fired_clay",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "neck"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "closure"
+          },
+          {
+            "id": "seal",
+            "label": "Seal",
+            "materials": [
+              "natural_rubber",
+              "resin"
+            ],
+            "default_material": "natural_rubber",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "seal",
+            "active_when": "closure",
+            "required_when": "closure"
+          },
+          {
+            "id": "strap",
+            "label": "Strap",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "strap"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.15,
+            "max": 0.48,
+            "default": 0.29,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Body diameter",
+            "min": 0.07,
+            "max": 0.32,
+            "default": 0.19,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth_ratio",
+            "label": "Body depth ratio",
+            "min": 0.3,
+            "max": 1,
+            "default": 0.9,
+            "unit": "ratio",
+            "step": 0.001
+          },
+          {
+            "id": "opening_diameter",
+            "label": "Opening diameter",
+            "min": 0.018,
+            "max": 0.055,
+            "default": 0.03,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.008,
+            "default": 0.003,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "filter",
+            "label": "Filter",
+            "socket_id": "filter_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "drinking_cup",
+            "label": "Drinking Cup",
+            "socket_id": "drinking_cup_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carrier_sling",
+            "label": "Carrier Sling",
+            "socket_id": "carrier_sling_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; chosen manufactured profile silhouette is stable."
+      },
+      {
+        "id": "large_carrier",
+        "name": "Large Carrier",
+        "backend_id": "container_water_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "glass",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "hard_polymer"
+            ],
+            "default_material": "hard_polymer",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "neck",
+            "label": "Neck",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel",
+              "stainless_steel",
+              "aluminum_alloy",
+              "copper",
+              "fired_clay",
+              "glass"
+            ],
+            "default_material": "hard_polymer",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "neck"
+          },
+          {
+            "id": "closure",
+            "label": "Closure",
+            "materials": [
+              "hardwood",
+              "hard_polymer",
+              "steel"
+            ],
+            "default_material": "hard_polymer",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "closure"
+          },
+          {
+            "id": "seal",
+            "label": "Seal",
+            "materials": [
+              "natural_rubber",
+              "resin"
+            ],
+            "default_material": "natural_rubber",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "seal",
+            "active_when": "closure",
+            "required_when": "closure"
+          },
+          {
+            "id": "strap",
+            "label": "Strap",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "canvas"
+            ],
+            "default_material": "leather",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "strap"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.15,
+            "max": 0.48,
+            "default": 0.37,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "diameter",
+            "label": "Body diameter",
+            "min": 0.07,
+            "max": 0.32,
+            "default": 0.28,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth_ratio",
+            "label": "Body depth ratio",
+            "min": 0.3,
+            "max": 1,
+            "default": 0.75,
+            "unit": "ratio",
+            "step": 0.001
+          },
+          {
+            "id": "opening_diameter",
+            "label": "Opening diameter",
+            "min": 0.018,
+            "max": 0.055,
+            "default": 0.03,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.008,
+            "default": 0.003,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "filter",
+            "label": "Filter",
+            "socket_id": "filter_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "drinking_cup",
+            "label": "Drinking Cup",
+            "socket_id": "drinking_cup_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carrier_sling",
+            "label": "Carrier Sling",
+            "socket_id": "carrier_sling_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; chosen manufactured profile silhouette is stable."
+      }
+    ],
+    "cooking_vessel": [
+      {
+        "id": "bowl",
+        "name": "Bowl",
+        "backend_id": "container_cooking_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "fired_clay",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "handle",
+            "active_when": "lid",
+            "required_when": "lid"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "lid"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "min": 0.15,
+            "max": 0.52,
+            "default": 0.22,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Vessel depth",
+            "min": 0.025,
+            "max": 0.38,
+            "default": 0.09,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.012,
+            "default": 0.004,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "pot_hanger",
+            "label": "Pot Hanger",
+            "socket_id": "pot_hanger_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "detachable_handle",
+            "label": "Detachable Handle",
+            "socket_id": "detachable_handle_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carry_case",
+            "label": "Carry Case",
+            "socket_id": "carry_case_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; vessel form retains selected dimensions."
+      },
+      {
+        "id": "pot",
+        "name": "Pot",
+        "backend_id": "container_cooking_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "handle"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "lid"
+          },
+          {
+            "id": "second_handle",
+            "label": "Second Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "second_handle",
+            "material_source": "handle",
+            "material_editable": false
+          },
+          {
+            "id": "spout",
+            "label": "Spout",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "spout",
+            "material_source": "vessel",
+            "material_editable": false
+          },
+          {
+            "id": "hanging_bail",
+            "label": "Hanging Bail",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "hanging_bail",
+            "material_source": "handle",
+            "material_editable": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "min": 0.15,
+            "max": 0.52,
+            "default": 0.28,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Vessel depth",
+            "min": 0.025,
+            "max": 0.38,
+            "default": 0.19,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.012,
+            "default": 0.004,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "pot_hanger",
+            "label": "Pot Hanger",
+            "socket_id": "pot_hanger_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "detachable_handle",
+            "label": "Detachable Handle",
+            "socket_id": "detachable_handle_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carry_case",
+            "label": "Carry Case",
+            "socket_id": "carry_case_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; vessel form retains selected dimensions."
+      },
+      {
+        "id": "pan",
+        "name": "Pan",
+        "backend_id": "container_cooking_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "iron",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "hardwood",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "handle"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "lid"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "min": 0.15,
+            "max": 0.52,
+            "default": 0.28,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Vessel depth",
+            "min": 0.025,
+            "max": 0.38,
+            "default": 0.045,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.012,
+            "default": 0.004,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "handle_length",
+            "label": "Handle length",
+            "min": 0.14,
+            "max": 0.34,
+            "default": 0.24,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "pot_hanger",
+            "label": "Pot Hanger",
+            "socket_id": "pot_hanger_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "detachable_handle",
+            "label": "Detachable Handle",
+            "socket_id": "detachable_handle_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carry_case",
+            "label": "Carry Case",
+            "socket_id": "carry_case_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; vessel form retains selected dimensions."
+      },
+      {
+        "id": "kettle",
+        "name": "Kettle",
+        "backend_id": "container_cooking_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "handle"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "lid"
+          },
+          {
+            "id": "second_handle",
+            "label": "Second Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "second_handle",
+            "material_source": "handle",
+            "material_editable": false
+          },
+          {
+            "id": "spout",
+            "label": "Spout",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "spout",
+            "material_source": "vessel",
+            "material_editable": false
+          },
+          {
+            "id": "hanging_bail",
+            "label": "Hanging Bail",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "hanging_bail",
+            "material_source": "handle",
+            "material_editable": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "min": 0.15,
+            "max": 0.52,
+            "default": 0.22,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Vessel depth",
+            "min": 0.025,
+            "max": 0.38,
+            "default": 0.17,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.012,
+            "default": 0.004,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "pot_hanger",
+            "label": "Pot Hanger",
+            "socket_id": "pot_hanger_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "detachable_handle",
+            "label": "Detachable Handle",
+            "socket_id": "detachable_handle_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carry_case",
+            "label": "Carry Case",
+            "socket_id": "carry_case_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; vessel form retains selected dimensions."
+      },
+      {
+        "id": "large_vessel",
+        "name": "Large Vessel",
+        "backend_id": "container_cooking_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "body"
+        ],
+        "components": [
+          {
+            "id": "vessel",
+            "label": "Vessel",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "vessel"
+          },
+          {
+            "id": "handle",
+            "label": "Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": true,
+            "enabled_default": true,
+            "backend_material": "handle"
+          },
+          {
+            "id": "lid",
+            "label": "Lid",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "lid"
+          },
+          {
+            "id": "second_handle",
+            "label": "Second Handle",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": true,
+            "backend_material": "second_handle",
+            "material_source": "handle",
+            "material_editable": false
+          },
+          {
+            "id": "spout",
+            "label": "Spout",
+            "materials": [
+              "fired_clay",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "spout",
+            "material_source": "vessel",
+            "material_editable": false
+          },
+          {
+            "id": "hanging_bail",
+            "label": "Hanging Bail",
+            "materials": [
+              "hardwood",
+              "iron",
+              "steel",
+              "stainless_steel",
+              "copper",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "required": false,
+            "enabled_default": false,
+            "backend_material": "hanging_bail",
+            "material_source": "handle",
+            "material_editable": false
+          }
+        ],
+        "parameters": [
+          {
+            "id": "diameter",
+            "label": "Diameter",
+            "min": 0.15,
+            "max": 0.52,
+            "default": 0.42,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "depth",
+            "label": "Vessel depth",
+            "min": 0.025,
+            "max": 0.38,
+            "default": 0.32,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "wall_thickness",
+            "label": "Wall thickness",
+            "min": 0.0015,
+            "max": 0.012,
+            "default": 0.004,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "pot_hanger",
+            "label": "Pot Hanger",
+            "socket_id": "pot_hanger_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "detachable_handle",
+            "label": "Detachable Handle",
+            "socket_id": "detachable_handle_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          },
+          {
+            "id": "carry_case",
+            "label": "Carry Case",
+            "socket_id": "carry_case_mount",
+            "available": false,
+            "reason": "Distinct removable module not implemented."
+          }
+        ],
+        "seed_behavior": "Condition and workmanship; vessel form retains selected dimensions."
+      }
+    ]
+  }
+}

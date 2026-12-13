@@ -1,0 +1,14 @@
+{
+  "id": "crystal_research_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/crystal_research_station.glb",
+  "triangles": 3676,
+  "components": 26,
+  "dimensions_blender_xyz": [
+    1.4500000476837158,
+    0.75,
+    1.5485883951187134
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

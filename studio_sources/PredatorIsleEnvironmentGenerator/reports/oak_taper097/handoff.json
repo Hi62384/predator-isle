@@ -1,0 +1,513 @@
+{
+  "scope": "Oak-only branch and hollow correction. Root visually accepted ordinary oak and final mature/old cavity. Source frozen for integration; no upload performed.",
+  "production_files_sha256": {
+    "scripts/generators/TreeGenerator.gd": "46a66cc44060ba5232f4f4ff6c15603dab6309fda3e5ba00d15d83d031116d0a",
+    "scripts/geometry/WoodyJunctionGeometry.gd": "574d7de06955ba8846d97cceb5479f174836803cc0461d8b820cbb239432496e"
+  },
+  "ordinary_native_project": "../prop_web_qa097/oak_current0238/project.godot",
+  "accepted_hollow_native_project": "../prop_web_qa097/oak_hollow_verified0308/project.godot",
+  "hollow_snapshot_note": "Final young-only sampling correction postdates this snapshot; its mature/old panels and ordinary oak are unchanged.",
+  "stage_budget_report": "reports/oak_taper097/budget_stage_stress.json",
+  "hollow_stage_budget_report": "reports/oak_taper097/hollow_budget_stage_stress.json",
+  "allocation_report": "reports/oak_taper097/current_allocation.json",
+  "ui_report": "reports/oak_taper097/ui_actual/report.json",
+  "hollow_ui_report": "reports/oak_taper097/hollow_ui_actual/report.json",
+  "ui_foliage_contract": "reports/oak_taper097/actual_ui_foliage_contract.json",
+  "hollow_ui_foliage_contract": "reports/oak_taper097/hollow_actual_ui_foliage_contract.json",
+  "nonoak_parity_report": "reports/oak_taper097/nonoak_final_parity.json",
+  "notes": "reports/oak_taper097/OAK_REPAIR_NOTES.md",
+  "structural_cases": [
+    {
+      "report": "reports/oak_taper097/seed_0_q0/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q0/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q0/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q1/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q1/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q1/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q2/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q2/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_0_q2/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q0/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q0/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q0/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q1/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q1/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q1/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q2/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q2/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_5_q2/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q0/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q0/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q0/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q1/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q1/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q1/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q2/structural_gate.json",
+      "case": "young_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q2/structural_gate.json",
+      "case": "mature_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/seed_6_q2/structural_gate.json",
+      "case": "old_oak.json",
+      "passed": true,
+      "strict_intersection_free": false,
+      "proper_intersections": 14,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_0_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_0_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_0_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_6_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_6_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_6_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_785122_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_785122_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/oval_final_785122_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_0_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_0_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_0_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_6_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_6_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_6_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": false,
+      "proper_intersections": 14,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_785122_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_785122_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_age_old_large_785122_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_0_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_0_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_0_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_6_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_6_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_6_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_785122_q0/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_785122_q1/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    },
+    {
+      "report": "reports/oak_taper097/hollow_young_final_785122_q2/structural_gate.json",
+      "case": "hollow_oak.json",
+      "passed": true,
+      "strict_intersection_free": true,
+      "proper_intersections": 0,
+      "local_fold_or_unclassified_intersections": 0,
+      "large_limb_penetrations": 0
+    }
+  ],
+  "all_listed_structural_gates_passed": true,
+  "frozen_integration_checks_requested": [
+    "Rerun HollowOakBudgetTests.gd against final young-only sampling correction",
+    "Rerun final non-oak candidate parity against existing released baseline",
+    "Combined artifact and native release regression"
+  ]
+}

@@ -1,0 +1,1 @@
+Original linework authored procedurally for Character Lab. Dedicated to CC0 1.0. See tools/create_marking_designs.py for editable source. These are example tattoo designs, not scanned human skin or medical scar imagery.

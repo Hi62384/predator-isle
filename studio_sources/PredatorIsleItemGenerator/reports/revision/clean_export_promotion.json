@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "clean_export_root": "/workspace/scratch/395fe8e91353/item_release_v03_clean_export",
+  "exe_sha256": "3ec356aceb173406c9cfccb28b45249b415bb9288bad913746e0a76750243d22",
+  "exe_bytes": 406866504,
+  "previous_exe_backup": "/workspace/scratch/395fe8e91353/item_revision_checkpoints/PredatorIsleItemStudio_before_clean_export.exe",
+  "previous_exe_sha256": "e8fd33cfdaa818498776535f0ff2ce65abc87acedf728861b06b9a7675fa1934",
+  "old_source_fresh_source_packed_220_records_equal": true,
+  "excluded_retired_preview_entries": [],
+  "foundation_retired_definition_rejection_passed": true,
+  "native_windows_tested": false,
+  "bundle_receipt": "clean_export_bundle/verification.json"
+}

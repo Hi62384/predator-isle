@@ -1,0 +1,22 @@
+PREDATOR ISLE ITEM STUDIO — QUICK START
+
+Version 0.3. See RELEASE_REPORT.md for verified coverage and limitations.
+
+Windows standalone
+1. Download PredatorIsleItemStudio.exe (or extract the Windows ZIP).
+2. Run the EXE. Godot and Blender are not required to use the standalone app.
+3. Choose a family/model and profile. Use Parts (components), Design, Add-ons (attachments) and Finish (materials) to customize compatible parts. Stats are derived, not editable sliders.
+4. Rotate/zoom the preview; use Save/Load for editable item recipes. Export writes the model and a companion .item.json metadata file.
+
+Editable source
+Extract Predator_Isle_Item_Studio_Source.zip, then import PredatorIsleItemGenerator/project.godot in Godot 4.6.3. Let resources import before running. The core source runs without Blender. Optional Predator_Isle_Item_Studio_BlenderAuthoring.zip adds all34 exact editable firearm Blender scenes: extract beside the core ZIP so both merge into the same PredatorIsleItemGenerator folder. Authoring scripts, maps and provenance are in the core source. Blender is needed only for those authoring workflows.
+
+Important boundaries
+- 32 equipment families and 48 firearm definitions; 220 profile combinations. 206 generate/load; 14 exact firearm models are explicitly unavailable and cannot be exported. No substitute assets are used for those missing models.
+- Static game assets with logical moving-part pivots, not skinned production rigs or functional mechanisms.
+- Different lighting/renderers change highlights and apparent color. Native preview captures best represent the app's default presentation.
+- Fixed manufactured guns have no dedicated reduced LOD meshes or supplied animation clips.
+- First loads can take longer than cached changes. Cloud performance checks are not a universal average-PC guarantee.
+- The Windows build is unsigned. Windows may display an unknown-publisher warning. Native Windows execution/driver behavior is not certified by the Linux build and bundle tests.
+
+See README.md, RELEASE_REPORT.md and docs/UI_GUIDE.md for detailed controls, current coverage and limitations.

@@ -1,0 +1,720 @@
+{
+	"curated_base_count": 58,
+	"errors": [],
+	"generator_version": "0.9.7",
+	"mode": "actual Main UI data/mesh path, headless; visual quality not automatically accepted",
+	"quality": 1,
+	"records": [
+		{
+			"actual_metadata": {
+				"algorithm": "joint-plane clipped polyhedra + multiscale erosion",
+				"attachment_axis": "+Y",
+				"block_count": 1,
+				"collision": "convex_hull_per_block",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"interaction_type": "mining",
+				"lod_strategy": "aggregate_budgeted_face_subdivision",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 3000,
+					"triangles_over_target": false
+				},
+				"prop_id": "rock_granite",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"angularity": 0.4,
+							"count": 1.0,
+							"fracture": 0.25,
+							"rock_type": "granite",
+							"shape": "boulder",
+							"strata": 0.15
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "rock_granite"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 5.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.0,
+						"tool_tag": "pickaxe"
+					},
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"damaged",
+						"heavily_damaged",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 5.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.0,
+						"tool_tag": "pickaxe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "rock_granite",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": "preview_rock_granite"
+				},
+				"rock_type": "granite",
+				"seed": 731,
+				"shape": "boulder",
+				"stratified": false,
+				"terrain_modified": false,
+				"triangle_budget": 2850
+			},
+			"base_id": "rock_medium_boulders",
+			"bounds_min": [
+				-0.823030889034271,
+				0.0,
+				-0.874069809913635
+			],
+			"bounds_size": [
+				1.79381537437439,
+				1.75071632862091,
+				1.83636736869812
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"angularity": 0.4,
+					"count": 1.0,
+					"fracture": 0.25,
+					"rock_type": "granite",
+					"shape": "boulder",
+					"strata": 0.15
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7791644,
+				"ok": true,
+				"path": "res://reports/visual_repair097/normal_export/rock_granite.glb"
+			},
+			"family": "rock",
+			"path": "res://reports/visual_repair097/normal_export/rock_granite.glb",
+			"prop_id": "rock_granite",
+			"selected_through_variant_widget": true,
+			"sha256": "03fe79ec8d82b38623c5e18556fda93d8ccf13cca271fe6b6bff30d2543c034c",
+			"surfaces": 1,
+			"triangles": 2250,
+			"ui_wait_ms_not_pure_generation": 73.036
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 5,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "sulfur",
+				"mineral_pockets": 5,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_cluster",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_sulfur__ore_cluster",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"crust",
+								"ore_cluster",
+								"crystal_bearing"
+							],
+							"hardness": 2.0,
+							"host_rock": "basalt",
+							"node_shape": "ore_cluster",
+							"resource_type": "sulfur",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"native_sulfur",
+								"gypsum"
+							]
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_sulfur__ore_cluster"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__ore_cluster:731"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_sulfur__ore_cluster:731"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_sulfur__ore_cluster",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "sulfur",
+					"resource_types": [
+						"sulfur"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_sulfur__ore_cluster"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "ore_sulfur",
+			"bounds_min": [
+				-0.802818834781647,
+				0.0,
+				-0.987727105617523
+			],
+			"bounds_size": [
+				1.17543292045593,
+				2.31807899475098,
+				1.73552298545837
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"crust",
+						"ore_cluster",
+						"crystal_bearing"
+					],
+					"hardness": 2.0,
+					"host_rock": "basalt",
+					"node_shape": "ore_cluster",
+					"resource_type": "sulfur",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"native_sulfur",
+						"gypsum"
+					]
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 10152044,
+				"ok": true,
+				"path": "res://reports/visual_repair097/normal_export/ore_sulfur__ore_cluster.glb"
+			},
+			"family": "ore",
+			"path": "res://reports/visual_repair097/normal_export/ore_sulfur__ore_cluster.glb",
+			"prop_id": "ore_sulfur__ore_cluster",
+			"selected_through_variant_widget": true,
+			"sha256": "20443314eda573dcb8a94c19ca436f48f6611585f6006cad50083ad90b7f46fd",
+			"surfaces": 5,
+			"triangles": 2204,
+			"ui_wait_ms_not_pure_generation": 121.43
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "faceted crystal habit and crystallographic growth",
+				"attachment_axis": "+Y",
+				"collision": "compound_convex",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"crystal_count": 9,
+				"damage_state": 0,
+				"facets": 6,
+				"generator_version": "0.9.7",
+				"habit": "prism",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_growth_rings",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 4000,
+					"triangles_over_target": false
+				},
+				"prismatic": false,
+				"prop_id": "crystal_crystal_clusters",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"cluster_density": 9.0,
+							"color": "#b5cbd4",
+							"facets": 6.0,
+							"habit": "prism",
+							"height": 1.8,
+							"luminescence": 0.0,
+							"prismatic": false,
+							"resource_type": "quartz"
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "crystal_crystal_clusters"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 40.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 7.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "granite",
+					"maximum_resource_amount": 40.0,
+					"maximum_resources": 40.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 40.0,
+					"resource_type": "quartz",
+					"resource_types": [
+						"quartz"
+					],
+					"richness": 0.5,
+					"secondary_minerals": [
+						"quartz"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 40.0,
+					"damage_state": "intact",
+					"damage_state_index": 0,
+					"damage_states": [
+						"intact",
+						"chipped",
+						"partially_broken",
+						"destroyed"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 7.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "granite",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 40.0,
+					"maximum_resources": 40.0,
+					"persistent_removal": false,
+					"prop_id": "crystal_crystal_clusters",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 40.0,
+					"resource_type": "quartz",
+					"resource_types": [
+						"quartz"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_minerals": [
+						"quartz"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_crystal_crystal_clusters"
+				},
+				"rubble": false,
+				"seed": 731,
+				"terrain_modified": false,
+				"variation": 0.55
+			},
+			"base_id": "crystal_crystal_clusters",
+			"bounds_min": [
+				-0.798652589321136,
+				0.0,
+				-0.822529435157776
+			],
+			"bounds_size": [
+				1.69386267662048,
+				1.61588335037231,
+				1.81295228004456
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"cluster_density": 9.0,
+					"color": "#b5cbd4",
+					"facets": 6.0,
+					"habit": "prism",
+					"height": 1.8,
+					"luminescence": 0.0,
+					"prismatic": false,
+					"resource_type": "quartz"
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7940184,
+				"ok": true,
+				"path": "res://reports/visual_repair097/normal_export/crystal_crystal_clusters.glb"
+			},
+			"family": "crystal",
+			"path": "res://reports/visual_repair097/normal_export/crystal_crystal_clusters.glb",
+			"prop_id": "crystal_crystal_clusters",
+			"selected_through_variant_widget": false,
+			"sha256": "be5b8e5851ab5e002b7af9fa652222e59487d9871f127628d7631e469afc9853",
+			"surfaces": 3,
+			"triangles": 2574,
+			"ui_wait_ms_not_pure_generation": 81.259
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "accretion profiles / corrugated sheets / hollow straws",
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"interaction_type": "mining",
+				"lod_strategy": "aggregate_budgeted_profile_rings",
+				"mineral": "calcite",
+				"morphology": "stalagmite",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"preferred_surface": "floor",
+				"prop_id": "cave_stalagmites",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"count": 1.0,
+							"height": 2.6,
+							"mineral": "calcite",
+							"morphology": "stalagmite"
+						},
+						"quality": 1,
+						"seed": 731,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "cave_stalagmites"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 35.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 3.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.6,
+						"tool_tag": "pickaxe"
+					},
+					"maximum_resource_amount": 35.0,
+					"maximum_resources": 35.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 35.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 35.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"damaged",
+						"heavily_damaged",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 731,
+					"hardness": 3.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.6,
+						"tool_tag": "pickaxe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 35.0,
+					"maximum_resources": 35.0,
+					"persistent_removal": false,
+					"prop_id": "cave_stalagmites",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 35.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": "preview_cave_stalagmites"
+				},
+				"seed": 731,
+				"terrain_modified": false
+			},
+			"base_id": "cave_stalactites",
+			"bounds_min": [
+				-0.473889797925949,
+				0.0,
+				-0.334318250417709
+			],
+			"bounds_size": [
+				0.841152429580688,
+				2.15842247009277,
+				0.85199761390686
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"count": 1.0,
+					"height": 2.6,
+					"mineral": "calcite",
+					"morphology": "stalagmite"
+				},
+				"quality": 1,
+				"seed": 731,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 972836,
+				"ok": true,
+				"path": "res://reports/visual_repair097/normal_export/cave_stalagmites.glb"
+			},
+			"family": "cave",
+			"path": "res://reports/visual_repair097/normal_export/cave_stalagmites.glb",
+			"prop_id": "cave_stalagmites",
+			"selected_through_variant_widget": true,
+			"sha256": "fc663d165fbcc63e336c789f35df190d6ee25142a4c77f939baf29d20097abaa",
+			"surfaces": 3,
+			"triangles": 612,
+			"ui_wait_ms_not_pure_generation": 24.271
+		}
+	],
+	"seed": 731
+}

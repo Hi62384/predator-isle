@@ -1,0 +1,630 @@
+{
+  "knife": {
+    "blueprint_id": "blade_weapon",
+    "profile_id": "knife",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "dagger": {
+    "blueprint_id": "blade_weapon",
+    "profile_id": "dagger",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "machete": {
+    "blueprint_id": "blade_weapon",
+    "profile_id": "machete",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "sword": {
+    "blueprint_id": "blade_weapon",
+    "profile_id": "shortsword",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "hatchet": {
+    "blueprint_id": "axe",
+    "profile_id": "hatchet",
+    "note": "Hatchet is now an Axe design profile, not a standalone item."
+  },
+  "axe": {
+    "blueprint_id": "axe",
+    "profile_id": "felling",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "pickaxe": {
+    "blueprint_id": "pickaxe",
+    "profile_id": "short_mining_pick",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "club": {
+    "blueprint_id": "hammer_club",
+    "profile_id": "club",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "hammer_weapon": {
+    "blueprint_id": "hammer_club",
+    "profile_id": "mallet",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "mace": {
+    "blueprint_id": "hammer_club",
+    "profile_id": "mace",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "staff": {
+    "blueprint_id": "spear_staff",
+    "profile_id": "staff",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "spear": {
+    "blueprint_id": "spear_staff",
+    "profile_id": "short_spear",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "hoe": {
+    "blueprint_id": "digging_tool",
+    "profile_id": "hoe",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "shovel": {
+    "blueprint_id": "digging_tool",
+    "profile_id": "shovel",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "bow": {
+    "blueprint_id": "traditional_bow",
+    "profile_id": "primitive",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "crossbow": {
+    "blueprint_id": "traditional_crossbow",
+    "profile_id": "primitive",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "arrows": {
+    "blueprint_id": "arrow_bolt",
+    "profile_id": "arrow",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "crossbow_bolts": {
+    "blueprint_id": "arrow_bolt",
+    "profile_id": "bolt",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "round_shield": {
+    "blueprint_id": "shield",
+    "profile_id": "round",
+    "note": "Preserved round shield profile."
+  },
+  "armor_cloth": {
+    "blueprint_id": "armor_cloth_padded",
+    "profile_id": "light_cloth",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_padded": {
+    "blueprint_id": "armor_cloth_padded",
+    "profile_id": "quilted",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_cold_weather": {
+    "blueprint_id": "armor_cloth_padded",
+    "profile_id": "insulated",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_leather": {
+    "blueprint_id": "armor_leather",
+    "profile_id": "hunter",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_bone_chitin": {
+    "blueprint_id": "armor_bone_chitin",
+    "profile_id": "bone",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_metal_plated": {
+    "blueprint_id": "armor_rigid_plated",
+    "profile_id": "steel",
+    "note": "Preserved metal plate construction."
+  },
+  "armor_light_manufactured": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "tactical",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_heavy_manufactured": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "heavy",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_cave": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "cave",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_diving": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "diving",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_chemical": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "chemical_biological",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_radiation": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "radiation",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "armor_alien_contamination": {
+    "blueprint_id": "armor_technical_protection",
+    "profile_id": "alien_contamination",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "small_pouch": {
+    "blueprint_id": "backpack_bag",
+    "profile_id": "pouch",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "satchel": {
+    "blueprint_id": "backpack_bag",
+    "profile_id": "satchel",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "small_backpack": {
+    "blueprint_id": "backpack_bag",
+    "profile_id": "small_backpack",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "expedition_backpack": {
+    "blueprint_id": "backpack_bag",
+    "profile_id": "expedition",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "heavy_cargo_pack": {
+    "blueprint_id": "backpack_bag",
+    "profile_id": "framed_cargo",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "harvesting_basket": {
+    "blueprint_id": "storage_container",
+    "profile_id": "basket",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "storage_case": {
+    "blueprint_id": "storage_container",
+    "profile_id": "box",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "storage_chest": {
+    "blueprint_id": "storage_container",
+    "profile_id": "crate",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "ore_collection_container": {
+    "blueprint_id": "storage_container",
+    "profile_id": "barrel",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "waterskin": {
+    "blueprint_id": "water_container",
+    "profile_id": "waterskin",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "canteen": {
+    "blueprint_id": "water_container",
+    "profile_id": "canteen",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "water_collector": {
+    "blueprint_id": "water_container",
+    "profile_id": "jug",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "tent": {
+    "blueprint_id": "shelter",
+    "profile_id": "a_frame",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "sleeping_mat": {
+    "blueprint_id": "bedroll",
+    "profile_id": "sleeping_mat",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "bedroll": {
+    "blueprint_id": "bedroll",
+    "profile_id": "fur_bedroll",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "torch": {
+    "blueprint_id": "torch",
+    "profile_id": "small",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "flashlight": {
+    "blueprint_id": "powered_light",
+    "profile_id": "flashlight",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "headlamp": {
+    "blueprint_id": "powered_light",
+    "profile_id": "headlamp",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "lantern": {
+    "blueprint_id": "powered_light",
+    "profile_id": "lantern",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "portable_floodlight": {
+    "blueprint_id": "powered_light",
+    "profile_id": "floodlight",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "high_intensity_defensive_lamp": {
+    "blueprint_id": "powered_light",
+    "profile_id": "defensive",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "cooking_pot": {
+    "blueprint_id": "cooking_vessel",
+    "profile_id": "pot",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "frying_pan": {
+    "blueprint_id": "cooking_vessel",
+    "profile_id": "pan",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "kettle": {
+    "blueprint_id": "cooking_vessel",
+    "profile_id": "kettle",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "fishing_rod": {
+    "blueprint_id": "fishing_rod",
+    "profile_id": "primitive",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "fish_trap": {
+    "blueprint_id": "trap",
+    "profile_id": "fish",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "fishing_net": {
+    "blueprint_id": "trap",
+    "profile_id": "net",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "tripwire_alarm": {
+    "blueprint_id": "trap",
+    "profile_id": "alarm",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "raft": {
+    "blueprint_id": "raft_watercraft",
+    "profile_id": "log_raft",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "canoe": {
+    "blueprint_id": "raft_watercraft",
+    "profile_id": "primitive_boat",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "ramp": {
+    "blueprint_id": "building_module",
+    "profile_id": "ramp",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "stairs": {
+    "blueprint_id": "building_module",
+    "profile_id": "stairs",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "fence": {
+    "blueprint_id": "building_module",
+    "profile_id": "fence",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "door": {
+    "blueprint_id": "building_module",
+    "profile_id": "door",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "gate": {
+    "blueprint_id": "building_module",
+    "profile_id": "gate",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "basic_workbench": {
+    "blueprint_id": "crafting_station",
+    "profile_id": "workbench",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "woodworking_bench": {
+    "blueprint_id": "crafting_station",
+    "profile_id": "woodworking",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "sewing_station": {
+    "blueprint_id": "crafting_station",
+    "profile_id": "sewing",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "anvil_station": {
+    "blueprint_id": "crafting_station",
+    "profile_id": "anvil",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "resource_processing_station": {
+    "blueprint_id": "crafting_station",
+    "profile_id": "processing",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "radio": {
+    "blueprint_id": "electronic_crystal_device",
+    "profile_id": "radio",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "motion_alarm": {
+    "blueprint_id": "electronic_crystal_device",
+    "profile_id": "motion_alarm",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "field_research_scanner": {
+    "blueprint_id": "electronic_crystal_device",
+    "profile_id": "mineral_scanner",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "crystal_detector": {
+    "blueprint_id": "electronic_crystal_device",
+    "profile_id": "crystal_detector",
+    "note": "Migrated legacy item into a family design profile."
+  },
+  "pipe_pistol": {
+    "blueprint_id": "pipe_pistol",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "scrap_revolver": {
+    "blueprint_id": "scrap_revolver",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "single_shot_survival_rifle": {
+    "blueprint_id": "single_shot_survival_rifle",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "scrap_shotgun": {
+    "blueprint_id": "scrap_shotgun",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "musket": {
+    "blueprint_id": "musket",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "blunderbuss": {
+    "blueprint_id": "blunderbuss",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "glock_17": {
+    "blueprint_id": "glock_17",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "glock_19": {
+    "blueprint_id": "glock_19",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "m1911": {
+    "blueprint_id": "m1911",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "beretta_m9": {
+    "blueprint_id": "beretta_m9",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "desert_eagle": {
+    "blueprint_id": "desert_eagle",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "fn_five_seven": {
+    "blueprint_id": "fn_five_seven",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "smith_wesson_model_686": {
+    "blueprint_id": "smith_wesson_model_686",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "colt_python": {
+    "blueprint_id": "colt_python",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "ruger_super_redhawk": {
+    "blueprint_id": "ruger_super_redhawk",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "snub_nose_revolver": {
+    "blueprint_id": "snub_nose_revolver",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "double_barrel_shotgun": {
+    "blueprint_id": "double_barrel_shotgun",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "remington_870": {
+    "blueprint_id": "remington_870",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "mossberg_500": {
+    "blueprint_id": "mossberg_500",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "benelli_m4": {
+    "blueprint_id": "benelli_m4",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "bolt_action_hunting_rifle": {
+    "blueprint_id": "bolt_action_hunting_rifle",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "lee_enfield": {
+    "blueprint_id": "lee_enfield",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "winchester_lever_action_rifle": {
+    "blueprint_id": "winchester_lever_action_rifle",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "single_shot_break_action_rifle": {
+    "blueprint_id": "single_shot_break_action_rifle",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "m14": {
+    "blueprint_id": "m14",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "dragunov_svd": {
+    "blueprint_id": "dragunov_svd",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "awm_sniper_rifle": {
+    "blueprint_id": "awm_sniper_rifle",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "mp5": {
+    "blueprint_id": "mp5",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "uzi": {
+    "blueprint_id": "uzi",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "mac_10": {
+    "blueprint_id": "mac_10",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "akm": {
+    "blueprint_id": "akm",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "m16a4": {
+    "blueprint_id": "m16a4",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "fal": {
+    "blueprint_id": "fal",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "g36": {
+    "blueprint_id": "g36",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "barrett_m82": {
+    "blueprint_id": "barrett_m82",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "aa_12": {
+    "blueprint_id": "aa_12",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "spas_12": {
+    "blueprint_id": "spas_12",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "saiga_12": {
+    "blueprint_id": "saiga_12",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "fn_p90": {
+    "blueprint_id": "fn_p90",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "hk_mp7": {
+    "blueprint_id": "hk_mp7",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "kriss_vector": {
+    "blueprint_id": "kriss_vector",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "fn_scar_h": {
+    "blueprint_id": "fn_scar_h",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "hk416": {
+    "blueprint_id": "hk416",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "m249_saw": {
+    "blueprint_id": "m249_saw",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "m60": {
+    "blueprint_id": "m60",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "m1_garand": {
+    "blueprint_id": "m1_garand",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "steyr_aug": {
+    "blueprint_id": "steyr_aug",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "ks_23": {
+    "blueprint_id": "ks_23",
+    "profile_id": "default",
+    "note": "Preserved exact firearm identity."
+  },
+  "mining_hammer": {
+    "removed": true,
+    "reason": "Explicitly removed by owner; no replacement substituted."
+  },
+  "sawed_off_double_barrel": {
+    "removed": true,
+    "reason": "Explicitly removed by owner; no replacement substituted."
+  }
+}

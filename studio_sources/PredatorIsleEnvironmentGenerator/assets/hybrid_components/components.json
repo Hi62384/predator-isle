@@ -1,0 +1,22 @@
+{
+  "leaf_ovate": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_ovate.obj",
+  "leaf_lance": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_lance.obj",
+  "leaf_lobed": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_lobed.obj",
+  "leaf_fan": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_fan.obj",
+  "leaf_palm": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_palm.obj",
+  "leaf_needle": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_needle.obj",
+  "leaf_fern_pinna": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_fern_pinna.obj",
+  "leaf_fern_simple": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_fern_simple.obj",
+  "petal": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/petal.obj",
+  "leaf_needle_cluster": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_needle_cluster.obj",
+  "leaf_fern_card": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_fern_card.obj",
+  "leaf_oak": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_oak.obj",
+  "leaf_maple": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_maple.obj",
+  "leaf_oak_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_oak_spray.obj",
+  "leaf_maple_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_maple_spray.obj",
+  "leaf_birch_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_birch_spray.obj",
+  "leaf_beech_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_beech_spray.obj",
+  "leaf_willow_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_willow_spray.obj",
+  "leaf_acacia_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_acacia_spray.obj",
+  "leaf_mangrove_spray": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_mangrove_spray.obj"
+}

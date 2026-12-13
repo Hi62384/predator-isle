@@ -72,7 +72,9 @@ public partial class PlayerMovementCheck : Node3D
             "Spawn camera was not at player eye height.");
         Require(body.CollisionLayer == 2 && body.CollisionMask == 1, "Player collision filtering is wrong.");
         camera.SetPhysicsProcess(false);
+        CheckSpaceInventoryModel();
         await CheckInventory(tree, camera);
+        await CheckResourceWorld(tree, camera);
         await CheckHands(tree, camera);
 
         var pitched = new Basis(Vector3.Right, Mathf.DegToRad(70));
@@ -224,6 +226,8 @@ public partial class PlayerMovementCheck : Node3D
         var hands = camera.GetNode<FirstPersonHands>("FirstPersonHands");
         hands.SetProcess(false);
         hands.Show();
+        // Red health bars otherwise count as skin when measuring a low pose.
+        camera.GetNode<PlayerInventoryHud>("PlayerInventory").Hide();
         var directory = "res://data/first-person-hands";
         Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory)) == Error.Ok,
             "Could not create visual evidence directory.");
@@ -237,7 +241,7 @@ public partial class PlayerMovementCheck : Node3D
             Require(image!.SavePng($"{directory}/{file}.png") == Error.Ok, "Could not save hand screenshot.");
             int width = image.GetWidth(), height = image.GetHeight(), left = 0, right = 0;
             int leftTop = height, rightTop = height, centralPixels = 0;
-            for (int y = height * 30 / 100; y < height * 92 / 100; y += 2)
+            for (int y = height * 30 / 100; y < height * 99 / 100; y += 2)
             for (int x = width / 16; x < width * 15 / 16; x += 2)
             {
                 Color pixel = image.GetPixel(x, y);
@@ -248,14 +252,12 @@ public partial class PlayerMovementCheck : Node3D
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
-            if (file is "idle-open" or "idle-breath")
-            {
-                Require(leftTop > height * .51f && leftTop < height * .91f &&
-                    rightTop > height * .51f && rightTop < height * .91f,
-                    "Idle hands are positioned too high or too low relative to the reference framing.");
-                Require(centralPixels < (left + right) * .06f,
-                    "The hands obscure the centre of the first-person view.");
-            }
+            float minimumTop = file.StartsWith("idle", StringComparison.Ordinal) ? .70f : .66f;
+            Require(leftTop > height * minimumTop && leftTop < height * .95f &&
+                rightTop > height * minimumTop && rightTop < height * .95f,
+                $"Hands must remain in the lower view during {file}: top={leftTop}/{rightTop}, height={height}.");
+            Require(centralPixels < (left + right) * .03f,
+                "The hands obscure the centre of the first-person view.");
             GD.Print($"Hand framing {file}: top = {leftTop}/{rightTop} of {height}, skin pixels = {left}/{right}.");
             return new Vector2I(left, right);
         }
@@ -435,7 +437,7 @@ public partial class PlayerMovementCheck : Node3D
             ?? throw new InvalidOperationException("Quick access row missing.");
         Require(!hud.IsOpen && !overlay.Visible && hotbar.IsVisibleInTree(), "HUD initial visibility is wrong.");
         Require(hotbar.GetChildCount() == 9, "Nine quick slots are required.");
-        Require(root.FindChildren("Backpack*", "Button", true, false).Count == 30, "Backpack should have 30 slots.");
+        Require(root.FindChildren("Backpack*", "Button", true, false).Count == SpaceInventory.Columns * SpaceInventory.MinimumRows, "Initial backpack rows are wrong.");
         Require(root.FindChildren("Equipment*", "Button", true, false).Count == 6, "Equipment slots missing.");
         Require(root.FindChildren("ARMOR", "ProgressBar", true, false).Count == 1, "Armor bar missing.");
         camera._Input(KeyPress(Key.Key9));
@@ -461,7 +463,7 @@ public partial class PlayerMovementCheck : Node3D
         Require(root.FindChild("ItemSearch", true, false) is LineEdit, "Item search missing.");
         Require(root.FindChild("ItemInspectorPanel", true, false) is PanelContainer, "Item inspector missing.");
         Require(root.FindChild("BackpackGrid", true, false) is GridContainer { Columns: 6 }, "Backpack grid must have six columns.");
-        Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 30, Value: 0 }, "Empty backpack count is incorrect.");
+        Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 1000, Value: 680 }, "Space capacity meter is incorrect.");
         camera._Input(KeyPress(Key.F));
         camera._UnhandledInput(KeyPress(Key.F));
         var previousRotation = camera.Rotation;
@@ -483,11 +485,11 @@ public partial class PlayerMovementCheck : Node3D
         var slot = hotbar.GetNode<Button>("QuickSlot5");
         slot.EmitSignal(BaseButton.SignalName.Pressed);
         Require(hud.SelectedQuickSlot == 4 && slot.ButtonPressed, "Inventory click did not select quick slot 5.");
-        var storage = root.FindChild("Backpack1", true, false) as Button
+        var storage = root.FindChild("Backpack8", true, false) as Button
             ?? throw new InvalidOperationException("Backpack slot missing.");
         storage.EmitSignal(BaseButton.SignalName.Pressed);
         Require(storage.ButtonPressed && hud.SelectedQuickSlot == 4, "Storage inspection changed equipped quick slot.");
-        Require(root.FindChild("SelectionTitle", true, false) is Label { Text: "Backpack slot 1" }, "Inspector did not follow selected slot.");
+        Require(root.FindChild("SelectionTitle", true, false) is Label { Text: "Backpack slot 8" }, "Inspector did not follow selected slot.");
         Require(root.FindChild("ActionEquip", true, false) is Button { Disabled: true }, "Empty item can be equipped.");
         camera._Input(KeyPress(Key.Escape));
         Require(!camera.InventoryOpen && !overlay.Visible && hotbar.IsVisibleInTree(),
@@ -501,6 +503,140 @@ public partial class PlayerMovementCheck : Node3D
         camera._Input(KeyPress(Key.Tab));
         camera._Input(KeyPress(Key.Tab));
         Require(!camera.InventoryOpen && hud.SelectedQuickSlot == 4, "Tab close lost the active quick slot.");
+    }
+
+    private void CheckSpaceInventoryModel()
+    {
+        var inv = new SpaceInventory();
+        var a = InventoryAddress.Backpack(0);
+        var b = InventoryAddress.Backpack(1);
+        var bottom = InventoryAddress.Backpack(inv.BackpackSlots - 1);
+        Require(inv.Capacity == 1000 && inv.UsedSpace == 0, "Default space capacity is incorrect.");
+        Require(inv.Add(ResourceKind.Wood, 1300) == 1000 && inv.FreeSpace == 0, "Capacity was treated as a slot limit or overfilled.");
+        Require(inv.Add(ResourceKind.Stone, 1) == 0 && inv.Count(ResourceKind.Wood) == 1000, "Full inventory accepted an item.");
+        Require(inv.Split(a, 20) && inv.At(b).Quantity == 20, "Split failed.");
+        Require(inv.Move(b, bottom, 20) && inv.BackpackSlots == 30, "Occupying last row did not append two rows.");
+        Require(inv.At(bottom).Quantity == 20 && inv.UsedSpace == 1000, "Grid expansion moved a stack or changed used space.");
+        Require(inv.Move(bottom, b, 20) && inv.BackpackSlots == 18, "Three empty bottom rows did not trim.");
+        Require(inv.Move(b, InventoryAddress.Hotbar(0), 20) && inv.Count(ResourceKind.Wood) == 1000,
+            "Hotbar move duplicated or removed resources.");
+        Require(inv.RemoveResource(ResourceKind.Wood, 50) && inv.FreeSpace == 50, "Aggregate removal did not release space.");
+        Require(inv.Add(ResourceKind.Stone, 40) == 25 && inv.UsedSpace == 1000, "Mixed size partial capacity failed.");
+        Require(inv.Move(InventoryAddress.Hotbar(0), b, 20) && inv.At(b).Kind == ResourceKind.Wood &&
+            inv.At(InventoryAddress.Hotbar(0)).Kind == ResourceKind.Stone, "Different-resource swap failed.");
+        Require(!inv.Move(b, InventoryAddress.Hotbar(0), 1) && inv.UsedSpace == 1000,
+            "Partial swap incorrectly overwritten a stack.");
+        Require(inv.Move(b, a, 20) && inv.At(b).IsEmpty && inv.Count(ResourceKind.Wood) == 950,
+            "Same-resource merge failed.");
+        Require(!inv.RemoveResource(ResourceKind.Stone, 26) && inv.Count(ResourceKind.Stone) == 25,
+            "Over-removal changed inventory.");
+        Require(inv.Remove(InventoryAddress.Hotbar(0), ResourceKind.Stone, 25) && inv.FreeSpace == 50,
+            "Hotbar removal was not accounted for.");
+        var seed = SpaceInventory.WithTestResources();
+        foreach (var definition in InventoryResources.All)
+            Require(seed.Count(definition.Kind) > 0, "Missing test resource " + definition.Name);
+        Require(seed.UsedSpace == 680, "Starter quantities are not accounted for.");
+    }
+
+    private async Task CheckResourceWorld(SceneTree tree, FreeCamera camera)
+    {
+        var hud = camera.GetNode<PlayerInventoryHud>("PlayerInventory");
+        var piles = camera.GetNode<WorldResourcePiles>("WorldResourcePiles");
+        var inv = hud.Inventory;
+        var originalRotation = camera.Rotation;
+        await WaitTicks(tree, 1);
+        Require(piles.FindDropPosition(camera.GlobalPosition, camera.GlobalBasis, out var dropPosition),
+            "Ground drop position could not be found on the test floor.");
+        int wood = inv.Count(ResourceKind.Wood);
+        camera._Input(KeyPress(Key.Tab));
+        var first = (Button)hud.FindChild("Backpack1", true, false)!;
+        first.EmitSignal(BaseButton.SignalName.Pressed);
+        var drop = (Button)hud.FindChild("ActionDrop", true, false)!;
+        Require(!drop.Disabled, "Drop button did not enable for a real resource.");
+        drop.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1,
+            "UI drop did not transfer one wood into the world.");
+        camera._Input(KeyPress(Key.Tab));
+        camera.LookAt(dropPosition + Vector3.Up*.17f, Vector3.Up);
+        var target = piles.Target(camera.GlobalPosition, -camera.GlobalBasis.Z);
+        Require(target is { Kind: ResourceKind.Wood, Quantity: 1 }, "Dropped wood was not targetable.");
+        // Opening the inventory or releasing the cursor must prevent the
+        // same physical key from collecting through an inactive game view.
+        camera._Input(KeyPress(Key.Tab));
+        camera._UnhandledInput(KeyPress(Key.E));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1, "Modal input collected a resource.");
+        camera._Input(KeyPress(Key.Tab));
+        camera._Input(KeyPress(Key.Escape));
+        camera._UnhandledInput(KeyPress(Key.E));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1, "Released mouse allowed pickup.");
+        camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+        camera._UnhandledInput(KeyPress(Key.E, true));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1, "Echo input collected a resource.");
+        camera._UnhandledInput(KeyPress(Key.E));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 0 && inv.Count(ResourceKind.Wood) == wood, "E pickup did not restore the dropped resource.");
+        camera.Rotation = originalRotation;
+
+        int stone = inv.Count(ResourceKind.Stone);
+        for (int i = 0; i < 50; i++)
+            Require(piles.TryDrop(inv, new InventoryDropRequest(null, ResourceKind.Stone, 1, inv.Revision),
+                dropPosition + new Vector3((i % 5)*.025f, 0, (i / 5)*.015f)), "Repeated stone drop failed.");
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Stone) == stone - 50,
+            "Fifty nearby individual drops did not merge into one pile.");
+        target = piles.Target(camera.GlobalPosition, (dropPosition + Vector3.Up*.25f - camera.GlobalPosition).Normalized());
+        Require(target is { Kind: ResourceKind.Stone, Quantity: 50 }, "Merged pile lost quantity.");
+        var smallPack = new SpaceInventory(5);
+        Require(piles.Pickup(smallPack, target!) == 2 && smallPack.UsedSpace == 4 && target!.Quantity == 48,
+            "Pickup into a nearly full inventory lost excess units.");
+        Require(piles.Pickup(smallPack, target!) == 0 && target!.Quantity == 48, "Full pack consumed a world pile.");
+        Require(piles.Pickup(inv, target!) == 48 && piles.PileCount == 0 && inv.Count(ResourceKind.Stone) == stone - 2,
+            "Remainder of the pile could not be picked up.");
+        Require(piles.Pickup(inv, target!) == 0, "Removed pile could be picked up twice.");
+        Require(inv.Add(ResourceKind.Stone, 2) == 2, "Could not restore the fixture inventory.");
+        var stale = new InventoryDropRequest(null, ResourceKind.Wood, 1, inv.Revision - 1);
+        Require(!piles.TryDrop(inv, stale, dropPosition) && inv.Count(ResourceKind.Wood) == wood,
+            "Stale drag/drop request changed inventory.");
+        foreach (var definition in InventoryResources.All)
+        {
+            var request = new InventoryDropRequest(null, definition.Kind, 1, inv.Revision);
+            Require(piles.TryDrop(inv, request, dropPosition), "No ground model for " + definition.Name);
+        }
+        Require(piles.PileCount == 7, "Distinct resource types were incorrectly merged.");
+        for (int i = 0; i < 7; i++)
+        {
+            var pile = piles.Target(camera.GlobalPosition, (dropPosition + Vector3.Up*.17f - camera.GlobalPosition).Normalized());
+            Require(pile is not null && piles.Pickup(inv, pile) == 1, "Could not recover a resource model.");
+        }
+        Require(piles.PileCount == 0 && inv.UsedSpace == 680, "Resource roundtrip did not conserve used space.");
+
+        // A hostile drop pattern at widely separated coordinates still cannot
+        // create an unbounded number of nodes. Rejection must preserve items.
+        var stress = new WorldResourcePiles { Name = "PileLimitFixture" };
+        AddChild(stress);
+        var large = new SpaceInventory();
+        large.Add(ResourceKind.Wood, WorldResourcePiles.MaximumPiles + 2);
+        for (int i = 0; i < WorldResourcePiles.MaximumPiles; i++)
+            Require(stress.TryDrop(large, new InventoryDropRequest(null, ResourceKind.Wood, 1, large.Revision),
+                new Vector3(100 + i*3f, 0, 100)), "World pile limit rejected an available slot.");
+        Require(stress.PileCount == WorldResourcePiles.MaximumPiles && large.Count(ResourceKind.Wood) == 2,
+            "World pile limit fixture did not conserve quantities.");
+        Require(!stress.TryDrop(large, new InventoryDropRequest(null, ResourceKind.Wood, 1, large.Revision),
+            new Vector3(-100, 0, 100)) && large.Count(ResourceKind.Wood) == 2,
+            "World pile cap lost a resource.");
+        Require(stress.TryDrop(large, new InventoryDropRequest(null, ResourceKind.Wood, 1, large.Revision),
+            new Vector3(100, 0, 100)) && stress.PileCount == WorldResourcePiles.MaximumPiles &&
+            large.Count(ResourceKind.Wood) == 1, "Existing piles cannot merge at the world cap.");
+        stress.QueueFree();
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
     private async Task<D> CheckSavedWorld(SceneTree tree)

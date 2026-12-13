@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "split_authoring_preserves_exact_scene_and_core_manifest": true,
+  "source_only_preserves_windows_zip": true,
+  "normal_package_includes_provenance": [
+    "assets/materials/photographic/provenance.json",
+    "assets/materials/photographic/provenance/curly_teddy_natural.json",
+    "assets/materials/STONE_SOURCE_PROVENANCE.json"
+  ],
+  "fixture_only": true,
+  "packager_sha256": "33973f6f9a95d3044f35696d0e9ec941773af7fb76af7c5b44c7a70c4fd94324"
+}

@@ -1,0 +1,234 @@
+[
+  {
+    "geology_id": "igneous",
+    "display_name": "Igneous",
+    "host_rocks": [
+      "granite",
+      "basalt"
+    ],
+    "resource_weights": {
+      "iron": 0.35,
+      "copper": 0.35,
+      "titanium": 0.35,
+      "nickel": 0.35,
+      "uranium": 0.02,
+      "quartz": 0.35,
+      "basalt": 0.35,
+      "granite": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "volcanic",
+    "display_name": "Volcanic",
+    "host_rocks": [
+      "basalt",
+      "obsidian",
+      "pumice",
+      "scoria"
+    ],
+    "resource_weights": {
+      "sulfur": 0.35,
+      "obsidian": 0.35,
+      "pumice": 0.35,
+      "basalt": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "sedimentary",
+    "display_name": "Sedimentary",
+    "host_rocks": [
+      "sandstone",
+      "limestone",
+      "shale",
+      "claystone",
+      "mudstone"
+    ],
+    "resource_weights": {
+      "iron": 0.35,
+      "lead": 0.35,
+      "zinc": 0.35,
+      "uranium": 0.02,
+      "coal": 0.35,
+      "natural_bitumen": 0.35,
+      "oil_bearing_rock": 0.35,
+      "flint_chert": 0.35,
+      "limestone": 0.35,
+      "gypsum": 0.35,
+      "clay_bearing_rock": 0.35,
+      "silt": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "carbonate",
+    "display_name": "Carbonate",
+    "host_rocks": [
+      "limestone"
+    ],
+    "resource_weights": {
+      "limestone": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "metamorphic",
+    "display_name": "Metamorphic",
+    "host_rocks": [
+      "slate",
+      "marble"
+    ],
+    "resource_weights": {
+      "iron": 0.35,
+      "graphite": 0.35,
+      "quartz": 0.35,
+      "marble": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "hydrothermal",
+    "display_name": "Hydrothermal",
+    "host_rocks": [
+      "quartz",
+      "granite",
+      "limestone"
+    ],
+    "resource_weights": {
+      "copper": 0.35,
+      "gold": 0.02,
+      "silver": 0.35,
+      "tin": 0.35,
+      "lead": 0.35,
+      "zinc": 0.35,
+      "tungsten": 0.35,
+      "uranium": 0.02,
+      "sulfur": 0.35,
+      "quartz": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "placer",
+    "display_name": "Placer",
+    "host_rocks": [
+      "sandstone"
+    ],
+    "resource_weights": {
+      "titanium": 0.35,
+      "gold": 0.02,
+      "tin": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "lateritic",
+    "display_name": "Lateritic",
+    "host_rocks": [
+      "claystone"
+    ],
+    "resource_weights": {
+      "aluminum_bauxite": 0.35,
+      "nickel": 0.35,
+      "clay_bearing_rock": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "coal_bearing",
+    "display_name": "Coal Bearing",
+    "host_rocks": [
+      "shale"
+    ],
+    "resource_weights": {
+      "coal": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "petroleum_bearing",
+    "display_name": "Petroleum Bearing",
+    "host_rocks": [
+      "shale",
+      "sandstone"
+    ],
+    "resource_weights": {
+      "natural_bitumen": 0.35,
+      "oil_bearing_rock": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "evaporite",
+    "display_name": "Evaporite",
+    "host_rocks": [
+      "salt",
+      "gypsum"
+    ],
+    "resource_weights": {
+      "gypsum": 0.35,
+      "salt_halite": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "fossil_bearing",
+    "display_name": "Fossil Bearing",
+    "host_rocks": [
+      "limestone",
+      "shale",
+      "sandstone"
+    ],
+    "resource_weights": {},
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "erythra_deposit",
+    "display_name": "Erythra Deposit",
+    "host_rocks": [
+      "quartz"
+    ],
+    "resource_weights": {
+      "erythra_crystal": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "prismatic_deposit",
+    "display_name": "Prismatic Deposit",
+    "host_rocks": [
+      "quartz"
+    ],
+    "resource_weights": {
+      "prismatic_crystal": 0.02
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  },
+  {
+    "geology_id": "peat_bearing",
+    "display_name": "Peat Bearing",
+    "host_rocks": [
+      "mudstone"
+    ],
+    "resource_weights": {
+      "peat": 0.35
+    },
+    "ordinary_rock_weight": 4.0,
+    "resources_require_region_declaration": true
+  }
+]

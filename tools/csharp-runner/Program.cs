@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 // The standalone throughput controller operates on either compared checkout;
@@ -60,7 +61,11 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["player-world-startup"]=("res://tools/csharp/player_movement_check.tscn","player-world-startup",new[]{"player-world-startup"},false,true,210),
     ["terrain-restart"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),false,true,360),
     ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
-    ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,120),
+    // Includes the production terrain/beach material and four connected-shore
+    // phases as well as the original ocean optics and coverage fixture.
+    ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,240),
+    ["worker-exit-fence"]=(migrationScene,"worker-exit-fence",new[]{"worker-exit-fence"},false,false,90),
+    ["shoreline-field"]=(migrationScene,"shoreline-field",new[]{"shoreline-field"},false,false,90),
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
     ["terrain-flight"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-flight",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","flight-evidence-label=terrain-flight"},false,true,300),
     ["terrain-turn-settle"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-turn-settle",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-turn-settle"},false,true,300),
@@ -108,6 +113,65 @@ static void StopOwnedProcess(Process process)
     try{if(!process.HasExited)process.Kill(entireProcessTree:true);}
     catch(InvalidOperationException) when(process.HasExited){}
 }
+static bool HasPassedOwnedReport(string path,string mode,string assemblyHash,DateTime started)
+{
+    try
+    {
+        // Diagnose post-test exit stalls only. Do not interrupt a slow render
+        // or attach during the ordinary few seconds of native teardown.
+        DateTime written=File.GetLastWriteTimeUtc(path);
+        if(written<started.AddSeconds(-2)||written>DateTime.UtcNow.AddSeconds(-10))return false;
+        using var report=JsonDocument.Parse(File.ReadAllText(path));
+        var reportRoot=report.RootElement;
+        return reportRoot.GetProperty("passed").GetBoolean()&&reportRoot.GetProperty("mode").GetString()==mode&&
+            reportRoot.GetProperty("assembly_sha256").GetString()==assemblyHash;
+    }
+    catch(Exception error) when(error is IOException or UnauthorizedAccessException or JsonException or
+        InvalidOperationException or KeyNotFoundException){return false;}
+}
+static async Task CaptureOwnedNativeStacks(Process target,string enginePath,string capturePrefix)
+{
+    var clock=Stopwatch.StartNew();
+    var log=new StringBuilder($"Native stack snapshot UTC={DateTime.UtcNow:O}\nOwned Godot PID={target.Id}\nEngine={enginePath}\n");
+    Process? debugger=null;
+    Task<string>? stdout=null,stderr=null;
+    try
+    {
+        if(target.HasExited){log.AppendLine("Owned process exited before debugger attachment.");return;}
+        // sudo is noninteractive and scoped to this debugger. A root-owned
+        // timeout can clean up GDB even when Linux restricts sibling ptrace.
+        // Seven seconds plus a one-second hard-kill grace fits within the
+        // nine-second observer budget; the Godot watchdog keeps running.
+        var start=new ProcessStartInfo("/usr/bin/sudo")
+        {UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
+        foreach(string argument in new[]{"-n","/usr/bin/timeout","--signal=TERM","--kill-after=1s","7s",
+            "/usr/bin/gdb","--nx","--batch","--quiet","-iex","set debuginfod enabled off",
+            "-ex","set pagination off","-ex","set print frame-arguments none",
+            "-ex",$"attach {target.Id}","-ex","info threads","-ex","thread apply all bt 40",
+            "-ex","info sharedlibrary","-ex","detach","-ex","quit"})start.ArgumentList.Add(argument);
+        debugger=Process.Start(start)??throw new IOException("Could not start owned stack observer.");
+        stdout=debugger.StandardOutput.ReadToEndAsync();stderr=debugger.StandardError.ReadToEndAsync();
+        await Task.WhenAll(debugger.WaitForExitAsync(),stdout,stderr).WaitAsync(
+            TimeSpan.FromSeconds(Math.Max(.001,9-clock.Elapsed.TotalSeconds)));
+        log.AppendLine($"Debugger exit={debugger.ExitCode}; elapsed_ms={clock.Elapsed.TotalMilliseconds:F1}");
+    }
+    catch(Exception error){log.AppendLine("Stack observer unavailable: "+error.Message);}
+    finally
+    {
+        if(debugger is not null)
+        {
+            try{StopOwnedProcess(debugger);}
+            catch(Exception error){log.AppendLine("Observer cleanup: "+error.Message);}
+            if(stdout?.IsCompletedSuccessfully==true)log.Append(stdout.Result);
+            if(stderr?.IsCompletedSuccessfully==true)log.Append(stderr.Result);
+            debugger.Dispose();
+        }
+        // This is separate diagnostic evidence. It cannot replace or suppress
+        // the owned engine's timeout, exit code, errors or semantic gates.
+        try{await File.WriteAllTextAsync(capturePrefix+".native-stacks.log",log.ToString());}
+        catch(Exception error){Console.Error.WriteLine("Could not retain native stack snapshot: "+error.Message);}
+    }
+}
 // This standalone probe validates that a short-lived child can exit before
 // or during memory collection without crashing the entire check launcher.
 if (modes.SequenceEqual(new[] { "runner-race" }))
@@ -148,7 +212,14 @@ foreach (string mode in modes)
     if (explicitScene||Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
     if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
-    else start.ArgumentList.Add("--headless");
+    else
+    {
+        start.ArgumentList.Add("--headless");
+        // A renderer matrix may also run numerical and movement checks.
+        // Keep its renderer assertion on rendered suites only; inheriting it
+        // here incorrectly rejects a deliberately headless engine instance.
+        start.Environment.Remove("PREDATOR_ISLE_TEST_RENDER_METHOD");
+    }
     if(explicitScene&&sceneMode.CapFrames){start.ArgumentList.Add("--max-fps");start.ArgumentList.Add("60");}
     // Explicitly select the renderer for renderer-specific migration suites.
     // The project setting is not the test contract and can change independently.
@@ -180,12 +251,19 @@ foreach (string mode in modes)
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
     Task<string> stdout = process.StandardOutput.ReadToEndAsync(), stderr = process.StandardError.ReadToEndAsync();
+    bool nativeStacksEnabled=OperatingSystem.IsLinux()&&
+        Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_NATIVE_STACKS")=="1";
+    Task? nativeStacks=null;
     try
     {
         while (!process.WaitForExit(500))
         {
             if(!TrySampleRunningMemory(process,out long usedBytes))break;
             peak=Math.Max(peak,usedBytes);
+            double elapsed=(DateTime.UtcNow-started).TotalSeconds;
+            if(nativeStacksEnabled&&nativeStacks is null&&elapsed>=deadlineSeconds-15&&elapsed<deadlineSeconds-11&&
+                HasPassedOwnedReport(reportPath,reportName,assemblySha256,started))
+                nativeStacks=CaptureOwnedNativeStacks(process,engine,prefix);
             if((DateTime.UtcNow-started).TotalSeconds>deadlineSeconds||usedBytes>memoryLimitMiB*1024L*1024)
             {
                 failure=$"Owned check exceeded its {deadlineSeconds}-second/{memoryLimitMiB}MiB bound.";
@@ -198,6 +276,7 @@ foreach (string mode in modes)
     {
         StopOwnedProcess(process);
         await process.WaitForExitAsync();
+        if(nativeStacks is not null)await nativeStacks;
     }
     string output = await stdout, errors = await stderr;
     await File.WriteAllTextAsync(prefix + ".out.log", output); await File.WriteAllTextAsync(prefix + ".err.log", errors);

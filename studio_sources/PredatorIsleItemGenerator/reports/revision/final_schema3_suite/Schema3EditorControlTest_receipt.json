@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/Schema3EditorControlTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 93962240,
+  "elapsed_seconds": 0.7574132499976258,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 129,
+  "total_elapsed_seconds": 0.7580812479973247
+}

@@ -1,0 +1,3058 @@
+{
+  "spear_staff": [
+    {
+      "id": "staff",
+      "name": "Staff",
+      "backend_id": "staff",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "length",
+          "label": "Shaft length",
+          "min": 1.125,
+          "max": 1.875,
+          "default": 1.5,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "diameter",
+          "label": "Shaft diameter",
+          "min": 0.022,
+          "max": 0.045,
+          "default": 0.03,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "taper",
+          "label": "Shaft taper",
+          "min": 0,
+          "max": 0.35,
+          "default": 0.18,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "curvature",
+          "label": "Shaft curvature",
+          "min": -0.025,
+          "max": 0.025,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "grip_length",
+          "label": "Grip length",
+          "min": 0.16,
+          "max": 0.38,
+          "default": 0.24,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "backend_material": "shaft",
+          "materials": [
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "bone",
+            "horn",
+            "steel",
+            "aluminum_alloy",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "point",
+          "label": "Point",
+          "backend_material": "head",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "connection",
+          "label": "Connection",
+          "backend_material": "connection",
+          "materials": [
+            "steel",
+            "bronze",
+            "leather",
+            "braided_natural_rope"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true,
+          "active_when": "point",
+          "required_when": "point"
+        },
+        {
+          "id": "end_cap",
+          "label": "End Cap",
+          "backend_material": "end_cap",
+          "materials": [
+            "steel",
+            "bronze",
+            "hardwood",
+            "natural_rubber"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "leather",
+            "canvas",
+            "steel",
+            "braided_natural_rope"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "point_cover",
+          "label": "Point Cover",
+          "socket_id": "point_cover_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "sling",
+          "label": "Sling",
+          "socket_id": "sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "short_spear",
+      "name": "Short Spear",
+      "backend_id": "spear",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "length",
+          "label": "Shaft length",
+          "min": 1.0125000000000002,
+          "max": 1.6875,
+          "default": 1.35,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "diameter",
+          "label": "Shaft diameter",
+          "min": 0.022,
+          "max": 0.045,
+          "default": 0.03,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "taper",
+          "label": "Shaft taper",
+          "min": 0,
+          "max": 0.35,
+          "default": 0.18,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "curvature",
+          "label": "Shaft curvature",
+          "min": -0.025,
+          "max": 0.025,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "grip_length",
+          "label": "Grip length",
+          "min": 0.16,
+          "max": 0.38,
+          "default": 0.24,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_length",
+          "label": "Head length",
+          "min": 0.156,
+          "max": 0.312,
+          "default": 0.24,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_width",
+          "label": "Head width",
+          "min": 0.0325,
+          "max": 0.0675,
+          "default": 0.05,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "head_thickness",
+          "label": "Head thickness",
+          "min": 0.004,
+          "max": 0.02,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        }
+      ],
+      "components": [
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "backend_material": "shaft",
+          "materials": [
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "bone",
+            "horn",
+            "steel",
+            "aluminum_alloy",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "point",
+          "label": "Point",
+          "backend_material": "head",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "connection",
+          "label": "Connection",
+          "backend_material": "connection",
+          "materials": [
+            "steel",
+            "bronze",
+            "leather",
+            "braided_natural_rope"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true,
+          "active_when": "point",
+          "required_when": "point"
+        },
+        {
+          "id": "end_cap",
+          "label": "End Cap",
+          "backend_material": "end_cap",
+          "materials": [
+            "steel",
+            "bronze",
+            "hardwood",
+            "natural_rubber"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "leather",
+            "canvas",
+            "steel",
+            "braided_natural_rope"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "point_cover",
+          "label": "Point Cover",
+          "socket_id": "point_cover_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "sling",
+          "label": "Sling",
+          "socket_id": "sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "long_spear",
+      "name": "Long Spear",
+      "backend_id": "spear",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "length",
+          "label": "Shaft length",
+          "min": 1.6124999999999998,
+          "max": 2.6875,
+          "default": 2.15,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "diameter",
+          "label": "Shaft diameter",
+          "min": 0.022,
+          "max": 0.045,
+          "default": 0.034,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "taper",
+          "label": "Shaft taper",
+          "min": 0,
+          "max": 0.35,
+          "default": 0.18,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "curvature",
+          "label": "Shaft curvature",
+          "min": -0.025,
+          "max": 0.025,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "grip_length",
+          "label": "Grip length",
+          "min": 0.16,
+          "max": 0.38,
+          "default": 0.24,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_length",
+          "label": "Head length",
+          "min": 0.20800000000000002,
+          "max": 0.41600000000000004,
+          "default": 0.32,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_width",
+          "label": "Head width",
+          "min": 0.029249999999999998,
+          "max": 0.06075,
+          "default": 0.045,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "head_thickness",
+          "label": "Head thickness",
+          "min": 0.004,
+          "max": 0.02,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        }
+      ],
+      "components": [
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "backend_material": "shaft",
+          "materials": [
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "bone",
+            "horn",
+            "steel",
+            "aluminum_alloy",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "point",
+          "label": "Point",
+          "backend_material": "head",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "connection",
+          "label": "Connection",
+          "backend_material": "connection",
+          "materials": [
+            "steel",
+            "bronze",
+            "leather",
+            "braided_natural_rope"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true,
+          "active_when": "point",
+          "required_when": "point"
+        },
+        {
+          "id": "end_cap",
+          "label": "End Cap",
+          "backend_material": "end_cap",
+          "materials": [
+            "steel",
+            "bronze",
+            "hardwood",
+            "natural_rubber"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "leather",
+            "canvas",
+            "steel",
+            "braided_natural_rope"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "point_cover",
+          "label": "Point Cover",
+          "socket_id": "point_cover_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "sling",
+          "label": "Sling",
+          "socket_id": "sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "broad_headed",
+      "name": "Broad Headed",
+      "backend_id": "spear",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "length",
+          "label": "Shaft length",
+          "min": 1.3875000000000002,
+          "max": 2.3125,
+          "default": 1.85,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "diameter",
+          "label": "Shaft diameter",
+          "min": 0.022,
+          "max": 0.045,
+          "default": 0.034,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "taper",
+          "label": "Shaft taper",
+          "min": 0,
+          "max": 0.35,
+          "default": 0.18,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "curvature",
+          "label": "Shaft curvature",
+          "min": -0.025,
+          "max": 0.025,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "grip_length",
+          "label": "Grip length",
+          "min": 0.16,
+          "max": 0.38,
+          "default": 0.24,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_length",
+          "label": "Head length",
+          "min": 0.22100000000000003,
+          "max": 0.44200000000000006,
+          "default": 0.34,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_width",
+          "label": "Head width",
+          "min": 0.06825,
+          "max": 0.14175000000000001,
+          "default": 0.105,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "head_thickness",
+          "label": "Head thickness",
+          "min": 0.004,
+          "max": 0.02,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        }
+      ],
+      "components": [
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "backend_material": "shaft",
+          "materials": [
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "bone",
+            "horn",
+            "steel",
+            "aluminum_alloy",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "point",
+          "label": "Point",
+          "backend_material": "head",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "connection",
+          "label": "Connection",
+          "backend_material": "connection",
+          "materials": [
+            "steel",
+            "bronze",
+            "leather",
+            "braided_natural_rope"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true,
+          "active_when": "point",
+          "required_when": "point"
+        },
+        {
+          "id": "end_cap",
+          "label": "End Cap",
+          "backend_material": "end_cap",
+          "materials": [
+            "steel",
+            "bronze",
+            "hardwood",
+            "natural_rubber"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "leather",
+            "canvas",
+            "steel",
+            "braided_natural_rope"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "point_cover",
+          "label": "Point Cover",
+          "socket_id": "point_cover_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "sling",
+          "label": "Sling",
+          "socket_id": "sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "polearm",
+      "name": "Polearm",
+      "backend_id": "spear",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "length",
+          "label": "Shaft length",
+          "min": 1.4249999999999998,
+          "max": 2.375,
+          "default": 1.9,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "diameter",
+          "label": "Shaft diameter",
+          "min": 0.022,
+          "max": 0.045,
+          "default": 0.038,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "taper",
+          "label": "Shaft taper",
+          "min": 0,
+          "max": 0.35,
+          "default": 0.18,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "curvature",
+          "label": "Shaft curvature",
+          "min": -0.025,
+          "max": 0.025,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "grip_length",
+          "label": "Grip length",
+          "min": 0.16,
+          "max": 0.38,
+          "default": 0.24,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_length",
+          "label": "Head length",
+          "min": 0.312,
+          "max": 0.624,
+          "default": 0.48,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "head_width",
+          "label": "Head width",
+          "min": 0.0845,
+          "max": 0.17550000000000002,
+          "default": 0.13,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "head_thickness",
+          "label": "Head thickness",
+          "min": 0.004,
+          "max": 0.02,
+          "default": 0.008,
+          "unit": "m",
+          "step": 0.001
+        }
+      ],
+      "components": [
+        {
+          "id": "shaft",
+          "label": "Shaft",
+          "backend_material": "shaft",
+          "materials": [
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "bone",
+            "horn",
+            "steel",
+            "aluminum_alloy",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "point",
+          "label": "Point",
+          "backend_material": "head",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "connection",
+          "label": "Connection",
+          "backend_material": "connection",
+          "materials": [
+            "steel",
+            "bronze",
+            "leather",
+            "braided_natural_rope"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true,
+          "active_when": "point",
+          "required_when": "point"
+        },
+        {
+          "id": "end_cap",
+          "label": "End Cap",
+          "backend_material": "end_cap",
+          "materials": [
+            "steel",
+            "bronze",
+            "hardwood",
+            "natural_rubber"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "leather",
+            "canvas",
+            "steel",
+            "braided_natural_rope"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "point_cover",
+          "label": "Point Cover",
+          "socket_id": "point_cover_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "sling",
+          "label": "Sling",
+          "socket_id": "sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    }
+  ],
+  "shield": [
+    {
+      "id": "buckler",
+      "name": "Buckler",
+      "backend_id": "round_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.255,
+          "max": 0.42500000000000004,
+          "default": 0.34,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 0.255,
+          "max": 0.42500000000000004,
+          "default": 0.34,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.045,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.054400000000000004,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "backend_id": "round_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.54,
+          "max": 0.8999999999999999,
+          "default": 0.72,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 0.54,
+          "max": 0.8999999999999999,
+          "default": 0.72,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.075,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.1152,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "oval",
+      "name": "Oval",
+      "backend_id": "round_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.43499999999999994,
+          "max": 0.725,
+          "default": 0.58,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 0.7124999999999999,
+          "max": 1.1875,
+          "default": 0.95,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.085,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.0928,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "kite",
+      "name": "Kite",
+      "backend_id": "kite_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.46499999999999997,
+          "max": 0.775,
+          "default": 0.62,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 0.8400000000000001,
+          "max": 1.4000000000000001,
+          "default": 1.12,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.075,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.0992,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "heater",
+      "name": "Heater",
+      "backend_id": "kite_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.46499999999999997,
+          "max": 0.775,
+          "default": 0.62,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 0.585,
+          "max": 0.9750000000000001,
+          "default": 0.78,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.065,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.0992,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "rectangular",
+      "name": "Rectangular",
+      "backend_id": "tower_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.46499999999999997,
+          "max": 0.775,
+          "default": 0.62,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 0.675,
+          "max": 1.125,
+          "default": 0.9,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.07,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.0992,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    },
+    {
+      "id": "tower",
+      "name": "Tower",
+      "backend_id": "tower_shield",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "parameters": [
+        {
+          "id": "width",
+          "label": "Panel width",
+          "min": 0.51,
+          "max": 0.8500000000000001,
+          "default": 0.68,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "height",
+          "label": "Panel height",
+          "min": 1.0125000000000002,
+          "max": 1.6875,
+          "default": 1.35,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "thickness",
+          "label": "Panel thickness",
+          "min": 0.006,
+          "max": 0.026,
+          "default": 0.012,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "curvature",
+          "label": "Panel camber",
+          "min": 0.01,
+          "max": 0.16,
+          "default": 0.13,
+          "unit": "m",
+          "step": 0.01
+        },
+        {
+          "id": "grip_position",
+          "label": "Grip height fraction",
+          "min": 0.35,
+          "max": 0.65,
+          "default": 0.5,
+          "unit": "ratio",
+          "step": 0.01
+        },
+        {
+          "id": "rim_width",
+          "label": "Rim width",
+          "min": 0.006,
+          "max": 0.02,
+          "default": 0.01,
+          "unit": "m",
+          "step": 0.001
+        },
+        {
+          "id": "boss_radius",
+          "label": "Boss radius",
+          "min": 0.035,
+          "max": 0.16,
+          "default": 0.10880000000000001,
+          "unit": "m",
+          "step": 0.01
+        }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "label": "Body",
+          "backend_material": "body",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "backing",
+          "label": "Backing",
+          "backend_material": "backing",
+          "materials": [
+            "hardwood",
+            "steel",
+            "fiberglass_composite"
+          ],
+          "default_material": "hardwood",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "backend_material": "grip",
+          "materials": [
+            "hardwood",
+            "leather",
+            "steel",
+            "natural_rubber"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "straps",
+          "label": "Straps",
+          "backend_material": "straps",
+          "materials": [
+            "leather",
+            "canvas",
+            "braided_natural_rope",
+            "synthetic_rope"
+          ],
+          "default_material": "leather",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "rim",
+          "label": "Rim",
+          "backend_material": "rim",
+          "materials": [
+            "leather",
+            "rawhide",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "leather",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "boss",
+          "label": "Boss",
+          "backend_material": "boss",
+          "materials": [
+            "copper",
+            "bronze",
+            "brass",
+            "iron",
+            "steel",
+            "spring_steel",
+            "tool_steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "tungsten",
+            "tungsten_carbide",
+            "lead",
+            "gold",
+            "nickel_superalloy",
+            "softwood",
+            "hardwood",
+            "dense_hardwood",
+            "flexible_wood",
+            "bamboo",
+            "granite",
+            "basalt",
+            "sandstone",
+            "limestone",
+            "slate",
+            "quartzite",
+            "flint",
+            "obsidian",
+            "bone",
+            "horn",
+            "antler",
+            "chitin",
+            "hardened_alien_tissue",
+            "hard_polymer",
+            "fiberglass_composite",
+            "carbon_fiber_composite",
+            "structural_ceramic",
+            "glass"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "padding",
+          "label": "Padding",
+          "backend_material": "padding",
+          "materials": [
+            "wool_felt",
+            "canvas",
+            "foam"
+          ],
+          "default_material": "wool_felt",
+          "required": false,
+          "enabled_default": false
+        },
+        {
+          "id": "reinforcement",
+          "label": "Reinforcement",
+          "backend_material": "reinforcement",
+          "materials": [
+            "hardwood",
+            "steel",
+            "bronze"
+          ],
+          "default_material": "steel",
+          "required": false,
+          "enabled_default": false
+        }
+      ],
+      "attachments": [
+        {
+          "id": "carry_sling",
+          "label": "Carry Sling",
+          "socket_id": "carry_sling_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "socket_id": "light_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        },
+        {
+          "id": "emblem",
+          "label": "Emblem",
+          "socket_id": "emblem_mount",
+          "available": false,
+          "reason": "Compatible authored attachment not implemented; no placeholder substitution."
+        }
+      ],
+      "appearance_controls": [],
+      "construction_status": "technical_geometry_checks_passed_visual_review_pending"
+    }
+  ]
+}

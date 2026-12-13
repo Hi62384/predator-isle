@@ -1,0 +1,216 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Structure",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Headphones",
+      "Mic headset",
+      "Earpiece"
+    ],
+    "default": "Headphones"
+  },
+  {
+    "id": "clearance",
+    "label": "Ear / hair clearance (mm)",
+    "section": "Fit",
+    "component": "All",
+    "type": "float",
+    "min": 1,
+    "max": 15,
+    "default": 3,
+    "step": 0.1
+  },
+  {
+    "id": "cup_width",
+    "label": "Cup width (mm)",
+    "section": "Cups",
+    "component": "All",
+    "type": "float",
+    "min": 20,
+    "max": 70,
+    "default": 43,
+    "step": 0.1
+  },
+  {
+    "id": "cup_height",
+    "label": "Cup height (mm)",
+    "section": "Cups",
+    "component": "All",
+    "type": "float",
+    "min": 25,
+    "max": 90,
+    "default": 60,
+    "step": 0.1
+  },
+  {
+    "id": "cup_depth",
+    "label": "Cup depth (mm)",
+    "section": "Cups",
+    "component": "All",
+    "type": "float",
+    "min": 5,
+    "max": 35,
+    "default": 18,
+    "step": 0.1
+  },
+  {
+    "id": "padding",
+    "label": "Cushion thickness (mm)",
+    "section": "Cups",
+    "component": "All",
+    "type": "float",
+    "min": 2,
+    "max": 12,
+    "default": 6,
+    "step": 0.1
+  },
+  {
+    "id": "band_width",
+    "label": "Band width (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 6,
+    "max": 40,
+    "default": 20,
+    "step": 0.1,
+    "construction_options": [
+      "Headphones",
+      "Mic headset"
+    ]
+  },
+  {
+    "id": "band_thickness",
+    "label": "Band thickness (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": 1,
+    "max": 8,
+    "default": 3,
+    "step": 0.1,
+    "construction_options": [
+      "Headphones",
+      "Mic headset"
+    ]
+  },
+  {
+    "id": "band_position",
+    "label": "Band front / back (mm)",
+    "section": "Band",
+    "component": "Band",
+    "type": "float",
+    "min": -25,
+    "max": 25,
+    "default": 0,
+    "step": 0.1,
+    "construction_options": [
+      "Headphones",
+      "Mic headset"
+    ]
+  },
+  {
+    "id": "yoke_thickness",
+    "label": "Yoke thickness (mm)",
+    "section": "Yokes",
+    "component": "Yokes",
+    "type": "float",
+    "min": 1,
+    "max": 5,
+    "default": 2,
+    "step": 0.1,
+    "construction_options": [
+      "Headphones",
+      "Mic headset"
+    ]
+  },
+  {
+    "id": "grille_count",
+    "label": "Grille bars",
+    "section": "Grille",
+    "component": "Grille",
+    "type": "float",
+    "min": 3,
+    "max": 16,
+    "default": 8,
+    "step": 1
+  },
+  {
+    "id": "mic_reach",
+    "label": "Microphone forward (mm)",
+    "section": "Microphone",
+    "component": "Microphone",
+    "type": "float",
+    "min": 0,
+    "max": 50,
+    "default": 15,
+    "step": 0.1,
+    "construction_options": [
+      "Mic headset",
+      "Earpiece"
+    ]
+  },
+  {
+    "id": "mic_drop",
+    "label": "Microphone below eyes (mm)",
+    "section": "Microphone",
+    "component": "Microphone",
+    "type": "float",
+    "min": 25,
+    "max": 100,
+    "default": 65,
+    "step": 0.1,
+    "construction_options": [
+      "Mic headset",
+      "Earpiece"
+    ]
+  },
+  {
+    "id": "mic_offset",
+    "label": "Microphone side offset (mm)",
+    "section": "Microphone",
+    "component": "Microphone",
+    "type": "float",
+    "min": 5,
+    "max": 40,
+    "default": 18,
+    "step": 0.1,
+    "construction_options": [
+      "Mic headset",
+      "Earpiece"
+    ]
+  },
+  {
+    "id": "mic_thickness",
+    "label": "Boom thickness (mm)",
+    "section": "Microphone",
+    "component": "Microphone",
+    "type": "float",
+    "min": 1,
+    "max": 5,
+    "default": 2,
+    "step": 0.1,
+    "construction_options": [
+      "Mic headset",
+      "Earpiece"
+    ]
+  },
+  {
+    "id": "mic_size",
+    "label": "Microphone capsule size",
+    "section": "Microphone",
+    "component": "Microphone",
+    "type": "float",
+    "min": 0.4,
+    "max": 2,
+    "default": 1,
+    "step": 0.1,
+    "construction_options": [
+      "Mic headset",
+      "Earpiece"
+    ]
+  }
+]

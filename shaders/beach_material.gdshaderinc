@@ -1,4 +1,5 @@
 #include "res://shaders/terrain_material_sampling.gdshaderinc"
+#include "res://shaders/ocean_shore_field.gdshaderinc"
 // Four photographed CC0 sand surfaces, sampled offline and shared by all leaves.
 uniform sampler2DArray beach_colors:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2DArray beach_normals:hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
@@ -16,13 +17,14 @@ uniform float beach_wind_variation=.43;
 float beach_angle(){return beach_wind+beach_wind_variation*sin(world_position.x/18000.0+sin(world_position.z/21000.0));}
 float beach_wet(){
  float h=world_position.y-water_level;
- float attenuation=exp(-abs(h)/3.0);
- float max_swash=abs(beach_swash)*attenuation;
- if(h-max_swash>=beach_intertidal)return 0.0;
- if(h+max_swash<=-.4)return beach_wetness;
- // Mean sea level owns geometry. Bounded swash changes appearance only.
- float swash=sin(TIME*.8+world_position.x*.017+world_position.z*.011)*beach_swash;
- return (1.0-smoothstep(-.4,beach_intertidal,h-swash*attenuation))*beach_wetness;
+ float damp=(1.0-smoothstep(-.30,max(.16,beach_intertidal*.32),h))*.72;
+ if(h<-.4)return beach_wetness;
+ if(h>max(beach_intertidal,.9))return 0.0;
+ vec4 shore=ocean_shore_sample(world_position.xz);
+ vec3 swash=ocean_beach_swash(world_position.xz,ocean_shore_time(),shore,h);
+ // The field retains water after the front retreats (18s drying time),
+ // instead of making all beach sand brighten and darken with a sine wave.
+ return clamp(max(damp,swash.z)*beach_wetness,0.0,1.0);
 }
 void beach_plane(int id,vec2 uv,vec2 wp,vec2 dx,vec2 dy,float fine,out vec4 s,out vec3 t){
  // When both pixel axes span a complete repeat and bump detail is off,
@@ -99,8 +101,14 @@ void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  // Water film is concentrated on gently sloped, low intertidal sand.
  // Use the already sampled wet-sand material, no extra texture lookup.
  float film=wet*(1.0-smoothstep(.10,1.25,max(world_position.y-water_level,0.0)))*smoothstep(.68,.97,terrain_material_up(n));
+ vec4 shore=ocean_shore_sample(world_position.xz);
+ vec3 swash=ocean_beach_swash(world_position.xz,ocean_shore_time(),shore,world_position.y-water_level);
+ float swash_detail=(1.0-smoothstep(65.0,130.0,view_distance))*smoothstep(.78,.98,terrain_material_up(n))*clamp(beach_swash*2.0,0.0,1.0);
+ film=max(film,swash.x*swash_detail);
  color*=mix(1.0,.78,film);
+ color=mix(color,vec3(.74,.81,.79),swash.y*swash_detail*.79);
  rough=mix(rough,.16,film);
+ rough=mix(rough,.78,swash.y*swash_detail);
  gradient=mix(ga,gb*.45,wet)*beach_normal_strength*mix(1.0,.65,film);
  mixture=mix(id_color(dry),id_color(1),wet);
 }

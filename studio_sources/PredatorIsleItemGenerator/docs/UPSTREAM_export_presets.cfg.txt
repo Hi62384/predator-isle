@@ -1,0 +1,35 @@
+[preset.0]
+name="Windows Desktop"
+platform="Windows Desktop"
+runnable=true
+advanced_options=false
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter="definitions/*.json,assets/**/*.json,assets/**/*.txt,assets/**/*.md"
+exclude_filter="progress_previews/*,progress_previews_2103/*,assets/manufactured/SawedOffDoubleBarrel.glb,assets/manufactured/SawedOffDoubleBarrel_*,assets/manufactured/authoring/*,reports/*,tests/*,tools/*,build/*,*.py,*.blend,*.blend1,BRIEF.md,API_CONTRACT.md"
+export_path="build/Windows/PredatorIsleItemStudio.exe"
+encryption_include_filters=""
+encryption_exclude_filters=""
+encrypt_pck=false
+encrypt_directory=false
+script_export_mode=2
+[preset.0.options]
+custom_template/debug=""
+custom_template/release=""
+debug/export_console_wrapper=0
+binary_format/embed_pck=true
+binary_format/architecture="x86_64"
+texture_format/bptc=true
+texture_format/s3tc=true
+texture_format/etc2=false
+texture_format/etc=false
+application/modify_resources=false
+application/icon=""
+application/file_version="0.3.0.0"
+application/product_version="0.3.0.0"
+application/company_name="Predator Isle"
+application/product_name="Predator Isle Item Studio"
+application/file_description="Standalone procedural equipment authoring workbench"
+application/copyright="Original Predator Isle game assets; included third-party notices apply."
+ssh_remote_deploy/enabled=false

@@ -125,6 +125,7 @@ public partial class ChunkTerrain
         else foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
+        InitializeOceanShoreField();
         // Prime jobs can already have produced their immutable triangles.
         // Advance native collision while the remaining texture banks load.
         // No scene nodes are created and no incomplete material is published.
@@ -265,7 +266,7 @@ public partial class ChunkTerrain
         material.SetShaderParameter("deep_color",
             !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.026f,.105f,.18f):deepColor);
         material.SetShaderParameter("water_roughness",
-            !useLegacyPalette&&Math.Abs(rough-.32)<.000001?.14:rough);
+            !useLegacyPalette&&Math.Abs(rough-.32)<.000001?.20:rough);
     }
 
     public void _create_water()

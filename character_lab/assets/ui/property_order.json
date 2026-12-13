@@ -1,0 +1,511 @@
+{
+  "Face": {
+    "Head": [
+      [
+        "Head dimensions",
+        [
+          "sculpt.head_width",
+          "sculpt.head_height",
+          "sculpt.head_depth",
+          "morphs.head_shape_skull_contour"
+        ]
+      ],
+      [
+        "Face shape",
+        [
+          "sculpt.face_fullness",
+          "morphs.forehead_slope",
+          "sculpt.cheekbones",
+          "sculpt.cheek_fullness",
+          "morphs.jaw_width"
+        ]
+      ],
+      [
+        "Chin",
+        [
+          "morphs.chin_size",
+          "sculpt.chin_height",
+          "sculpt.chin_projection",
+          "morphs.head_shape_chin_outline"
+        ]
+      ],
+      [
+        "Forehead and brow structure",
+        [
+          "morphs.head_shape_forehead_width",
+          "morphs.head_shape_forehead_prominence",
+          "morphs.detail_temple_hollow",
+          "morphs.detail_brow_ridge"
+        ]
+      ],
+      [
+        "Forehead lines",
+        [
+          "morphs.detail_forehead_lines",
+          "morphs.detail_frown_lines"
+        ]
+      ],
+      [
+        "Cheek contour",
+        [
+          "morphs.head_shape_cheekbone_width",
+          "morphs.head_shape_cheekbone_height",
+          "morphs.detail_cheek_hollow",
+          "morphs.detail_dimples"
+        ]
+      ],
+      [
+        "Jaw and chin detail",
+        [
+          "morphs.detail_jaw_softness",
+          "morphs.detail_jowls",
+          "morphs.detail_chin_cleft"
+        ]
+      ]
+    ],
+    "Eyes": [
+      [
+        "Size",
+        [
+          "morphs.eye_width",
+          "morphs.eye_height_scale"
+        ]
+      ],
+      [
+        "Position",
+        [
+          "sculpt.eye_height",
+          "sculpt.eye_spacing",
+          "morphs.eye_depth"
+        ]
+      ],
+      [
+        "Corner angles",
+        [
+          "sculpt.eye_inner_angle",
+          "sculpt.eye_tilt"
+        ]
+      ],
+      [
+        "Lid opening and contours",
+        [
+          "morphs.eye_opening",
+          "morphs.upper_lid_arch",
+          "morphs.lower_lid_arch"
+        ]
+      ],
+      [
+        "Lid folds",
+        [
+          "sculpt.lid_crease",
+          "sculpt.lid_hood",
+          "sculpt.inner_fold"
+        ]
+      ],
+      [
+        "Lid surface detail",
+        [
+          "morphs.detail_lid_crease_depth",
+          "morphs.detail_crows_feet",
+          "morphs.detail_second_lid_crease",
+          "morphs.detail_lid_fullness"
+        ]
+      ],
+      [
+        "Under-eye tissue",
+        [
+          "morphs.detail_eye_bags",
+          "morphs.detail_tear_trough"
+        ]
+      ]
+    ],
+    "Nose": [
+      [
+        "Size",
+        [
+          "sculpt.nose_width",
+          "sculpt.nose_length"
+        ]
+      ],
+      [
+        "Position and projection",
+        [
+          "sculpt.nose_height",
+          "morphs.nose_tip_height",
+          "sculpt.nose_projection",
+          "morphs.nose_extrude_falloff"
+        ]
+      ],
+      [
+        "Profile",
+        [
+          "sculpt.nose_bridge",
+          "sculpt.nose_tip"
+        ]
+      ],
+      [
+        "Nostrils",
+        [
+          "sculpt.nostrils",
+          "morphs.nostril_definition"
+        ]
+      ],
+      [
+        "Surface creases",
+        [
+          "morphs.detail_alar_crease",
+          "morphs.detail_bunny_lines"
+        ]
+      ]
+    ],
+    "Mouth": [
+      [
+        "Size",
+        [
+          "sculpt.mouth_width",
+          "sculpt.mouth_size_height"
+        ]
+      ],
+      [
+        "Upper lip",
+        [
+          "morphs.lip_shape_upper_width",
+          "sculpt.upper_lip",
+          "sculpt.upper_lip_profile",
+          "sculpt.cupids_bow",
+          "morphs.lip_shape_upper_peak_spacing",
+          "morphs.lip_shape_upper_tubercle"
+        ]
+      ],
+      [
+        "Lower lip",
+        [
+          "morphs.lip_shape_lower_width",
+          "sculpt.lower_lip",
+          "sculpt.lower_lip_profile",
+          "morphs.lip_shape_lower_lobes",
+          "morphs.lip_shape_lower_squareness"
+        ]
+      ],
+      [
+        "Corners",
+        [
+          "sculpt.mouth_corners",
+          "morphs.lip_shape_corner_taper",
+          "morphs.lip_shape_corner_depth"
+        ]
+      ],
+      [
+        "Side cross-section",
+        [
+          "morphs.upper_lip_roll",
+          "morphs.lip_shape_upper_section",
+          "morphs.lower_lip_roll",
+          "morphs.lip_shape_lower_section"
+        ]
+      ],
+      [
+        "Position and projection",
+        [
+          "sculpt.mouth_height",
+          "sculpt.mouth_profile",
+          "morphs.lip_alignment"
+        ]
+      ],
+      [
+        "Philtrum",
+        [
+          "morphs.philtrum_width",
+          "morphs.philtrum_height",
+          "morphs.philtrum_projection",
+          "morphs.philtrum_groove"
+        ]
+      ],
+      [
+        "Lip and philtrum detail",
+        [
+          "morphs.detail_lip_border",
+          "morphs.detail_lip_texture",
+          "morphs.detail_philtrum_ridges"
+        ]
+      ],
+      [
+        "Lip appearance",
+        [
+          "skin.lip_tint",
+          "skin.lip_tint_strength"
+        ]
+      ],
+      [
+        "Surrounding folds",
+        [
+          "morphs.detail_nasolabial",
+          "morphs.detail_marionette",
+          "morphs.detail_chin_crease"
+        ]
+      ]
+    ],
+    "Ears": [
+      [
+        "Size and position",
+        [
+          "morphs.ear_size",
+          "sculpt.ear_height"
+        ]
+      ],
+      [
+        "Shape",
+        [
+          "sculpt.ear_angle",
+          "sculpt.ear_pointiness"
+        ]
+      ]
+    ],
+    "Eyelashes": [
+      [
+        "Length and coverage",
+        [
+          "eyelashes.length_mm",
+          "eyelashes.bottom_length",
+          "eyelashes.density"
+        ]
+      ],
+      [
+        "Shape",
+        [
+          "eyelashes.profile",
+          "eyelashes.angle",
+          "eyelashes.side_sweep"
+        ]
+      ]
+    ],
+    "Eyebrows": [
+      [
+        "Shape",
+        [
+          "eyebrows.inner_length",
+          "eyebrows.thickness",
+          "eyebrows.arch",
+          "eyebrows.angle",
+          "eyebrows.height_mm"
+        ]
+      ],
+      [
+        "Coverage and color",
+        [
+          "eyebrows.density"
+        ]
+      ]
+    ],
+    "Eye Texture": [
+      [
+        "Appearance",
+        [
+          "eyes.mode"
+        ]
+      ],
+      [
+        "Iris and pupil",
+        [
+          "eyes.iris_color",
+          "eyes.iris_size",
+          "eyes.pupil_shape",
+          "eyes.pupil_size"
+        ]
+      ],
+      [
+        "Sclera",
+        [
+          "eyes.sclera_color",
+          "eyes.sclera"
+        ]
+      ],
+      [
+        "Fantasy and emission",
+        [
+          "eyes.solid_color",
+          "eyes.pattern_color",
+          "eyes.pattern",
+          "eyes.emission"
+        ]
+      ],
+      [
+        "Paired color shortcut",
+        [
+          "eyes.heterochromia",
+          "eyes.secondary_color"
+        ]
+      ]
+    ]
+  },
+  "Panels": {
+    "Skin": [
+      [
+        "Color",
+        [
+          "skin.tone",
+          "skin.undertone",
+          "skin.tint",
+          "skin.freckles"
+        ]
+      ],
+      [
+        "Surface and age",
+        [
+          "skin.age",
+          "skin.pores",
+          "skin.oiliness",
+          "skin.dryness"
+        ]
+      ],
+      [
+        "Editor texture",
+        [
+          "skin.texture_quality"
+        ]
+      ]
+    ],
+    "Accessories": [
+      [
+        "Eyewear design",
+        [
+          "accessories.glasses"
+        ]
+      ],
+      [
+        "Eyewear fit",
+        [
+          "accessories.glasses_scale",
+          "accessories.frame_thickness",
+          "accessories.glasses_height",
+          "accessories.glasses_depth"
+        ]
+      ],
+      [
+        "Eyewear materials",
+        [
+          "accessories.frame_color",
+          "accessories.lens_tint"
+        ]
+      ],
+      [
+        "Earrings and piercings",
+        [
+          "accessories.earrings",
+          "accessories.earring_side",
+          "accessories.piercing"
+        ]
+      ],
+      [
+        "Necklaces",
+        [
+          "accessories.necklace",
+          "accessories.necklace_style"
+        ]
+      ],
+      [
+        "Hands and wrists",
+        [
+          "accessories.bracelet",
+          "accessories.ring",
+          "accessories.jewelry_side"
+        ]
+      ],
+      [
+        "Hair accessories",
+        [
+          "accessories.hair_accessory"
+        ]
+      ],
+      [
+        "Jewelry materials",
+        [
+          "accessories.metal_color",
+          "accessories.gem_color"
+        ]
+      ]
+    ],
+    "Prosthetics": [
+      [
+        "Replacement and design",
+        [
+          "prosthesis.side",
+          "prosthesis.style"
+        ]
+      ],
+      [
+        "Fit and shape",
+        [
+          "prosthesis.socket_length",
+          "prosthesis.support_width",
+          "prosthesis.foot_length",
+          "prosthesis.blade_curve"
+        ]
+      ],
+      [
+        "Materials",
+        [
+          "prosthesis.shell_color",
+          "prosthesis.metal_color",
+          "prosthesis.wood_color",
+          "prosthesis.roughness"
+        ]
+      ]
+    ],
+    "Hands": [
+      [
+        "Hand proportions",
+        [
+          "sculpt.hand_size",
+          "sculpt.finger_length"
+        ]
+      ]
+    ],
+    "Feet": [
+      [
+        "Foot proportions",
+        [
+          "sculpt.foot_size"
+        ]
+      ]
+    ],
+    "Facial Hair": [
+      [
+        "Style and coverage",
+        [
+          "facial_hair.style",
+          "facial_hair.density"
+        ]
+      ],
+      [
+        "Length",
+        [
+          "facial_hair.length"
+        ]
+      ],
+      [
+        "Material",
+        [
+          "facial_hair.color",
+          "facial_hair.roughness"
+        ]
+      ]
+    ],
+    "Body": [
+      [
+        "Starting template",
+        [
+          "body_template"
+        ]
+      ],
+      [
+        "Measurements",
+        [
+          "dimensions.height_m",
+          "dimensions.shoulder_cm",
+          "dimensions.exaggerated"
+        ]
+      ]
+    ]
+  }
+}

@@ -17,11 +17,11 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     private static float Smooth(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
     internal bool IsMaw=>Style>=4;
     internal float EyeHeight=>Style==1?.145f:Style==2?.105f:Style==3?.083f:Style>=4?.092f:.115f;
-    internal float MouthHeight=>Style==4?.245f:Style==5?.31f:.078f;
+    internal float MouthHeight=>Style==4?.315f:Style==5?.405f:.078f;
     internal float MouthCurve=>IsMaw?0:Style==1?.14f:Style==2?-.10f:.055f;
     internal float MouthSlope=>Distortion.Y*.28f;
     private float MouthLine(float x)=>Traits.Y+MouthCurve*Math.Clamp(x*x/(Proportions.W*Proportions.W),0,1)+x*MouthSlope;
-    private float ApertureContour(float angle)=>1+.10f*MathF.Sin(angle*3+Distortion.X*5)+.07f*MathF.Sin(angle*7+Distortion.Y*4);
+    internal float ApertureContour(float angle)=>1+.13f*MathF.Sin(angle*3+Distortion.X*5)+.065f*MathF.Sin(angle*5+Distortion.Y*4);
     private float ApertureRadius(float x,float y)
     {
         float u=x/Math.Max(Proportions.W,.1f),v=(y-MouthLine(x))/MouthHeight;
@@ -48,6 +48,14 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
         float mouth=IsMaw?1-Smooth(1.12f,1.42f,ApertureRadius(x,y)):G(x,y-MouthLine(x),Proportions.W*1.15f,.13f);
         float nose=G(x,y-Traits.X+Proportions.Z*.60f,.24f,Proportions.Z*.95f);
         return Math.Max(eyes,Math.Max(mouth,nose));
+    }
+
+    // The global field only supplies a broad seating pocket. Fine facial
+    // anatomy is meshed locally; no eye/mouth-scale SDF sampling.
+    internal static float Foundation(Vector3 q)
+    {
+        float r=MathF.Sqrt(q.X*q.X+q.Y*q.Y);
+        return -.48f*(1-Smooth(.61f,.99f,r))*Smooth(.04f,.34f,q.Z);
     }
 
     internal float Relief(Vector3 q)

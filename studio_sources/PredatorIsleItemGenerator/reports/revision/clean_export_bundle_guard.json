@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python",
+    "tools/verify_schema3_bundle.py",
+    "--exe",
+    "build/Windows/PredatorIsleItemStudio.exe",
+    "--full-catalog",
+    "--baseline",
+    "../item_release_v03/clean_export_source_baseline/runtime.json",
+    "--output",
+    "../item_release_v03/clean_export_bundle"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 569270272,
+  "elapsed_seconds": 43.663241848000325,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 6,
+  "total_elapsed_seconds": 43.66390136300106
+}

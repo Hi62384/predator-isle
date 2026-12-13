@@ -1,0 +1,37 @@
+{
+  "finding": "Caption ambiguity, not material misrouting",
+  "snapshot_unchanged": true,
+  "generator_sha256": "7a76b468bca3f9f78c955a19cee69ead3b7fd29573c020f59ef3d8b3fb05255c",
+  "canonical_glb": "reports/revision/construction_exports/forge.glb",
+  "component_mapping": {
+    "frame": {
+      "material": "Steel",
+      "meshes": {
+        "HearthFrameLeg": 4,
+        "HearthBrace": 2
+      }
+    },
+    "work_surface": {
+      "material": "Granite",
+      "meshes": {
+        "HearthSupportSlab": 1,
+        "HearthMasonry": 24,
+        "HearthLowerFooting": 1
+      }
+    }
+  },
+  "fixed_modules": {
+    "forge_upper": [
+      "Blackened iron",
+      "Cold charcoal",
+      "Satin tool steel"
+    ],
+    "forge_blower": [
+      "Blackened iron",
+      "Worn industrial green",
+      "Satin tool steel",
+      "Aged enamel ivory"
+    ]
+  },
+  "change": "Metadata labels/help only in owned profile fragment; no geometry/material/control changes."
+}

@@ -1,0 +1,323 @@
+{
+  "version": "original-tree-surface-2",
+  "provenance": "Original built-in imagegen bitmap sources and original authored curved meshes; no external photographic pixels reused. Prompts retained in texture_sources/PROVENANCE.md.",
+  "color_space": {
+    "albedo": "sRGB RGBA/RGB",
+    "normal": "linear tangent OpenGL +Y",
+    "roughness": "linear red channel absolute value"
+  },
+  "assets": {
+    "oak_leaf": {
+      "maps": {
+        "albedo": {
+          "file": "oak_leaf_albedo.png",
+          "sha256": "6ff4c8fe885034b8b9781cceac2ca9f54a97bd5f6d1c56768c4e4dbe776bc814",
+          "bytes": 237478
+        },
+        "normal": {
+          "file": "oak_leaf_normal.png",
+          "sha256": "068c53b0f91da5634e0160f8e746ad4208f17e40b4dc6e6fe60779a1dc5f824e",
+          "bytes": 57509
+        },
+        "roughness": {
+          "file": "oak_leaf_roughness.png",
+          "sha256": "6db635912f3380a9dca3f4e0d76e00c3279fb3cc47c182b5a6eb747a1e6b220e",
+          "bytes": 17929
+        }
+      },
+      "source": "oak_leaves_generated_original.png",
+      "source_sha256": "5e725cd93eecf4ed1d600ff00f74f1669955ae2ae8e42656a6bafb98d3970fd8",
+      "mesh_sha256": "54509d7a839a910400afca721c66bfa3f20e9a06c3358905c6fa5fec67892d77",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 16
+    },
+    "maple_leaf": {
+      "maps": {
+        "albedo": {
+          "file": "maple_leaf_albedo.png",
+          "sha256": "b397a1e5507fdff0a1207f90680ca6e9ea38cf57c9227b0766f2f7777aa443e5",
+          "bytes": 293775
+        },
+        "normal": {
+          "file": "maple_leaf_normal.png",
+          "sha256": "a66cbac97c224092dd74ed46a17f7d4e1f665564519233c7f0707250615fe048",
+          "bytes": 70963
+        },
+        "roughness": {
+          "file": "maple_leaf_roughness.png",
+          "sha256": "d9699d4029fb0473e7dd282900061ab3d07fcb237cc3268628642ef7b86e664d",
+          "bytes": 24234
+        }
+      },
+      "source": "maple_leaves_generated_original.png",
+      "source_sha256": "9ce97592062fb6c5137fbf594eb5ed21f54e51788eb50b7c350ffdf57332a3d4",
+      "mesh_sha256": "4e875cff0ff556412499cc748b0315b6cf59d6951151ee57235fc0ca79259c43",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 16
+    },
+    "oak_bark": {
+      "maps": {
+        "albedo": {
+          "file": "oak_bark_albedo.png",
+          "sha256": "5f33e3ade434a528a19e7c5e668ce216ffdba343b5ab2894497c1e6f26844040",
+          "bytes": 649250
+        },
+        "normal": {
+          "file": "oak_bark_normal.png",
+          "sha256": "d7218c4ed788deb773c558fd6fa633fb2ccd13563defe8ec62d956dc19224ab1",
+          "bytes": 367609
+        },
+        "roughness": {
+          "file": "oak_bark_roughness.png",
+          "sha256": "8943635dafbd15bd948b2332c0b9da9c2173080ceed688e477bc91eff720fdac",
+          "bytes": 99626
+        }
+      },
+      "source": "oak_bark_generated_original.png",
+      "source_sha256": "0400429e723b4049d29de0252dddc8a84449301c2fc008cde340887142fe2965",
+      "size": 512,
+      "tile_metres": 0.6060606060606061,
+      "height_note": "Conservative approximate relief from original generated bark structure; not measured/scanned PBR."
+    },
+    "pine_spray": {
+      "source": "pine_dense_bough_generated_original.png",
+      "source_sha256": "c7b0fc9e5e75c719bab0b999c8115b441fe1d90853bd2a71a4aed96d50796b36",
+      "file": "pine_spray.png",
+      "sha256": "4f8a53defb522f2e15a243db54f2d5308f04bae0260abaa588099fb9236c9483",
+      "bytes": 405963,
+      "size": 512,
+      "whole_shoot_metres": 0.35
+    },
+    "oak_spray": {
+      "maps": {
+        "albedo": {
+          "file": "oak_spray_albedo.png",
+          "sha256": "b1fbeb2a26c10c909021349b45695d0e525c5963ffc2700ff98a47954992b3f8",
+          "bytes": 363657
+        },
+        "normal": {
+          "file": "oak_spray_normal.png",
+          "sha256": "8769212306929a10ecb031d0bcc9884c0694ac7f416eeadae5267c8935c0edb5",
+          "bytes": 74746
+        },
+        "roughness": {
+          "file": "oak_spray_roughness.png",
+          "sha256": "04745e0683a869c7f5f618064b03a28e09e403e38aaa91efd49c36eab42da050",
+          "bytes": 28294
+        }
+      },
+      "source": "oak_dense_spray_source.png",
+      "source_sha256": "b4a0098f8c50e68c686f515ad9145c93f4f7f3e8912ac206b70fca244896a94f",
+      "mesh_sha256": "0037fc654546ca41df9eb5b175aa5a1a751302ba2a04eb51e45e4fabeb9bcbed",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "maple_spray": {
+      "maps": {
+        "albedo": {
+          "file": "maple_spray_albedo.png",
+          "sha256": "89f9a45ce1015b84c75442cbab929550aa5ad33dbc30fc7499678ea0b19e0dd0",
+          "bytes": 286731
+        },
+        "normal": {
+          "file": "maple_spray_normal.png",
+          "sha256": "b037a3adc7c30295cdc3d4f800640e131ad37dede3ee31128f336624b6f4be47",
+          "bytes": 61695
+        },
+        "roughness": {
+          "file": "maple_spray_roughness.png",
+          "sha256": "33b68d02384e995661ba59caa520b9e1b38ae12a3943dd39c9f8ddc79b26635c",
+          "bytes": 23510
+        }
+      },
+      "source": "maple_dense_spray_source.png",
+      "source_sha256": "23376fd328645709e2ac6412f789d34631f2b92114742cf04097621cb0c40ecd",
+      "mesh_sha256": "9fe01a2f815b3b90e011765fcd444d6871b763c56daa813e929682533e0e4db7",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "birch_spray": {
+      "maps": {
+        "albedo": {
+          "file": "birch_spray_albedo.png",
+          "sha256": "a9220414aea0bc748cf279b856915fceb1ae5ef528161b6a4214c4dd80f76a11",
+          "bytes": 369314
+        },
+        "normal": {
+          "file": "birch_spray_normal.png",
+          "sha256": "dc9f8003516909c33aee5bbf8eadade86afd019b27c2a2ffff6a57b1adc67b19",
+          "bytes": 74290
+        },
+        "roughness": {
+          "file": "birch_spray_roughness.png",
+          "sha256": "7c4ae7b48079a33de641367be2846664fe6b9d8dfbeb5efb805fcd0c788bd08d",
+          "bytes": 31014
+        }
+      },
+      "source": "birch_dense_spray_source.png",
+      "source_sha256": "44dc211099b89fb8459fc5d5aba59b08a4e505f54968e687cc4cf839c50fe807",
+      "mesh_sha256": "28b7e36d543189f5617bd90533a9935726c8264f20cdb1ce2fcae418354b4ad5",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "beech_spray": {
+      "maps": {
+        "albedo": {
+          "file": "beech_spray_albedo.png",
+          "sha256": "de16798876b5702fa7db0f1e814ce0a8c38a511949cee902c9c99c228f0dc126",
+          "bytes": 361313
+        },
+        "normal": {
+          "file": "beech_spray_normal.png",
+          "sha256": "a310f1c943050ce4288edf9ccf924b90e2a30f382e47de75e0dfd30a357458ec",
+          "bytes": 73163
+        },
+        "roughness": {
+          "file": "beech_spray_roughness.png",
+          "sha256": "2d4bb9bcb411de37f671171ab831a0fbe74046a9912a65c378f36dd6c69243d2",
+          "bytes": 28545
+        }
+      },
+      "source": "beech_dense_spray_source.png",
+      "source_sha256": "bb85e37126d726f8d3066bf27e110399b4a1aefb97ceefa56fa7c606e75a0189",
+      "mesh_sha256": "8a18bbce8a8989a7a9bb0b60b9b434c4e9a4e32131c1fb84bdcbd3ddd5df4d74",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "willow_spray": {
+      "maps": {
+        "albedo": {
+          "file": "willow_spray_albedo.png",
+          "sha256": "2bb1b8fe2fece16c9a9f15586627e915272da2d63abbfe8a62678a8d348db7f4",
+          "bytes": 469295
+        },
+        "normal": {
+          "file": "willow_spray_normal.png",
+          "sha256": "f3baab2fb8f1235805eb04061481fe10dc25f222c327cd8ef18f7ecbe60b40e8",
+          "bytes": 84566
+        },
+        "roughness": {
+          "file": "willow_spray_roughness.png",
+          "sha256": "668e3ffc64502bf3a8daf8dffed62d790ab2b72c7c3f1199ec00a652744d6605",
+          "bytes": 30454
+        }
+      },
+      "source": "willow_dense_spray_source.png",
+      "source_sha256": "53d0c2dc84df6135ae4eb97ed68526f61b91d5e050fce141eec54f5365670a08",
+      "mesh_sha256": "4b63a88ca163335970c38284723c2cadaa7618e4a1af192662f1634564451968",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "acacia_spray": {
+      "maps": {
+        "albedo": {
+          "file": "acacia_spray_albedo.png",
+          "sha256": "de234731a89e2d861c401d9f996d7901a3dc2f2a49983292837c61fbeaf95b2a",
+          "bytes": 239327
+        },
+        "normal": {
+          "file": "acacia_spray_normal.png",
+          "sha256": "1f76d9786ac61a7c5e8fb3d7614abb8a393f1ddf826a49d6c6c13db49e993ce8",
+          "bytes": 52375
+        },
+        "roughness": {
+          "file": "acacia_spray_roughness.png",
+          "sha256": "a59479e5d416ba4a9e286a86419edd9ede1d9c57fc42909465493bc99e920ad5",
+          "bytes": 17706
+        }
+      },
+      "source": "acacia_dense_spray_source.png",
+      "source_sha256": "f63e9fd2f533d34dd8cfc8c31da6b6c9e0614b6d896f5b0c45a07539a9c84868",
+      "mesh_sha256": "1be8e5868633f91be09de2fca4f7dd9866343014d094679adedd1b4bf93a4430",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "mangrove_spray": {
+      "maps": {
+        "albedo": {
+          "file": "mangrove_spray_albedo.png",
+          "sha256": "7fd4bd602a57be77e4616bea46c4a9ca98a44fd1bfa75535be95b29cc9a15fb7",
+          "bytes": 218342
+        },
+        "normal": {
+          "file": "mangrove_spray_normal.png",
+          "sha256": "072e4a4669b864c546b9b5f81cdb570604edf5c58091c0c3ac95aeb3ee7a8339",
+          "bytes": 47696
+        },
+        "roughness": {
+          "file": "mangrove_spray_roughness.png",
+          "sha256": "53274185b0ca07768605be04111962298ddc28fd942cbc61a001b9628d253712",
+          "bytes": 19172
+        }
+      },
+      "source": "mangrove_dense_spray_source.png",
+      "source_sha256": "a2ae552051bde0f786f083ef290f9c860d47415d3cf14d613fd872d6ca5a8405",
+      "mesh_sha256": "81b390244b66621f5fb131c7dfd47a7f8c5793e45b11d77069d7601624dc9b17",
+      "size": 512,
+      "cells": 4,
+      "triangles_per_component": 8
+    },
+    "spruce_spray": {
+      "source": "conifer_species_dense_source.png",
+      "source_sha256": "db7eee3aa84e5011cf6c73e7f2158275c126c85146028e8e3e3c9726d4614546",
+      "source_quadrant": 0,
+      "file": "spruce_spray.png",
+      "sha256": "4588c5698d006a56707358fccba39dec986387f80e22206ee05bba4a32d61ea2",
+      "bytes": 501916,
+      "size": 512,
+      "whole_shoot_metres": 0.95
+    },
+    "fir_spray": {
+      "source": "conifer_species_dense_source.png",
+      "source_sha256": "db7eee3aa84e5011cf6c73e7f2158275c126c85146028e8e3e3c9726d4614546",
+      "source_quadrant": 1,
+      "file": "fir_spray.png",
+      "sha256": "adf1dd207597a2cdccc7a9a698c92bb84e25f05f3bab2e1cc54c75dd7a01ff2b",
+      "bytes": 460028,
+      "size": 512,
+      "whole_shoot_metres": 0.95
+    },
+    "cypress_spray": {
+      "source": "conifer_species_dense_source.png",
+      "source_sha256": "db7eee3aa84e5011cf6c73e7f2158275c126c85146028e8e3e3c9726d4614546",
+      "source_quadrant": 2,
+      "file": "cypress_spray.png",
+      "sha256": "8f3c6d4374cc5fa1ae740096e36a0501ebfff0454e45f22a30717fd159a0369d",
+      "bytes": 483637,
+      "size": 512,
+      "whole_shoot_metres": 0.95
+    },
+    "beech_bark": {
+      "maps": {
+        "albedo": {
+          "file": "beech_bark_albedo.png",
+          "sha256": "f2a40872051ba2b6e6fea73297b2efeb992ba899ac57248a9c2a7465f647d7dc",
+          "bytes": 576900
+        },
+        "normal": {
+          "file": "beech_bark_normal.png",
+          "sha256": "77c20fcb722e5aab4c381c7aee12116866dec18a5d88ac570836401afde23017",
+          "bytes": 267418
+        },
+        "roughness": {
+          "file": "beech_bark_roughness.png",
+          "sha256": "0f52581798abe391ea041533bdb591854da8a7421baf8d4ca2a48f4560bc4a2e",
+          "bytes": 65568
+        }
+      },
+      "source": "beech_bark_generated_original.png",
+      "source_sha256": "1e743725f3d28bdd51950b9e298218b4670852b2019aded52b0113cc0f2b2945",
+      "size": 512,
+      "tile_metres": 1.0,
+      "height_note": "Smooth gray beech, conservative approximate shallow relief from original generated source."
+    }
+  }
+}

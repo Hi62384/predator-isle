@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Armor tailoring closeup \u2014 cloth, leather, cold weather, sealed",
+    "ids": [
+      "armor_padded",
+      "armor_leather",
+      "armor_cold_weather",
+      "armor_chemical"
+    ],
+    "focus": "torso",
+    "overrides": [
+      {
+        "attachments": {
+          "belt_pouches": true
+        }
+      },
+      {
+        "attachments": {
+          "belt_pouches": true
+        }
+      },
+      {
+        "attachments": {
+          "belt_pouches": true
+        }
+      },
+      {
+        "attachments": {
+          "belt_pouches": true
+        }
+      }
+    ]
+  },
+  {
+    "title": "Armor material construction \u2014 bone versus chitin",
+    "ids": [
+      "armor_bone_chitin",
+      "armor_bone_chitin",
+      "armor_bone_chitin",
+      "armor_bone_chitin"
+    ],
+    "focus": "torso",
+    "overrides": [
+      {
+        "materials": {
+          "shell": "bone"
+        },
+        "attachments": {
+          "belt_pouches": true
+        },
+        "parameters": {
+          "pose": 0
+        }
+      },
+      {
+        "materials": {
+          "shell": "chitin"
+        },
+        "attachments": {
+          "belt_pouches": true
+        },
+        "parameters": {
+          "pose": 0
+        }
+      },
+      {
+        "materials": {
+          "shell": "bone"
+        },
+        "attachments": {
+          "belt_pouches": true
+        },
+        "parameters": {
+          "pose": 1
+        }
+      },
+      {
+        "materials": {
+          "shell": "chitin"
+        },
+        "attachments": {
+          "belt_pouches": true
+        },
+        "parameters": {
+          "pose": 1
+        }
+      }
+    ]
+  },
+  {
+    "title": "Armor fit extremes \u2014 slim short and broad tall",
+    "ids": [
+      "armor_padded",
+      "armor_leather",
+      "armor_light_manufactured",
+      "armor_diving"
+    ],
+    "focus": "torso",
+    "overrides": [
+      {
+        "parameters": {
+          "body_height": 1.55,
+          "body_width": 0.85,
+          "pose": 0
+        },
+        "attachments": {
+          "belt_pouches": true
+        }
+      },
+      {
+        "parameters": {
+          "body_height": 2.05,
+          "body_width": 1.2,
+          "pose": 1
+        },
+        "attachments": {
+          "belt_pouches": true
+        }
+      },
+      {
+        "parameters": {
+          "body_height": 1.55,
+          "body_width": 0.85,
+          "pose": 1
+        },
+        "attachments": {
+          "belt_pouches": true
+        }
+      },
+      {
+        "parameters": {
+          "body_height": 2.05,
+          "body_width": 1.2,
+          "pose": 0
+        },
+        "attachments": {
+          "belt_pouches": true
+        }
+      }
+    ]
+  }
+]

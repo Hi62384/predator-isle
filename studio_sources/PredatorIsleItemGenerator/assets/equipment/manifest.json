@@ -1,0 +1,149 @@
+[
+  {
+    "id": "flashlight",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/flashlight.glb",
+    "polygon_faces": 2896,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "headlamp",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/headlamp.glb",
+    "polygon_faces": 1610,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "lantern",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/lantern.glb",
+    "polygon_faces": 1394,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "radio",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/radio.glb",
+    "polygon_faces": 2224,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "portable_floodlight",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/portable_floodlight.glb",
+    "polygon_faces": 2192,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "battery_pack",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/battery_pack.glb",
+    "polygon_faces": 1556,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "power_distribution_box",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/power_distribution_box.glb",
+    "polygon_faces": 1780,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "portable_receiver",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/portable_receiver.glb",
+    "polygon_faces": 2272,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "solar_power_unit",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/solar_power_unit.glb",
+    "polygon_faces": 3190,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "portable_generator",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/portable_generator.glb",
+    "polygon_faces": 2514,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "air_quality_monitor",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/air_quality_monitor.glb",
+    "polygon_faces": 2104,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "radiation_detector",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/radiation_detector.glb",
+    "polygon_faces": 1496,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "field_research_scanner",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/field_research_scanner.glb",
+    "polygon_faces": 2034,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "navigation_device",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/navigation_device.glb",
+    "polygon_faces": 1094,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "light_stake",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/light_stake.glb",
+    "polygon_faces": 892,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "area_light_beacon",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/area_light_beacon.glb",
+    "polygon_faces": 1410,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "cave_light_marker",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/cave_light_marker.glb",
+    "polygon_faces": 524,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "cable_assembly",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/cable_assembly.glb",
+    "polygon_faces": 2744,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "motion_alarm",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/motion_alarm.glb",
+    "polygon_faces": 1262,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "surveillance_camera",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/surveillance_camera.glb",
+    "polygon_faces": 2735,
+    "original": true,
+    "status": "authored; native visual review pending"
+  },
+  {
+    "id": "advanced_medical_device",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/equipment/advanced_medical_device.glb",
+    "polygon_faces": 1730,
+    "original": true,
+    "status": "authored; native visual review pending"
+  }
+]

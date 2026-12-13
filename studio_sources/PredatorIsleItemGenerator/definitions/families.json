@@ -1,0 +1,1342 @@
+[
+  {
+    "id": "blade_weapon",
+    "name": "Blade Weapon",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "knife",
+    "profiles": [
+      "knife",
+      "dagger",
+      "machete",
+      "shortsword",
+      "longsword",
+      "curved_sword",
+      "greatsword"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "axe",
+    "name": "Axe",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "felling",
+    "profiles": [
+      "hatchet",
+      "felling",
+      "splitting",
+      "broad",
+      "bearded",
+      "battle",
+      "double_bit"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "pickaxe",
+    "name": "Pickaxe",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "long_pickaxe",
+    "profiles": [
+      "short_mining_pick",
+      "long_pickaxe",
+      "double_pick",
+      "pick_chisel"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "hammer_club",
+    "name": "Hammer / Club",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "club",
+    "profiles": [
+      "club",
+      "mallet",
+      "utility_hammer",
+      "warhammer",
+      "mace"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "spear_staff",
+    "name": "Spear / Staff",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "short_spear",
+    "profiles": [
+      "staff",
+      "short_spear",
+      "long_spear",
+      "broad_headed",
+      "polearm"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "digging_tool",
+    "name": "Digging Tool",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "shovel",
+    "profiles": [
+      "digging_stick",
+      "hoe",
+      "shovel",
+      "scoop",
+      "spade"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "traditional_bow",
+    "name": "Traditional Bow",
+    "category": "Archery",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "primitive",
+    "profiles": [
+      "primitive",
+      "longbow",
+      "flatbow",
+      "asymmetric",
+      "reflex",
+      "recurve"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "compound_bow",
+    "name": "Compound Bow",
+    "category": "Archery",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "compact",
+    "profiles": [
+      "compact",
+      "hunting",
+      "long"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "traditional_crossbow",
+    "name": "Traditional Crossbow",
+    "category": "Archery",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "primitive",
+    "profiles": [
+      "primitive",
+      "historical",
+      "compact",
+      "heavy",
+      "repeating"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "compound_crossbow",
+    "name": "Compound Crossbow",
+    "category": "Archery",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "compact",
+    "profiles": [
+      "compact",
+      "hunting",
+      "heavy",
+      "repeating"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "arrow_bolt",
+    "name": "Arrow / Bolt",
+    "category": "Archery",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "arrow",
+    "profiles": [
+      "arrow",
+      "bolt"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "category": "Hard surface",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "round",
+    "profiles": [
+      "buckler",
+      "round",
+      "oval",
+      "kite",
+      "heater",
+      "rectangular",
+      "tower"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "armor_cloth_padded",
+    "name": "Cloth / Padded Armor",
+    "category": "Armor",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "light_cloth",
+    "profiles": [
+      "light_cloth",
+      "quilted",
+      "heavy_padded",
+      "insulated"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "armor_leather",
+    "name": "Leather Armor",
+    "category": "Armor",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "hunter",
+    "profiles": [
+      "hunter",
+      "reinforced",
+      "layered",
+      "long_coat"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "armor_bone_chitin",
+    "name": "Bone / Chitin Armor",
+    "category": "Armor",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "bone",
+    "profiles": [
+      "bone",
+      "insect_shell",
+      "mixed_scavenger",
+      "alien_shell"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "armor_rigid_plated",
+    "name": "Rigid Plated Armor",
+    "category": "Armor",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "wood",
+    "profiles": [
+      "wood",
+      "stone",
+      "bronze",
+      "iron",
+      "steel",
+      "titanium",
+      "heavy_segmented"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "armor_technical_protection",
+    "name": "Technical Protection Armor",
+    "category": "Armor",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "tactical",
+    "profiles": [
+      "tactical",
+      "heavy",
+      "cave",
+      "cold_weather",
+      "diving",
+      "chemical_biological",
+      "radiation",
+      "alien_contamination"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "rope_cordage",
+    "name": "Rope / Cordage",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "braided",
+    "profiles": [
+      "string",
+      "twine",
+      "primitive",
+      "braided",
+      "sinew",
+      "insect_silk",
+      "synthetic",
+      "cable"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "backpack_bag",
+    "name": "Backpack / Bag",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "pouch",
+    "profiles": [
+      "pouch",
+      "satchel",
+      "small_backpack",
+      "expedition",
+      "framed_cargo"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "storage_container",
+    "name": "Storage Container",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "basket",
+    "profiles": [
+      "basket",
+      "box",
+      "crate",
+      "chest",
+      "barrel",
+      "equipment_case"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "water_container",
+    "name": "Water Container",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "waterskin",
+    "profiles": [
+      "waterskin",
+      "bottle",
+      "canteen",
+      "flask",
+      "jug",
+      "large_carrier"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "shelter",
+    "name": "Shelter",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "lean_to",
+    "profiles": [
+      "lean_to",
+      "tarp",
+      "a_frame",
+      "ridge",
+      "dome",
+      "field_tent"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "bedroll",
+    "name": "Bedroll",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "sleeping_mat",
+    "profiles": [
+      "sleeping_mat",
+      "fur_bedroll",
+      "padded_bedroll",
+      "sleeping_bag"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "torch",
+    "name": "Torch",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "small",
+    "profiles": [
+      "small",
+      "large",
+      "wall"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "powered_light",
+    "name": "Powered Light",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "flashlight",
+    "profiles": [
+      "flashlight",
+      "headlamp",
+      "lantern",
+      "floodlight",
+      "defensive"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "cooking_vessel",
+    "name": "Cooking Vessel",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "bowl",
+    "profiles": [
+      "bowl",
+      "pot",
+      "pan",
+      "kettle",
+      "large_vessel"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "fishing_rod",
+    "name": "Fishing Rod",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "primitive",
+    "profiles": [
+      "primitive",
+      "short",
+      "long",
+      "manufactured"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "trap",
+    "name": "Trap",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "fish",
+    "profiles": [
+      "fish",
+      "cage",
+      "net",
+      "alarm"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "raft_watercraft",
+    "name": "Raft / Primitive Watercraft",
+    "category": "Survival",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "log_raft",
+    "profiles": [
+      "log_raft",
+      "bamboo_raft",
+      "platform_raft",
+      "outrigger",
+      "primitive_boat"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "building_module",
+    "name": "Building Module",
+    "category": "Construction",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "foundation",
+    "profiles": [
+      "foundation",
+      "wall",
+      "floor",
+      "roof",
+      "ramp",
+      "stairs",
+      "fence",
+      "door",
+      "gate",
+      "platform",
+      "bridge"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "crafting_station",
+    "name": "Crafting / Processing Station",
+    "category": "Construction",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "workbench",
+    "profiles": [
+      "workbench",
+      "woodworking",
+      "sewing",
+      "armor",
+      "forge",
+      "anvil",
+      "processing"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "electronic_crystal_device",
+    "name": "Electronic / Crystal Device",
+    "category": "Technology",
+    "kind": "equipment",
+    "method": "hybrid",
+    "description": "Customizable equipment family; inspect profile availability and visual-review status separately.",
+    "default_profile": "radio",
+    "profiles": [
+      "radio",
+      "motion_alarm",
+      "mineral_scanner",
+      "crystal_detector",
+      "crystal_beacon",
+      "portable_research"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "pipe_pistol",
+    "name": "Pipe Pistol",
+    "category": "Handmade firearms",
+    "kind": "firearm",
+    "method": "hybrid",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "scrap_revolver",
+    "name": "Scrap Revolver",
+    "category": "Handmade firearms",
+    "kind": "firearm",
+    "method": "hybrid",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "single_shot_survival_rifle",
+    "name": "Single-Shot Survival Rifle",
+    "category": "Handmade firearms",
+    "kind": "firearm",
+    "method": "hybrid",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "scrap_shotgun",
+    "name": "Scrap Shotgun",
+    "category": "Handmade firearms",
+    "kind": "firearm",
+    "method": "hybrid",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "musket",
+    "name": "Musket",
+    "category": "Handmade firearms",
+    "kind": "firearm",
+    "method": "hybrid",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "blunderbuss",
+    "name": "Blunderbuss",
+    "category": "Handmade firearms",
+    "kind": "firearm",
+    "method": "hybrid",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "glock_17",
+    "name": "Glock 17",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "glock_19",
+    "name": "Glock 19",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "m1911",
+    "name": "M1911",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "beretta_m9",
+    "name": "Beretta M9",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "desert_eagle",
+    "name": "Desert Eagle",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "fn_five_seven",
+    "name": "FN Five-seveN",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "smith_wesson_model_686",
+    "name": "Smith & Wesson Model 686",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "colt_python",
+    "name": "Colt Python",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "ruger_super_redhawk",
+    "name": "Ruger Super Redhawk",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "snub_nose_revolver",
+    "name": "Snub-Nose Revolver",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "double_barrel_shotgun",
+    "name": "Double-Barrel Shotgun",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "remington_870",
+    "name": "Remington 870",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "mossberg_500",
+    "name": "Mossberg 500",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "benelli_m4",
+    "name": "Benelli M4",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "bolt_action_hunting_rifle",
+    "name": "Bolt-Action Hunting Rifle",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "lee_enfield",
+    "name": "Lee-Enfield",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "winchester_lever_action_rifle",
+    "name": "Winchester Lever-Action Rifle",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "single_shot_break_action_rifle",
+    "name": "Single-Shot Break-Action Rifle",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "m14",
+    "name": "M14",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "dragunov_svd",
+    "name": "Dragunov SVD",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "awm_sniper_rifle",
+    "name": "AWM Sniper Rifle",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "mp5",
+    "name": "MP5",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "uzi",
+    "name": "Uzi",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "mac_10",
+    "name": "MAC-10",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "akm",
+    "name": "AKM",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "m16a4",
+    "name": "M16A4",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "fal",
+    "name": "FAL",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "g36",
+    "name": "G36",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "barrett_m82",
+    "name": "Barrett M82",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "aa_12",
+    "name": "Aa 12",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "spas_12",
+    "name": "Spas 12",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "saiga_12",
+    "name": "Saiga 12",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "fn_p90",
+    "name": "Fn P90",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "hk_mp7",
+    "name": "Hk Mp7",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "kriss_vector",
+    "name": "Kriss Vector",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "fn_scar_h",
+    "name": "Fn Scar H",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "hk416",
+    "name": "Hk416",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "m249_saw",
+    "name": "M249 Saw",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "m60",
+    "name": "M60",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "m1_garand",
+    "name": "M1 Garand",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "steyr_aug",
+    "name": "Steyr Aug",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "ks_23",
+    "name": "Ks 23",
+    "category": "Manufactured firearms",
+    "kind": "firearm",
+    "method": "premade",
+    "description": "Exterior game asset only. Model-compatible authored variants; no fabrication mechanics.",
+    "default_profile": "default",
+    "profiles": [
+      "default"
+    ],
+    "registered": true,
+    "geometry_available": false,
+    "visually_verified": false
+  }
+]

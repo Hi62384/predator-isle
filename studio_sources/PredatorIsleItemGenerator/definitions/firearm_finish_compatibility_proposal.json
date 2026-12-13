@@ -1,0 +1,1720 @@
+{
+  "status": "proposal_not_runtime_applied",
+  "manufactured_count": 42,
+  "profiles": [
+    {
+      "blueprint_id": "glock_17",
+      "existing_asset": "assets/manufactured/Glock17.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_moulded_polymer",
+        "REALISM_grip_rubber",
+        "REALISM_black_oxide",
+        "REALISM_blued",
+        "REALISM_blued_matte",
+        "PI_sight_white"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "glock_19",
+      "existing_asset": "assets/manufactured/Glock19.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_moulded_polymer",
+        "REALISM_grip_rubber",
+        "REALISM_black_oxide",
+        "REALISM_blued",
+        "REALISM_blued_matte",
+        "PI_sight_white"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "m1911",
+      "existing_asset": "assets/manufactured/M1911.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued_matte",
+        "REALISM_steel_light",
+        "REALISM_walnut_checkered",
+        "REALISM_walnut",
+        "REALISM_black_oxide",
+        "REALISM_steel_dark",
+        "REALISM_blued_polished",
+        "REALISM_blued",
+        "REALISM_stainless"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "beretta_m9",
+      "existing_asset": "assets/manufactured/BerettaM9.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued_matte",
+        "REALISM_moulded_polymer",
+        "REALISM_grip_checkered",
+        "REALISM_blued",
+        "REALISM_black_oxide",
+        "REALISM_blued_polished",
+        "PI_sight_white"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "desert_eagle",
+      "existing_asset": "assets/manufactured/DesertEagle.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_steel",
+        "REALISM_steel_light",
+        "REALISM_steel_dark",
+        "REALISM_grip_rubber",
+        "REALISM_moulded_polymer",
+        "REALISM_grip_checkered",
+        "PI_sight_white"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "fn_five_seven",
+      "existing_asset": "assets/manufactured/FNFiveSeven.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_moulded_polymer",
+        "REALISM_grip_checkered",
+        "REALISM_black_oxide",
+        "REALISM_steel_light",
+        "REALISM_blued_matte",
+        "PI_sight_white"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "smith_wesson_model_686",
+      "existing_asset": "assets/manufactured/SmithWesson686.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_satin_stainless",
+        "REALISM_grip_rubber",
+        "REALISM_grip_checkered",
+        "REALISM_black_oxide",
+        "REALISM_blued_matte",
+        "PI_sight_red"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "colt_python",
+      "existing_asset": "assets/manufactured/ColtPython.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued_polished",
+        "REALISM_walnut",
+        "REALISM_walnut_checkered",
+        "REALISM_black_oxide",
+        "REALISM_blued_matte",
+        "PI_sight_red"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "ruger_super_redhawk",
+      "existing_asset": "assets/manufactured/RugerSuperRedhawk.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_satin_stainless",
+        "REALISM_grip_rubber",
+        "REALISM_walnut",
+        "REALISM_black_oxide",
+        "REALISM_blued_matte",
+        "PI_sight_red"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "snub_nose_revolver",
+      "existing_asset": "assets/manufactured/SnubNoseRevolver.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued",
+        "REALISM_walnut",
+        "REALISM_walnut_checkered",
+        "REALISM_black_oxide",
+        "REALISM_blued_matte"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "double_barrel_shotgun",
+      "existing_asset": "assets/manufactured/DoubleBarrelShotgun.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued",
+        "REALISM_steel",
+        "PI_brass",
+        "REALISM_wood",
+        "REALISM_steel_dark",
+        "REALISM_steel_light",
+        "PI_rubber",
+        "REALISM_blued_polished"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "remington_870",
+      "existing_asset": "assets/manufactured/Remington870.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_walnut",
+        "REALISM_shotgun_walnut_checkered",
+        "REALISM_black_oxide",
+        "PI_rubber",
+        "REALISM_blued",
+        "REALISM_steel",
+        "REALISM_steel_dark",
+        "PI_sight_red",
+        "PI_brass",
+        "REALISM_steel_light",
+        "REALISM_blued_polished"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "mossberg_500",
+      "existing_asset": "assets/manufactured/Mossberg500.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_walnut",
+        "REALISM_shotgun_walnut_checkered",
+        "REALISM_black_oxide",
+        "PI_rubber",
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "PI_polymer",
+        "REALISM_steel_light",
+        "PI_sight_red",
+        "PI_brass",
+        "REALISM_blued_polished"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "benelli_m4",
+      "existing_asset": "assets/manufactured/BenelliM4.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "PI_sight_red",
+        "PI_sight_white",
+        "REALISM_steel_light",
+        "REALISM_blued_polished"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "bolt_action_hunting_rifle",
+      "existing_asset": "assets/manufactured/BoltActionHuntingRifle.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_wood",
+        "REALISM_walnut_checkered",
+        "PI_rubber",
+        "PI_polymer",
+        "REALISM_blued",
+        "REALISM_black_oxide",
+        "REALISM_steel_dark",
+        "PI_brass",
+        "REALISM_steel",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "lee_enfield",
+      "existing_asset": "assets/manufactured/LeeEnfield.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_wood_dark",
+        "PI_brass",
+        "REALISM_wood",
+        "REALISM_blued",
+        "REALISM_black_oxide",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "winchester_lever_action_rifle",
+      "existing_asset": "assets/manufactured/WinchesterLeverActionRifle.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_walnut",
+        "PI_rubber",
+        "REALISM_blued_polished",
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "PI_brass"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "single_shot_break_action_rifle",
+      "existing_asset": "assets/manufactured/SingleShotBreakActionRifle.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_wood",
+        "PI_rubber",
+        "PI_polymer",
+        "REALISM_steel",
+        "REALISM_steel_light",
+        "REALISM_steel_dark",
+        "REALISM_blued",
+        "PI_brass"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "m14",
+      "existing_asset": "assets/manufactured/M14Rifle.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_wood",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "PI_rubber",
+        "REALISM_wood_dark",
+        "REALISM_steel_light",
+        "REALISM_blued"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "dragunov_svd",
+      "existing_asset": "assets/manufactured/DragunovSVD.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_wood_dark",
+        "REALISM_wood",
+        "PI_rubber",
+        "PI_polymer",
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "awm_sniper_rifle",
+      "existing_asset": "assets/manufactured/AWMSniperRifle.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "PI_polymer_green",
+        "PI_rubber",
+        "PI_polymer",
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "REALISM_steel_light",
+        "REALISM_steel"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "mp5",
+      "existing_asset": "assets/manufactured/MP5.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued",
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "REALISM_steel_light",
+        "PI_sight_white",
+        "PI_sight_red"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "uzi",
+      "existing_asset": "assets/manufactured/Uzi.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "REALISM_wood",
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "mac_10",
+      "existing_asset": "assets/manufactured/MAC10.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_steel_dark",
+        "REALISM_blued",
+        "REALISM_steel",
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "akm",
+      "existing_asset": "assets/manufactured/AKM.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "REALISM_wood",
+        "PI_Brown_Phenolic_Grip",
+        "REALISM_steel",
+        "REALISM_steel_light",
+        "PI_rubber"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "m16a4",
+      "existing_asset": "assets/manufactured/M16A4.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_steel_dark",
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel",
+        "REALISM_steel_light",
+        "PI_Anodized_Magazine_Gray"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "fal",
+      "existing_asset": "assets/manufactured/FAL.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "REALISM_blued",
+        "REALISM_steel_dark",
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "g36",
+      "existing_asset": "assets/manufactured/G36.glb",
+      "current_controls": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "required": true,
+          "enabled_default": true,
+          "materials": [
+            "steel",
+            "iron",
+            "stainless_steel",
+            "titanium_alloy",
+            "aluminum_alloy"
+          ],
+          "default_material": "steel",
+          "backend_material": "finish"
+        }
+      ],
+      "authored_surface_names": [
+        "PI_polymer",
+        "PI_rubber",
+        "REALISM_steel_dark",
+        "REALISM_steel",
+        "REALISM_steel_light"
+      ],
+      "proposed_supported_finish_variants": [
+        {
+          "id": "factory_original",
+          "label": "Original authored finish",
+          "backend_finish_value": "steel",
+          "changes_material_identity": false
+        }
+      ],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [
+        "condition",
+        "bounded_finish_variation_seed"
+      ],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "barrett_m82",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "aa_12",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "spas_12",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "saiga_12",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "fn_p90",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "hk_mp7",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "kriss_vector",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "fn_scar_h",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "hk416",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "m249_saw",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "m60",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "m1_garand",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "steyr_aug",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    },
+    {
+      "blueprint_id": "ks_23",
+      "existing_asset": null,
+      "current_controls": [],
+      "authored_surface_names": [],
+      "proposed_supported_finish_variants": [],
+      "disable_material_substitution": true,
+      "preserve": [
+        "polymer",
+        "wood",
+        "rubber",
+        "brass",
+        "optical/paint/label surfaces"
+      ],
+      "supported_existing_appearance": [],
+      "proposal": "Hide the generic material dropdown; retain original named surface materials. Do not expose iron/stainless/titanium/aluminum alternatives until a model-specific authored finish variant and mask is validated. Factory finish choice must not alter mass or structural alloy identity.",
+      "requires_parent_integration": true
+    }
+  ]
+}

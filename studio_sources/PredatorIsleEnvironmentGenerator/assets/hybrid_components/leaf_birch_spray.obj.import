@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c4vokbwtuq846"
+path="res://.godot/imported/leaf_birch_spray.obj-e42e06180bda3538a9003986a9796022.mesh"
+
+[deps]
+
+files=["res://.godot/imported/leaf_birch_spray.obj-e42e06180bda3538a9003986a9796022.mesh"]
+
+source_file="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_birch_spray.obj"
+dest_files=["res://.godot/imported/leaf_birch_spray.obj-e42e06180bda3538a9003986a9796022.mesh", "res://.godot/imported/leaf_birch_spray.obj-e42e06180bda3538a9003986a9796022.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

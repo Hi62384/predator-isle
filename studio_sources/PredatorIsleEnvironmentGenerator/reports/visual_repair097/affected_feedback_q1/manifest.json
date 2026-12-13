@@ -1,0 +1,1113 @@
+{
+	"curated_base_count": 58,
+	"errors": [],
+	"generator_version": "0.9.7",
+	"mode": "actual Main UI data/mesh path, headless; visual quality not automatically accepted",
+	"quality": 1,
+	"records": [
+		{
+			"actual_metadata": {
+				"botanical_fidelity": "growth-family approximation, not species-exact anatomy",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "capsule"
+				},
+				"component_source": "original authored low-poly botanical templates",
+				"components_before_compaction": {
+					"leaf_oak": 144,
+					"leaf_oak_spray": 864
+				},
+				"damage_state": 0,
+				"effective_height_m": 11.1291842052307,
+				"effective_leaf_shape": "leaf_oak",
+				"effective_leaf_size_m": 0.11,
+				"effective_scaffold_count": 4,
+				"foliage_components": 770,
+				"foliage_instances_before_budget": 1008,
+				"foliage_instances_compacted": 770,
+				"foliage_instances_omitted": 238,
+				"generator_version": "0.9.7",
+				"growth_form": "deciduous",
+				"healthy_crown_infill_sprays": 0,
+				"hollow_shell_faces": 0,
+				"interaction_type": "chopping",
+				"lod_quality": 1,
+				"palm_anatomy": {
+
+				},
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 16000,
+					"triangles_over_target": false
+				},
+				"port_domain_violations": 0,
+				"prop_id": "tree_oak",
+				"pruned_limb_paths": 0,
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+
+						},
+						"quality": 1,
+						"seed": 785122,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "tree_oak"
+				},
+				"reoriented_limb_paths": 1,
+				"requested_scaffold_count": 6,
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 100.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_chopped",
+						"heavily_chopped",
+						"fallen"
+					],
+					"depletion_state": "available",
+					"generation_seed": 785122,
+					"hardness": 2.0,
+					"harvesting_requirements": {
+						"method": "chopping",
+						"minimum_power": 0.4,
+						"tool_tag": "axe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 100.0,
+					"maximum_resources": 100.0,
+					"persistent_removal": false,
+					"prop_id": "tree_oak",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 100.0,
+					"resource_type": "wood",
+					"resource_types": [
+						"wood"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_yields": [
+						"resin",
+						"fiber"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_tree_oak"
+				},
+				"seed": 785122,
+				"seeded_growth_class": "mature",
+				"species_key": "oak",
+				"variant_details": {
+					"fungal_brackets": 0,
+					"moss_patches": 0
+				},
+				"woody_topology": "shared-index graph skin"
+			},
+			"base_id": "tree_oak",
+			"bounds_min": [
+				-7.08449363708496,
+				0.0,
+				-6.56177425384521
+			],
+			"bounds_size": [
+				14.0677909851074,
+				10.2268199920654,
+				13.3545799255371
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+
+				},
+				"quality": 1,
+				"seed": 785122,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 3531388,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/tree_oak.glb"
+			},
+			"family": "tree",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/tree_oak.glb",
+			"prop_id": "tree_oak",
+			"selected_through_variant_widget": false,
+			"sha256": "257c02e6e44f109ef9a9b4ef5d275aa0eb356a662864109e5eba32a7a48a7fe0",
+			"surfaces": 4,
+			"triangles": 15880,
+			"ui_wait_ms_not_pure_generation": 257.934
+		},
+		{
+			"actual_metadata": {
+				"age": 0.5,
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "bounds"
+				},
+				"component_source": "original authored low-poly botanical templates",
+				"construction": {
+					"attachment": "child narrow base inside parent flesh",
+					"cactus_form": "jointed_opuntia",
+					"ground_contact_y": 0.0,
+					"joint_contacts": [
+						{
+							"child": 1,
+							"child_base": "(0.126902, 0.501847, 0.00802)",
+							"parent": 0,
+							"parent_surface_fraction_squared": 0.518399845032274
+						},
+						{
+							"child": 2,
+							"child_base": "(-0.104308, 0.541664, -0.006592)",
+							"parent": 0,
+							"parent_surface_fraction_squared": 0.51839978663576
+						},
+						{
+							"child": 3,
+							"child_base": "(0.350315, 0.841404, -0.083745)",
+							"parent": 1,
+							"parent_surface_fraction_squared": 0.518400144541414
+						},
+						{
+							"child": 4,
+							"child_base": "(0.356846, 0.805422, 0.098056)",
+							"parent": 1,
+							"parent_surface_fraction_squared": 0.518399921854668
+						},
+						{
+							"child": 5,
+							"child_base": "(-0.337892, 0.823134, 0.009533)",
+							"parent": 2,
+							"parent_surface_fraction_squared": 0.518399877610483
+						}
+					],
+					"pad_count": 6
+				},
+				"damage_state": 0,
+				"foliage_instances_compacted": 0,
+				"generator_version": "0.9.7",
+				"growth_form": "cactus",
+				"interaction_type": "cutting",
+				"lod_quality": 1,
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 4000,
+					"triangles_over_target": false
+				},
+				"placement": "ground",
+				"prop_id": "plant_prickly_pear_cactus",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"age": 0.5,
+							"blade_count": 18.0,
+							"blade_curvature": 0.4,
+							"blade_width": 0.035,
+							"component_paths": [],
+							"density": 0.75,
+							"flower_color": "#d2b9cf",
+							"growth_form": "cactus",
+							"height": 1.8,
+							"leaf_size": 0.28,
+							"seed_head_probability": 0.25,
+							"wind_response": 0.65
+						},
+						"quality": 1,
+						"seed": 785122,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "plant_prickly_pear_cactus"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 12.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 0.4,
+					"harvesting_requirements": {
+						"method": "cutting",
+						"minimum_power": 0.08,
+						"tool_tag": "blade"
+					},
+					"maximum_resource_amount": 12.0,
+					"maximum_resources": 12.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 12.0,
+					"resource_type": "fiber",
+					"resource_types": [
+						"fiber"
+					],
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 12.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"damaged",
+						"heavily_damaged",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 785122,
+					"hardness": 0.4,
+					"harvesting_requirements": {
+						"method": "cutting",
+						"minimum_power": 0.08,
+						"tool_tag": "blade"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 12.0,
+					"maximum_resources": 12.0,
+					"persistent_removal": false,
+					"prop_id": "plant_prickly_pear_cactus",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 12.0,
+					"resource_type": "fiber",
+					"resource_types": [
+						"fiber"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": "preview_plant_prickly_pear_cactus"
+				},
+				"seed": 785122,
+				"wind_mode": "coherent rest-bend; susceptibility metadata for host wind shader, not a global weather system",
+				"wind_response": 0.65,
+				"wind_rest_direction": "(1.0, 0.0, 0.0)"
+			},
+			"base_id": "plant_prickly_pear_cactus",
+			"bounds_min": [
+				-0.569811820983887,
+				0.0,
+				-0.359091520309448
+			],
+			"bounds_size": [
+				1.13358926773071,
+				1.14123547077179,
+				0.75630909204483
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"age": 0.5,
+					"blade_count": 18.0,
+					"blade_curvature": 0.4,
+					"blade_width": 0.035,
+					"component_paths": [],
+					"density": 0.75,
+					"flower_color": "#d2b9cf",
+					"growth_form": "cactus",
+					"height": 1.8,
+					"leaf_size": 0.28,
+					"seed_head_probability": 0.25,
+					"wind_response": 0.65
+				},
+				"quality": 1,
+				"seed": 785122,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 661916,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/plant_prickly_pear_cactus.glb"
+			},
+			"family": "plant",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/plant_prickly_pear_cactus.glb",
+			"prop_id": "plant_prickly_pear_cactus",
+			"selected_through_variant_widget": false,
+			"sha256": "b18c286bd75557485692a4400d8d1b5948d98d96e435b31f446eb246078bf422",
+			"surfaces": 2,
+			"triangles": 2556,
+			"ui_wait_ms_not_pure_generation": 43.639
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "joint-plane clipped polyhedra + multiscale erosion",
+				"attachment_axis": "+Y",
+				"block_count": 1,
+				"collision": "convex_hull_per_block",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"interaction_type": "mining",
+				"lod_strategy": "aggregate_budgeted_face_subdivision",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 3000,
+					"triangles_over_target": false
+				},
+				"prop_id": "rock_medium_boulders",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"angularity": 0.4,
+							"count": 1.0,
+							"fracture": 0.25,
+							"rock_type": "granite",
+							"shape": "boulder",
+							"strata": 0.15
+						},
+						"quality": 1,
+						"seed": 785122,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "rock_medium_boulders"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 5.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.0,
+						"tool_tag": "pickaxe"
+					},
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"damaged",
+						"heavily_damaged",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 785122,
+					"hardness": 5.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.0,
+						"tool_tag": "pickaxe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "rock_medium_boulders",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": "preview_rock_medium_boulders"
+				},
+				"rock_type": "granite",
+				"seed": 785122,
+				"shape": "boulder",
+				"stratified": false,
+				"terrain_modified": false,
+				"triangle_budget": 2850
+			},
+			"base_id": "rock_medium_boulders",
+			"bounds_min": [
+				-1.07147455215454,
+				0.0,
+				-0.897968649864197
+			],
+			"bounds_size": [
+				2.16037321090698,
+				1.32875490188599,
+				1.84769034385681
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"angularity": 0.4,
+					"count": 1.0,
+					"fracture": 0.25,
+					"rock_type": "granite",
+					"shape": "boulder",
+					"strata": 0.15
+				},
+				"quality": 1,
+				"seed": 785122,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7791660,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/rock_medium_boulders.glb"
+			},
+			"family": "rock",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/rock_medium_boulders.glb",
+			"prop_id": "rock_medium_boulders",
+			"selected_through_variant_widget": false,
+			"sha256": "791ab2a57c97cb6065866838b92793861a49962ea7f9846ec6b813dcf997db9c",
+			"surfaces": 1,
+			"triangles": 2250,
+			"ui_wait_ms_not_pure_generation": 77.98
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "surface-clipped mineral veins and embedded habit growth",
+				"anchored_pockets": 0,
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"growth_attachment": "nearest_original_host_triangle",
+				"host_rock": "basalt",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_host_subdivision",
+				"mineral": "iron",
+				"mineral_pockets": 0,
+				"mineral_surface": "host_partition_with_granular_relief",
+				"node_shape": "ore_boulder",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"prop_id": "ore_iron",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"applicable_node_shapes": [
+								"loose_fragment",
+								"ore_rock",
+								"vein",
+								"ore_cluster",
+								"nodule",
+								"ore_boulder"
+							],
+							"hardness": 5.5,
+							"host_rock": "basalt",
+							"node_shape": "ore_boulder",
+							"resource_type": "iron",
+							"richness": 0.6,
+							"secondary_minerals": [
+								"hematite",
+								"magnetite"
+							]
+						},
+						"quality": 1,
+						"seed": 785122,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "ore_iron"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 5.5,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.1,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60,
+					"resource_type": "iron",
+					"resource_types": [
+						"iron"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"hematite",
+						"magnetite"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_iron:785122"
+				},
+				"resource_metadata": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 5.5,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.1,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"maximum_resource_amount": 60,
+					"maximum_resources": 60,
+					"remaining_resources": 60,
+					"resource_type": "iron",
+					"resource_types": [
+						"iron"
+					],
+					"richness": 0.6,
+					"secondary_minerals": [
+						"hematite",
+						"magnetite"
+					],
+					"size": 1.0,
+					"world_persistence_id": "ore_iron:785122"
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 60.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"partially_fractured",
+						"heavily_fractured",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 785122,
+					"hardness": 5.5,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.1,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "basalt",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 60.0,
+					"maximum_resources": 60.0,
+					"persistent_removal": false,
+					"prop_id": "ore_iron",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 60.0,
+					"resource_type": "iron",
+					"resource_types": [
+						"iron"
+					],
+					"revision": 0,
+					"richness": 0.6,
+					"secondary_minerals": [
+						"hematite",
+						"magnetite"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_ore_iron"
+				},
+				"seed": 785122,
+				"terrain_modified": false
+			},
+			"base_id": "ore_iron",
+			"bounds_min": [
+				-1.24263668060303,
+				0.0,
+				-1.09193813800812
+			],
+			"bounds_size": [
+				2.37450337409973,
+				1.7641179561615,
+				2.27159833908081
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"applicable_node_shapes": [
+						"loose_fragment",
+						"ore_rock",
+						"vein",
+						"ore_cluster",
+						"nodule",
+						"ore_boulder"
+					],
+					"hardness": 5.5,
+					"host_rock": "basalt",
+					"node_shape": "ore_boulder",
+					"resource_type": "iron",
+					"richness": 0.6,
+					"secondary_minerals": [
+						"hematite",
+						"magnetite"
+					]
+				},
+				"quality": 1,
+				"seed": 785122,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 9888628,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/ore_iron.glb"
+			},
+			"family": "ore",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/ore_iron.glb",
+			"prop_id": "ore_iron",
+			"selected_through_variant_widget": false,
+			"sha256": "539cd7f8ec52161f7876d01dfd7b4139b4622d2f1335f16182b97a28fbd50a31",
+			"surfaces": 3,
+			"triangles": 4606,
+			"ui_wait_ms_not_pure_generation": 256.292
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "faceted crystal habit and crystallographic growth",
+				"attachment_axis": "+Y",
+				"collision": "compound_convex",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"crystal_count": 9,
+				"damage_state": 0,
+				"facets": 6,
+				"generator_version": "0.9.7",
+				"habit": "prism",
+				"interaction_type": "mining",
+				"lod_strategy": "reduced_growth_rings",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 4000,
+					"triangles_over_target": false
+				},
+				"prismatic": false,
+				"prop_id": "crystal_crystal_clusters",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"cluster_density": 9.0,
+							"color": "#b5cbd4",
+							"facets": 6.0,
+							"habit": "prism",
+							"height": 1.8,
+							"luminescence": 0.0,
+							"prismatic": false,
+							"resource_type": "quartz"
+						},
+						"quality": 1,
+						"seed": 785122,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "crystal_crystal_clusters"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 40.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 7.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "granite",
+					"maximum_resource_amount": 40.0,
+					"maximum_resources": 40.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 40.0,
+					"resource_type": "quartz",
+					"resource_types": [
+						"quartz"
+					],
+					"richness": 0.5,
+					"secondary_minerals": [
+						"quartz"
+					],
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 40.0,
+					"damage_state": "intact",
+					"damage_state_index": 0,
+					"damage_states": [
+						"intact",
+						"chipped",
+						"partially_broken",
+						"destroyed"
+					],
+					"depletion_state": "available",
+					"generation_seed": 785122,
+					"hardness": 7.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 1.4,
+						"tool_tag": "pickaxe"
+					},
+					"host_rock": "granite",
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 40.0,
+					"maximum_resources": 40.0,
+					"persistent_removal": false,
+					"prop_id": "crystal_crystal_clusters",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 40.0,
+					"resource_type": "quartz",
+					"resource_types": [
+						"quartz"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"secondary_minerals": [
+						"quartz"
+					],
+					"size": 1.0,
+					"world_persistence_id": "preview_crystal_crystal_clusters"
+				},
+				"rubble": false,
+				"seed": 785122,
+				"terrain_modified": false,
+				"variation": 0.55
+			},
+			"base_id": "crystal_crystal_clusters",
+			"bounds_min": [
+				-1.07090270519257,
+				0.0,
+				-0.996199727058411
+			],
+			"bounds_size": [
+				2.17002391815186,
+				1.5625969171524,
+				2.00526285171509
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"cluster_density": 9.0,
+					"color": "#b5cbd4",
+					"facets": 6.0,
+					"habit": "prism",
+					"height": 1.8,
+					"luminescence": 0.0,
+					"prismatic": false,
+					"resource_type": "quartz"
+				},
+				"quality": 1,
+				"seed": 785122,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 7940192,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/crystal_crystal_clusters.glb"
+			},
+			"family": "crystal",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/crystal_crystal_clusters.glb",
+			"prop_id": "crystal_crystal_clusters",
+			"selected_through_variant_widget": false,
+			"sha256": "98258a979755a1cae88ed3988cd061dd249498252ef6eec34e6e2ebde37093d2",
+			"surfaces": 3,
+			"triangles": 2574,
+			"ui_wait_ms_not_pure_generation": 88.296
+		},
+		{
+			"actual_metadata": {
+				"algorithm": "accretion profiles / corrugated sheets / hollow straws",
+				"attachment_axis": "+Y",
+				"collision": "convex_hull",
+				"collision_profile": {
+					"enabled_when": "promoted",
+					"static_only": true,
+					"type": "convex"
+				},
+				"damage_state": 0,
+				"generator_version": "0.9.7",
+				"interaction_type": "mining",
+				"lod_strategy": "aggregate_budgeted_profile_rings",
+				"mineral": "calcite",
+				"morphology": "stalactite",
+				"performance_budget": {
+					"quality": 1,
+					"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+					"surface_target": 6,
+					"surfaces_over_target": false,
+					"triangle_target": 8000,
+					"triangles_over_target": false
+				},
+				"preferred_surface": "ceiling",
+				"prop_id": "cave_stalactites",
+				"reconstructable_configuration": {
+					"dna": {
+						"damage": 0.0,
+						"detail": 0.65,
+						"material_variation": 0.25,
+						"params": {
+							"count": 1.0,
+							"height": 2.6,
+							"mineral": "calcite",
+							"morphology": "stalactite"
+						},
+						"quality": 1,
+						"seed": 785122,
+						"size": 1.0,
+						"variation": 0.55,
+						"weathering": 0.15
+					},
+					"prop_id": "cave_stalactites"
+				},
+				"resource": {
+					"current_condition": 1.0,
+					"current_resource_amount": 35.0,
+					"damage_state": "undamaged",
+					"depletion_state": "available",
+					"hardness": 3.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.6,
+						"tool_tag": "pickaxe"
+					},
+					"maximum_resource_amount": 35.0,
+					"maximum_resources": 35.0,
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 35.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": ""
+				},
+				"resource_state": {
+					"current_condition": 1.0,
+					"current_resource_amount": 35.0,
+					"damage_state": "undamaged",
+					"damage_state_index": 0,
+					"damage_states": [
+						"undamaged",
+						"damaged",
+						"heavily_damaged",
+						"depleted"
+					],
+					"depletion_state": "available",
+					"generation_seed": 785122,
+					"hardness": 3.0,
+					"harvesting_requirements": {
+						"method": "mining",
+						"minimum_power": 0.6,
+						"tool_tag": "pickaxe"
+					},
+					"last_harvest_time": -1.0,
+					"maximum_resource_amount": 35.0,
+					"maximum_resources": 35.0,
+					"persistent_removal": false,
+					"prop_id": "cave_stalactites",
+					"regeneration_rules": {
+						"delay_seconds": 0.0,
+						"enabled": false,
+						"rate_per_second": 0.001
+					},
+					"remaining_resources": 35.0,
+					"resource_type": "stone",
+					"resource_types": [
+						"stone"
+					],
+					"revision": 0,
+					"richness": 0.5,
+					"size": 1.0,
+					"world_persistence_id": "preview_cave_stalactites"
+				},
+				"seed": 785122,
+				"terrain_modified": false
+			},
+			"base_id": "cave_stalactites",
+			"bounds_min": [
+				-0.473922073841095,
+				0.0,
+				-0.347922444343567
+			],
+			"bounds_size": [
+				0.849138021469116,
+				2.2695951461792,
+				0.840591430664062
+			],
+			"dna": {
+				"damage": 0.0,
+				"detail": 0.65,
+				"material_variation": 0.25,
+				"params": {
+					"count": 1.0,
+					"height": 2.6,
+					"mineral": "calcite",
+					"morphology": "stalactite"
+				},
+				"quality": 1,
+				"seed": 785122,
+				"size": 1.0,
+				"variation": 0.55,
+				"weathering": 0.15
+			},
+			"export": {
+				"bytes": 972808,
+				"ok": true,
+				"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/cave_stalactites.glb"
+			},
+			"family": "cave",
+			"path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/visual_repair097/affected_feedback_q1/cave_stalactites.glb",
+			"prop_id": "cave_stalactites",
+			"selected_through_variant_widget": false,
+			"sha256": "e2c9636d44d4822c15780ecfc01bd86f4591067c5f02220e8baaaca80100d803",
+			"surfaces": 3,
+			"triangles": 612,
+			"ui_wait_ms_not_pure_generation": 23.98
+		}
+	],
+	"seed": 785122
+}

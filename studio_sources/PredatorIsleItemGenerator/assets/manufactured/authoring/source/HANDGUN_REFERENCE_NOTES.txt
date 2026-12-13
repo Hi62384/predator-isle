@@ -1,0 +1,17 @@
+Exterior visual reference record, 2026-10-27
+
+These third-party reference images are study-only. Do not include them in user asset archives or texture atlases. Original mesh authoring and generated PBR maps are independent of these images.
+
+Glock17: official classic/Gen3 family page https://eu.glock.com/en/products/pistols/g17 . The page's public image player declares imagepath /3DPlayer/g17; its public JS declares c%c_l%r_%y_%x.jpg image tiles. Retrieved c0,c6,c8,c18 at level1 only for outer silhouette study. Actual c6 and c8 pixels inspected. Recognizable cues: short squared low-profile slide, thin dust cover ending behind muzzle, one built-in slot, swept grip with finger grooves, rear vertical serrations, modest guard opening. Glock19 uses shorter family slide/grip; not a modular alternative supplied with17.
+
+BerettaM9: fixed classic non-railed family, primary official92FS exterior reference https://www.berettadefense.com/products/92fs-bdt/ . Actual official zoom002 side pixels inspected. M9 asset does not claim microscopic variant fidelity. Primary forms: long open-top slide, thin side cheeks, exposed round barrel, ring hammer, sculpted alloy dust cover, bowed narrow guard, wide crowned black panels, shallow controls.
+
+Model686: official Smith&Wesson6-inch product sheet, https://assets.contentstack.io/v3/assets/bltb61dcb3c40854cd9/blt4a7d2ae60ea1f425/63b41bb5ce24c111bb1092fe/164224_Spec_050914.pdf . Rendered sheet page0 actual pixels inspected. Forms: continuous steel frame around cylinder window, long full underlug, solid rib, scalloped cylinder, thin oval guard, nonuniform rubber grip envelope. No sheet text or manufacturer tolerances used in game mesh.
+
+FNFive-seveN: https://fnamerica.com/products/pistols/fn-five-seven/ official exterior description available. Primary forms: high polymer-covered slide, front/rear fluting, deep textured grip, light colored controls. No actual image retrieved dueHTTP403. Fidelity limit recorded.
+
+DesertEagle: official historical catalog https://www.magnumresearch.com/PDF/KFG_Catalog_2nd_Edition.pdf used for configuration/family context only; photo pixels not yet inspected. Refined existing original fixed6-inch-family prop source, not manufacturer exact model.
+
+ColtPython, RugerSuperRedhawk: primary current product pages unavailable through browse at research time. Family-specific original exterior approximations, not dimensionally certified replicas. Do not claim photographic matching. Distinct Python rib slots, Redhawk extended frame/long round barrel with rubber/wood insert grip.
+
+PipePistol, ScrapRevolver: fictional visual props only. No functional internals, buildable mechanisms, or manufacturing plans. Purposeful rough surface asymmetry contrasts with manufactured models.

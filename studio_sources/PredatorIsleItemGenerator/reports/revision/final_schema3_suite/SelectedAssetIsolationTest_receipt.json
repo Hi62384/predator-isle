@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/SelectedAssetIsolationTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 142274560,
+  "elapsed_seconds": 1.5088690199991106,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 219,
+  "total_elapsed_seconds": 1.5094914510009403
+}

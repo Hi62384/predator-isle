@@ -1,0 +1,300 @@
+{
+  "art_source": "Original Predator Isle authored exterior assets",
+  "items": [
+    {
+      "id": "anvil_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/anvil_station.glb",
+      "triangles": 3624,
+      "components": 13,
+      "dimensions_blender_xyz": [
+        0.7899999618530273,
+        0.49308188259601593,
+        1.0020155906677246
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "armor_assembly_bench",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/armor_assembly_bench.glb",
+      "triangles": 4728,
+      "components": 36,
+      "dimensions_blender_xyz": [
+        1.600000023841858,
+        0.7796352803707123,
+        1.6074999570846558
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "chemistry_laboratory",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/chemistry_laboratory.glb",
+      "triangles": 6632,
+      "components": 44,
+      "dimensions_blender_xyz": [
+        1.5499999523162842,
+        0.7488082051277161,
+        1.562999963760376
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "cooking_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/cooking_station.glb",
+      "triangles": 3688,
+      "components": 21,
+      "dimensions_blender_xyz": [
+        1.5699999928474426,
+        0.75,
+        1.0720000267028809
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "crystal_research_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/crystal_research_station.glb",
+      "triangles": 3676,
+      "components": 26,
+      "dimensions_blender_xyz": [
+        1.4500000476837158,
+        0.75,
+        1.5485883951187134
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "electronics_bench",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/electronics_bench.glb",
+      "triangles": 4396,
+      "components": 34,
+      "dimensions_blender_xyz": [
+        1.4500000476837158,
+        0.7477027773857117,
+        1.6129999160766602
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "food_preservation_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/food_preservation_station.glb",
+      "triangles": 6596,
+      "components": 41,
+      "dimensions_blender_xyz": [
+        1.4453481435775757,
+        1.1333158612251282,
+        1.630000114440918
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "forge",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/forge.glb",
+      "triangles": 8386,
+      "components": 88,
+      "dimensions_blender_xyz": [
+        1.1599999964237213,
+        0.8499999940395355,
+        2.049999952316284
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "leatherworking_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/leatherworking_station.glb",
+      "triangles": 5424,
+      "components": 37,
+      "dimensions_blender_xyz": [
+        1.350000023841858,
+        0.7782416343688965,
+        1.4179999828338623
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "medical_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/medical_station.glb",
+      "triangles": 5080,
+      "components": 38,
+      "dimensions_blender_xyz": [
+        1.350000023841858,
+        0.7076935768127441,
+        1.2680000066757202
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "metalworking_bench",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/metalworking_bench.glb",
+      "triangles": 8916,
+      "components": 59,
+      "dimensions_blender_xyz": [
+        1.5,
+        0.7488041818141937,
+        1.4249999523162842
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "resource_processing_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/resource_processing_station.glb",
+      "triangles": 3662,
+      "components": 27,
+      "dimensions_blender_xyz": [
+        1.1100000143051147,
+        0.7800000011920929,
+        0.9980000257492065
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "salvage_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/salvage_station.glb",
+      "triangles": 5580,
+      "components": 49,
+      "dimensions_blender_xyz": [
+        1.5,
+        0.75,
+        1.3630000352859497
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "sewing_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/sewing_station.glb",
+      "triangles": 9136,
+      "components": 54,
+      "dimensions_blender_xyz": [
+        1.159999966621399,
+        0.6472679376602173,
+        1.2079999446868896
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "stoneworking_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/stoneworking_station.glb",
+      "triangles": 3572,
+      "components": 31,
+      "dimensions_blender_xyz": [
+        1.3200000524520874,
+        0.7804999947547913,
+        1.1234999895095825
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "water_purification_station",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/water_purification_station.glb",
+      "triangles": 6684,
+      "components": 38,
+      "dimensions_blender_xyz": [
+        1.274999976158142,
+        0.6200000047683716,
+        1.5100960731506348
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "multi_tool",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/multi_tool.glb",
+      "triangles": 1456,
+      "components": 10,
+      "dimensions_blender_xyz": [
+        0.060999996960163116,
+        0.030499999411404133,
+        0.19223818741738796
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "pliers",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/pliers.glb",
+      "triangles": 1004,
+      "components": 7,
+      "dimensions_blender_xyz": [
+        0.1080000028014183,
+        0.03400000091642141,
+        0.3034486547112465
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "portable_drill",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/portable_drill.glb",
+      "triangles": 2400,
+      "components": 16,
+      "dimensions_blender_xyz": [
+        0.22678855061531067,
+        0.0885000005364418,
+        0.27836229652166367
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "woodworking_plane",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/woodworking_plane.glb",
+      "triangles": 1252,
+      "components": 6,
+      "dimensions_blender_xyz": [
+        0.2630399018526077,
+        0.06800000369548798,
+        0.14974558353424072
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    },
+    {
+      "id": "wrench",
+      "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/wrench.glb",
+      "triangles": 712,
+      "components": 3,
+      "dimensions_blender_xyz": [
+        0.08911389112472534,
+        0.015794231556355953,
+        0.2948598302900791
+      ],
+      "status": "authored_pending_native_review",
+      "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+      "method": "premade"
+    }
+  ],
+  "render_status": "Native review pending; no realism guarantee from structural checks."
+}

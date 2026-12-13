@@ -1,0 +1,11 @@
+{
+  "author": "Original Predator Isle generated artwork",
+  "license": "Project-owned original visual game assets",
+  "units": "metres",
+  "purpose": "Reusable Blender-authored exterior fittings; not functional designs",
+  "files": [
+    "buckle.glb",
+    "snap.glb",
+    "respirator.glb"
+  ]
+}

@@ -1,0 +1,2761 @@
+{
+  "families": {
+    "shelter": [
+      {
+        "id": "lean_to",
+        "name": "Lean To",
+        "backend_id": "shelter_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "cover",
+            "label": "Cover",
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "supports",
+            "label": "Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "supports",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guy_lines",
+            "label": "Guy Lines",
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "insect_silk_rope"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "guy_lines",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "anchors",
+            "label": "Anchors",
+            "materials": [
+              "hardwood",
+              "steel",
+              "iron",
+              "granite",
+              "basalt"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "anchors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connectors",
+            "materials": [
+              "canvas",
+              "leather",
+              "braided_natural_rope",
+              "steel"
+            ],
+            "default_material": "canvas",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "materials": [
+              "waterproof_fabric",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "floor",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "inner_lining",
+            "label": "Inner Lining",
+            "materials": [
+              "cloth",
+              "canvas",
+              "wool_felt"
+            ],
+            "default_material": "cloth",
+            "backend_material": "inner_lining",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "extra_supports",
+            "label": "Extra Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "extra_supports",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "supports",
+            "material_editable": false
+          },
+          {
+            "id": "insect_mesh",
+            "label": "Insect mesh (module unavailable)",
+            "materials": [
+              "cloth"
+            ],
+            "default_material": "cloth",
+            "backend_material": "insect_mesh",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Fine transparent insect-net construction has not been authored; no opaque substitute."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 4.5,
+            "default": 2.3,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.2,
+            "max": 3.5,
+            "default": 1.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.9,
+            "max": 2.4,
+            "default": 1.35,
+            "step": 0.01,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "ridge_lantern",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "storage_pouch",
+            "label": "Storage Pouch",
+            "socket_id": "storage_pouch_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "rain_collector",
+            "label": "Rain Collector",
+            "socket_id": "rain_collector_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          }
+        ],
+        "required_assemblies": [
+          "cover",
+          "supports",
+          "lines",
+          "anchors"
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Bounded fabric relaxation and wrinkle layout; selected shelter structure retained."
+      },
+      {
+        "id": "tarp",
+        "name": "Tarp",
+        "backend_id": "shelter_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "cover",
+            "label": "Cover",
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "supports",
+            "label": "Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "supports",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guy_lines",
+            "label": "Guy Lines",
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "insect_silk_rope"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "guy_lines",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "anchors",
+            "label": "Anchors",
+            "materials": [
+              "hardwood",
+              "steel",
+              "iron",
+              "granite",
+              "basalt"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "anchors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connectors",
+            "materials": [
+              "canvas",
+              "leather",
+              "braided_natural_rope",
+              "steel"
+            ],
+            "default_material": "canvas",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "materials": [
+              "waterproof_fabric",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "floor",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "inner_lining",
+            "label": "Inner Lining",
+            "materials": [
+              "cloth",
+              "canvas",
+              "wool_felt"
+            ],
+            "default_material": "cloth",
+            "backend_material": "inner_lining",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "extra_supports",
+            "label": "Extra Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "extra_supports",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "supports",
+            "material_editable": false
+          },
+          {
+            "id": "insect_mesh",
+            "label": "Insect mesh (module unavailable)",
+            "materials": [
+              "cloth"
+            ],
+            "default_material": "cloth",
+            "backend_material": "insect_mesh",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Fine transparent insect-net construction has not been authored; no opaque substitute."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 4.5,
+            "default": 2.3,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.2,
+            "max": 3.5,
+            "default": 1.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.9,
+            "max": 2.4,
+            "default": 1.35,
+            "step": 0.01,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "ridge_lantern",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "storage_pouch",
+            "label": "Storage Pouch",
+            "socket_id": "storage_pouch_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "rain_collector",
+            "label": "Rain Collector",
+            "socket_id": "rain_collector_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          }
+        ],
+        "required_assemblies": [
+          "cover",
+          "supports",
+          "lines",
+          "anchors"
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Bounded fabric relaxation and wrinkle layout; selected shelter structure retained."
+      },
+      {
+        "id": "a_frame",
+        "name": "A Frame",
+        "backend_id": "shelter_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "cover",
+            "label": "Cover",
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "supports",
+            "label": "Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "supports",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guy_lines",
+            "label": "Guy Lines",
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "insect_silk_rope"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "guy_lines",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "anchors",
+            "label": "Anchors",
+            "materials": [
+              "hardwood",
+              "steel",
+              "iron",
+              "granite",
+              "basalt"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "anchors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connectors",
+            "materials": [
+              "canvas",
+              "leather",
+              "braided_natural_rope",
+              "steel"
+            ],
+            "default_material": "canvas",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "materials": [
+              "waterproof_fabric",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "floor",
+            "required": false,
+            "enabled_default": true
+          },
+          {
+            "id": "inner_lining",
+            "label": "Inner Lining",
+            "materials": [
+              "cloth",
+              "canvas",
+              "wool_felt"
+            ],
+            "default_material": "cloth",
+            "backend_material": "inner_lining",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "extra_supports",
+            "label": "Extra Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "extra_supports",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "supports",
+            "material_editable": false
+          },
+          {
+            "id": "insect_mesh",
+            "label": "Insect mesh (module unavailable)",
+            "materials": [
+              "cloth"
+            ],
+            "default_material": "cloth",
+            "backend_material": "insect_mesh",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Fine transparent insect-net construction has not been authored; no opaque substitute."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 4.5,
+            "default": 2.3,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.2,
+            "max": 3.5,
+            "default": 1.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.9,
+            "max": 2.4,
+            "default": 1.35,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "roof_slope",
+            "label": "Roof Slope",
+            "min": 0.8,
+            "max": 1,
+            "default": 1,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "entrance_count",
+            "label": "Open entrances",
+            "options": [
+              1,
+              2
+            ],
+            "default": 1
+          },
+          {
+            "id": "wall_coverage",
+            "label": "End wall coverage",
+            "min": 0.5,
+            "max": 1,
+            "default": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "ridge_lantern",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "storage_pouch",
+            "label": "Storage Pouch",
+            "socket_id": "storage_pouch_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "rain_collector",
+            "label": "Rain Collector",
+            "socket_id": "rain_collector_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          }
+        ],
+        "required_assemblies": [
+          "cover",
+          "supports",
+          "lines",
+          "anchors"
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Bounded fabric relaxation and wrinkle layout; selected shelter structure retained."
+      },
+      {
+        "id": "ridge",
+        "name": "Ridge",
+        "backend_id": "shelter_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "cover",
+            "label": "Cover",
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "supports",
+            "label": "Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "supports",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guy_lines",
+            "label": "Guy Lines",
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "insect_silk_rope"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "guy_lines",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "anchors",
+            "label": "Anchors",
+            "materials": [
+              "hardwood",
+              "steel",
+              "iron",
+              "granite",
+              "basalt"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "anchors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connectors",
+            "materials": [
+              "canvas",
+              "leather",
+              "braided_natural_rope",
+              "steel"
+            ],
+            "default_material": "canvas",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "materials": [
+              "waterproof_fabric",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "floor",
+            "required": false,
+            "enabled_default": true
+          },
+          {
+            "id": "inner_lining",
+            "label": "Inner Lining",
+            "materials": [
+              "cloth",
+              "canvas",
+              "wool_felt"
+            ],
+            "default_material": "cloth",
+            "backend_material": "inner_lining",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "extra_supports",
+            "label": "Extra Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "extra_supports",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "supports",
+            "material_editable": false
+          },
+          {
+            "id": "insect_mesh",
+            "label": "Insect mesh (module unavailable)",
+            "materials": [
+              "cloth"
+            ],
+            "default_material": "cloth",
+            "backend_material": "insect_mesh",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Fine transparent insect-net construction has not been authored; no opaque substitute."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 4.5,
+            "default": 2.3,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.2,
+            "max": 3.5,
+            "default": 1.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.9,
+            "max": 2.4,
+            "default": 1.35,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "roof_slope",
+            "label": "Roof Slope",
+            "min": 0.8,
+            "max": 1,
+            "default": 1,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "entrance_count",
+            "label": "Open entrances",
+            "options": [
+              1,
+              2
+            ],
+            "default": 1
+          },
+          {
+            "id": "wall_coverage",
+            "label": "End wall coverage",
+            "min": 0.5,
+            "max": 1,
+            "default": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "ridge_lantern",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "storage_pouch",
+            "label": "Storage Pouch",
+            "socket_id": "storage_pouch_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "rain_collector",
+            "label": "Rain Collector",
+            "socket_id": "rain_collector_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          }
+        ],
+        "required_assemblies": [
+          "cover",
+          "supports",
+          "lines",
+          "anchors"
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Bounded fabric relaxation and wrinkle layout; selected shelter structure retained."
+      },
+      {
+        "id": "dome",
+        "name": "Dome",
+        "backend_id": "shelter_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "cover",
+            "label": "Cover",
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "supports",
+            "label": "Supports",
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "fiberglass_composite",
+            "backend_material": "supports",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guy_lines",
+            "label": "Guy Lines",
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "insect_silk_rope"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "guy_lines",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "anchors",
+            "label": "Anchors",
+            "materials": [
+              "hardwood",
+              "steel",
+              "iron",
+              "granite",
+              "basalt"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "anchors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connectors",
+            "materials": [
+              "canvas",
+              "leather",
+              "braided_natural_rope",
+              "steel"
+            ],
+            "default_material": "canvas",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "materials": [
+              "waterproof_fabric",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "floor",
+            "required": false,
+            "enabled_default": true
+          },
+          {
+            "id": "inner_lining",
+            "label": "Inner Lining",
+            "materials": [
+              "cloth",
+              "canvas",
+              "wool_felt"
+            ],
+            "default_material": "cloth",
+            "backend_material": "inner_lining",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "extra_supports",
+            "label": "Extra Supports",
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "extra_supports",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "supports",
+            "material_editable": false,
+            "available": false,
+            "reason": "Additional dome support hoop is not authored yet."
+          },
+          {
+            "id": "insect_mesh",
+            "label": "Insect mesh (module unavailable)",
+            "materials": [
+              "cloth"
+            ],
+            "default_material": "cloth",
+            "backend_material": "insect_mesh",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Fine transparent insect-net construction has not been authored; no opaque substitute."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 4.5,
+            "default": 2.3,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.2,
+            "max": 3.5,
+            "default": 1.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.9,
+            "max": 2.4,
+            "default": 1.35,
+            "step": 0.01,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "ridge_lantern",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "storage_pouch",
+            "label": "Storage Pouch",
+            "socket_id": "storage_pouch_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "rain_collector",
+            "label": "Rain Collector",
+            "socket_id": "rain_collector_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          }
+        ],
+        "required_assemblies": [
+          "cover",
+          "supports",
+          "lines",
+          "anchors"
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Bounded fabric relaxation and wrinkle layout; selected shelter structure retained."
+      },
+      {
+        "id": "field_tent",
+        "name": "Field Tent",
+        "backend_id": "shelter_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "cover",
+            "label": "Cover",
+            "materials": [
+              "cloth",
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "supports",
+            "label": "Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "supports",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "guy_lines",
+            "label": "Guy Lines",
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "synthetic_rope",
+              "insect_silk_rope"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "guy_lines",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "anchors",
+            "label": "Anchors",
+            "materials": [
+              "hardwood",
+              "steel",
+              "iron",
+              "granite",
+              "basalt"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "anchors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connectors",
+            "materials": [
+              "canvas",
+              "leather",
+              "braided_natural_rope",
+              "steel"
+            ],
+            "default_material": "canvas",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "materials": [
+              "waterproof_fabric",
+              "canvas",
+              "leather"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "floor",
+            "required": false,
+            "enabled_default": true
+          },
+          {
+            "id": "inner_lining",
+            "label": "Inner Lining",
+            "materials": [
+              "cloth",
+              "canvas",
+              "wool_felt"
+            ],
+            "default_material": "cloth",
+            "backend_material": "inner_lining",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "extra_supports",
+            "label": "Extra Supports",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "extra_supports",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "supports",
+            "material_editable": false
+          },
+          {
+            "id": "insect_mesh",
+            "label": "Insect mesh (module unavailable)",
+            "materials": [
+              "cloth"
+            ],
+            "default_material": "cloth",
+            "backend_material": "insect_mesh",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Fine transparent insect-net construction has not been authored; no opaque substitute."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 4.5,
+            "default": 3.5,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.2,
+            "max": 3.5,
+            "default": 2.7,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "min": 0.9,
+            "max": 2.4,
+            "default": 2.0,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "roof_slope",
+            "label": "Roof Slope",
+            "min": 0.8,
+            "max": 1,
+            "default": 1,
+            "step": 0.01,
+            "unit": "ratio"
+          },
+          {
+            "id": "entrance_count",
+            "label": "Open entrances",
+            "options": [
+              1,
+              2
+            ],
+            "default": 1
+          },
+          {
+            "id": "wall_coverage",
+            "label": "End wall coverage",
+            "min": 0.5,
+            "max": 1,
+            "default": 1,
+            "step": 0.05,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "ridge_lantern",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "storage_pouch",
+            "label": "Storage Pouch",
+            "socket_id": "storage_pouch_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          },
+          {
+            "id": "rain_collector",
+            "label": "Rain Collector",
+            "socket_id": "rain_collector_mount",
+            "available": false,
+            "reason": "Dedicated supported module not yet authored."
+          }
+        ],
+        "required_assemblies": [
+          "cover",
+          "supports",
+          "lines",
+          "anchors"
+        ],
+        "appearance_controls": [],
+        "seed_behavior": "Bounded fabric relaxation and wrinkle layout; selected shelter structure retained."
+      }
+    ],
+    "bedroll": [
+      {
+        "id": "sleeping_mat",
+        "name": "Sleeping Mat",
+        "backend_id": "bedroll_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "surface",
+          "cover",
+          "insulation"
+        ],
+        "components": [
+          {
+            "id": "surface",
+            "label": "Surface",
+            "materials": [
+              "cloth",
+              "leather",
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "wool_felt",
+            "backend_material": "surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "outer_cover",
+            "label": "Outer Cover",
+            "materials": [
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "outer_cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "groundsheet",
+            "label": "Groundsheet",
+            "materials": [
+              "waterproof_fabric",
+              "canvas"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "groundsheet",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "pillow",
+            "label": "Pillow",
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "fur"
+            ],
+            "default_material": "cloth",
+            "backend_material": "pillow",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "storage_straps",
+            "label": "Attached storage straps",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "storage_straps",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "insulation",
+            "label": "Fitted insulation core",
+            "materials": [
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "foam",
+            "backend_material": "insulation",
+            "required": true,
+            "enabled_default": true
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 2.3,
+            "default": 1.95,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.55,
+            "max": 1.05,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "thickness",
+            "label": "Thickness",
+            "min": 0.012,
+            "max": 0.06,
+            "default": 0.025,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "packed_size",
+            "label": "Packed Size",
+            "min": 0,
+            "max": 0.4,
+            "default": 0.0,
+            "step": 0.01,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_bag",
+            "label": "Carry Bag",
+            "socket_id": "carry_bag_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "extra_groundsheet",
+            "label": "Extra Groundsheet",
+            "socket_id": "extra_groundsheet_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "fur_bedroll",
+        "name": "Fur Bedroll",
+        "backend_id": "bedroll_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "surface",
+          "cover",
+          "insulation"
+        ],
+        "components": [
+          {
+            "id": "surface",
+            "label": "Surface",
+            "materials": [
+              "cloth",
+              "leather",
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "fur",
+            "backend_material": "surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "outer_cover",
+            "label": "Outer Cover",
+            "materials": [
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "outer_cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "groundsheet",
+            "label": "Groundsheet",
+            "materials": [
+              "waterproof_fabric",
+              "canvas"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "groundsheet",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "pillow",
+            "label": "Pillow",
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "fur"
+            ],
+            "default_material": "cloth",
+            "backend_material": "pillow",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "storage_straps",
+            "label": "Attached storage straps",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "storage_straps",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "insulation",
+            "label": "Fitted insulation core",
+            "materials": [
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "fur",
+            "backend_material": "insulation",
+            "required": true,
+            "enabled_default": true
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 2.3,
+            "default": 1.95,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.55,
+            "max": 1.05,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "thickness",
+            "label": "Thickness",
+            "min": 0.012,
+            "max": 0.06,
+            "default": 0.035,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "packed_size",
+            "label": "Packed Size",
+            "min": 0,
+            "max": 0.4,
+            "default": 0.25,
+            "step": 0.01,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_bag",
+            "label": "Carry Bag",
+            "socket_id": "carry_bag_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "extra_groundsheet",
+            "label": "Extra Groundsheet",
+            "socket_id": "extra_groundsheet_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "padded_bedroll",
+        "name": "Padded Bedroll",
+        "backend_id": "bedroll_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "surface",
+          "cover",
+          "insulation"
+        ],
+        "components": [
+          {
+            "id": "surface",
+            "label": "Surface",
+            "materials": [
+              "cloth",
+              "leather",
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "wool_felt",
+            "backend_material": "surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "outer_cover",
+            "label": "Outer Cover",
+            "materials": [
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "canvas",
+            "backend_material": "outer_cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "groundsheet",
+            "label": "Groundsheet",
+            "materials": [
+              "waterproof_fabric",
+              "canvas"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "groundsheet",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "pillow",
+            "label": "Pillow",
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "fur"
+            ],
+            "default_material": "cloth",
+            "backend_material": "pillow",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "storage_straps",
+            "label": "Attached storage straps",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "storage_straps",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "insulation",
+            "label": "Fitted insulation core",
+            "materials": [
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "foam",
+            "backend_material": "insulation",
+            "required": true,
+            "enabled_default": true
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 2.3,
+            "default": 1.95,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.55,
+            "max": 1.05,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "thickness",
+            "label": "Thickness",
+            "min": 0.012,
+            "max": 0.06,
+            "default": 0.035,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "packed_size",
+            "label": "Packed Size",
+            "min": 0,
+            "max": 0.4,
+            "default": 0.25,
+            "step": 0.01,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_bag",
+            "label": "Carry Bag",
+            "socket_id": "carry_bag_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "extra_groundsheet",
+            "label": "Extra Groundsheet",
+            "socket_id": "extra_groundsheet_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "sleeping_bag",
+        "name": "Sleeping Bag",
+        "backend_id": "bedroll_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "surface",
+          "cover",
+          "insulation"
+        ],
+        "components": [
+          {
+            "id": "surface",
+            "label": "Surface",
+            "materials": [
+              "cloth",
+              "leather",
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "wool_felt",
+            "backend_material": "surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "outer_cover",
+            "label": "Outer Cover",
+            "materials": [
+              "canvas",
+              "leather",
+              "waterproof_fabric"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "outer_cover",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "groundsheet",
+            "label": "Groundsheet",
+            "materials": [
+              "waterproof_fabric",
+              "canvas"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "groundsheet",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "pillow",
+            "label": "Pillow",
+            "materials": [
+              "cloth",
+              "wool_felt",
+              "fur"
+            ],
+            "default_material": "cloth",
+            "backend_material": "pillow",
+            "required": false,
+            "enabled_default": false
+          },
+          {
+            "id": "hood",
+            "label": "Hood",
+            "materials": [
+              "canvas",
+              "waterproof_fabric"
+            ],
+            "default_material": "waterproof_fabric",
+            "backend_material": "hood",
+            "required": false,
+            "enabled_default": true
+          },
+          {
+            "id": "storage_straps",
+            "label": "Attached storage straps",
+            "materials": [
+              "leather",
+              "braided_natural_rope",
+              "synthetic_rope"
+            ],
+            "default_material": "leather",
+            "backend_material": "storage_straps",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "insulation",
+            "label": "Fitted insulation core",
+            "materials": [
+              "wool_felt",
+              "fur",
+              "foam"
+            ],
+            "default_material": "foam",
+            "backend_material": "insulation",
+            "required": true,
+            "enabled_default": true
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 1.6,
+            "max": 2.3,
+            "default": 1.95,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 0.55,
+            "max": 1.05,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "thickness",
+            "label": "Thickness",
+            "min": 0.012,
+            "max": 0.06,
+            "default": 0.035,
+            "step": 0.01,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "carry_bag",
+            "label": "Carry Bag",
+            "socket_id": "carry_bag_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "extra_groundsheet",
+            "label": "Extra Groundsheet",
+            "socket_id": "extra_groundsheet_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      }
+    ],
+    "raft_watercraft": [
+      {
+        "id": "log_raft",
+        "name": "Log Raft",
+        "backend_id": "watercraft_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "floats",
+          "cross_members"
+        ],
+        "components": [
+          {
+            "id": "floats",
+            "label": "Floats",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "softwood",
+            "backend_material": "floats",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "cross_members",
+            "label": "Cross Members",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cross_members",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "deck",
+            "label": "Deck",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "deck",
+            "required": false,
+            "enabled_default": true,
+            "active_when": "cargo_platform",
+            "required_when": "cargo_platform"
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "braided_natural_rope",
+              "synthetic_rope",
+              "steel"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "connections",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "seats",
+            "label": "Seats",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "seats",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "cross_members",
+            "material_editable": false
+          },
+          {
+            "id": "cargo_platform",
+            "label": "Cargo Platform",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cargo_platform",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "deck",
+            "material_editable": false
+          },
+          {
+            "id": "outriggers",
+            "label": "Outriggers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "outriggers",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "floats",
+            "material_editable": false
+          },
+          {
+            "id": "canopy",
+            "label": "Canopy (module unavailable)",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "canopy",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Supported canopy module has not yet been authored."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 2.0,
+            "max": 4.0,
+            "default": 2.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.1,
+            "max": 2.0,
+            "default": 1.5,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "float_count",
+            "label": "Float count",
+            "default": 7,
+            "step": 1,
+            "unit": "count",
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          {
+            "id": "deck_area",
+            "label": "Deck Area",
+            "min": 0.45,
+            "max": 0.85,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "cargo_platform",
+              "enabled": false
+            }
+          }
+        ],
+        "attachments": [
+          {
+            "id": "paddle",
+            "label": "Paddle",
+            "socket_id": "paddle_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "anchor",
+            "label": "Anchor",
+            "socket_id": "anchor_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "storage_box",
+            "label": "Storage Box",
+            "socket_id": "storage_box_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "lantern_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "bamboo_raft",
+        "name": "Bamboo Raft",
+        "backend_id": "watercraft_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "floats",
+          "cross_members"
+        ],
+        "components": [
+          {
+            "id": "floats",
+            "label": "Floats",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "bamboo",
+            "backend_material": "floats",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "cross_members",
+            "label": "Cross Members",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cross_members",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "deck",
+            "label": "Deck",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "deck",
+            "required": false,
+            "enabled_default": true,
+            "active_when": "cargo_platform",
+            "required_when": "cargo_platform"
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "braided_natural_rope",
+              "synthetic_rope",
+              "steel"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "connections",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "seats",
+            "label": "Seats",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "seats",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "cross_members",
+            "material_editable": false
+          },
+          {
+            "id": "cargo_platform",
+            "label": "Cargo Platform",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cargo_platform",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "deck",
+            "material_editable": false
+          },
+          {
+            "id": "outriggers",
+            "label": "Outriggers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "outriggers",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "floats",
+            "material_editable": false
+          },
+          {
+            "id": "canopy",
+            "label": "Canopy (module unavailable)",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "canopy",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Supported canopy module has not yet been authored."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 2.0,
+            "max": 4.0,
+            "default": 2.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.1,
+            "max": 2.0,
+            "default": 1.5,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "float_count",
+            "label": "Float count",
+            "default": 7,
+            "step": 1,
+            "unit": "count",
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          {
+            "id": "deck_area",
+            "label": "Deck Area",
+            "min": 0.45,
+            "max": 0.85,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "ratio",
+            "inactive_when": {
+              "component": "cargo_platform",
+              "enabled": false
+            }
+          }
+        ],
+        "attachments": [
+          {
+            "id": "paddle",
+            "label": "Paddle",
+            "socket_id": "paddle_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "anchor",
+            "label": "Anchor",
+            "socket_id": "anchor_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "storage_box",
+            "label": "Storage Box",
+            "socket_id": "storage_box_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "lantern_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "platform_raft",
+        "name": "Platform Raft",
+        "backend_id": "watercraft_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "floats",
+          "cross_members"
+        ],
+        "components": [
+          {
+            "id": "floats",
+            "label": "Floats",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "softwood",
+            "backend_material": "floats",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "cross_members",
+            "label": "Cross Members",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cross_members",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "deck",
+            "label": "Deck",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "deck",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "braided_natural_rope",
+              "synthetic_rope",
+              "steel"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "connections",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "seats",
+            "label": "Seats",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "seats",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "cross_members",
+            "material_editable": false
+          },
+          {
+            "id": "outriggers",
+            "label": "Outriggers",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "outriggers",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "floats",
+            "material_editable": false
+          },
+          {
+            "id": "canopy",
+            "label": "Canopy (module unavailable)",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "canopy",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Supported canopy module has not yet been authored."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 2.0,
+            "max": 4.0,
+            "default": 2.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.1,
+            "max": 2.0,
+            "default": 1.5,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "float_count",
+            "label": "Float count",
+            "default": 7,
+            "step": 1,
+            "unit": "count",
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          {
+            "id": "deck_area",
+            "label": "Deck Area",
+            "min": 0.45,
+            "max": 0.85,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "paddle",
+            "label": "Paddle",
+            "socket_id": "paddle_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "anchor",
+            "label": "Anchor",
+            "socket_id": "anchor_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "storage_box",
+            "label": "Storage Box",
+            "socket_id": "storage_box_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "lantern_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "outrigger",
+        "name": "Outrigger",
+        "backend_id": "watercraft_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "floats",
+          "cross_members"
+        ],
+        "components": [
+          {
+            "id": "floats",
+            "label": "Floats",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo"
+            ],
+            "default_material": "softwood",
+            "backend_material": "floats",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "cross_members",
+            "label": "Cross Members",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cross_members",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "deck",
+            "label": "Deck",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "deck",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connections",
+            "label": "Connections",
+            "materials": [
+              "braided_natural_rope",
+              "synthetic_rope",
+              "steel"
+            ],
+            "default_material": "braided_natural_rope",
+            "backend_material": "connections",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "seats",
+            "label": "Seats",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "seats",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "cross_members",
+            "material_editable": false
+          },
+          {
+            "id": "canopy",
+            "label": "Canopy (module unavailable)",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "canopy",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Supported canopy module has not yet been authored."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 2.0,
+            "max": 4.0,
+            "default": 2.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.1,
+            "max": 2.0,
+            "default": 1.5,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "float_count",
+            "label": "Float count",
+            "default": 7,
+            "step": 1,
+            "unit": "count",
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          {
+            "id": "deck_area",
+            "label": "Deck Area",
+            "min": 0.45,
+            "max": 0.85,
+            "default": 0.72,
+            "step": 0.01,
+            "unit": "ratio"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "paddle",
+            "label": "Paddle",
+            "socket_id": "paddle_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "anchor",
+            "label": "Anchor",
+            "socket_id": "anchor_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "storage_box",
+            "label": "Storage Box",
+            "socket_id": "storage_box_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "lantern_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      },
+      {
+        "id": "primitive_boat",
+        "name": "Dugout-style primitive boat",
+        "backend_id": "watercraft_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "required_assemblies": [
+          "floats",
+          "cross_members"
+        ],
+        "components": [
+          {
+            "id": "floats",
+            "label": "Floats",
+            "materials": [
+              "hardwood",
+              "softwood"
+            ],
+            "default_material": "softwood",
+            "backend_material": "floats",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "cross_members",
+            "label": "Cross Members",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "cross_members",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "seats",
+            "label": "Seats",
+            "materials": [
+              "hardwood",
+              "steel",
+              "aluminum_alloy"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "seats",
+            "required": false,
+            "enabled_default": false,
+            "material_source": "cross_members",
+            "material_editable": false
+          },
+          {
+            "id": "canopy",
+            "label": "Canopy (module unavailable)",
+            "materials": [
+              "canvas"
+            ],
+            "default_material": "canvas",
+            "backend_material": "canopy",
+            "required": false,
+            "enabled_default": false,
+            "available": false,
+            "reason": "Supported canopy module has not yet been authored."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Length",
+            "min": 2.0,
+            "max": 4.0,
+            "default": 2.8,
+            "step": 0.01,
+            "unit": "m"
+          },
+          {
+            "id": "width",
+            "label": "Width",
+            "min": 1.1,
+            "max": 2.0,
+            "default": 1.5,
+            "step": 0.01,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "paddle",
+            "label": "Paddle",
+            "socket_id": "paddle_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "anchor",
+            "label": "Anchor",
+            "socket_id": "anchor_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "storage_box",
+            "label": "Storage Box",
+            "socket_id": "storage_box_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          },
+          {
+            "id": "lantern",
+            "label": "Lantern",
+            "socket_id": "lantern_mount",
+            "available": false,
+            "reason": "Dedicated compatible module not yet authored."
+          }
+        ],
+        "appearance_controls": []
+      }
+    ]
+  }
+}

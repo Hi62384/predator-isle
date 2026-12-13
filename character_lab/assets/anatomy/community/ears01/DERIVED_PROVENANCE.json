@@ -1,0 +1,20 @@
+{
+  "license": "CC0",
+  "authors": [
+    "Mindfront",
+    "jujube"
+  ],
+  "sources": [
+    {
+      "asset": "mindfront_ear_details",
+      "gain": 0.35,
+      "sha256": "4358c2f5008e17021e9416fb1434bc11160f385cdba7083f0d1a9458328a8b9e"
+    },
+    {
+      "asset": "jujube_ear_canal",
+      "gain": 0.2,
+      "sha256": "d0a643317fb7f365c42bda15944d1692d1d1d5f3069354f82e06c170a430d08d"
+    }
+  ],
+  "conversion": "Decimeters to meters; restrained weighted contribution within source ear anatomy. Existing ear-size factor scales the detail conservatively."
+}

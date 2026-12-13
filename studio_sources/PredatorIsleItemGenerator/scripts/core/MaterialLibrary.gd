@@ -1,0 +1,270 @@
+extends RefCounted
+## Shared PBR material resources. UV direction follows each component's construction.
+## Properties are game-balancing profiles, never engineering specifications.
+const Wear=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/materials/ConditionWear.gd")
+static var _definitions: Dictionary = {}
+const MAX_MATERIAL_TEMPLATES = 24
+static var _materials: Dictionary = {}
+static var _textures: Dictionary = {}
+static var _aliases:Dictionary={}
+static func canonical_id(id:String)->String:
+	if _aliases.is_empty():
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://studio_sources/PredatorIsleItemGenerator/definitions/material_aliases.json"))
+		if data is Dictionary:_aliases=data
+	return str(_aliases.get(id,id))
+
+static func material_family(id:String)->String:
+	return str(get_definition(id).get("pool","unknown"))
+
+## Separate renderability, load-bearing plausibility and functional suitability.
+## Warnings permit experimental rigid constructions; these are gameplay judgements.
+static func compatibility(material_id:String,component_role:String="body",intended_use:String="")->Dictionary:
+	var d:=get_definition(material_id)
+	var warnings:Array[String]=[]
+	if d.is_empty():return {"constructible":false,"viable":false,"effective":false,"warnings":["Unknown material"]}
+	var key:=canonical_id(material_id)
+	var form:=str(d.get("geometry_class","rigid"))
+	var rigid_role:=component_role in ["head","blade","handle","shaft","frame","body","plate","limb","receiver","barrel"]
+	var flexible_role:=component_role in ["cord","string","rope","strap","wrap","lining","fabric"]
+	var armor_use:=intended_use.begins_with("armor_")
+	var non_tool_head:=armor_use or intended_use in ["torch","powered_light","electronic_crystal_device"]
+	if intended_use=="torch" and component_role=="head":rigid_role=false
+	if armor_use:
+		# A garment head component is a hood/helmet, never a cutting tool head.
+		rigid_role=intended_use in ["armor_rigid_plated","armor_bone_chitin"] and component_role in ["plate","hardened_panels","shoulder_guards","shell","head"]
+		flexible_role=component_role in ["underlayer","lining","padding","quilting","insulation","hood"]
+	if intended_use=="backpack_bag" and component_role in ["body","straps","backing","padding"]:rigid_role=false
+	if intended_use in ["shelter","bedroll"] and component_role in ["body","cover","fabric","bedding","insulation"]:rigid_role=false
+	var constructible:bool=bool(d.get("structural_selectable",true)) or component_role in ["battery","electronics","crystal","adhesive","emitter","secondary_emitter","controls","functional_module","power","connectors","display"]
+	var viable:bool=constructible
+	var effective:bool=constructible
+	if rigid_role and form in ["cordage","flexible"]:
+		viable=false;effective=false;warnings.append("Flexible material lacks rigidity for this component; rendered experimental construction is not load-bearing.")
+	if flexible_role and form=="rigid":
+		viable=false;effective=false;warnings.append("Rigid material cannot behave as a flexible strap or cord without a different articulated construction.")
+	if not non_tool_head and component_role in ["blade","head","striking_head","working_head"]:
+		if intended_use!="hammer_club" and float(d.get("hardness",0))<.45:
+			effective=false;warnings.append("Soft working edge deforms or wears quickly; poor cutting performance.")
+		if float(d.get("toughness",0))<.30:
+			viable=false;warnings.append("Brittle working material: high fracture risk under impact.")
+		if intended_use!="hammer_club" and material_family(key)=="wood_plants":
+			effective=false;warnings.append("Wooden edge lacks metal-like cutting and edge retention.")
+	if float(d.get("density_kg_m3",0))>12000 and rigid_role:
+		warnings.append("Very dense: weight and balance penalties, especially in long components.")
+	if float(d.get("processing_quality_requirement",0))>.7:
+		warnings.append("Specialist processing required; ordinary craftsmanship may not realize its nominal properties.")
+	if not constructible:warnings.append("Nonstructural module/resource: choose its dedicated component role.")
+	return {"constructible":constructible,"viable":viable,"effective":effective and viable,"warnings":warnings}
+
+static func definitions() -> Dictionary:
+	if _definitions.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://studio_sources/PredatorIsleItemGenerator/definitions/materials.json"))
+		if data is Dictionary:
+			_definitions = data
+	return _definitions.duplicate(true)
+
+static func get_definition(id: String) -> Dictionary:
+	if _definitions.is_empty():
+		definitions()
+	var key: String = canonical_id(id)
+	return _definitions.get(key,{}).duplicate(true)
+
+static func make(id: String, condition: float = 1.0, seed_value: int = 0, quality:float=1.0) -> StandardMaterial3D:
+	var key: String = canonical_id(id)
+	var wear_bucket: int = clampi(int(round(condition * 20.0)),0,20)
+	var variant: int = posmod(seed_value,5)
+	var quality_bucket:=clampi(roundi(quality*20),0,20)
+	var cache_key: String = "%s_%d_%d_%d" % [key,wear_bucket,variant,quality_bucket]
+	if _materials.has(cache_key):
+		var cached:StandardMaterial3D=_materials[cache_key]
+		_materials.erase(cache_key);_materials[cache_key]=cached
+		return cached
+	var d: Dictionary = get_definition(key)
+	if d.is_empty():
+		push_warning("Unknown material ID: " + id)
+		d = get_definition("steel")
+	var mat := StandardMaterial3D.new()
+	mat.resource_name = str(d.get("name",id))
+	var color: Array = d.get("color",[1.0,1.0,1.0])
+	var variation: float = 1.0 + float(variant-2)*0.012
+	var wear: float = 1.0-float(wear_bucket)/20.0
+	mat.albedo_color = Color(float(color[0]),float(color[1]),float(color[2]),1.0) * Color(variation,variation,variation,1.0)
+	# Condition changes spatial wear masks below, never a global brown tint.
+	mat.metallic = float(d.get("metallic",0.0))
+	mat.roughness = clampf((float(d.get("roughness",.65))+wear*.16)/.95,.08,1.0)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var surface: String = str(d.get("surface","polymer"))
+	# The former iron preset multiplied an already dark oxide map by a dark
+	# tint (mean RGB ~.15), making the entire metal read as a black void.
+	# Iron is a neutral rough forged finish, not black-oxide/blued steel.
+	if key=="iron":
+		surface="satin"
+		mat.albedo_color=Color(.82,.82,.80,1)*Color(variation,variation,variation,1)
+		mat.roughness=.58
+
+	var use_photographic:bool=key in ["hardwood","softwood","dense_hardwood","flexible_wood","leather","rawhide"]
+	mat.albedo_texture = null if use_photographic else _texture(surface + "_albedo.png")
+	if key=="bamboo":
+		mat.albedo_texture=_texture("wear/bamboo_albedo.png")
+		mat.albedo_color=Color(1,1,1,1)
+	mat.normal_texture = null if use_photographic else _texture(surface + "_normal.png")
+	if key=="bamboo":mat.normal_texture=_texture("wear/bamboo_normal.png")
+	mat.normal_enabled = mat.normal_texture != null
+	mat.normal_scale = float(d.get("normal_scale",.25))
+	mat.roughness_texture = null if use_photographic else _texture(surface + "_roughness_multiplier.png")
+	if key=="bamboo":mat.roughness_texture=_texture("wear/bamboo_roughness.png")
+	# Real CC0 surfaces, unchanged source bytes. Imported fixed assets are never
+	# routed through these generic construction materials.
+	if key in ["hardwood","softwood","dense_hardwood","flexible_wood"]:
+		mat.albedo_texture=_texture("photographic/fine_grained_wood_col_1k.png")
+		mat.normal_texture=_texture("photographic/fine_grained_wood_nor_gl_1k.png")
+		mat.roughness_texture=_texture("photographic/fine_grained_wood_rough_1k.png")
+		mat.albedo_color=Color(.82,.76,.68,1) if key=="dense_hardwood" else Color(1.12,1.09,1.01,1) if key in ["softwood","flexible_wood"] else Color.WHITE
+		mat.normal_scale=.28;mat.roughness=.86
+		mat.set_meta("physical_tile_m",.6)
+		mat.set_meta("physical_tile_m_uv",Vector2(.18,.60))
+		mat.set_meta("surface_source","Poly Haven fine_grained_wood CC0")
+	elif key in ["leather","rawhide"]:
+		mat.albedo_texture=_texture("photographic/brown_leather_albedo_1k.png")
+		mat.normal_texture=_texture("photographic/brown_leather_nor_gl_1k.png")
+		mat.roughness_texture=_texture("photographic/brown_leather_rough_1k.png")
+		mat.albedo_color=Color(.78,.90,1,1) if key=="leather" else Color(.98,1.02,1,1)
+		mat.normal_scale=.16;mat.roughness=.91
+		mat.set_meta("physical_tile_m",.10)
+		mat.set_meta("surface_source","Poly Haven brown_leather CC0")
+	elif key in ["flint","granite","basalt","limestone","sandstone","slate","quartzite","obsidian"]:
+		mat.set_meta("physical_tile_m",.35)
+		mat.roughness=float(d.get("roughness",.75));mat.normal_scale=minf(float(d.get("normal_scale",.23)),.23)
+	elif key=="bamboo":
+		mat.set_meta("physical_tile_m",.25)
+		mat.set_meta("physical_tile_m_uv",Vector2(.09,.35))
+		mat.roughness=.86;mat.normal_scale=.15
+	elif key=="fur":
+		mat.set_meta("physical_tile_m",.06);mat.roughness=.96;mat.normal_scale=.12
+	elif key in ["cloth","canvas","waterproof_fabric","aramid_fabric"]:
+		mat.albedo_texture=_texture("wear/fine_canvas_albedo.png");mat.normal_texture=_texture("wear/fine_canvas_normal.png");mat.roughness_texture=_texture("wear/fine_canvas_roughness.png")
+		mat.normal_scale=.30;mat.roughness=.91 if key!="waterproof_fabric" else .76
+		mat.set_meta("physical_tile_m",.016 if key=="canvas" else .010)
+	elif material_family(key)=="cordage" or key=="plant_fiber":
+		mat.set_meta("physical_tile_m",.025)
+		if key in ["braided_natural_rope","primitive_plant_cord","plant_fiber"]:
+			mat.albedo_texture=_texture("wear/directional_rope_albedo.png")
+			mat.normal_texture=_texture("wear/directional_rope_normal.png")
+			mat.roughness_texture=_texture("wear/directional_rope_roughness.png")
+			mat.albedo_color=Color.WHITE;mat.normal_scale=.70;mat.roughness=.93
+			mat.set_meta("physical_tile_m_uv",Vector2(.012,.024))
+		elif key in ["sinew_cord","insect_silk_rope","synthetic_rope","steel_cable","alien_fiber_cord"]:
+			mat.albedo_texture=_texture("wear/"+key+"_albedo.png");mat.normal_texture=_texture("wear/"+key+"_normal.png");mat.roughness_texture=_texture("wear/"+key+"_roughness.png")
+			mat.set_meta("physical_tile_m_uv",Vector2(.008,.025) if key in ["synthetic_rope","steel_cable"] else Vector2(.014,.045))
+
+	elif key=="fired_clay":
+		mat.albedo_texture=_texture("wear/fired_clay_albedo.png");mat.normal_texture=_texture("wear/fired_clay_normal.png");mat.roughness_texture=_texture("wear/fired_clay_roughness.png")
+		mat.normal_scale=.24;mat.roughness=.88;mat.set_meta("physical_tile_m",.12)
+	elif mat.metallic>.5:
+		mat.set_meta("physical_tile_m",.20)
+	elif key in ["hard_polymer","flexible_polymer","natural_rubber","synthetic_rubber","resin"]:
+		mat.set_meta("physical_tile_m",.10)
+	elif key in ["bone","horn","antler","chitin","hardened_alien_tissue"]:
+		mat.set_meta("physical_tile_m",.15)
+	if key in ["glass","tempered_glass"]:
+		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color=Color(.76,.88,.90,.28 if key=="glass" else .38)
+		mat.albedo_texture=null
+		mat.normal_texture=null
+		mat.roughness_texture=null
+		mat.roughness=.12 if key=="glass" else .16
+		mat.metallic=0
+	mat.normal_enabled=mat.normal_texture!=null
+	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	# A small fabric tile keeps weave near millimetre scale on metric garment UVs.
+	var tile_scale: float = float(d.get("uv_scale",1.0))
+	mat.uv1_scale = Vector3(tile_scale,tile_scale,1.0)
+	mat.set_meta("material_id",key)
+	mat.set_meta("condition",float(wear_bucket)/20.0)
+	Wear.apply(mat,key,float(wear_bucket)/20.0,float(quality_bucket)/20.0,seed_value)
+	mat.set_meta("construction_quality",float(quality_bucket)/20.0)
+	mat.albedo_color=Color(clampf(mat.albedo_color.r,0,1),clampf(mat.albedo_color.g,0,1),clampf(mat.albedo_color.b,0,1),clampf(mat.albedo_color.a,0,1))
+	if _materials.size()>=MAX_MATERIAL_TEMPLATES:_materials.erase(_materials.keys()[0])
+	_materials[cache_key] = mat
+	return mat
+
+static func _texture(filename: String) -> Texture2D:
+	if _textures.has(filename):
+		return _textures[filename]
+	var path: String = "res://studio_sources/PredatorIsleItemGenerator/assets/materials/" + filename
+	var texture: Texture2D = null
+	if ResourceLoader.exists(path):
+		texture = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			texture = ImageTexture.create_from_image(img)
+	_textures[filename] = texture
+	return texture
+
+## Apply independent craftsmanship to generated materials only; never replace authored
+## GLB texture maps with an unrelated material. Generator owner calls this once.
+static func apply_workmanship(root:Node,cfg:Dictionary)->void:
+	var refs:Array=[]
+	_apply_workmanship(root,cfg,refs,{})
+	root.set_meta("_material_lifetime_refs",refs)
+static func _apply_workmanship(node:Node,cfg:Dictionary,refs:Array,instances:Dictionary)->void:
+	if node is MeshInstance3D and node.mesh:
+		var current=node.material_override
+		if current is StandardMaterial3D and current.has_meta("material_id"):
+			var updated=current if current.get_meta("custom_surface",false) else make(str(current.get_meta("material_id")),float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1)))
+			updated=_metric_instance(updated,node,instances)
+			node.material_override=updated;refs.append(updated)
+		elif current==null:
+			for surface in node.mesh.get_surface_count():
+				var original=node.get_active_material(surface)
+				if original is StandardMaterial3D and original.has_meta("material_id"):
+					var updated=original if original.get_meta("custom_surface",false) else make(str(original.get_meta("material_id")),float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1)))
+					updated=_metric_instance(updated,node,instances)
+					node.set_surface_override_material(surface,updated);refs.append(updated)
+	if node is MeshInstance3D and node.mesh and node.has_meta("surface_finish_settings"):
+		var settings:Array=node.get_meta("surface_finish_settings",[])
+		var fallback=node.material_override
+		node.material_override=null
+		for surface in mini(settings.size(),node.mesh.get_surface_count()):
+			var original=node.get_active_material(surface)
+			if not original is StandardMaterial3D:original=fallback
+			if not original is StandardMaterial3D:continue
+			var mid:String=str(original.get_meta("material_id",node.get_meta("material_id","steel")))
+			var base:StandardMaterial3D=_metric_instance(make(mid,float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1))),node,instances)
+			var spec:Dictionary=settings[surface]
+			var finish_key="finish:"+str(base.get_instance_id())+":"+JSON.stringify(spec)
+			if instances.has(finish_key):
+				node.set_surface_override_material(surface,instances[finish_key]);refs.append(instances[finish_key]);continue
+			var finished:StandardMaterial3D=base.duplicate()
+			var shade:float=clampf(float(spec.get("albedo_scale",1)),.65,1.15)
+			finished.albedo_color*=Color(shade,shade,shade,1)
+			finished.roughness=clampf(finished.roughness*float(spec.get("roughness_scale",1))+float(spec.get("roughness_offset",0)),float(spec.get("roughness_min",.08)),float(spec.get("roughness_max",.98)))
+			finished.normal_scale*=clampf(float(spec.get("normal_scale_multiplier",1)),0,2)
+			finished.set_meta("finish_zone",str(spec.get("zone","default")))
+			node.set_surface_override_material(surface,finished);refs.append(finished);instances[finish_key]=finished
+	for child in node.get_children():_apply_workmanship(child,cfg,refs,instances)
+
+## Imported fixed designs retain original albedo/normal maps and geometry. The caller
+## supplies a known material identity; unknown proprietary finishes are left alone.
+static func age_authored(source:StandardMaterial3D,id:String,condition:float,quality:float,seed_value:int=0)->StandardMaterial3D:
+	var material:StandardMaterial3D=source.duplicate()
+	material.set_meta("preserve_authored_surface_maps",true)
+	Wear.apply(material,id,condition,quality,seed_value)
+	return material
+
+static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dictionary={})->StandardMaterial3D:
+	# Reuse identical material instances within one generated root, never between roots.
+	# This avoids duplicate glTF packed textures while preserving editable-instance isolation.
+	var metric:bool=str(node.get_meta("uv_units",""))=="metres" and material.has_meta("physical_tile_m")
+	var tile:float=float(material.get_meta("physical_tile_m",1.0))
+	var tile_uv:Vector2=material.get_meta("physical_tile_m_uv",Vector2(tile,tile))
+	var key=str(material.get_instance_id())+":"+str(tile_uv) if metric else str(material.get_instance_id())+":raw"
+	if instances.has(key):return instances[key]
+	var instance:StandardMaterial3D=material.duplicate()
+	if metric:
+		instance.uv1_scale=Vector3(1.0/tile_uv.x,1.0/tile_uv.y,1)
+		instance.set_meta("uv_units","metres")
+	instances[key]=instance
+	return instance

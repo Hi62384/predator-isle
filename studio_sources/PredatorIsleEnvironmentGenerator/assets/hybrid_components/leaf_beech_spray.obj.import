@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bghcq578tv8ji"
+path="res://.godot/imported/leaf_beech_spray.obj-c75e7bd88f494ee805e29e15c8e89bee.mesh"
+
+[deps]
+
+files=["res://.godot/imported/leaf_beech_spray.obj-c75e7bd88f494ee805e29e15c8e89bee.mesh"]
+
+source_file="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_beech_spray.obj"
+dest_files=["res://.godot/imported/leaf_beech_spray.obj-c75e7bd88f494ee805e29e15c8e89bee.mesh", "res://.godot/imported/leaf_beech_spray.obj-c75e7bd88f494ee805e29e15c8e89bee.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

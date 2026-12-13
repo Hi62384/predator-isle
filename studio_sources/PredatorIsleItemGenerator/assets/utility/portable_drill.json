@@ -1,0 +1,14 @@
+{
+  "id": "portable_drill",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/portable_drill.glb",
+  "triangles": 2400,
+  "components": 16,
+  "dimensions_blender_xyz": [
+    0.22678855061531067,
+    0.0885000005364418,
+    0.27836229652166367
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

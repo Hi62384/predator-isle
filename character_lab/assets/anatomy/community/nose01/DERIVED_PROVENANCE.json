@@ -1,0 +1,26 @@
+{
+  "license": "CC0",
+  "license_page": "https://static.makehumancommunity.org/assets/assetpacks/nose01.html",
+  "pack_url": "https://files2.makehumancommunity.org/asset_packs/nose01/nose01_cc0.zip",
+  "sources": [
+    {
+      "name": "jujube_nostril_deepen",
+      "author": "jujube",
+      "weight": 0.35,
+      "sha256": "497b1b8fa8836ce826f077ac6331a2617d62bb155fd6895597ea34e0cfb724a4"
+    },
+    {
+      "name": "habanero_nostril_alar_rounding",
+      "author": "Habanero",
+      "weight": 0.25,
+      "sha256": "73c3550abadc1d9685acd86ce961072972af1a844034126386955d4a4a35570b"
+    },
+    {
+      "name": "mindfront_nose_alar_crease",
+      "author": "Mindfront",
+      "weight": 0.3,
+      "sha256": "34fd77abdc65112903e62cde58b1de12758c5348f1eae592dfcb083b669b3bc0"
+    }
+  ],
+  "conversion": "Source target displacement /10 to meters; bounded weighted cavity/rim combination in nose-only source support; no topology replacement"
+}

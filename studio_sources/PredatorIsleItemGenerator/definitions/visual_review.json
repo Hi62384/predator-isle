@@ -1,0 +1,347 @@
+{
+  "knife": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/knife_revised_native.jpg",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "axe": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/axe_checkpoint_native.jpg",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "dagger": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review recorded in task conversation; no saved capture for this checkpoint.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "sword": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review recorded in task conversation; no saved capture for this checkpoint.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "machete": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review recorded in task conversation; no saved capture for this checkpoint.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "sickle": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 page5 review in task conversation.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "hand_saw": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 page5 review in task conversation.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "chisel": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 page5 review in task conversation.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "shovel": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/v3_page4.jpg",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "hoe": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/v3_page4.jpg",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "pickaxe": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/v3_page4.jpg",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "mining_hammer": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/v3_page4.jpg",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "scythe": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 page5 review in task conversation.",
+    "scope": "Initial recognizable connected game-asset checkpoint, not photorealistic or final production certification."
+  },
+  "armor_cloth": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_padded": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_leather": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_bone_chitin": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_metal_plated": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_light_manufactured": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_heavy_manufactured": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_cold_weather": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_chemical": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_radiation": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_cave": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_diving": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_crystal_field": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "armor_alien_contamination": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native review of all14 families; revised v3 pages18/19 captured in reports.",
+    "scope": "Initial coherent and distinct game-asset armor assembly; not photorealistic clothing or production skin rigging."
+  },
+  "climbing_harness": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 page39 review in task conversation.",
+    "scope": "Initial coherent connected game-asset checkpoint, not photorealism or real safety-equipment certification."
+  },
+  "climbing_footwear": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/v3_page40.jpg",
+    "scope": "Initial coherent connected game-asset checkpoint, not photorealism or real safety-equipment certification."
+  },
+  "cave_marker": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 pages41/42 review in task conversation.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photorealism or real safety-equipment certification."
+  },
+  "flotation_vest": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 pages41/42 review in task conversation.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photorealism or real safety-equipment certification."
+  },
+  "dive_mask": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 pages41/42 review in task conversation.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photorealism or real safety-equipment certification."
+  },
+  "breathing_equipment": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Parent native v3 pages41/42 review in task conversation.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photorealism or real safety-equipment certification."
+  },
+  "buckler": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "round_shield": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "rectangular_shield": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "heavy_protective_shield": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "bedroll": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "tent": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "tarp_shelter": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "solar_power_unit": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "surveillance_camera": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "field_research_scanner": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "high_intensity_defensive_lamp": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "portable_light_barrier": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "automated_defensive_spotlight": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "protective_light_perimeter_modules": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "hive_activity_detector": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "alien_contamination_detector": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "portable_biological_containment_unit": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_housing": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_power_cell": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_powered_lamp": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_detector": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "resonance_scanner": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_containment_case": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_extraction_tool": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_research_apparatus": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_field_stabilizer": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "crystal_assisted_protective_module": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "portable_crystal_beacon": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "prismatic_research_device": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "Native v4 review recorded in reports/final_native_validation_notes.md; crystal side view screenshot preserved.",
+    "scope": "Initial coherent connected game-asset checkpoint; not photographic scans, operational real devices, or production rigging."
+  },
+  "weapon_sheath": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  },
+  "holster": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  },
+  "waterskin": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  },
+  "canteen": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  },
+  "water_carrier": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  },
+  "harvesting_basket": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  },
+  "storage_case": {
+    "status": "initial_native_checkpoint_accepted",
+    "evidence": "reports/final_native_validation_notes.md",
+    "scope": "Final v5 native shape/contact checkpoint; simplified game asset, not photoreal certification."
+  }
+}

@@ -1,0 +1,441 @@
+[
+  {
+    "profile": "flashlight",
+    "source": "flashlight",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/flashlight.glb",
+    "roles": {
+      "power": [
+        "Battery body"
+      ],
+      "lens": [
+        "Clear protective lens",
+        "Lens retaining ring"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "housing": [
+        "Grip flute",
+        "Grip flute.001",
+        "Grip flute.002",
+        "Grip flute.003",
+        "Grip flute.004",
+        "Grip flute.005",
+        "Grip flute.006",
+        "Grip flute.007",
+        "Grip flute.008",
+        "Grip flute.009",
+        "Hollow bezel housing",
+        "Pocket spring clip",
+        "Tail cap"
+      ],
+      "reflector": [
+        "Recessed reflector"
+      ],
+      "emitter": [
+        "Seated LED emitter"
+      ],
+      "controls": [
+        "Side switch",
+        "Tail switch"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "lantern",
+    "source": "lantern",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/lantern.glb",
+    "roles": {
+      "housing": [
+        "Base seam",
+        "Carry bail",
+        "Protective cage",
+        "Protective cage.001",
+        "Protective cage.002",
+        "Protective cage.003",
+        "Top cap",
+        "Weighted base"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "controls": [
+        "Control knob"
+      ],
+      "lens": [
+        "Diffuser",
+        "Diffuser seating seal",
+        "Diffuser seating seal.001"
+      ],
+      "emitter": [
+        "Emitter seated backing"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "floodlight",
+    "source": "portable_floodlight",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/floodlight.glb",
+    "roles": {
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "housing": [
+        "Diecast lamp shell",
+        "Recessed black gasket",
+        "Tilt bracket",
+        "Tilt bracket.001",
+        "Tilt lock",
+        "Tilt lock.001"
+      ],
+      "lens": [
+        "Lamp protective lens"
+      ],
+      "emitter": [
+        "LED array",
+        "LED array.001",
+        "LED array.002",
+        "LED array.003",
+        "LED array.004",
+        "LED array.005",
+        "LED array.006",
+        "LED array.007",
+        "LED array.008",
+        "LED array.009",
+        "LED array.010",
+        "LED array.011"
+      ],
+      "reflector": [
+        "Reflector panel"
+      ],
+      "support": [
+        "Rubber foot",
+        "Rubber foot.001",
+        "Rubber foot.002",
+        "Stand column",
+        "Tripod leg",
+        "Tripod leg.001",
+        "Tripod leg.002"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ],
+      "controls": [
+        "Seated side control selector"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "motion_alarm",
+    "source": "motion_alarm",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/motion_alarm.glb",
+    "roles": {
+      "controls": [
+        "Alarm sound port",
+        "Alarm sound port.001",
+        "Alarm sound port.002",
+        "Alarm sound port.003",
+        "Status window"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "functional_module": [
+        "Fresnel sensor window",
+        "Lens facet",
+        "Lens facet.001",
+        "Lens facet.002",
+        "Lens facet.003",
+        "Lens facet.004"
+      ],
+      "housing": [
+        "Rear wall bracket",
+        "Weatherproof sensor enclosure"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "headlamp",
+    "source": "headlamp",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/headlamp.glb",
+    "roles": {
+      "secondary_emitter": [
+        "Auxiliary amber lens",
+        "Auxiliary lamp bezel"
+      ],
+      "reflector": [
+        "Concave reflector"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "head_strap": [
+        "Continuous elastic headband",
+        "Strap lug",
+        "Strap lug.001"
+      ],
+      "housing": [
+        "Housing rear seam",
+        "Lamp rear housing",
+        "Main weatherproof shell",
+        "Open bezel"
+      ],
+      "lens": [
+        "Inset clear lens"
+      ],
+      "emitter": [
+        "LED emitter"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ],
+      "controls": [
+        "Top glove switch"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "radio",
+    "source": "radio",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/radio.glb",
+    "roles": {
+      "antenna": [
+        "Antenna socket",
+        "Flexible antenna"
+      ],
+      "housing": [
+        "Belt clip",
+        "Front fascia",
+        "Radio chassis",
+        "Recessed fastener",
+        "Recessed fastener.001"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "controls": [
+        "Control key",
+        "Control key.001",
+        "Control key.002",
+        "Side push button",
+        "Status display",
+        "Status recessed bezel",
+        "Volume dial"
+      ],
+      "power": [
+        "Rear battery pack"
+      ],
+      "functional_module": [
+        "Speaker slot",
+        "Speaker slot.001",
+        "Speaker slot.002",
+        "Speaker slot.003",
+        "Speaker slot.004",
+        "Speaker slot.005"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "mineral_scanner",
+    "source": "field_research_scanner",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/mineral_scanner.glb",
+    "roles": {
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "housing": [
+        "Impact bumper",
+        "Impact bumper.001",
+        "Reinforced grip",
+        "Scanner body"
+      ],
+      "functional_module": [
+        "Optical sensor coated lens",
+        "Optical sensor dark iris",
+        "Optical sensor retaining lip",
+        "Rear sensing aperture coated lens",
+        "Rear sensing aperture dark iris",
+        "Rear sensing aperture retaining lip"
+      ],
+      "controls": [
+        "Research display display",
+        "Research display recessed bezel",
+        "User control",
+        "User control.001"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "crystal_detector",
+    "source": "crystal_detector",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/crystal_detector.glb",
+    "roles": {
+      "functional_module": [
+        "Annular sensor",
+        "CrystalModule"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "controls": [
+        "Grip control",
+        "Status display",
+        "Status recessed bezel"
+      ],
+      "housing": [
+        "Seated crystal retaining socket",
+        "Sensor shaft",
+        "Socket clamping lip"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "crystal_beacon",
+    "source": "portable_crystal_beacon",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/crystal_beacon.glb",
+    "roles": {
+      "housing": [
+        "Beacon crown",
+        "Module cage rail",
+        "Module cage rail.001",
+        "Module cage rail.002",
+        "Module cage rail.003",
+        "Module retainer",
+        "Module retainer.001",
+        "Seated crystal retaining socket",
+        "Socket clamping lip"
+      ],
+      "support": [
+        "Beacon tripod hub",
+        "Folding foot",
+        "Folding foot.001",
+        "Folding foot.002"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "functional_module": [
+        "CrystalModule"
+      ],
+      "controls": [
+        "Retainer radial brace",
+        "Retainer radial brace.001",
+        "Retainer radial brace.002",
+        "Retainer radial brace.003"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "portable_research",
+    "source": "crystal_research_apparatus",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/portable_research.glb",
+    "roles": {
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "functional_module": [
+        "CrystalModule",
+        "Measurement head",
+        "Sample stage"
+      ],
+      "housing": [
+        "Instrument base",
+        "Measurement bridge",
+        "Measurement bridge.001",
+        "Seated crystal retaining socket",
+        "Socket clamping lip"
+      ],
+      "power": [
+        "Seated rear battery module"
+      ],
+      "controls": [
+        "Status display",
+        "Status recessed bezel"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  },
+  {
+    "profile": "defensive",
+    "source": "high_intensity_defensive_lamp",
+    "path": "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/defensive.glb",
+    "roles": {
+      "lens": [
+        "Clear protective lens"
+      ],
+      "connectors": [
+        "Connector weather cap"
+      ],
+      "power": [
+        "CrystalModule",
+        "Power pod access panel",
+        "Power pod crystal protective window",
+        "Power pod panel fastener",
+        "Power pod panel fastener.001",
+        "Power pod panel fastener.002",
+        "Power pod panel fastener.003",
+        "Power pod protective upright",
+        "Power pod protective upright.001",
+        "Power pod seated top bridge",
+        "Power pod structural bridge",
+        "Side power pod"
+      ],
+      "reflector": [
+        "Deep reflector bowl"
+      ],
+      "support": [
+        "Instrument mast",
+        "Stabilizing leg",
+        "Stabilizing leg.001",
+        "Stabilizing leg.002"
+      ],
+      "housing": [
+        "Recessed optical shell",
+        "Seated crystal retaining socket",
+        "Socket clamping lip"
+      ],
+      "emitter": [
+        "Seated LED emitter"
+      ],
+      "controls": [
+        "Seated side control selector"
+      ]
+    },
+    "geometry": "actual unbatched meshes, not marker-only objects",
+    "visual_approval": false
+  }
+]

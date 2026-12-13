@@ -76,7 +76,7 @@ public partial class InventoryVisualChecks : Node
             Require(panel.GetGlobalRect().Encloses(control.GetGlobalRect()), pane + " escaped the panel.");
         }
         var slots = root.FindChildren("Backpack*", "Button", true, false);
-        Require(slots.Count == 30, "Missing backpack slots.");
+        Require(slots.Count == SpaceInventory.Columns * SpaceInventory.MinimumRows, "Missing initial backpack rows.");
         foreach (var node in slots)
         {
             var slot = (Button)node;
@@ -93,13 +93,58 @@ public partial class InventoryVisualChecks : Node
         var first = (Button)root.FindChild("Backpack1", true, false)!;
         first.EmitSignal(BaseButton.SignalName.Pressed);
         await WaitDraw();
-        Require(first.ButtonPressed && ((Label)root.FindChild("SelectionTitle", true, false)!).Text == "Backpack slot 1",
+        Require(first.ButtonPressed && ((Label)root.FindChild("SelectionTitle", true, false)!).Text == "Wood",
             "Selected storage slot does not update the inspector.");
         Save(viewport, $"{directory}/Selected-{suffix}.png");
+        var resourceMode = (Button)root.FindChild("ResourceViewMode", true, false)!;
+        resourceMode.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitDraw();
+        Require(((Control)root.FindChild("ResourceList", true, false)!).IsVisibleInTree(), "Resource mode did not show its list.");
+        Require(!((Control)root.FindChild("BackpackGrid", true, false)!).IsVisibleInTree(), "Slot mode was not hidden.");
+        foreach (var resource in InventoryResources.All)
+            Require(((Control)root.FindChild("Resource" + resource.Kind, true, false)!).IsVisibleInTree(),
+                "Resource list omitted " + resource.Name);
+        Save(viewport, $"{directory}/Resources-{suffix}.png");
+        var search = (LineEdit)root.FindChild("ItemSearch", true, false)!;
+        search.Text = "iron"; search.EmitSignal(LineEdit.SignalName.TextChanged, search.Text);
+        await WaitDraw();
+        Require(!((Control)root.FindChild("ResourceWood", true, false)!).IsVisibleInTree() &&
+            ((Control)root.FindChild("ResourceIron", true, false)!).IsVisibleInTree() &&
+            ((Control)root.FindChild("ResourceIronOre", true, false)!).IsVisibleInTree(), "Resource search filtering failed.");
+        search.Text = ""; search.EmitSignal(LineEdit.SignalName.TextChanged, search.Text);
+        ((Button)root.FindChild("SlotViewMode", true, false)!).EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitDraw();
+        var destination = (Button)root.FindChild("Backpack18", true, false)!;
+        await Drag(viewport, first.GetGlobalRect().GetCenter(), destination.GetGlobalRect().GetCenter());
+        Require(hud.Inventory.At(InventoryAddress.Backpack(17)).Kind == ResourceKind.Wood &&
+            hud.Inventory.BackpackSlots == 30 && hud.Inventory.UsedSpace == 680, "Native slot drag or row growth failed.");
+        await WaitDraw();
+        Save(viewport, $"{directory}/Expanded-{suffix}.png");
+        var outside = new Vector2(18, 120);
+        InventoryDropRequest? received = null;
+        hud.DropRequested += request => { received = request; hud.CompleteDrop(true, "Drop request captured for UI test."); };
+        await Drag(viewport, destination.GetGlobalRect().GetCenter(), outside);
+        Require(received is { Kind: ResourceKind.Wood, Quantity: 120 }, "Dragging outside the inventory did not request a world drop.");
         hud.SetOpen(false);
         Require(!first.ButtonPressed && hud.SelectedQuickSlot == 0, "Closing inventory lost quick slot selection.");
         viewport.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task Drag(SubViewport viewport, Vector2 from, Vector2 to)
+    {
+        viewport.PushInput(new InputEventMouseMotion { Position = from, GlobalPosition = from }, true);
+        viewport.PushInput(new InputEventMouseButton { Position = from, GlobalPosition = from,
+            ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left }, true);
+        var mid = from.Lerp(to, .6f);
+        viewport.PushInput(new InputEventMouseMotion { Position = mid, GlobalPosition = mid, Relative = mid - from,
+            ButtonMask = MouseButtonMask.Left }, true);
+        await WaitDraw();
+        viewport.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to, Relative = to - mid,
+            ButtonMask = MouseButtonMask.Left }, true);
+        viewport.PushInput(new InputEventMouseButton { Position = to, GlobalPosition = to, ButtonIndex = MouseButton.Left,
+            Pressed = false }, true);
+        await WaitDraw();
     }
 
     private async Task WaitDraw()

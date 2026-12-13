@@ -1,0 +1,31 @@
+[
+  {
+    "title": "Basket reed construction and ore hoop seating \u2014 closeup",
+    "ids": [
+      "harvesting_basket",
+      "harvesting_basket",
+      "ore_collection_container",
+      "ore_collection_container"
+    ],
+    "materials": [
+      {
+        "body": "plant_fiber"
+      },
+      {
+        "body": "bamboo"
+      },
+      {
+        "body": "hardwood"
+      },
+      {
+        "body": "steel"
+      }
+    ],
+    "labels": [
+      "Flat reed weave",
+      "Split bamboo weave",
+      "Reinforced staves",
+      "Pressed metal pail"
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+extends SceneTree
+const Generator = preload("res://studio_sources/PredatorIsleEnvironmentGenerator/scripts/core/PropGenerator.gd")
+const Registry = preload("res://studio_sources/PredatorIsleEnvironmentGenerator/scripts/core/PropRegistry.gd")
+const DNA = preload("res://studio_sources/PredatorIsleEnvironmentGenerator/scripts/core/PropDNA.gd")
+func _initialize() -> void: call_deferred("run")
+func run() -> void:
+	var registry = Registry.new(); registry.load_catalog()
+	var generator = Generator.new(); generator.prepare()
+	assert(generator.errors.is_empty())
+	var normalized_bad = DNA.normalize({"seed": NAN, "size": INF, "quality": NAN, "variation": NAN, "damage": INF})
+	assert(normalized_bad.seed == 785122 and normalized_bad.size == 1.0 and normalized_bad.quality == 1 and normalized_bad.variation == 0.0 and normalized_bad.damage == 0.0)
+	var dna = DNA.normalize({})
+	var oak = registry.get_definition("tree_oak")
+	var key = generator.runtime_cache_key(oak, dna)
+	assert(key == generator.runtime_cache_key(oak, dna))
+	var path = "user://runtime_dependency_probe_%d.obj" % Time.get_ticks_usec()
+	var file = FileAccess.open(path, FileAccess.WRITE); file.store_string("first version"); file.close()
+	generator.assets.component_assignments["leaf_lobed"] = path
+	var replacement_key = generator.runtime_cache_key(oak, dna)
+	assert(key != replacement_key)
+	file = FileAccess.open(path, FileAccess.WRITE); file.store_string("second version"); file.close()
+	assert(replacement_key != generator.runtime_cache_key(oak, dna))
+	generator.assets.component_assignments.erase("leaf_lobed")
+	assert(generator.runtime_cache_key(oak, dna) == key)
+	# Different-shape component overrides affect botanical cache identity too.
+	generator.assets.component_assignments["leaf_lance"] = path
+	assert(generator.runtime_cache_key(oak, dna) != key)
+	generator.assets.component_assignments.erase("leaf_lance")
+	var rock = registry.get_definition("rock_medium_boulders")
+	assert(generator.runtime_cache_key(rock, dna) == DNA.cache_key(rock, dna))
+	DirAccess.remove_absolute(path)
+	print("RUNTIME_DEPENDENCY_CHECKS_PASSED 7")
+	quit()

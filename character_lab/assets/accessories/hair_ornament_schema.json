@@ -1,0 +1,184 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Shape",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Barrette",
+      "Hairpin",
+      "Headband",
+      "Bow",
+      "Hair ring"
+    ],
+    "default": "Barrette"
+  },
+  {
+    "id": "length",
+    "label": "Length (mm)",
+    "section": "Shape",
+    "component": "All",
+    "type": "float",
+    "min": 10,
+    "max": 120,
+    "default": 45,
+    "step": 0.1
+  },
+  {
+    "id": "width",
+    "label": "Width (mm)",
+    "section": "Shape",
+    "component": "All",
+    "type": "float",
+    "min": 2,
+    "max": 55,
+    "default": 9,
+    "step": 0.1
+  },
+  {
+    "id": "thickness",
+    "label": "Thickness (mm)",
+    "section": "Shape",
+    "component": "All",
+    "type": "float",
+    "min": 0.5,
+    "max": 7,
+    "default": 1.5,
+    "step": 0.1
+  },
+  {
+    "id": "curvature",
+    "label": "Curvature",
+    "section": "Shape",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "step": 0.01
+  },
+  {
+    "id": "angle",
+    "label": "Around-head position (degrees)",
+    "section": "Placement",
+    "component": "All",
+    "type": "float",
+    "min": -110,
+    "max": 110,
+    "default": 15,
+    "step": 1
+  },
+  {
+    "id": "height",
+    "label": "Height above eyes (mm)",
+    "section": "Placement",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 130,
+    "default": 50,
+    "step": 0.1
+  },
+  {
+    "id": "tilt",
+    "label": "Local rotation (degrees)",
+    "section": "Placement",
+    "component": "All",
+    "type": "float",
+    "min": -180,
+    "max": 180,
+    "default": 25,
+    "step": 1
+  },
+  {
+    "id": "clearance",
+    "label": "Hair clearance (mm)",
+    "section": "Placement",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 15,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "teeth_count",
+    "label": "Clip teeth count",
+    "section": "Details",
+    "component": "Teeth",
+    "type": "float",
+    "min": 3,
+    "max": 24,
+    "default": 9,
+    "step": 1
+  },
+  {
+    "id": "ornament_count",
+    "label": "Ornament count",
+    "section": "Details",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 1,
+    "max": 12,
+    "default": 3,
+    "step": 1
+  },
+  {
+    "id": "ornament_size",
+    "label": "Ornament size (mm)",
+    "section": "Details",
+    "component": "Ornaments",
+    "type": "float",
+    "min": 2,
+    "max": 22,
+    "default": 5,
+    "step": 0.1
+  },
+  {
+    "id": "ribbon_tail",
+    "label": "Ribbon tail length (mm)",
+    "section": "Details",
+    "component": "Ribbon",
+    "type": "float",
+    "min": 0,
+    "max": 100,
+    "default": 30,
+    "step": 0.1
+  },
+  {
+    "id": "ribbon_fold",
+    "label": "Ribbon fold depth (mm)",
+    "section": "Details",
+    "component": "Ribbon",
+    "type": "float",
+    "min": 0,
+    "max": 12,
+    "default": 4,
+    "step": 0.1
+  },
+  {
+    "id": "teeth",
+    "label": "Clip teeth",
+    "section": "Components",
+    "component": "Teeth",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "ornaments",
+    "label": "Decorative beads",
+    "section": "Components",
+    "component": "Ornaments",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "ribbon",
+    "label": "Ribbon tails",
+    "section": "Components",
+    "component": "Ribbon",
+    "type": "bool",
+    "default": false
+  }
+]

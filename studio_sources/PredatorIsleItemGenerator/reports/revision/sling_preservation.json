@@ -1,0 +1,42 @@
+{
+  "BoltActionHuntingRifle": {
+    "original_triangles": 10940,
+    "added_triangles": 460,
+    "original_position_and_surface_uv_triangles_missing": 0,
+    "same_part_names": true,
+    "same_part_transforms_parent_and_metadata": true,
+    "lost_examples": []
+  },
+  "LeeEnfield": {
+    "original_triangles": 13924,
+    "added_triangles": 368,
+    "original_position_and_surface_uv_triangles_missing": 0,
+    "same_part_names": true,
+    "same_part_transforms_parent_and_metadata": true,
+    "lost_examples": []
+  },
+  "SingleShotBreakActionRifle": {
+    "original_triangles": 8416,
+    "added_triangles": 184,
+    "original_position_and_surface_uv_triangles_missing": 0,
+    "same_part_names": true,
+    "same_part_transforms_parent_and_metadata": true,
+    "lost_examples": []
+  },
+  "AWMSniperRifle": {
+    "original_triangles": 20332,
+    "added_triangles": 368,
+    "original_position_and_surface_uv_triangles_missing": 0,
+    "same_part_names": true,
+    "same_part_transforms_parent_and_metadata": true,
+    "lost_examples": []
+  },
+  "Musket": {
+    "original_triangles": 10552,
+    "added_triangles": 276,
+    "original_position_and_surface_uv_triangles_missing": 0,
+    "same_part_names": true,
+    "same_part_transforms_parent_and_metadata": true,
+    "lost_examples": []
+  }
+}

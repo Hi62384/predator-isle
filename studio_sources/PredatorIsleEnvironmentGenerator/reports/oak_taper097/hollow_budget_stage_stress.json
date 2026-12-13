@@ -1,0 +1,2087 @@
+{
+	"failures": [],
+	"passed": true,
+	"rows": [
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3354
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 0,
+			"stage": "young",
+			"triangles": 5146
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7900
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 768
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5376
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1024
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 0,
+			"stage": "young",
+			"triangles": 15068
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11590
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 0,
+			"stage": "young",
+			"triangles": 23686
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 2768
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1824
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 0,
+			"stage": "mature",
+			"triangles": 5264
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 6480
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1188
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 6128
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1584
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 0,
+			"stage": "mature",
+			"triangles": 15380
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 9376
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1620
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 17016
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 2160
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 0,
+			"stage": "mature",
+			"triangles": 30172
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3434
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1184
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 384
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 0,
+			"stage": "old_large",
+			"triangles": 5290
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8184
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1260
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4368
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1680
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 0,
+			"stage": "old_large",
+			"triangles": 15492
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11890
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2760
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12784
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3680
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 0,
+			"stage": "old_large",
+			"triangles": 31114
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3402
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 5,
+			"stage": "young",
+			"triangles": 5194
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7838
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1104
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5200
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1472
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 5,
+			"stage": "young",
+			"triangles": 15614
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11606
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 5,
+			"stage": "young",
+			"triangles": 23702
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 2736
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1856
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 5,
+			"stage": "mature",
+			"triangles": 5264
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 6474
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1236
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 6104
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1648
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 5,
+			"stage": "mature",
+			"triangles": 15462
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 9316
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1608
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 17072
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 2144
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 5,
+			"stage": "mature",
+			"triangles": 30140
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3438
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1184
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 384
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 5,
+			"stage": "old_large",
+			"triangles": 5294
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8176
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1200
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4416
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1600
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 5,
+			"stage": "old_large",
+			"triangles": 15392
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11888
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2760
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12784
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3680
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 5,
+			"stage": "old_large",
+			"triangles": 31112
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3368
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 6,
+			"stage": "young",
+			"triangles": 5160
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7946
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1008
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5184
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1344
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 6,
+			"stage": "young",
+			"triangles": 15482
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11618
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 6,
+			"stage": "young",
+			"triangles": 23714
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 2792
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1800
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 6,
+			"stage": "mature",
+			"triangles": 5264
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 6468
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1224
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 6112
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1632
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 6,
+			"stage": "mature",
+			"triangles": 15436
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 9298
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1632
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 17072
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 2176
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 6,
+			"stage": "mature",
+			"triangles": 30178
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3472
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1160
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 384
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 6,
+			"stage": "old_large",
+			"triangles": 5304
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8154
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1284
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4368
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1712
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 6,
+			"stage": "old_large",
+			"triangles": 15518
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11874
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2760
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12792
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3680
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 6,
+			"stage": "old_large",
+			"triangles": 31106
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3384
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 22,
+			"stage": "young",
+			"triangles": 5176
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7966
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1080
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5120
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1440
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 22,
+			"stage": "young",
+			"triangles": 15606
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11654
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 22,
+			"stage": "young",
+			"triangles": 23750
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 2856
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1736
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 22,
+			"stage": "mature",
+			"triangles": 5264
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 6504
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1248
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 6072
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1664
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 22,
+			"stage": "mature",
+			"triangles": 15488
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 9406
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1656
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 16968
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 2208
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 22,
+			"stage": "mature",
+			"triangles": 30238
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3508
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 276
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1136
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 368
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 22,
+			"stage": "old_large",
+			"triangles": 5288
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8192
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1248
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4368
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1664
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 22,
+			"stage": "old_large",
+			"triangles": 15472
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11892
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2760
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12784
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3680
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 22,
+			"stage": "old_large",
+			"triangles": 31116
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3384
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 731,
+			"stage": "young",
+			"triangles": 5176
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7958
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1092
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5120
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1456
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 731,
+			"stage": "young",
+			"triangles": 15626
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11652
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 731,
+			"stage": "young",
+			"triangles": 23748
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 2812
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 288
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1784
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 731,
+			"stage": "mature",
+			"triangles": 5268
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 6472
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1224
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 6112
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1632
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 731,
+			"stage": "mature",
+			"triangles": 15440
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 9378
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1620
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 17016
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 2160
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 731,
+			"stage": "mature",
+			"triangles": 30174
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3486
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 276
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1152
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 368
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 731,
+			"stage": "old_large",
+			"triangles": 5282
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8106
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1188
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4464
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1584
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 731,
+			"stage": "old_large",
+			"triangles": 15342
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11864
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2748
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12808
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3664
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 731,
+			"stage": "old_large",
+			"triangles": 31084
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3350
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 24681,
+			"stage": "young",
+			"triangles": 5142
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7900
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 768
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5376
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1024
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 24681,
+			"stage": "young",
+			"triangles": 15068
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11574
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 24681,
+			"stage": "young",
+			"triangles": 23670
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3560
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 324
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 960
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 432
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 24681,
+			"stage": "mature",
+			"triangles": 5276
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8126
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1224
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4904
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1632
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 24681,
+			"stage": "mature",
+			"triangles": 15886
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11874
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2280
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 14576
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3040
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 24681,
+			"stage": "mature",
+			"triangles": 31770
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3532
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 264
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1128
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 352
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 24681,
+			"stage": "old_large",
+			"triangles": 5276
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8128
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 960
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4608
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1280
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 24681,
+			"stage": "old_large",
+			"triangles": 14976
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11844
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2724
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12840
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3632
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 24681,
+			"stage": "old_large",
+			"triangles": 31040
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3352
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 384
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 512
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 896
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 785122,
+			"stage": "young",
+			"triangles": 5144
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 7884
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1104
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 5160
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1472
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 785122,
+			"stage": "young",
+			"triangles": 15620
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11564
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1728
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 2304
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 8064
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 785122,
+			"stage": "young",
+			"triangles": 23660
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3530
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 312
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 992
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 416
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 785122,
+			"stage": "mature",
+			"triangles": 5250
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8158
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1188
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4896
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1584
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 785122,
+			"stage": "mature",
+			"triangles": 15826
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11846
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2280
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 14600
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3040
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 785122,
+			"stage": "mature",
+			"triangles": 31766
+		},
+		{
+			"budget": {
+				"quality": 0,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 5333,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 3538
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 264
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 1128
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 352
+				}
+			],
+			"ports": 0,
+			"quality": 0,
+			"seed": 785122,
+			"stage": "old_large",
+			"triangles": 5282
+		},
+		{
+			"budget": {
+				"quality": 1,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 16000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 8256
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 1260
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 4320
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 1680
+				}
+			],
+			"ports": 0,
+			"quality": 1,
+			"seed": 785122,
+			"stage": "old_large",
+			"triangles": 15516
+		},
+		{
+			"budget": {
+				"quality": 2,
+				"scope": "Planning targets only; measure GPU cost in the actual game. Alpha overdraw, shadows, instances, texture memory and draw calls also matter.",
+				"surface_target": 6,
+				"surfaces_over_target": false,
+				"triangle_target": 32000,
+				"triangles_over_target": false
+			},
+			"parts": [
+				{
+					"name": "trunk_and_branches",
+					"triangles": 11966
+				},
+				{
+					"name": "leaf_petioles",
+					"triangles": 2748
+				},
+				{
+					"name": "silhouette_foliage_0",
+					"triangles": 12736
+				},
+				{
+					"name": "silhouette_foliage_1",
+					"triangles": 3664
+				}
+			],
+			"ports": 0,
+			"quality": 2,
+			"seed": 785122,
+			"stage": "old_large",
+			"triangles": 31114
+		}
+	],
+	"skin_sha": "574d7de06955ba8846d97cceb5479f174836803cc0461d8b820cbb239432496e",
+	"tree_sha": "46a66cc44060ba5232f4f4ff6c15603dab6309fda3e5ba00d15d83d031116d0a"
+}

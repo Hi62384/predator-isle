@@ -181,7 +181,10 @@ public partial class FirstPersonHands : Node3D
 
     private void Pose(HandRig hand, float side, float time, float step)
     {
-        // Relaxed, low-ready idle: keep fingers and wrists below the aiming area.
+        // Keep the entire pose low in camera space. The former -0.195 m
+        // wrist offset still placed the fingertips halfway up the screen.
+        // Move the rig down without shrinking the authored hands or changing
+        // the natural finger pose; gait motion stays below the aiming area.
         // Slightly asymmetric wrist height and rotation avoid the mirrored claw silhouette.
         float breath = Mathf.Sin(time * Mathf.Tau / 4.8f);
         float drift = Mathf.Sin(time * Mathf.Tau / 7.5f + side * .7f);
@@ -189,7 +192,7 @@ public partial class FirstPersonHands : Node3D
         float swing = Mathf.Sin(step) * gaitBlend;
         float rise = Mathf.Cos(step * 2) * gaitBlend;
         hand.Pivot.Position = new Vector3(side * (.260f + drift * .003f + sprintBlend * .012f),
-            -.195f + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f,
+            -.305f + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f,
             -.365f + side * .008f + drift * .004f + swing * (.022f + sprintBlend * .027f));
         hand.Pivot.Rotation = new Vector3(.83f + side * .035f + breath * .012f + swing * .045f - sprintBlend * .10f,
             side * (.43f + drift * .012f), side * (-.13f + relax * .014f) + swing * .022f);

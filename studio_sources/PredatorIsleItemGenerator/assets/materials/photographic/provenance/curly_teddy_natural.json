@@ -1,0 +1,38 @@
+{
+  "asset": "Curly Teddy Natural",
+  "source": "https://polyhaven.com/a/curly_teddy_natural",
+  "license": "CC0 1.0",
+  "license_url": "https://polyhaven.com/license",
+  "authors": {
+    "photography": "colormass",
+    "processing": "Rico Cilliers"
+  },
+  "physical_width_m": 0.3,
+  "source_category": "Man-made fleece and plush textile",
+  "use": "Photographic pile basis for game fur surface; not a natural animal-pelt scan",
+  "downloaded_utc": "2026-10-28",
+  "maps_unmodified": true,
+  "material_tint": [
+    0.48,
+    0.43,
+    0.36
+  ],
+  "files": {
+    "curly_teddy_natural_diff_1k.png": {
+      "sha256": "b4993b139429abec0186f0819ec365078b69b8410208279619d67a2d07d5c5d1",
+      "bytes": 5275960,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/curly_teddy_natural/curly_teddy_natural_diff_1k.png"
+    },
+    "curly_teddy_natural_nor_gl_1k.png": {
+      "sha256": "82a6946d51680fc0300fded1bc49dbfa321376bec2fc1342b2a7885c029804bb",
+      "bytes": 4984562,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/curly_teddy_natural/curly_teddy_natural_nor_gl_1k.png"
+    },
+    "curly_teddy_natural_rough_1k.png": {
+      "sha256": "bdb1431a4f2a1ee2d6cb503f71e603570edcfbb333da40c26d827f28e0002100",
+      "bytes": 1904306,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/curly_teddy_natural/curly_teddy_natural_rough_1k.png"
+    }
+  },
+  "normal_strength": 1.5
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/PremadeMaterialIsolationTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 77041664,
+  "elapsed_seconds": 0.5026682579991757,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 267,
+  "total_elapsed_seconds": 0.503263935999712
+}

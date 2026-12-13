@@ -114,7 +114,7 @@ public partial class BlobSurfaceCirculation : RefCounted
         p.X=(float)(p.X+r.X*(double)idle_shear.X*Math.Exp(-Math.Pow(p.Y/(double)r.Y,2)-Math.Pow(p.Z/(double)r.Z,2)));
         p.Z=(float)(p.Z+r.Z*(double)idle_shear.Z*Math.Exp(-Math.Pow(p.X/(double)r.X,2)-Math.Pow(p.Y/(double)r.Y,2)));
         p.Y=(float)(p.Y+r.Y*(double)idle_shear.Y*Math.Exp(-Math.Pow(p.X/(double)r.X,2)-Math.Pow(p.Z/(double)r.Z,2)));
-        double width=r.Y*.9,v=(p.Y+(double)r.Y)/width,dv=1-2*compression*r.Y*v/width*Math.Exp(-v*v);p.Y=(float)(p.Y+compression*r.Y*Math.Exp(-v*v));p.X=(float)(p.X/Math.Sqrt(dv));p.Z=(float)(p.Z/Math.Sqrt(dv));return pose_frame*p;
+        double width=r.Y*.9,v=(p.Y+(double)r.Y)/width,dv=1-2*compression*r.Y*v/width*Math.Exp(-v*v);p.Y=(float)(p.Y+compression*r.Y*Math.Exp(-v*v));p.X=(float)(p.X/Math.Sqrt(Math.Max(dv,.12)));p.Z=(float)(p.Z/Math.Sqrt(Math.Max(dv,.12)));return pose_frame*p;
     }
     public Vector3 map_point(Vector3 rest)=>map_base(rest);
     public Vector3 map_bound(Vector3 rest,int group,double weight)=>map_base(rest);

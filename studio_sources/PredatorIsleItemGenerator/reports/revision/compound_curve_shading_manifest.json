@@ -1,0 +1,25 @@
+{
+  "user_input_library_id": "libfile_085f9c6613808191ab4532acdfe5a791",
+  "diagnosis": "Hard-surface polygon profile deliberately emitted flat normals; curved riser arches lacked selective smoothing.",
+  "fix": "Opt-in 30-degree crease-aware normal smoothing, 24/36/48 arch segments by LOD, planar web and mounting block faces preserved. No Blender post-smoothing.",
+  "public_defaults_triangles": {
+    "lod0": 6532,
+    "lod1": 7108,
+    "lod2": 7684
+  },
+  "gates": [
+    "compound_curve_normals_receipt.json",
+    "compound_curve_shading_geometry_receipt.json",
+    "compound_smooth_riser_render_receipt.json"
+  ],
+  "native_review_pending": true,
+  "files": {
+    "scripts/generation/SelectiveNormals.gd": "2adae8759c72de9990e06aae4db43028ed5e717fba25017e6b6bdc6cf483a9b5",
+    "scripts/equipment/CompoundArcheryProfiles.gd": "2b6a581ee0539df41012d58f382c0665fbe4f7b6bcd59aa4ba6ba2dc7c3df850",
+    "tests/CompoundCurveNormalsTest.gd": "0a616d060911d9573053f22ff36ae5b816622926602cbf3ced94517596d1470c",
+    "reports/revision/compound_shading_exports/compound_bow_hunting.glb": "bd042406d1ecc1d6682fe4687d01aa3d731a5a0171399f2cc7a3dbe82074e026",
+    "reports/revision/compound_smooth_riser_oblique.png": "445669695a6f425998f42444ed77f57b8a26bb92163bcfe220a5cacaae077e38",
+    "reports/revision/compound_smooth_riser_reverse.png": "d79a9228d03d9a4ad4a33e5dec99f7f9861a0e41ab99fd55caac072c41789e8b"
+  },
+  "parent_exported_visual_review": "Scoped shading defect pass at21:11; native pipeline recheck remains pending"
+}

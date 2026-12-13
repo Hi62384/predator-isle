@@ -1,0 +1,53 @@
+{
+  "status": "Frozen candidates, not production promoted",
+  "assets": [
+    {
+      "id": "Uzi",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/Uzi.glb",
+      "glb_sha256": "c3cbfb49bc6f2be8172de199eb901df16aaddb5c634a51bad7e9846abac9a7fa",
+      "blend": "assets/manufactured/authoring/output/individual/Uzi.blend",
+      "blend_sha256": "7c5a757514c9b794e530ee968772972d1094556804d131b31a5d2e1eb5fda12b",
+      "triangles": 15608,
+      "geometry_uv_hierarchy_unchanged": true,
+      "changes": [
+        "backface culling enabled",
+        "subdued material calibration",
+        "Uzi fine photographic wood and matte polymer; MAC10 matte polymer"
+      ],
+      "editable_scene_note": "Reconstructed editable scene from exact validated GLB; not a claim of rebuilt geometry",
+      "previews": {
+        "assets/manufactured/authoring/previews/Uzi_threequarter.png": "f036522e0f5ee0b2d4bc1ed1d876500065457e2f0340f160beccc76aa6cbbe44",
+        "assets/manufactured/authoring/previews/Uzi_side.png": "a17908f581fc9ac35d6ffe3bb06ea9aa4f7d62f987e579600454f81512591e72",
+        "assets/manufactured/authoring/previews/Uzi_opposite.png": "fdf6c3b527965d211e5a198105143c5ce4b8566960182a9fb885409aba4b9e5c",
+        "assets/manufactured/authoring/previews/Uzi_muzzle.png": "cc6dabcd298360461b5eceadd6cee2f73a417e9903e18731c17d1913aade3d88"
+      }
+    },
+    {
+      "id": "MAC10",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/MAC10.glb",
+      "glb_sha256": "78aeaa1abe5b353a3367d8d63e1d7063debafebf26ff249ea39f03d7c0af7ba2",
+      "blend": "assets/manufactured/authoring/output/individual/MAC10.blend",
+      "blend_sha256": "02f6273a6835c107d6bbe5332f6f5a82e614fd256af3467f16904486ce0683ed",
+      "triangles": 15548,
+      "geometry_uv_hierarchy_unchanged": true,
+      "changes": [
+        "backface culling enabled",
+        "subdued material calibration",
+        "Uzi fine photographic wood and matte polymer; MAC10 matte polymer"
+      ],
+      "editable_scene_note": "Reconstructed editable scene from exact validated GLB; not a claim of rebuilt geometry",
+      "previews": {
+        "assets/manufactured/authoring/previews/MAC10_threequarter.png": "59ea621e53a5d5d9eccfe12f357c02ebe73aba885bbd377b5b50b1f4ef0d9713",
+        "assets/manufactured/authoring/previews/MAC10_side.png": "06bf37781b6bd152ff631239636d28f4629b7c210126efa676db56377831c449",
+        "assets/manufactured/authoring/previews/MAC10_opposite.png": "3d2dbd793c28248cccbd680c5569386bfb8e0a7b932741f3c16379458766754f",
+        "assets/manufactured/authoring/previews/MAC10_muzzle.png": "03ceb2417098cd6ca89b0a8c56131519ebc4de5eb7d70098786610dce9a0e3ee"
+      }
+    }
+  ],
+  "scope": "Parent scoped material/basic exterior passes. Current4angle projected-margin renders inspected for framing; final native integration pending.",
+  "scripts": {
+    "tools/firearms/calibrate_compact_materials.py": "3b20bd1538891ec58961d776ff1fc68bb76a902900eb0b4c835c63ffbc670ce2",
+    "tools/firearms/render_fixed_glb.py": "2d4eb49968afdaaf4602f364462d15bc8f21bf3f542c81e636769af1981aa367",
+    "tools/firearms/save_compact_blends.py": "cc74df7b78d8a15d36f02ebd657daa84bed902aaa59b9533f59d4b6ec87e6bf5"
+  }
+}

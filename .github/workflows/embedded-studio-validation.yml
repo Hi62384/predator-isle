@@ -1,0 +1,77 @@
+name: Embedded studio integration smoke validation
+
+on:
+  push:
+    branches: [main, dev/embedded-studio-validation]
+    paths:
+      - 'studio_sources/**'
+      - 'tools/embedded-studio-smoke.gd'
+      - 'project.godot'
+      - 'PredatorIsle.csproj'
+      - 'scripts/csharp/RuntimeShutdownBarrier.cs'
+      - '.github/workflows/embedded-studio-validation.yml'
+      - '.github/scripts/import-godot.sh'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'studio_sources/**'
+      - 'tools/embedded-studio-smoke.gd'
+      - 'project.godot'
+      - 'PredatorIsle.csproj'
+      - 'scripts/csharp/RuntimeShutdownBarrier.cs'
+      - '.github/workflows/embedded-studio-validation.yml'
+      - '.github/scripts/import-godot.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: embedded-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Godot and build the main game
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ENGINE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+      - name: Import the actual project including both studios
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/studio-validation/import.log
+      - name: Launch and generate actual default geometry in both embedded studios
+        run: |
+          set -uo pipefail
+          failed=0
+          for studio in environment item; do
+            log="data/studio-validation/$studio.log"
+            if ! timeout --kill-after=15s 150s "$GODOT_BIN" --headless --path . --audio-driver Dummy --script res://tools/embedded-studio-smoke.gd -- "$studio" 2>&1 | tee "$log"; then failed=1; fi
+            if ! grep -q '^EMBEDDED_STUDIO_PASS ' "$log"; then failed=1; fi
+            if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$log" | grep -v 'ERROR: Failed to read the root certificate store.'; then failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: embedded-studio-validation
+          path: data/studio-validation/**
+          if-no-files-found: warn
+          retention-days: 7

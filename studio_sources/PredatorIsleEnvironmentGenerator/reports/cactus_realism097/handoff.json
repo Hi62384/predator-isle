@@ -1,0 +1,60 @@
+{
+  "status": "frozen after root native review of cactus0254_native.png",
+  "scope": "Opuntia pad geometry only; columnar/barrel output unchanged in90-case test",
+  "source_file": "scripts/geometry/CactusGeometry.gd",
+  "source_sha256": "101143b1a61cf1f907f4f4b0d955d04fc98fd9253a0b2a2086e5407d21330388",
+  "changes": [
+    "Obovate rounded paddle profile with narrowed living neck",
+    "Fuller convex pad thickness and subtle per-pad asymmetry",
+    "Normals derived from actual parametric surface",
+    "Smaller staggered areoles/spines rather than sparse oversized stars",
+    "Rebalanced pad/areole tessellation under unchanged1333/4000/8000 budgets",
+    "Upper pads reduce in size with depth, sibling axes spread and rotate apart",
+    "Medium pad contour receives 2016triangles instead of1296; tiny spines reduce1188 to540",
+    "Original dedicated Opuntia maps with restrained epidermis, wax and soft areoles",
+    "Per-pad age tint, with columnar and barrel assignments unchanged"
+  ],
+  "tests": "reports/cactus_realism097/tests.json",
+  "actual_ui_exports": {
+    "0": "reports/cactus_realism097/refined_q0/plant_prickly_pear_cactus.glb",
+    "1": "reports/cactus_realism097/refined_q1/plant_prickly_pear_cactus.glb",
+    "2": "reports/cactus_realism097/refined_q2/plant_prickly_pear_cactus.glb"
+  },
+  "native_snapshot": "/workspace/scratch/395fe8e91353/prop_web_qa097/cactus_refined_0254/project.godot",
+  "limits": [
+    "Native visual acceptance not yet established",
+    "Shared shading/acne is separate viewer owner",
+    "Pads overlap only at living neck attachments; no boolean-unified pad graph claim"
+  ],
+  "viewer_settings": {
+    "shadow_bias": 0.1,
+    "normal_bias": 1.0,
+    "source": "production PropViewer.gd exact hash match, not QA-only override"
+  },
+  "new_assets": {
+    "assets/plant_surfaces/opuntia_albedo.png": "2fd0c0577ae057d38007092c931c93549c82e6a37d95f06d5e808b0f1f518d88",
+    "assets/plant_surfaces/opuntia_roughness.png": "df97080cde688a7f7df14d11fb46a04bb0c7944f4ac7e9bf33670c90d514b5b2",
+    "assets/plant_surfaces/opuntia_normal.png": "a7205768ff975d6ee7338295df3cb5584a379daa66f7941c4e6ec7fbc750fd2e"
+  },
+  "visual_acceptance": "Bounded procedural Opuntia shape improvement: separated pads, smaller upper segments, rounder silhouette, restrained skin variation; not photorealistic scan or user approval",
+  "tests_summary": {
+    "cases": 90,
+    "passed": true,
+    "non_opuntia_exact_raw_body_spine_material_comparisons": 60,
+    "actual_glb_lods": 3,
+    "body_boundary_edges": 0,
+    "inconsistent_directed_edges": 0,
+    "true_zero_area_faces": 0,
+    "triangle_targets": [
+      1333,
+      4000,
+      8000
+    ],
+    "preview_seed": 785122,
+    "preview_triangles": [
+      864,
+      2556,
+      5136
+    ]
+  }
+}

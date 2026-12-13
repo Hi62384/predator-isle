@@ -1,0 +1,5 @@
+{
+  "compared_files": 1602,
+  "mismatches": [],
+  "note": "Exact current imported payloads and raw asset files when present in source workspace; compiled scripts are validated by behavior, not source-text hash."
+}

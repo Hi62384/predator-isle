@@ -1,0 +1,73 @@
+extends RefCounted
+## Non-destructive, exportable surface ageing and workmanship. No shader-only tricks.
+static var _images:Dictionary={}
+static func family(id:String)->String:
+	if id in ["steel","iron","spring_steel","tool_steel","steel_cable"]:return "ferrous"
+	if id in ["stainless_steel","titanium_alloy","nickel_alloy","nickel_superalloy","tungsten","tungsten_carbide","gold","lead"]:return "stainless"
+	if id in ["aluminum","aluminum_alloy"]:return "aluminum"
+	if id in ["copper","bronze","brass"]:return "copper"
+	if id in ["hardwood","softwood","dense_hardwood","flexible_wood"]:return "wood"
+	if id=="bamboo":return "bamboo"
+	if id in ["leather","hide","rawhide"]:return "leather"
+	if id in ["plant_fiber","woven_rope","cotton","heavy_fabric","wool","fungal_fiber","composite","cloth","canvas","wool_felt","fur","waterproof_fabric","aramid_fabric","primitive_plant_cord","braided_natural_rope","sinew_cord","insect_silk_rope","synthetic_rope","alien_fiber_cord","alien_fibers","fiberglass_composite","carbon_fiber_composite"]:return "fiber"
+	if id in ["bone","horn","chitin","alien_tissue","antler","hardened_alien_tissue","alien_biological_materials"]:return "bone"
+	if id in ["glass","tempered_glass","quartz"] or id.begins_with("crystal") or id=="processed_crystal":return "glass"
+	if id in ["stone","flint","chert","granite","basalt","limestone","ceramic","sandstone","slate","quartzite","obsidian","fired_clay","structural_ceramic","protective_ceramic"]:return "stone"
+	return "polymer"
+static func _image(name:String)->Image:
+	if not _images.has(name):
+		var path="res://studio_sources/PredatorIsleItemGenerator/assets/materials/wear/"+name+".png"
+		var tex=load(path) as Texture2D if ResourceLoader.exists(path) else null
+		var image:Image=tex.get_image() if tex else Image.load_from_file(path)
+		if image==null or image.is_empty():return null
+		if image.is_compressed():image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		if _images.size()>=48:_images.erase(_images.keys()[0])
+		_images[name]=image
+	return _images[name]
+static func _overlay(base:Image,name:String,variant:int)->void:
+	var original=_image(name)
+	if original==null:return
+	var overlay:Image=original.duplicate()
+	if variant%2==1:overlay.flip_x()
+	if variant%3==1:overlay.flip_y()
+	overlay.resize(base.get_width(),base.get_height(),Image.INTERPOLATE_BILINEAR)
+	base.blend_rect(overlay,Rect2i(Vector2i.ZERO,overlay.get_size()),Vector2i.ZERO)
+static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float,seed_value:int)->void:
+	var wear:=clampi(roundi((1.0-condition)*20),0,20)
+	var craft:=clampi(roundi((1.0-quality)*20),0,20)
+	var surface:=family(id)
+	if wear==0 and craft==0:return
+	var base:Image=mat.albedo_texture.get_image() if mat.albedo_texture else Image.create(256,256,false,Image.FORMAT_RGBA8)
+	if base==null:return
+	if not mat.albedo_texture:base.fill(Color.WHITE)
+	if base.is_compressed():base.decompress()
+	base=base.duplicate();base.clear_mipmaps();base.convert(Image.FORMAT_RGBA8)
+	# Weathered plant fibres lose coloured oils and expose pale grey fibres.
+	# This changes the photographic grain itself, rather than overlaying large noise.
+	if surface in ["wood","bamboo"] and wear>0:
+		var amount:=float(wear)/20.0
+		base.adjust_bcs(1.0+amount*.28,1.0-amount*.08,1.0-amount*.68)
+	var variant:=posmod(seed_value,5)
+	if wear>0:_overlay(base,"%s_wear_%02d"%[surface,wear],variant)
+	if craft>0:
+		var kind:="metal" if mat.metallic>.5 else "organic" if surface in ["wood","bamboo","leather","bone"] else "cloth" if surface=="fiber" else "hard"
+		_overlay(base,"%s_craft_%02d"%[kind,craft],variant)
+	if craft>0 and mat.metallic>.5 and not bool(mat.get_meta("preserve_authored_surface_maps",false)):
+		var craft_normal:Image=_image("metal_craft_normal_%02d"%craft)
+		var craft_rough:Image=_image("metal_craft_roughness_%02d"%craft)
+		if craft_normal!=null:
+			craft_normal=craft_normal.duplicate();craft_normal.generate_mipmaps();mat.normal_texture=ImageTexture.create_from_image(craft_normal);mat.normal_enabled=true;mat.normal_scale=maxf(mat.normal_scale,.45)
+		if craft_rough!=null:
+			craft_rough=craft_rough.duplicate();craft_rough.generate_mipmaps();mat.roughness_texture=ImageTexture.create_from_image(craft_rough)
+	base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
+	if wear>0 and surface in ["ferrous","copper"]:
+		var metal:Image=_image("%s_metal_%02d"%[surface,wear]).duplicate()
+		if variant%2==1:metal.flip_x()
+		if variant%3==1:metal.flip_y()
+		metal.generate_mipmaps();mat.metallic_texture=ImageTexture.create_from_image(metal)
+		mat.metallic_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
+	mat.roughness=clampf(mat.roughness+(1-condition)*.14+(1-quality)*.12,.08,.98)
+	mat.normal_scale*=1.0+(1-quality)*.65
+	mat.set_meta("wear_family",surface)
+	mat.set_meta("condition",condition);mat.set_meta("construction_quality",quality)

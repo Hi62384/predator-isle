@@ -1,0 +1,204 @@
+[
+  {
+    "id": "construction",
+    "label": "Construction",
+    "section": "Structure",
+    "component": "All",
+    "type": "enum",
+    "options": [
+      "Draped scarf",
+      "Loop scarf",
+      "Decorative collar"
+    ],
+    "default": "Draped scarf"
+  },
+  {
+    "id": "length_cm",
+    "label": "Loop length / drape (cm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 30,
+    "max": 90,
+    "default": 42,
+    "step": 0.1
+  },
+  {
+    "id": "width",
+    "label": "Fabric / collar width (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 15,
+    "max": 110,
+    "default": 48,
+    "step": 0.1
+  },
+  {
+    "id": "neck_height",
+    "label": "Neck height offset (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": -25,
+    "max": 25,
+    "default": 0,
+    "step": 0.1
+  },
+  {
+    "id": "clearance",
+    "label": "Surface clearance (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 1,
+    "max": 10,
+    "default": 2.5,
+    "step": 0.1
+  },
+  {
+    "id": "thickness",
+    "label": "Fabric / leather thickness (mm)",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 0.4,
+    "max": 3,
+    "default": 1,
+    "step": 0.1
+  },
+  {
+    "id": "wraps",
+    "label": "Loop layers",
+    "section": "Structure",
+    "component": "Wrap",
+    "type": "float",
+    "min": 1,
+    "max": 3,
+    "default": 2,
+    "step": 1
+  },
+  {
+    "id": "fold_depth",
+    "label": "Fold depth (mm)",
+    "section": "Folds",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 8,
+    "default": 2,
+    "step": 0.1
+  },
+  {
+    "id": "fold_count",
+    "label": "Fold count",
+    "section": "Folds",
+    "component": "Wrap",
+    "type": "float",
+    "min": 2,
+    "max": 12,
+    "default": 5,
+    "step": 1
+  },
+  {
+    "id": "collar_flare",
+    "label": "Collar flare",
+    "section": "Structure",
+    "component": "All",
+    "type": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.2,
+    "step": 0.01
+  },
+  {
+    "id": "tails",
+    "label": "Hanging ends",
+    "section": "Components",
+    "component": "Tails",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "tail_length",
+    "label": "End length (mm)",
+    "section": "Hanging ends",
+    "component": "Tails",
+    "type": "float",
+    "min": 40,
+    "max": 450,
+    "default": 180,
+    "step": 0.1
+  },
+  {
+    "id": "tail_width",
+    "label": "End width (mm)",
+    "section": "Hanging ends",
+    "component": "Tails",
+    "type": "float",
+    "min": 20,
+    "max": 140,
+    "default": 55,
+    "step": 0.1
+  },
+  {
+    "id": "tail_spread",
+    "label": "End separation (mm)",
+    "section": "Hanging ends",
+    "component": "Tails",
+    "type": "float",
+    "min": 0,
+    "max": 80,
+    "default": 15,
+    "step": 0.1
+  },
+  {
+    "id": "tail_stagger",
+    "label": "Unequal end length (mm)",
+    "section": "Hanging ends",
+    "component": "Tails",
+    "type": "float",
+    "min": -100,
+    "max": 100,
+    "default": 35,
+    "step": 0.1
+  },
+  {
+    "id": "trim",
+    "label": "Edge binding",
+    "section": "Components",
+    "component": "Trim",
+    "type": "bool",
+    "default": true
+  },
+  {
+    "id": "trim_width",
+    "label": "Binding width (mm)",
+    "section": "Edges",
+    "component": "Trim",
+    "type": "float",
+    "min": 0.4,
+    "max": 3,
+    "default": 0.7,
+    "step": 0.1
+  },
+  {
+    "id": "clasp",
+    "label": "Decorative clasp",
+    "section": "Components",
+    "component": "Clasp",
+    "type": "bool",
+    "default": false
+  },
+  {
+    "id": "clasp_size",
+    "label": "Clasp size (mm)",
+    "section": "Clasp",
+    "component": "Clasp",
+    "type": "float",
+    "min": 6,
+    "max": 35,
+    "default": 15,
+    "step": 0.1
+  }
+]
