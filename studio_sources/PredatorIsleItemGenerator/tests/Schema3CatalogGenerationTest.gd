@@ -2,6 +2,7 @@ extends SceneTree
 const R=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/BlueprintRegistry.gd")
 const G=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ItemGenerator.gd")
 const C=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ContactValidator.gd")
+const A=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/VisualConsistencyAudit.gd")
 var errors=[];var records=[]
 func _init():call_deferred("run")
 func finite_tree(value)->bool:
@@ -25,6 +26,9 @@ func run():
     else:
      var contacts=C.validate(result.root)
      if not contacts.passed:errors.append([family.id,profile.id,"contacts",contacts.failures])
+     var audit:=A.inspect(result.root)
+     row["visual_consistency"]=audit
+     if not audit.errors.is_empty():errors.append([family.id,profile.id,"invalid visual geometry",audit.errors])
    elif result.root!=null:errors.append([family.id,profile.id,"unavailable profile silently substituted"])
    if result.root!=null:result.root.free()
    records.append(row)
