@@ -15,6 +15,10 @@ public sealed class TerrainRingBudget
         WorkerAllowance=Math.Max(1,settings.maximum_workers);
         UploadMilliseconds=settings.upload_budget_ms;
     }
+    // Explicit teleports are loading transitions, not ordinary movement.
+    // Stage a bounded batch even when software rendering produces very few
+    // frames per second; never increase the ongoing flight upload budget.
+    internal double PublicationMilliseconds(bool teleport)=>teleport?Math.Max(UploadMilliseconds,12.0):UploadMilliseconds;
     public void Observe(double frameSeconds,double previousUploadMilliseconds,TerrainRingSettings settings,bool initialCoverage=false)
         =>Update(settings);
 }

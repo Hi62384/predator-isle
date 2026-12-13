@@ -870,6 +870,7 @@ public partial class PlayerMovementCheck : Node3D
                 {
                     using var progress=terrain.get_ring_progress();
                     string wait=progress.ContainsKey("publication_wait")?progress["publication_wait"].ToString():"unknown";
+                    if(progress.ContainsKey("upload_total"))wait+=$" upload={progress["upload_index"]}/{progress["upload_total"]}";
                     throw new TimeoutException($"{label}: destination={destination}, camera={camera.GlobalPosition}, pending={terrain._teleport_pending}, wait={wait}; {terrain.get_partition_debug()}");
                 }
                 if(terrain.last_error.Length>0)throw new InvalidOperationException(terrain.last_error);

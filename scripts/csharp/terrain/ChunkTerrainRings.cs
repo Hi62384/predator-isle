@@ -209,6 +209,7 @@ public partial class ChunkTerrain
             ["seconds_since_publication"]=ringStream.SecondsSincePublication,
             ["active"]=_active_chunks.Count,
             ["staged"]=_staged.Count,
+            ["upload_index"]=ringUploadIndex,["upload_total"]=ringUploading?.Meshes.Length??0,
             ["complete"]=ringStream.IsCoverageComplete,
             ["generation"]=ringStream.Generation,
             ["error"]=ringStream.LastError,
@@ -357,7 +358,7 @@ public partial class ChunkTerrain
         return !new[]{"llvmpipe","lavapipe","softpipe","swiftshader","software","microsoft basic render"}.Any(name=>adapter.Contains(name,StringComparison.OrdinalIgnoreCase));
     }
     private double TileSpan(int level)=>nested_rings?ring_settings.base_patch_metres*Math.Pow(TerrainRingLayout.Nesting,Math.Clamp(level,0,3)):chunk_size*(1L<<level);
-    private void RefreshRings(Vector3 destination)
+    private void RefreshRings(Vector3 destination,bool forceAtomic=false)
     {
         if(ringLayout is null||ringStream is null||!Valid(target))return;var focus=destination.IsFinite()?destination:_teleport_pending?_teleport_destination:target!.GlobalPosition;
         try
@@ -370,7 +371,7 @@ public partial class ChunkTerrain
             var previousPlan=ringStream.Requested;
             var previousResidency=previousPlan?.Residency;
             ringStream.AllowLocalPublication=!_teleport_pending;
-            if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;
+            if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision,forceAtomic))return;
             var changes=TerrainRingLayout.Compare(previousPlan,plan);
             var replacementKeys=changes.Replaced.Select(p=>p.Key).ToHashSet();
             for(int level=0;level<=ringLayout.OuterRings;level++)
@@ -888,7 +889,7 @@ public partial class ChunkTerrain
                 continue;
             }
             ringNext[key]=StageRingSurface(data);uploaded++;
-            if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
+            if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.PublicationMilliseconds(_teleport_pending))break;
         }
         UploadIndependentRings(begin,uploaded);
     }
@@ -1090,7 +1091,7 @@ public partial class ChunkTerrain
         if(ringStream.IsCoverageComplete)committed_revision=partition_revision;_startup_coverage_complete=ringStream.IsCoverageComplete;_ready_edge_certificates.Clear();foreach(var stream in CaveStreams())stream.partition_committed();ringNext=new D();ringUploading=null;
         RecordRingTiming("commit_cave_bindings",stage);
         ringStream.RecordPublishedVisibility();
-        if(_teleport_pending){target!.GlobalPosition=_teleport_destination;_teleport_pending=false;_update_water_position();}if(profile_streaming)max_partition_swap_ms=Math.Max(max_partition_swap_ms,(Time.GetTicksUsec()-begin)/1000.0);
+        if(_teleport_pending&&ringStream.IsCoverageComplete){target!.GlobalPosition=_teleport_destination;_teleport_pending=false;ringStream.AllowLocalPublication=true;_update_water_position();}if(profile_streaming)max_partition_swap_ms=Math.Max(max_partition_swap_ms,(Time.GetTicksUsec()-begin)/1000.0);
     }
     private void DiscardRingStaging()
     {
