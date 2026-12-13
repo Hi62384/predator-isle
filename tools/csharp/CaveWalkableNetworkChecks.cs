@@ -42,7 +42,9 @@ internal static class CaveWalkableNetworkChecks
                 chamber_variety=true,geological_morphology=true};
             network.configure(surface,water,seed,-1000);
             var cell=new Vector2I(i%3-1,i%5-2);
+            var stageTimer=System.Diagnostics.Stopwatch.StartNew();
             var region=network.region(cell);
+            GD.Print($"Walkable cohort {i}: seed={seed}, region={cell}, generated_ms={stageTimer.ElapsedMilliseconds}");
             void Verify(bool ok,string message)=>require(ok,$"Walkable caves {seed}/{cell}: {message}");
             if(!region["valid"].AsBool())
             {
@@ -183,6 +185,7 @@ internal static class CaveWalkableNetworkChecks
                 evidence.Add(CaveTraversalMeshChecks.Run(traversal.Field,selected,network.maximum_grade,Verify));
                 meshChecked=true;
             }
+            GD.Print($"Walkable cohort {i}: geometry and traversal checked in {stageTimer.ElapsedMilliseconds} ms");
             if(i==0)
             {
                 // Regeneration after cache loss and unrelated discovery must

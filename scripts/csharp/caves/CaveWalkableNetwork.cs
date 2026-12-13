@@ -165,13 +165,19 @@ public partial class CaveNetwork
             }
             return true;
         }
+        var accessRejections=new Dictionary<string,int>(StringComparer.Ordinal);
+        D RejectAccess(bool entrance,string reason)
+        {
+            if(entrance){accessRejections.TryGetValue(reason,out int count);accessRejections[reason]=count+1;}
+            return new D();
+        }
         D Solve(D from,D to,Vector2[] control,bool entrance,bool wander=false)
         {
             var a=from["point"].AsVector3();var b=to["point"].AsVector3();
             bool natural=!entrance&&geological_morphology;
             var size=natural?CaveNaturalRouting.PassageSize(a,b,seed_id,half_width,headroom):
                 new Vector2((float)half_width,(float)headroom);
-            double routeWidth=size.X,routeRoom=size.Y;
+            double routeWidth=natural?size.X:half_width,routeRoom=natural?size.Y:headroom;
             double startFlat=entrance?0:flat_radius,endFlat=flat_radius;
             Vector2[] path;
             D? fault=null;
@@ -208,7 +214,7 @@ public partial class CaveNetwork
                 }
             }
             else path=curve(control);
-            if(path.Any(p=>!Inside(p,24)))return new();
+            if(path.Any(p=>!Inside(p,24)))return RejectAccess(entrance,"region_boundary");
             var cover=Array.Empty<float>();
             if(entrance)
             {
@@ -228,9 +234,9 @@ public partial class CaveNetwork
                 CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat):
                 Solver.Call("solve",path,height,routeWidth,routeRoom,minimum_roof,CaveDepthLimit.Reserve(max_depth,reserve),
                     grade,a.Y,b.Y,cover,startFlat,endFlat).AsGodotDictionary());
-            if(!Get(solved,"valid",false).AsBool())return new();
+            if(!Get(solved,"valid",false).AsBool())return RejectAccess(entrance,"solver:"+Get(solved,"reason","unknown").AsString());
             var points=solved["points"].AsVector3Array();
-            if(!CaveSupportClearance.Compatible(points,size.X,size.Y,maximum_grade))return new();
+            if(!CaveSupportClearance.Compatible(points,size.X,size.Y,maximum_grade))return RejectAccess(entrance,"finite_support");
             var edge=new D{["from"]=from["id"],["to"]=to["id"],["points"]=points,["half_width"]=routeWidth,
                 ["headroom"]=routeRoom,["entrance"]=entrance,["geological_path"]=true,["tunnel_first"]=true,["traversal"]="walkable",
                 ["maximum_grade"]=solved["maximum_grade"],["minimum_measured_roof_m"]=solved["minimum_measured_roof_m"],
@@ -242,7 +248,7 @@ public partial class CaveNetwork
             edge["natural_passage"]=natural;
             if(fault is not null)edge["fault_reaches"]=fault["fault_reaches"];
             if(!entrance)edge["winding_reach"]=CaveNaturalRouting.LateralDeparture(points)>=4;
-            if(!supported_join(edge,edges))return new();
+            if(!supported_join(edge,edges))return RejectAccess(entrance,"support_join");
             if(entrance)
             {
                 // Only the exposed access segments bypass the rock-cover cap.
@@ -262,7 +268,7 @@ public partial class CaveNetwork
                     }
                 }
                 edge["natural_entry_station"]=last+1;
-                if(!Access(edge))return new();
+                if(!Access(edge))return RejectAccess(entrance,"external_access_admission");
                 // Every daylight segment stays on dry land; submerged deep
                 // rock is allowed but an entrance must not begin in a lake.
                 for(int i=0;i<=Math.Min(last+1,points.Length-1);i++)
@@ -275,9 +281,9 @@ public partial class CaveNetwork
                         var point=a0.Lerp(b0,sample*.5f);
                         var column=Xz(point)+lateral*(float)half_width*lane;
                         double ground=H(column),waterHeight=Water(column.X,column.Y);
-                        if(!double.IsFinite(ground)||!double.IsFinite(waterHeight))return new();
+                        if(!double.IsFinite(ground)||!double.IsFinite(waterHeight))return RejectAccess(entrance,"invalid_water_sample");
                         if(ground-point.Y<headroom+2 &&
-                            (ground<=Math.Max(waterHeight,OceanLevel)+4||point.Y<=Math.Max(waterHeight,OceanLevel)+2))return new();
+                            (ground<=Math.Max(waterHeight,OceanLevel)+4||point.Y<=Math.Max(waterHeight,OceanLevel)+2))return RejectAccess(entrance,"wet_daylight");
                     }
                 }
             }
@@ -331,7 +337,8 @@ public partial class CaveNetwork
         double maximumDryClearance=double.NegativeInfinity;
         D Empty()
         {
-            LastGenerationProfile=new D{["region"]=cell,["tunnel_first"]=true,
+            var rejected=new D();foreach(var pair in accessRejections)rejected[pair.Key]=pair.Value;
+            LastGenerationProfile=new D{["region"]=cell,["tunnel_first"]=true,["access_rejections"]=rejected,
                 ["recovery_samples"]=recoverySamples,["recovery_dry_sites"]=recoveryDry,
                 ["recovery_lips"]=recoveryLips,["recovery_rooms"]=recoveryRooms,
                 ["recovery_access_routes"]=recoveryAccess,["recovery_interior_routes"]=recoveryInterior,
@@ -396,9 +403,12 @@ public partial class CaveNetwork
             // intervening ridges and boundary strip at twice the resolution.
             // A mouth may be closer to a regional edge only if the original
             // canonical approach, cover, grade and dry-route tests pass.
-            for(int pass=0;pass<2;pass++)
+            // Only after the established cohorts fail, search high dry ridges
+            // with compact uphill landings instead of ranking low flat coastal
+            // ground first. Keep this final cohort bounded and deterministic.
+            for(int pass=0;pass<3;pass++)
             {
-            var sites=new List<(Vector2 Point,double Relief,int Index)>();
+            var sites=new List<(Vector2 Point,double Relief,double Clearance,int Index)>();
             int gridSize=pass==0?12:24;
             float margin=pass==0?100:64;
             double span=pass==0?REGION_METRES:REGION_METRES-2*margin;
@@ -421,9 +431,11 @@ public partial class CaveNetwork
                 double relief=0;
                 foreach(var offset in new[]{new Vector2(4,0),new Vector2(-4,0),new Vector2(0,4),new Vector2(0,-4)})
                     relief=Math.Max(relief,Math.Abs(H(p+offset)-h));
-                if(double.IsFinite(relief))sites.Add((p,relief,pass*1000+z*gridSize+x));
+                if(double.IsFinite(relief))sites.Add((p,relief,clearance,pass*1000+z*gridSize+x));
             }
-            foreach(var site in sites.OrderBy(s=>s.Relief).ThenBy(s=>s.Index).Take(40))
+            var ranked=pass<2?sites.OrderBy(s=>s.Relief).ThenBy(s=>s.Index):
+                sites.OrderByDescending(s=>s.Clearance-s.Relief*4).ThenBy(s=>s.Index);
+            foreach(var site in ranked.Take(pass<2?40:20))
             {
                 var p=site.Point;
                 double inward=Math.Atan2(center.Y-p.Y,center.X-p.X);
@@ -436,14 +448,18 @@ public partial class CaveNetwork
                     if(!MouthLip(p,axis,out double ground,out double lip))continue;
                     recoveryLips++;
                     double depth=Math.Max(minimum_roof+18,25+R(85300+site.Index)*8);
-                    var runs=new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
-                        AccessRun(depth,96)};
+                    var runs=pass<2?new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
+                        AccessRun(depth,96)}:new[]{(float)Math.Max(90,flat_radius+65),
+                        (float)Math.Max(125,flat_radius+100),(float)Math.Max(165,flat_radius+140),AccessRun(depth,0)};
                     foreach(float run in runs.Distinct())
                     {
                         yield return "walkable-recovery-route";
                         var q=p+axis*run;
                         if(!Inside(q,60))continue;
-                        double desiredFloor=Math.Min(lip-2,Math.Max(lip-depth,H(q)-depth));
+                        // A hillside can provide cover by rising over a near-
+                        // level entrance. Room still clamps the landing to the
+                        // full roof/depth envelope and Solve certifies the path.
+                        double desiredFloor=pass<2?Math.Min(lip-2,Math.Max(lip-depth,H(q)-depth)):lip-.05;
                         var target=Room(q,desiredFloor,1);
                         if(target.Count==0)continue;
                         recoveryRooms++;
