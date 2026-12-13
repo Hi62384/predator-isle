@@ -257,7 +257,7 @@ jobs:
     # the embedded editor's F5 lifecycle or Windows rendering.
     name: Windows standalone native lifetime and restart
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         shell: pwsh
@@ -303,7 +303,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Import Godot resources with an owned Windows process
         id: import
-        timeout-minutes: 5
+        # Both embedded studios add thousands of legitimate import inputs.
+        # The previous five-minute deadline killed a progressing 99% import.
+        # Allow ten minutes for the owned engine and leave time for cleanup.
+        timeout-minutes: 12
         run: |
           $logs = Join-Path $env:GITHUB_WORKSPACE '.godot/csharp_checks'
           $stdout = Join-Path $logs 'windows-import.out.log'
@@ -323,10 +326,19 @@ jobs:
             # restores the exact original bytes before any runtime checks.
             $importSetting = [System.Text.Encoding]::UTF8.GetBytes("`n[filesystem]`nimport/blender/enabled=false`n")
             [System.IO.File]::WriteAllBytes($project, [byte[]]($originalProjectBytes + $importSetting))
-            $process = Start-Process -FilePath $env:GODOT_BIN -WorkingDirectory $env:GITHUB_WORKSPACE -ArgumentList $arguments -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-            $process.Refresh()
-            $exitCode = $process.ExitCode
-            $process.Dispose()
+            $process = Start-Process -FilePath $env:GODOT_BIN -WorkingDirectory $env:GITHUB_WORKSPACE -ArgumentList $arguments -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            try {
+              if (-not $process.WaitForExit(600000)) {
+                # Kill only the owned process tree, not other editor or test processes.
+                $process.Kill($true)
+                if (-not $process.WaitForExit(15000)) { throw 'Timed-out Godot import did not exit after termination.' }
+                throw 'Godot resource import exceeded its ten-minute owned-process budget.'
+              }
+              $process.Refresh()
+              $exitCode = $process.ExitCode
+            } finally {
+              $process.Dispose()
+            }
             $files = @($stdout, $stderr, $engineLog) | Where-Object { Test-Path -LiteralPath $_ }
             $lines = @(Get-Content -LiteralPath $files)
             $lines | Write-Output
