@@ -16,10 +16,10 @@ internal sealed class TerrainSurfaceMaterialTemplate:IDisposable
     {
         ("palette_color","res://materials/palette_color_roughness.tres"),
         ("palette_normal","res://materials/palette_normals.tres"),
-        ("cliff_ambient_normals","res://materials/cliff_ambient_normals.tres"),
         ("grass_macro","res://materials/grass_macro.res"),
         ("meso_mask","res://materials/meso_macro.res")
     };
+    private const string CliffUniform="cliff_ambient_normals", CliffPath="res://materials/cliff_ambient_normals.tres";
     private TerrainResourceScope? retained=new();
     private ShaderMaterial? source;
     private Shader? sourceShader;
@@ -45,8 +45,6 @@ internal sealed class TerrainSurfaceMaterialTemplate:IDisposable
             {
                 using var value=source.GetShaderParameter(uniform);
                 var resource=value.AsGodotObject() as Resource;
-                // The cliff bank is bound by SetupMaterials rather than the
-                // saved template. Keep the same authored file for all banks.
                 if(resource is null||resource.ResourcePath!=path)
                     resource=GD.Load<Resource>(path);
                 if(resource is null)
@@ -63,11 +61,29 @@ internal sealed class TerrainSurfaceMaterialTemplate:IDisposable
         return (ShaderMaterial)source!.Duplicate();
     }
 
-    internal void BindFixedBanks(ShaderMaterial material)
+    // Built-in cliff settings construct their own array before publication.
+    // Keep the authored fallback lazy, but retain its exact native wrapper for
+    // the rest of the runtime when custom settings or a failed rebuild need it.
+    internal Resource GetCliffFallback()
+    {
+        ObjectDisposedException.ThrowIf(source is null,this);
+        if(OS.GetThreadCallerId()!=OS.GetMainThreadId())
+            throw new InvalidOperationException("Terrain material sources must be initialized on the main thread.");
+        if(!fixedBanks.TryGetValue(CliffUniform,out var resource))
+        {
+            resource=GD.Load<Resource>(CliffPath)
+                ??throw new InvalidOperationException("Missing fixed terrain bank: "+CliffPath);
+            fixedBanks.Add(CliffUniform,retained!.Retain(resource));
+        }
+        return resource;
+    }
+
+    internal void BindFixedBanks(ShaderMaterial material,bool includeCliffFallback=true)
     {
         ObjectDisposedException.ThrowIf(source is null,this);
         foreach(var (uniform,resource) in fixedBanks)
-            material.SetShaderParameter(uniform,resource);
+            if(uniform!=CliffUniform)material.SetShaderParameter(uniform,resource);
+        if(includeCliffFallback)material.SetShaderParameter(CliffUniform,GetCliffFallback());
     }
 
     // Read-only lifetime evidence. Never hand the mutable template to worlds
@@ -80,7 +96,8 @@ internal sealed class TerrainSurfaceMaterialTemplate:IDisposable
     }
     internal int RetainedCount=>retained?.Count??0;
     internal ulong[] ResourceIdentities()=>Resources().Select(resource=>resource.GetInstanceId()).ToArray();
-    internal bool HasNativeOwnership=>RetainedCount==7&&Resources().All(resource=>
+    internal bool HasCliffFallback=>fixedBanks.ContainsKey(CliffUniform);
+    internal bool HasNativeOwnership=>RetainedCount==(HasCliffFallback?7:6)&&Resources().All(resource=>
         GodotObject.IsInstanceValid(resource)&&resource.GetReferenceCount()>=2);
     internal (double Seed,double Span) AuthoredState()
     {
