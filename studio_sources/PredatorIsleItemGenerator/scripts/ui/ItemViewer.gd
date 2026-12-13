@@ -23,6 +23,7 @@ var bounds := AABB()
 var mode := "textured"
 var isolated_piece := ""
 var socket_visible := false
+var grid_visible := false
 var mannequin_visible := true
 var coverage_visible := false
 var clay: StandardMaterial3D
@@ -70,11 +71,13 @@ func _ready() -> void:
 	grid.material_override = _line_material(Color("3b454c"))
 	grid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(grid)
+	grid.visible=grid_visible
 	anchor = Node3D.new()
 	world.add_child(anchor)
 	camera = Camera3D.new()
 	camera.current = true
 	camera.fov = 38
+	camera.keep_aspect=Camera3D.KEEP_HEIGHT
 	camera.near = 0.002
 	camera.far = 1000
 	world.add_child(camera)
@@ -107,7 +110,7 @@ func display(node: Node3D, keep_camera: bool=false) -> void:
 	bounds = compute_bounds(node)
 	var epsilon := clampf(bounds.size.length()*0.00002,0.000005,0.0005)
 	ground.position.y = bounds.position.y-epsilon
-	grid.position.y = bounds.position.y-epsilon*0.5
+	grid.position.y = bounds.position.y+maxf(epsilon,.00025)
 	grid.scale = Vector3.ONE * maxf(1.0,bounds.size.length()/5.0)
 	if not keep_camera:
 		reset_camera()
@@ -128,15 +131,47 @@ func clear() -> void:
 	mesh_states.clear()
 
 func reset_camera() -> void:
-	yaw = front_yaw + 0.58
-	pitch = 0.22
+	yaw=front_yaw+.48
+	pitch=.19
+	var s:Vector3=bounds.size
+	if s.z>maxf(s.x,s.y)*1.35:
+		yaw=front_yaw+1.16
+		pitch=.29
+	elif s.x>maxf(s.y,s.z)*1.35:
+		yaw=front_yaw+.30
+		pitch=.29
+	elif s.y<maxf(s.x,s.z)*.45:
+		yaw=front_yaw+.72
+		pitch=.50
 	frame()
 
+# Fit all corners in the current perspective frustum. Respect the actual
+# viewport aspect so resizing or inspecting a long horizontal object does
+# not waste most of the available screen space.
+static func fitted_distance(box:AABB,orbit_yaw:float,orbit_pitch:float,aspect:float,fov_degrees:float,near_clip:float=.002)->float:
+	var direction:=Vector3(sin(orbit_yaw)*cos(orbit_pitch),sin(orbit_pitch),cos(orbit_yaw)*cos(orbit_pitch))
+	var right:=Vector3.UP.cross(direction).normalized()
+	var up:=direction.cross(right).normalized()
+	var tangent:float=tan(deg_to_rad(fov_degrees)*.5)
+	var fit:float=near_clip*2.0
+	for i in range(8):
+		var relative:Vector3=box.get_endpoint(i)-box.get_center()
+		var depth:float=relative.dot(direction)
+		fit=maxf(fit,depth+absf(relative.dot(right))/maxf(.01,tangent*aspect)*1.16)
+		fit=maxf(fit,depth+absf(relative.dot(up))/maxf(.01,tangent)*1.16)
+		fit=maxf(fit,depth+near_clip*3.0)
+	return maxf(fit,.025)
+
 func frame() -> void:
-	target = bounds.get_center()
-	distance = maxf(bounds.size.length()*1.65,0.15)
-	base_distance = distance
+	target=bounds.get_center()
+	var aspect:float=float(viewport.size.x)/maxf(1.0,float(viewport.size.y))
+	distance=fitted_distance(bounds,yaw,pitch,aspect,camera.fov,camera.near)
+	base_distance=distance
 	_update_camera()
+
+func set_grid_visible(value:bool)->void:
+	grid_visible=value
+	if is_instance_valid(grid):grid.visible=value
 
 func set_angle(which: String) -> void:
 	pitch = 0.02
@@ -146,7 +181,7 @@ func set_angle(which: String) -> void:
 		"side": yaw = front_yaw + PI*0.5
 		"top": pitch = 1.54
 		_: yaw = front_yaw + 0.58; pitch = 0.22
-	_update_camera()
+	frame()
 
 func set_mode(value: String) -> void:
 	mode = value

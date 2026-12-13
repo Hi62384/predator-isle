@@ -216,6 +216,7 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 		mat.roughness_texture=null
 		mat.roughness=.12 if key=="glass" else .16
 		mat.metallic=0
+	_calibrate_daylight_surface(mat,key)
 	mat.normal_enabled=mat.normal_texture!=null
 	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	# A small fabric tile keeps weave near millimetre scale on metric garment UVs.
@@ -225,11 +226,48 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 	mat.set_meta("condition",float(wear_bucket)/20.0)
 	Wear.apply(mat,key,float(wear_bucket)/20.0,float(quality_bucket)/20.0,seed_value)
 	mat.set_meta("construction_quality",float(quality_bucket)/20.0)
+	mat.set_meta("material_seed_variant",variant)
 	mat.albedo_color=Color(clampf(mat.albedo_color.r,0,1),clampf(mat.albedo_color.g,0,1),clampf(mat.albedo_color.b,0,1),clampf(mat.albedo_color.a,0,1))
 	if _materials.size()>=MAX_MATERIAL_TEMPLATES:_materials.erase(_materials.keys()[0])
 	_materials[cache_key] = mat
 	return mat
 
+
+# Calibrated material values after inspection of the real daylight catalog
+# (the former obsidian was white, slate was tan, and steel was washed out).
+# These are visual art values, not changes to material gameplay properties.
+static func _calibrate_daylight_surface(mat:StandardMaterial3D,id:String)->void:
+	var tint:Color=mat.albedo_color
+	match id:
+		"iron":tint=Color(.36,.38,.39);mat.roughness=.68
+		"steel":tint=Color(.53,.55,.58);mat.roughness=.48
+		"spring_steel":tint=Color(.34,.39,.44);mat.roughness=.46
+		"tool_steel":tint=Color(.40,.43,.47);mat.roughness=.36
+		"stainless_steel":tint=Color(.76,.79,.82);mat.roughness=.36
+		"aluminum_alloy":tint=Color(.72,.74,.76);mat.roughness=.38
+		"titanium_alloy":tint=Color(.46,.49,.53);mat.roughness=.48
+		"bronze":tint=Color(.53,.34,.18);mat.roughness=.52
+		"copper":tint=Color(.77,.39,.23);mat.roughness=.37
+		"brass":tint=Color(.72,.53,.25);mat.roughness=.35
+		"obsidian":tint=Color(.075,.068,.090);mat.roughness=.25;mat.metallic=0.0;mat.metallic_specular=.38
+		"flint":tint=Color(.37,.34,.31);mat.roughness=.56
+		"slate":tint=Color(.28,.33,.40);mat.roughness=.88
+		"granite":tint=Color(.57,.57,.55);mat.roughness=.91
+		"basalt":tint=Color(.34,.36,.39);mat.roughness=.87
+		"stick":tint=Color(.66,.57,.47);mat.roughness=.96
+		"cloth":tint=Color(.70,.67,.59);mat.normal_scale=.48
+		"canvas":tint=Color(.36,.40,.29);mat.normal_scale=.55
+		"waterproof_fabric":tint=Color(.29,.34,.29);mat.normal_scale=.40
+		"aramid_fabric":tint=Color(.51,.42,.25);mat.normal_scale=.46
+		"wool_felt":tint=Color(.57,.51,.42);mat.normal_scale=.38
+		"bone","antler":tint=Color(.79,.72,.60);mat.normal_scale=.38
+		"fired_clay":tint=Color(.57,.35,.23);mat.roughness=.90
+		_:return
+	mat.albedo_color=tint
+	if id in ["iron","steel","tool_steel","spring_steel","stainless_steel","aluminum_alloy","titanium_alloy"]:
+		mat.normal_scale=maxf(mat.normal_scale,.32)
+	# No altered sun, environment, emissive fake lighting or authored GLB tint.
+	mat.set_meta("daylight_surface_calibrated",true)
 
 ## Cached, tileable original bark PBR. Detail is shared by all raw branch handles.
 const ENV_ART="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/"
@@ -376,18 +414,30 @@ static func apply_workmanship(root:Node,cfg:Dictionary)->void:
 	var refs:Array=[]
 	_apply_workmanship(root,cfg,refs,{})
 	root.set_meta("_material_lifetime_refs",refs)
+# Generated surfaces are already constructed for this exact configuration.
+# Replacing them again discarded the generator's deliberate UV scale and
+# local finish (notably on bags, straps and several raw meshes).
+static func _prepared_source(current:StandardMaterial3D,cfg:Dictionary)->StandardMaterial3D:
+	if current.get_meta("custom_surface",false):return current
+	var quality:float=float(cfg.get("quality",1))
+	var condition:float=float(cfg.get("condition",1))
+	var seed_value:int=731 if quality>=1.0 else int(cfg.get("seed",0))
+	if absf(float(current.get_meta("condition",-1))-roundf(condition*20)/20)<.00001 and absf(float(current.get_meta("construction_quality",-1))-roundf(quality*20)/20)<.00001 and int(current.get_meta("material_seed_variant",-1))==posmod(seed_value,5):
+		return current
+	return make(str(current.get_meta("material_id","steel")),condition,seed_value,quality)
+
 static func _apply_workmanship(node:Node,cfg:Dictionary,refs:Array,instances:Dictionary)->void:
 	if node is MeshInstance3D and node.mesh:
 		var current=node.material_override
 		if current is StandardMaterial3D and current.has_meta("material_id"):
-			var updated=current if current.get_meta("custom_surface",false) else make(str(current.get_meta("material_id")),float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1)))
+			var updated:=_prepared_source(current,cfg)
 			updated=_metric_instance(updated,node,instances)
 			node.material_override=updated;refs.append(updated)
 		elif current==null:
 			for surface in node.mesh.get_surface_count():
 				var original=node.get_active_material(surface)
 				if original is StandardMaterial3D and original.has_meta("material_id"):
-					var updated=original if original.get_meta("custom_surface",false) else make(str(original.get_meta("material_id")),float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1)))
+					var updated:=_prepared_source(original,cfg)
 					updated=_metric_instance(updated,node,instances)
 					node.set_surface_override_material(surface,updated);refs.append(updated)
 	if node is MeshInstance3D and node.mesh and node.has_meta("surface_finish_settings"):

@@ -24,20 +24,46 @@ static func generate(bp: Dictionary,cfg: Dictionary)->Node3D:
 ## Soft-sided panel body: bowed faces and stitched seams use coherent connected topology.
 static func _soft_body(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: String="BagBody")->void:
 	var rings: Array=[]
-	for i in range(13):
-		var t:=float(i)/12
+	for i in range(25):
+		var t:=float(i)/24
 		var width:=w*.5*(.84+.16*sin(t*PI))
 		var depth:=d*.5*(.74+.26*sin(t*PI))
 		rings.append(Vector3(t*h,width,depth))
-	var shell:=E._part(root,G.loft(rings,32,.007,.003,int(cfg.get("seed",0)),4.0),label,cfg,"body","heavy_fabric",w*h*d*.12)
+	var mid:String=M.canonical_id(str(cfg.get("materials",{}).get("body","canvas")))
+	var mesh:=G.loft(rings,40,.007,.003,int(cfg.get("seed",0)),4.0)
+	if M.material_family(mid)=="flexible":
+		mesh=_soft_front_folds(mesh,cfg,w,h,d)
+	var shell:=E._part(root,mesh,label,cfg,"body","heavy_fabric",w*h*d*.12)
 	shell.material_override=shell.material_override.duplicate()
-	shell.material_override.uv1_scale=Vector3((w+d)*2/.14,h/.14,1)
+	var tile:float=maxf(.005,float(shell.material_override.get_meta("physical_tile_m",.10)))
+	shell.material_override.uv1_scale=Vector3((w+d)*2/tile,h/tile,1)
+	shell.set_meta("fabric_construction","Fitted front panel with material-dependent slack and continuous bound seams")
 	for sign_value in [-1,1]:
 		var path: Array=[]
 		for i in range(13):
 			var t:=lerpf(.025,.975,float(i)/12);var angle:=.80
 			path.append(Vector3(sign_value*w*.5*(.84+.16*sin(t*PI))*sqrt(cos(angle))+.007*sin(t*PI)*t,h*t,d*.5*(.74+.26*sin(t*PI))*sqrt(sin(angle))+.0015))
 		E._part(root,G.tube(path,.0022,5),"BoundSeam%d"%sign_value,cfg,"fabric","heavy_fabric")
+
+static func _soft_front_folds(mesh:ArrayMesh,cfg:Dictionary,w:float,h:float,d:float)->ArrayMesh:
+	var arrays:=mesh.surface_get_arrays(0)
+	var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var phase:float=float(posmod(int(cfg.get("seed",731)),97))*.061
+	var strength:float=lerpf(.45,1.0,1.0-float(cfg.get("quality",.8)))
+	for i in vertices.size():
+		var point:Vector3=vertices[i]
+		var t:float=clampf(point.y/maxf(.001,h),0,1)
+		var u:float=point.x/maxf(.001,w*.5)
+		# Restrict folds to the unsupported front interior: rear strap
+		# anchors, top flap, panel edge and side fittings remain unchanged.
+		var envelope:float=pow(maxf(0.0,1.0-absf(u)/.46),2)*pow(sin(clampf((t-.10)/.42,0,1)*PI),2)*smoothstep(d*.28,d*.43,point.z)
+		var wave:float=sin(u*17.0+t*8.0+phase)+.40*sin(u*29.0-t*15.0+phase)
+		point.z+=minf(d*.065,.009)*envelope*wave*strength
+		vertices[i]=point
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	var one:=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var st:=SurfaceTool.new();st.create_from(one,0);st.generate_normals();st.generate_tangents()
+	return st.commit()
 
 static func _strap(root: Node3D,cfg: Dictionary,path: Array,width: float,label: String,material_key: String="fittings")->void:
 	var smooth_path: Array=[]

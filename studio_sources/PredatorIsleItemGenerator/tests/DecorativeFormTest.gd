@@ -52,7 +52,7 @@ func mixed_mesh_fixture()->void:
 
 func run()->void:
 	mixed_mesh_fixture()
-	for item in [["axe","felling"],["backpack_bag","satchel"],["storage_container","basket"],["water_container","jug"],["cooking_vessel","pot"],["bedroll","sleeping_mat"]]:
+	for item in [["axe","felling"],["backpack_bag","satchel"],["storage_container","basket"],["water_container","jug"],["cooking_vessel","pot"],["bedroll","sleeping_mat"],["shield","round"],["torch","small"]]:
 		var cfg:=R.default_config(item[0],item[1]);cfg.quality=1.0
 		var profile:=R.get_profile(item[0],item[1])
 		var forms:Array=profile.get("decorative_forms",[])

@@ -23,6 +23,10 @@ static func decorative_options(public_family:String,profile_id:String)->Array:
 			if profile_id in ["basket","barrel"]:return ["classic","rounded","waisted","tapered"]
 		"bedroll":
 			return ["classic","rounded","tapered"]
+		"shield":
+			return ["classic","flared","slender","sculpted"]
+		"torch":
+			if profile_id!="wall":return ["classic","flared","slender","sculpted"]
 	return []
 
 static func apply_decorative(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
@@ -122,7 +126,7 @@ static func _point(p:Vector3,s:Dictionary)->Vector3:
 		var form:String=d.form
 		var family:String=d.public_family
 		var envelope:float=pow(sin(t*PI),2)
-		if family in ["axe","pickaxe","hammer_club","digging_tool"]:
+		if family in ["axe","pickaxe","hammer_club","digging_tool","torch"]:
 			# Only the lower visual grip is contoured; the existing head and upper
 			# attachment geometry keep their positions and dimensions.
 			var q:float=clampf(t/.68,0.0,1.0)
@@ -133,6 +137,9 @@ static func _point(p:Vector3,s:Dictionary)->Vector3:
 				"slender":scale-=.24*band
 				"sculpted":scale+=.23*band*cos(q*TAU)
 			out.x=p.x*scale;out.z=p.z*scale
+		elif family=="shield":
+			var k:float=.18 if form=="flared" else -.18 if form=="slender" else .16*cos(t*TAU)
+			out.x=center.x+(p.x-center.x)*(1.0+k*envelope)
 		elif family=="backpack_bag":
 			var k:float=.22 if form=="rounded" else -.20 if form=="tapered" else .18*cos(t*TAU)
 			out.x=center.x+(p.x-center.x)*(1.0+k*envelope)

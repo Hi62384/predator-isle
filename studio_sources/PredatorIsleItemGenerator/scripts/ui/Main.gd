@@ -219,6 +219,10 @@ func _build_ui() -> void:
 	socket_toggle.text = "Sockets"
 	socket_toggle.toggled.connect(func(value): viewer.set_sockets_visible(value))
 	toolbar.add_child(socket_toggle)
+	var grid_toggle:=CheckButton.new()
+	grid_toggle.text="Grid";grid_toggle.button_pressed=false
+	grid_toggle.toggled.connect(func(value):viewer.set_grid_visible(value))
+	toolbar.add_child(grid_toggle)
 	var lighting := OptionButton.new()
 	for name in ["Morning","Daylight","Evening","Night"]: lighting.add_item(name)
 	lighting.select(1)

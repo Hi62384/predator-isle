@@ -129,10 +129,11 @@ static func roof(c:Dictionary,u:float,v:float)->Vector3:
   y=.08+h*pow(maxf(0,1-pow(u*2-1,2)),.65)*pow(maxf(0,1-pow(v*2-1,2)),.45)
   y+=h*.48*exp(-pow((u-.5)*6,4))*pow(1-v,18)
  y-=h*(.025+phase*.018)*wave
- y+=.008*sin(u*PI*12+phase)*sin(v*PI)*sin(u*PI)
+ var cloth_strength:float=lerpf(.45,1.0,1.0-float(c.get("quality",.8)))
+ y+=minf(h*.025,.028)*cloth_strength*(.55*sin(u*PI*9+v*4.0+phase)+.32*sin(v*PI*7-u*5.0+phase))*wave
  return Vector3(x,maxf(.035,y),z)
 static func shelter(r:Node3D,c:Dictionary)->void:
- var id=str(c.profile_id);var w=p(c,"width",1.8);var l=p(c,"length",2.3);var h=p(c,"height",1.35);var n=[20,16,12][clampi(int(c.get("lod",0)),0,2)];var rows=[]
+ var id=str(c.profile_id);var w=p(c,"width",1.8);var l=p(c,"length",2.3);var h=p(c,"height",1.35);var n=[14,20,28][clampi(int(c.get("lod",0)),0,2)];var rows=[]
  for j in range(n+1):
   var row=[]
   for i in range(n+1):row.append(roof(c,float(i)/n,float(j)/n))
@@ -232,9 +233,9 @@ static func support(r:Node3D,c:Dictionary,a:Vector3,b:Vector3,name:String,key:St
   for j in range(1,count):
    var at=a.lerp(b,float(j)/count);var tangent=(b-a).normalized();part(r,c,G.tube([at-tangent*.004,at+tangent*.004],radius*1.11,12),name+"CulmNode"+str(j),key,"bamboo")
 static func bedroll(r:Node3D,c:Dictionary)->void:
- var id=str(c.profile_id);var w=p(c,"width",.72);var l=p(c,"length",1.95);var thick=p(c,"thickness",.035);var packed=p(c,"packed_size",.25);var points=[];var rows=[40,28,20][clampi(int(c.get("lod",0)),0,2)];var cols=[10,8,6][clampi(int(c.get("lod",0)),0,2)]
+ var id=str(c.profile_id);var w=p(c,"width",.72);var l=p(c,"length",1.95);var thick=p(c,"thickness",.035);var packed=p(c,"packed_size",.25);var points=[];var rows=[20,32,44][clampi(int(c.get("lod",0)),0,2)];var cols=[8,12,16][clampi(int(c.get("lod",0)),0,2)]
  var bend_start=1.0-packed;var turns=minf(1.3,packed*l/(TAU*(.075+thick*.6)))
- if packed>.01:rows=maxi(rows,ceili(turns*[20,16,12][clampi(int(c.get("lod",0)),0,2)]/packed))
+ if packed>.01:rows=maxi(rows,ceili(turns*[12,20,28][clampi(int(c.get("lod",0)),0,2)]/packed))
  for j in range(rows+1):
   var t=float(j)/rows;var z=(t-.5)*l;var y=.018+thick*.5
   if packed>.01 and t>bend_start and id!="sleeping_bag":
