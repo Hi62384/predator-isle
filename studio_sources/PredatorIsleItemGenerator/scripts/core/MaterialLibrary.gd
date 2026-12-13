@@ -442,12 +442,17 @@ static func _apply_workmanship(node:Node,cfg:Dictionary,refs:Array,instances:Dic
 					node.set_surface_override_material(surface,updated);refs.append(updated)
 	if node is MeshInstance3D and node.mesh and node.has_meta("surface_finish_settings"):
 		var settings:Array=node.get_meta("surface_finish_settings",[])
-		var fallback=node.material_override
+		# Snapshot active materials before clearing the common override. All
+		# unconfigured surfaces must retain their original material as well.
+		var active:Array=[]
+		for surface in node.mesh.get_surface_count():active.append(node.get_active_material(surface))
 		node.material_override=null
-		for surface in mini(settings.size(),node.mesh.get_surface_count()):
-			var original=node.get_active_material(surface)
-			if not original is StandardMaterial3D:original=fallback
-			if not original is StandardMaterial3D:continue
+		for surface in node.mesh.get_surface_count():
+			var original:Material=active[surface]
+			if surface>=settings.size() or not original is StandardMaterial3D:
+				node.set_surface_override_material(surface,original)
+				if original:refs.append(original)
+				continue
 			var mid:String=str(original.get_meta("material_id",node.get_meta("material_id","steel")))
 			var base:StandardMaterial3D=_metric_instance(make(mid,float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1))),node,instances)
 			var spec:Dictionary=settings[surface]

@@ -30,7 +30,7 @@ static func _soft_body(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,l
 		var depth:=d*.5*(.74+.26*sin(t*PI))
 		rings.append(Vector3(t*h,width,depth))
 	var mid:String=M.canonical_id(str(cfg.get("materials",{}).get("body","canvas")))
-	var mesh:=G.loft(rings,40,.007,.003,int(cfg.get("seed",0)),4.0)
+	var mesh:=G.loft(rings,[32,48,64][clampi(int(cfg.get("lod",1)),0,2)],.007,.003,int(cfg.get("seed",0)),4.0)
 	if M.material_family(mid)=="flexible":
 		mesh=_soft_front_folds(mesh,cfg,w,h,d)
 	var shell:=E._part(root,mesh,label,cfg,"body","heavy_fabric",w*h*d*.12)
@@ -49,16 +49,21 @@ static func _soft_front_folds(mesh:ArrayMesh,cfg:Dictionary,w:float,h:float,d:fl
 	var arrays:=mesh.surface_get_arrays(0)
 	var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 	var phase:float=float(posmod(int(cfg.get("seed",731)),97))*.061
-	var strength:float=lerpf(.45,1.0,1.0-float(cfg.get("quality",.8)))
+	var strength:float=lerpf(.65,1.0,1.0-float(cfg.get("quality",.8)))
+	var material_id:String=M.canonical_id(str(cfg.get("materials",{}).get("body","canvas")))
+	if material_id=="leather":strength*=.62
+	if material_id=="waterproof_fabric":strength*=.85
 	for i in vertices.size():
 		var point:Vector3=vertices[i]
 		var t:float=clampf(point.y/maxf(.001,h),0,1)
 		var u:float=point.x/maxf(.001,w*.5)
 		# Restrict folds to the unsupported front interior: rear strap
 		# anchors, top flap, panel edge and side fittings remain unchanged.
-		var envelope:float=pow(maxf(0.0,1.0-absf(u)/.46),2)*pow(sin(clampf((t-.10)/.42,0,1)*PI),2)*smoothstep(d*.28,d*.43,point.z)
-		var wave:float=sin(u*17.0+t*8.0+phase)+.40*sin(u*29.0-t*15.0+phase)
-		point.z+=minf(d*.065,.009)*envelope*wave*strength
+		var envelope:float=pow(maxf(0.0,1.0-absf(u)/.68),1.5)*pow(sin(clampf((t-.08)/.45,0,1)*PI),1.5)*smoothstep(d*.28,d*.43,point.z)
+		# Two broad compression folds and smaller diagonal wrinkles. Fade before
+		# the side seams and upper closure tabs, and never modify the rear face.
+		var ridge:float=sin(u*7.5+t*17.0+phase)+.35*sin(u*19.0-t*13.0+phase)
+		point.z+=minf(d*.16,.018)*envelope*ridge*strength
 		vertices[i]=point
 	arrays[Mesh.ARRAY_VERTEX]=vertices
 	var one:=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)

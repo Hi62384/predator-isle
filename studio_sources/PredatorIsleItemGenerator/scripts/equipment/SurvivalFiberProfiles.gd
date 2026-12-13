@@ -118,7 +118,7 @@ static func bag(c:Dictionary)->Node3D:
  return root
 
 static func flap(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: String)->void:
- var vertices: Array=[];var uvs: Array=[];var grid: Array=[];var underside: Array=[];var rows:=18;var cols:=18
+ var vertices: Array=[];var uvs: Array=[];var grid: Array=[];var underside: Array=[];var rows:=24;var cols:=24
  for j in range(rows+1):
   var t:=float(j)/rows;var row: Array=[];var inside: Array=[]
   for i in range(cols+1):
@@ -131,6 +131,11 @@ static func flap(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: 
    var breadth:=w*(.80+.13*sin(t*PI))
    y-=.004*pow(edge,4)
    if t<.60:y+=.006 # Sewn rear/top lid stays above the body crown, never punches triangular corners through it.
+   # The edge and centre contact positions stay fixed; only the unsupported
+   # flap interior carries the cloth's shallow drape.
+   var fold:float=pow(sin(u*PI)*sin(t*PI),2.0)*sin(u*PI*4.0+t*PI*2.0)
+   if mid(cfg,"fabric","canvas")=="leather":fold*=.40
+   y+=minf(h*.018,.007)*fold
    var point:=Vector3((u-.5)*breadth,y,z)
    row.append(point);inside.append(point+Vector3(0,-.004,-.001))
   grid.append(row);underside.append(inside)
@@ -141,7 +146,9 @@ static func flap(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: 
    underside[j][i]=grid[j][i]-normal*.003
  for j in range(rows):
   for i in range(cols):
-   var ua:=Vector2(float(i)/cols*w/.14,float(j)/rows*d*1.8/.14);var ub:=Vector2(float(i)/cols*w/.14,float(j+1)/rows*d*1.8/.14);var uc:=Vector2(float(i+1)/cols*w/.14,float(j+1)/rows*d*1.8/.14);var ud:=Vector2(float(i+1)/cols*w/.14,float(j)/rows*d*1.8/.14)
+   # part() declares metre UVs. Do not pre-divide by a tile size and then
+   # apply the material's physical tile scale again.
+   var ua:=Vector2(float(i)/cols*w,float(j)/rows*d*1.8);var ub:=Vector2(float(i)/cols*w,float(j+1)/rows*d*1.8);var uc:=Vector2(float(i+1)/cols*w,float(j+1)/rows*d*1.8);var ud:=Vector2(float(i+1)/cols*w,float(j)/rows*d*1.8)
    G._quad(vertices,uvs,grid[j][i],grid[j+1][i],grid[j+1][i+1],grid[j][i+1],ua,ub,uc,ud)
    G._quad(vertices,uvs,underside[j][i+1],underside[j+1][i+1],underside[j+1][i],underside[j][i],ud,uc,ub,ua)
  var border: Array=[];var back: Array=[]
@@ -152,9 +159,50 @@ static func flap(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: 
  for i in range(border.size()):
   var nxt: int=(i+1)%border.size()
   G._quad(vertices,uvs,border[i],back[i],back[nxt],border[nxt],Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(1,0))
- var flap:=part(root,cfg,G._mesh_reversed(vertices,uvs,false),label,"fabric","canvas")
- flap.material_override=flap.material_override.duplicate();flap.material_override.uv1_scale=Vector3.ONE
+ var flap:=part(root,cfg,G._mesh_reversed(vertices,uvs,true),label,"fabric","canvas")
+ flap.set_meta("tailored_flap_metric_uv",true)
+ # A continuous hem follows the actual folded panel, and the stitch row
+ # is a single batched detail mesh, not a mesh instance for every stitch.
+ var seam:Array=border.duplicate();seam.append(border[0])
+ var hem:=part(root,cfg,tube(seam,clampf(w*.006,.00065,.0017),6),label+"BoundHem","fabric","canvas")
+ var hem_material:StandardMaterial3D=hem.material_override.duplicate()
+ hem_material.albedo_color*=Color(.74,.74,.74,1);hem.material_override=hem_material
+ var stitch_path:Array=[]
+ for j in range(2,rows-1):stitch_path.append(grid[j][2].lerp(grid[j][0],.30))
+ for i in range(2,cols-1):stitch_path.append(grid[rows-2][i].lerp(grid[rows][i],.30))
+ for j in range(rows-2,1,-1):stitch_path.append(grid[j][cols-2].lerp(grid[j][cols],.30))
+ stitched_edge(root,cfg,stitch_path,label+"Topstitch",clampf(w*.003,.00045,.0009))
  
+
+static func stitched_edge(root:Node3D,cfg:Dictionary,path:Array,label:String,radius:float)->void:
+ if path.size()<2:return
+ var spacing:float=radius*6.5;var v:Array=[];var uv:Array=[]
+ var accumulated:float=0.0
+ for i in range(path.size()-1):
+  var a:Vector3=path[i];var b:Vector3=path[i+1];var distance:float=a.distance_to(b)
+  if distance<.00001:continue
+  var direction:Vector3=(b-a)/distance
+  var offset:float=fposmod(-accumulated,spacing)
+  while offset+radius*3.0<distance:
+   var start:Vector3=a+direction*offset+Vector3(0,radius*.9,radius*.8)
+   var finish:Vector3=start+direction*radius*3.0
+   var thread:=G.tube([start,finish],radius*.52,4)
+   if thread.get_surface_count()>0:
+    var arrays:=thread.surface_get_arrays(0)
+    var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+    var tex:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+    var ids:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+    if ids.is_empty():
+     for k in verts.size():v.append(verts[k]);uv.append(tex[k])
+    else:
+     for k in ids:v.append(verts[k]);uv.append(tex[k])
+   offset+=spacing
+  accumulated+=distance
+ if v.is_empty():return
+ var stitch:=part(root,cfg,G._mesh(v,uv,false),label,"fabric","canvas")
+ var mat:StandardMaterial3D=stitch.material_override.duplicate()
+ mat.albedo_color=mat.albedo_color.lerp(Color(.60,.54,.42,1),.58)
+ stitch.material_override=mat;stitch.set_meta("batched_stitch_geometry",true)
 
 static func backing_mesh(w:float,h:float,d:float)->ArrayMesh:
  var outer=[];var inner=[];var vertices=[];var uvs=[];var cols=10;var rows=14
@@ -186,11 +234,38 @@ static func strap(root:Node3D,c:Dictionary,path:Array,width:float,label:String,m
    for i in points.size():cord.append(points[i]+Vector3.RIGHT*side*width*.18*sin(PI*float(i)/(points.size()-1)))
    part(root,c,tube(cord,clampf(width*.10,.0015,.004),8),label+"Cord"+str(side),material_key,"braided_natural_rope")
  else:
-  part(root,c,A.band(points,width,.003),label,material_key,"leather")
+  part(root,c,metric_textile_band(points,width,.003),label,material_key,"leather")
   for end in [0,points.size()-1]:
    var neighbor=mini(3,points.size()-1) if end==0 else maxi(0,points.size()-4)
    var anchor=[points[end],points[end]+(points[neighbor]-points[end]).normalized()*.018]
-   part(root,c,A.band(anchor,width*1.18,.004),label+"SewnAnchor"+str(end),material_key,"leather")
+   part(root,c,metric_textile_band(anchor,width*1.18,.004),label+"SewnAnchor"+str(end),material_key,"leather")
+
+# The shared band builder uses 0..1 UVs per quad. The tailored bag
+# needs continuous metre-scale UVs along the strap, including curved spans.
+static func metric_textile_band(path:Array,width:float,thickness:float)->ArrayMesh:
+ var sweep:=G._sweep_data(path)
+ if sweep.is_empty():return ArrayMesh.new()
+ var points:Array=sweep.points;var rings:Array=[];var v:Array=[];var uv:Array=[]
+ var distances:Array=[0.0]
+ for j in range(points.size()):
+  if j>0:distances.append(float(distances[-1])+points[j].distance_to(points[j-1]))
+  var ring:Array=[]
+  for corner in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
+   ring.append(points[j]+sweep.axes[j]*corner.x*width*.5+sweep.across[j]*corner.y*thickness*.5)
+  rings.append(ring)
+ if sweep.closed:rings[-1]=rings[0]
+ var cross_distance:Array=[0.0,width,width+thickness,2.0*width+thickness,2.0*(width+thickness)]
+ for j in range(rings.size()-1):
+  for i in range(4):
+   var k:int=(i+1)%4
+   A.quad(v,uv,rings[j][i],rings[j+1][i],rings[j+1][k],rings[j][k],(rings[j][i]+rings[j][k])*.5-points[j],Vector2(cross_distance[i],distances[j]),Vector2(cross_distance[i],distances[j+1]),Vector2(cross_distance[i+1],distances[j+1]),Vector2(cross_distance[i+1],distances[j]))
+ if not sweep.closed:
+  for end in [0,rings.size()-1]:
+   var outward:Vector3=(points[0]-points[1]).normalized() if end==0 else (points[-1]-points[-2]).normalized()
+   A.quad(v,uv,rings[end][0],rings[end][1],rings[end][2],rings[end][3],outward,Vector2.ZERO,Vector2(width,0),Vector2(width,thickness),Vector2(0,thickness))
+ var mesh:=G._mesh(v,uv,false)
+ mesh.set_meta("uv_units","metres");mesh.set_meta("uv_wrap_m",2.0*(width+thickness))
+ return mesh
 
 static func tube(path:Array,radius:float,sides:int=8)->ArrayMesh:
  var source=G.tube(path,radius,sides);var mesh=ArrayMesh.new()

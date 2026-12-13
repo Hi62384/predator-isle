@@ -27,3 +27,7 @@ Portable GLB export now attempts an export-only, local-space PBR atlas bake deri
 ### Follow-up construction and inspection coverage
 
 Version 4 extends coherent seed-dependent silhouettes to baskets/barrels, vessels, bedding, shelters and loose cordage; rectangular joinery keeps its dedicated construction. Workmanship strength now changes continuously up to the canonical 100% endpoint. Native capture includes supported detail views for material/assembly inspection, including the raw-branch axe variants, rather than relying exclusively on full-object framing. These changes require the updated regression and actual-render runs before visual approval.
+
+### Textile follow-up after 25934bc captures
+
+The 378-image native capture completed without capture failures. Inspection confirmed dark obsidian and improved camera framing, but the fabric still looked smooth and rigid. Bag tailoring now uses correctly scaled flap UVs, continuous metric strap UVs, a fitted bound hem and batched stitch geometry. Local folds are adjusted by fabric family. The shared finish application retains materials on surfaces not included in a finish override. A new 15-case tailoring regression exercises all five bag profiles with canvas, leather and waterproof fabric, including contact checks. Latest appearance and test acceptance remain pending.
