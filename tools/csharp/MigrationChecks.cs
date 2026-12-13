@@ -97,8 +97,11 @@ public partial class MigrationChecks : Node
             }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-surface") >= 0)
             {
-                _mode="ocean-surface";
-                var evidence=await OceanSurfaceChecks.Run(this,Require);
+                string phase="all";
+                foreach(string argument in OS.GetCmdlineUserArgs())
+                    if(argument.StartsWith("ocean-phase=",StringComparison.Ordinal))phase=argument["ocean-phase=".Length..];
+                _mode=phase=="all"?"ocean-surface":"ocean-surface-"+phase;
+                var evidence=await OceanSurfaceChecks.Run(this,Require,phase);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Production ocean surface checks passed: {_checks}");
                 await Finish();return;
@@ -951,7 +954,7 @@ public partial class MigrationChecks : Node
         System.GC.Collect(); System.GC.WaitForPendingFinalizers();
         if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_DONE");Console.Out.Flush();}
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if((_mode is "ocean-surface" or "ocean-reference" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
+        if((_mode.StartsWith("ocean-surface",StringComparison.Ordinal)||_mode is "ocean-reference" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
         {
             // Fixture resources and their finalizers are already released.
             // Flush renderer submissions, then drain the single LP queue
