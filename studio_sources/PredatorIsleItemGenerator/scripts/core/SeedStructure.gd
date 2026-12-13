@@ -3,7 +3,7 @@ extends RefCounted
 ## design envelopes; this post-pass changes coherent section shapes inside them.
 ## One smooth map is used by every surface, fitting and root-space contact/socket.
 ## Fixed authored equipment, armor, firearms and bespoke axe construction bypass it.
-const PROFILE_VERSION := 3
+const PROFILE_VERSION := 4
 const BLADES := ["knife","dagger","machete","sword"]
 const SHAFTS := ["mace","hammer_weapon","spear","staff","pickaxe","mining_hammer","shovel","hoe","sickle","scythe","excavation_brush","throwing_spear","fishing_spear","harpoon","oar","paddle"]
 const STORAGE := ["small_pouch","satchel","small_backpack","expedition_backpack","heavy_cargo_pack","medical_bag","medical_pouch","first_aid_kit","bait_container","waterskin","quiver","weapon_sheath","holster"]
@@ -58,16 +58,25 @@ static func family_for(bp:Dictionary)->String:
 	if id in SHAFTS:return "shaft_profile"
 	if id in STORAGE:return "storage_profile"
 	if id in CLOTH:return "cloth_profile"
+	if id=="container_storage_backend":return "round_container_profile"
+	if id in ["container_water_backend","container_cooking_backend"]:return "vessel_profile"
+	if id=="bedroll_profile_backend":return "bedding_profile"
+	if id=="shelter_profile_backend":return "shelter_profile"
+	if id=="rope_cordage_backend":return "coil_profile"
 	return ""
 
 static func descriptor(bp:Dictionary,cfg:Dictionary)->Dictionary:
 	var family:=family_for(bp)
+	# Rectilinear joinery has its own board-count construction variation;
+	# never distort explicit box, crate, chest or equipment-case corners.
+	if family=="round_container_profile" and not str(cfg.get("profile_id","")) in ["basket","barrel"]:family=""
 	if family.is_empty():return {"version":PROFILE_VERSION,"supported":false,"reason":"Fixed or separately authored construction.","max_displacement_m":0.0,"minimum_jacobian":1.0,"mesh_nodes":0,"vertices":0}
 	var rng:=RandomNumberGenerator.new()
 	# Stable independent stream. Cosmetic seed consumers never affect construction.
 	rng.seed=int(cfg.get("seed",0))*1664525+1013904223
 	var style:=posmod(int(cfg.get("seed",0)),4)
-	var strength:=clampf((1.0-float(cfg.get("quality",.8)))*2.5,0.0,1.0)
+	# A continuous response, rather than saturating at 60% workmanship.
+	var strength:=pow(clampf(1.0-float(cfg.get("quality",.8)),0.0,1.0),.65)
 	var handle:=str(cfg.get("materials",{}).get("handle","hardwood"))
 	var bend:=rng.randf_range(-1.0,1.0)
 	if handle in ["bamboo","steel","stainless_steel","iron","aluminum","titanium"]:bend*=.12
@@ -178,6 +187,34 @@ static func _point(p:Vector3,s:Dictionary)->Vector3:
 		var sz:=1.0+float([.14,-.10,-.10,.12][style])*envelope*(.85+.20*float(d.variation))
 		out.x=center.x+(p.x-center.x)*sx
 		out.z=center.z+(p.z-center.z)*sz
+	elif d.family in ["round_container_profile","vessel_profile"]:
+		# Vary belly and shoulder proportions continuously through all attached
+		# parts, while preserving the base, lip and nominal height.
+		var envelope:=pow(sin(t*PI),2)
+		var k:float=[.16,-.14,.18*sin(t*TAU),-.18*sin(t*TAU)][style]*(.85+.12*float(d.variation))
+		out.x=center.x+(p.x-center.x)*(1.0+k*envelope)
+		out.z=center.z+(p.z-center.z)*(1.0+k*.85*envelope)
+	elif d.family=="bedding_profile":
+		# Taper/soften the cross-section along the long axis, without lifting
+		# a flat mat off the ground or detaching its perimeter and seams.
+		var along:float=u if box.size.x>=box.size.z else v
+		var envelope:=pow(sin(along*PI),2)
+		var k:float=[.14,-.13,.16*cos(along*TAU),-.16*cos(along*TAU)][style]*(.85+.12*float(d.variation))
+		if box.size.x>=box.size.z:out.z=center.z+(p.z-center.z)*(1.0+k*envelope)
+		else:out.x=center.x+(p.x-center.x)*(1.0+k*envelope)
+		out.y=box.position.y+(p.y-box.position.y)*(1.0+k*.35*envelope)
+	elif d.family=="shelter_profile":
+		# Broad panel fullness with the ground plane and footprint unchanged.
+		var envelope:=pow(sin(u*PI)*sin(v*PI),2)
+		var k:float=[.11,-.09,.12*cos(u*TAU),-.12*cos(v*TAU)][style]
+		out.y=box.position.y+(p.y-box.position.y)*(1.0+k*envelope)
+	elif d.family=="coil_profile":
+		# A low-quality loose coil has a different silhouette but the same
+		# continuous strands. One positive-determinant planar map keeps
+		# neighbouring strand geometry and its fittings coherent.
+		var k:float=[.13,-.11,.08,-.08][style]*(.85+.12*float(d.variation))
+		out.x=center.x+(p.x-center.x)*(1.0+k)
+		out.z=center.z+(p.z-center.z)*(1.0-k*.80)
 	else:
 		# Gentle broad cloth loft; edge anchor coordinates remain fixed.
 		var envelope:=pow(sin(u*PI)*sin(v*PI),2)

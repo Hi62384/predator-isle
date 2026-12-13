@@ -65,6 +65,32 @@ func run()->void:
 		var plan:=G.design_plan(cfg)
 		check(S.family_for(plan.backend_blueprint).is_empty(),"no double deformation "+str(item))
 	check(tested==7,"public profile coverage")
+	# Newer schema3 families used to bypass the coherent seed pass entirely.
+	# Test structural differences and the quality response independently of
+	# material noise and of the separate decorative-form selection.
+	for item in [["storage_container","basket"],["water_container","jug"],["cooking_vessel","pot"],["bedroll","sleeping_mat"],["shelter","lean_to"],["rope_cordage","braided"]]:
+		var cfg:=R.default_config(item[0],item[1])
+		cfg.quality=.1;cfg.seed=1
+		var a:=G.generate(cfg)
+		cfg.seed=2
+		var b:=G.generate(cfg)
+		check(a.root!=null and b.root!=null,"quality family generation "+str(item))
+		if a.root!=null and b.root!=null:
+			var ma:Dictionary=a.root.get_meta("seed_structure",{})
+			var mb:Dictionary=b.root.get_meta("seed_structure",{})
+			check(bool(ma.get("supported",false)) and bool(mb.get("supported",false)),"quality family enabled "+str(item))
+			check(digest(a.root)!=digest(b.root),"quality family seed changes geometry "+str(item))
+			check(float(ma.get("minimum_jacobian",0.0))>.65 and float(mb.get("minimum_jacobian",0.0))>.65,"quality family positive Jacobian "+str(item))
+			check(float(ma.get("max_displacement_m",0.0))>.0001,"quality family visible shape "+str(item))
+			var plan:=G.design_plan(cfg)
+			var low:Dictionary=S.descriptor(plan.backend_blueprint,plan.backend)
+			cfg.quality=.95;plan=G.design_plan(cfg)
+			var high:Dictionary=S.descriptor(plan.backend_blueprint,plan.backend)
+			check(float(high.get("strength",1.0))<float(low.get("strength",0.0)),"quality family continuous refinement "+str(item))
+		for result in [a,b]:
+			if result.root:result.root.free()
+		G.clear_cache()
+		await process_frame
 	var file:=FileAccess.open("res://studio_sources/PredatorIsleItemGenerator/reports/revision/seed_structure_test.json",FileAccess.WRITE)
 	if file:file.store_string(JSON.stringify({"checks":checks,"failures":failures,"records":records,"profile_version":S.PROFILE_VERSION,"scope":"Public profiles with coherent post-pass; dedicated builders are separately tested."},"\t"));file.close()
 	print("SEED STRUCTURE ",checks," checks; failures=",failures)

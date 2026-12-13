@@ -29,6 +29,9 @@ func capture(config:Dictionary,label:String,angles:Array)->void:
 	viewer.reset_camera()
 	for angle in angles:
 		if angle=="perspective":viewer.reset_camera()
+		elif angle=="detail":
+			viewer.reset_camera()
+			if not viewer.focus_detail():continue
 		else:viewer.set_angle(str(angle))
 		# Frame-post-draw is an actual renderer fence, not a guessed timer.
 		for i in range(2):await process_frame
@@ -95,7 +98,7 @@ func run()->void:
 				continue
 			var cfg:Dictionary=R.default_config(str(family.id),str(profile.id))
 			var label:String=str(family.id)+"_"+str(profile.id)
-			await capture(cfg,label+"_default",["perspective"])
+			await capture(cfg,label+"_default",["perspective","detail"] if str(profile.id)==str(family.default_profile) else ["perspective"])
 			if str(profile.id)!=str(family.default_profile):continue
 			if variants and str(profile.get("generation_method",family.get("method","")))!="premade":
 				var refined:Dictionary=cfg.duplicate(true);refined.quality=1.0
@@ -110,7 +113,7 @@ func run()->void:
 			if material_review and str(family.id)=="axe":
 				for head in ["steel","granite","slate","obsidian","bronze","hardwood","fired_clay"]:
 					var raw:Dictionary=cfg.duplicate(true);raw.components.head.material_id=head;raw.components.handle.material_id="stick";raw.components.connection.material_id="sinew_cord";raw.quality=.40;raw.seed=22
-					if G.validate(raw).valid:await capture(raw,label+"_branch_"+head,["perspective","side"])
+					if G.validate(raw).valid:await capture(raw,label+"_branch_"+head,["perspective","side","detail"])
 	checkpoint()
 	viewer.queue_free();await process_frame
 	print("CATALOG_NATIVE_CAPTURE ",report.size()," records; failures=",failed)

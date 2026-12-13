@@ -169,6 +169,48 @@ func frame() -> void:
 	base_distance=distance
 	_update_camera()
 
+# Render real closeups of important visible assemblies, without changing
+# the generated item or its material state. Return false for unsupported
+# families instead of duplicating an overview under a misleading label.
+func focus_detail()->bool:
+	if not is_instance_valid(current):return false
+	var family:String=str(current.get_meta("blueprint_id",""))
+	var words:Array=[]
+	if family in ["axe","pickaxe","hammer_club","digging_tool"]:words=["head"]
+	elif family=="backpack_bag":words=["bagbody","mainbody","flap","pocket"]
+	elif family.begins_with("armor_"):words=["torso","chest","breast","cuirass"]
+	elif family in ["shelter","bedroll"]:words=["cover","fabric","canvas","mat","quilt"]
+	elif family in ["water_container","cooking_vessel","storage_container"]:words=["vessel","shell","body","rim","stave"]
+	else:return false
+	var found:bool=false
+	var detail_bounds:=AABB()
+	for state in mesh_states.values():
+		var mesh:MeshInstance3D=state.node
+		if not is_instance_valid(mesh) or not mesh.mesh or not mesh.visible or _is_preview(mesh) or _is_coverage(mesh):continue
+		var label:String=(str(mesh.name)+str(mesh.get_meta("component_id",""))).to_lower().replace("_","")
+		var matches:bool=false
+		for word in words:
+			if str(word) in label:matches=true;break
+		if not matches:continue
+		var part_bounds:AABB=mesh.global_transform*mesh.get_aabb()
+		if part_bounds.size.length()<.001:continue
+		if not found:detail_bounds=part_bounds;found=true
+		else:detail_bounds=detail_bounds.merge(part_bounds)
+	if not found:return false
+	var center:Vector3=detail_bounds.get_center()
+	var extent:Vector3=detail_bounds.size*1.28
+	# Cap closeups for broad cloth or vessel bodies so weave and surface
+	# detail can actually be inspected instead of another full-object shot.
+	var longest:float=maxf(extent.x,maxf(extent.y,extent.z))
+	if longest>.65*bounds.size.length() and longest>.15:
+		extent*=.65
+	var fit_box:=AABB(center-extent*.5,extent)
+	target=center
+	var aspect:float=float(viewport.size.x)/maxf(1.0,float(viewport.size.y))
+	distance=fitted_distance(fit_box,yaw,pitch,aspect,camera.fov,camera.near)
+	_update_camera()
+	return true
+
 func set_grid_visible(value:bool)->void:
 	grid_visible=value
 	if is_instance_valid(grid):grid.visible=value
