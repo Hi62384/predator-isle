@@ -271,19 +271,30 @@ public partial class ChunkTerrain
                     ?? throw new InvalidOperationException("Missing baked spectral ocean cascade: "+names[i]);
                 using var image=source.GetImage();
                 if(image is null||image.IsEmpty())throw new InvalidOperationException("Empty spectral ocean cascade.");
-                if(image.HasMipmaps())textures[i]=source;
-                else
-                {
-                    if(image.IsCompressed()&&image.Decompress()!=Error.Ok)throw new InvalidOperationException("Cannot decompress spectral ocean cascade.");
-                    image.GenerateMipmaps(false);
-                    textures[i]=ImageTexture.CreateFromImage(image);
-                }
+                // Resolve the broad legacy wake envelope into breaking-crest
+                // coverage before area filtering. RGB slopes stay unchanged.
+                if(image.IsCompressed()&&image.Decompress()!=Error.Ok)
+                    throw new InvalidOperationException("Cannot decompress spectral ocean cascade.");
+                image.ClearMipmaps();
+                image.Convert(Image.Format.Rgba8);
+                byte[] rgba=image.GetData();
+                var coverageLut=new byte[256];
+                for(int j=0;j<coverageLut.Length;j++)
+                    coverageLut[j]=(byte)Math.Round(255*OceanSpectrumSolver.ResolveWhitecapCoverage(j/255.0));
+                for(int j=3;j<rgba.Length;j+=4)rgba[j]=coverageLut[rgba[j]];
+                using var filtered=Image.CreateFromData(image.GetWidth(),image.GetHeight(),false,Image.Format.Rgba8,rgba);
+                filtered.GenerateMipmaps(false);
+                textures[i]=ImageTexture.CreateFromImage(filtered);
             }
             oceanSpectrumTextures=textures;
         }
         material.SetShaderParameter("ocean_spectral_swell",oceanSpectrumTextures[0]);
         material.SetShaderParameter("ocean_spectral_wind",oceanSpectrumTextures[1]);
         material.SetShaderParameter("ocean_spectral_chop",oceanSpectrumTextures[2]);
+        material.SetShaderParameter("ocean_spectral_next_swell",oceanSpectrumTextures[0]);
+        material.SetShaderParameter("ocean_spectral_next_wind",oceanSpectrumTextures[1]);
+        material.SetShaderParameter("ocean_spectral_next_chop",oceanSpectrumTextures[2]);
+        material.SetShaderParameter("ocean_spectrum_dynamic",false);
         material.SetShaderParameter("ocean_spectrum_enabled",true);
     }
 

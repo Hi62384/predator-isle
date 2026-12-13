@@ -65,3 +65,15 @@ also record renderer timing samples. These are real main-scene captures,
 not synthetic reference geometry. The six-minute owned process deadline and
 existing bounded memory allowance still apply; compare the resulting PNGs
 with user references before accepting the visual overhaul.
+
+## Regression repair
+
+Base-level crest coverage is concentrated before mipmap construction for both
+the baked and evolving Fourier sources; tiny capillary waves no longer emit
+independent offshore whitecaps. The unchanged 28% native rendered-coverage
+gate now applies to both sources. The inventory amount is one integer-backed
+LineEdit synchronized with the slider, MAX and action dispatch; same-frame
+split/drop and manual edit/clamping are tested. Stratospheric clouds use a
+reduced analytic integration budget, and downward sky rays are not integrated
+twice. Unresolved ocean beyond 11km avoids spectral fetches and suspends FFT
+work. Existing route, deadline and memory assertions are unchanged.

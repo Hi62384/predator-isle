@@ -20,7 +20,11 @@ public partial class ChunkTerrain
         if(DisplayServer.GetName()=="headless"||authority_only||oceanBaseMaterial is null)return;
         oceanPresentationTime+=Math.Max(0,delta);
         RenderingServer.GlobalShaderParameterSet("predator_ocean_time",(float)oceanPresentationTime);
-        if(_water is {Visible:true}&&dynamicOceanSpectrum is not null)
+        // Retain complete FFT snapshots while the sea is too distant
+        // for the opaque-ocean LOD to resolve them.
+        var camera=GetViewport().GetCamera3D();
+        bool resolvedSea=camera is null||Math.Abs(camera.GlobalPosition.Y-water_level)<11000;
+        if(_water is {Visible:true}&&dynamicOceanSpectrum is not null&&resolvedSea)
         {
             double speed=Math.Clamp((double)P("wave_speed"),0,5);
             dynamicOceanSpectrum.Advance(delta*speed,oceanPresentationTime*speed);

@@ -20,6 +20,12 @@ internal sealed class OceanSpectrumSolver
         new(128,137,.31,.65,791173,6,31,15,1.18),
         new(128,53,.18,.96,195179,8,43,24,1.38)
     };
+    // Applied at the source, never to an already filtered fragment.
+    internal static double ResolveWhitecapCoverage(double crest)
+    {
+        double t=Math.Clamp((crest-.48)/.40,0,1);
+        return t*t*(3-2*t);
+    }
     internal static int BandCount=>Specs.Length;
     internal static Specification Spec(int band)=>Specs[band];
     private readonly Band[] bands;
@@ -190,7 +196,7 @@ internal sealed class OceanSpectrumSolver
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
-                pixels[p+3]=(float)coverage;
+                pixels[p+3]=(float)ResolveWhitecapCoverage(coverage);
             }
             // Prefilter positive coverage, not a threshold applied to an
             // averaged normal. Every mip is a true area average and the

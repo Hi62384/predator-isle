@@ -28,7 +28,8 @@ public partial class PlayerInventoryHud : CanvasLayer
     private TextureRect preview = null!;
     private PanelContainer pickupPanel = null!;
     private LineEdit search = null!;
-    private SpinBox amount = null!;
+    private LineEdit amount = null!;
+    private int actionQuantity=1,actionMaximum=1;
     private HSlider amountSlider = null!;
     private InventoryAddress? selectedAddress = InventoryAddress.Hotbar(0);
     private ResourceKind selectedResource;
@@ -365,12 +366,15 @@ public partial class PlayerInventoryHud : CanvasLayer
         Rule(content);
         var amountRow = Row(5); content.AddChild(amountRow);
         amountRow.AddChild(Caption("Amount", 12));
-        amount = new SpinBox { Name = "ActionAmount", MinValue = 1, MaxValue = 1, Value = 1, Step = 1,
+        // All inputs share one integer, without SpinBox's deferred internal parse.
+        amount = new LineEdit { Name = "ActionAmount", Text = "1", MaxLength = 12,
+            Alignment = HorizontalAlignment.Right, SelectAllOnFocus = true,
             CustomMinimumSize = new Vector2(62, 32), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        amount.GetLineEdit().AddThemeStyleboxOverride("normal", Surface(new("111e24"), Border, 5, 4));
+        amount.AddThemeStyleboxOverride("normal", Surface(new("111e24"), Border, 5, 4));
+        amount.AddThemeStyleboxOverride("focus", Surface(new("111e24"), Teal, 5, 4));
         amountRow.AddChild(amount);
         maxButton = ButtonFor("ActionMax", "MAX", new Vector2(43, 32));
-        maxButton.Pressed += () => amount.Value = amount.MaxValue; amountRow.AddChild(maxButton);
+        maxButton.Pressed += () => SetActionQuantity(actionMaximum); amountRow.AddChild(maxButton);
         amountSlider = new HSlider { Name = "ActionAmountSlider", MinValue = 1, MaxValue = 1,
             Step = 1, Value = 1, CustomMinimumSize = new Vector2(0, 20),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
@@ -378,26 +382,29 @@ public partial class PlayerInventoryHud : CanvasLayer
         amountSlider.AddThemeStyleboxOverride("slider", Surface(new("17282f"), Border, 5, 2));
         amountSlider.AddThemeStyleboxOverride("grabber_area", Surface(Teal, Teal, 5, 2, 0));
         amountSlider.AddThemeStyleboxOverride("grabber_area_highlight", Surface(Accent, Accent, 5, 2, 0));
-        amountSlider.ValueChanged += value => amount.Value = value;
-        amount.ValueChanged += value =>
+        amountSlider.ValueChanged += value => SetActionQuantity((int)Math.Round(value));
+        amount.TextChanged += text =>
         {
-            amountSlider.SetValueNoSignal(value);
+            actionQuantity=ParseActionQuantity(text);
+            amountSlider.SetValueNoSignal(actionQuantity);
             UpdateActions();
         };
+        amount.TextSubmitted += _ => CommitActionQuantity();
+        amount.FocusExited += CommitActionQuantityOnExit;
         content.AddChild(amountSlider);
         var actions = Row(5); content.AddChild(actions);
         splitButton = ButtonFor("ActionSplit", "Split", new Vector2(64, 34));
         splitButton.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         splitButton.Pressed += () =>
         {
-            amount.Apply();
-            if (selectedAddress is { } address && Inventory.Split(address, (int)amount.Value)) ShowNotice("Stack split into a new slot.");
+            int quantity=CommitActionQuantity();
+            if (selectedAddress is { } address && Inventory.Split(address, quantity)) ShowNotice("Stack split into a new slot.");
         };
         actions.AddChild(splitButton);
         dropButton = ButtonFor("ActionDrop", "Drop ↓", new Vector2(64, 34));
         dropButton.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         dropButton.AddThemeColorOverride("font_color", Danger);
-        dropButton.Pressed += () => { amount.Apply(); var stack = SelectedStack(); if (!stack.IsEmpty) RequestDrop(new InventoryDropRequest(selectedAddress, stack.Kind, (int)amount.Value, Inventory.Revision)); };
+        dropButton.Pressed += () => { int quantity=CommitActionQuantity(); var stack = SelectedStack(); if (!stack.IsEmpty) RequestDrop(new InventoryDropRequest(selectedAddress, stack.Kind, quantity, Inventory.Revision)); };
         actions.AddChild(dropButton);
         pinButton = ButtonFor("ActionEquip", "Move to hotbar", new Vector2(0, 32));
         pinButton.Pressed += () =>
@@ -628,13 +635,34 @@ public partial class PlayerInventoryHud : CanvasLayer
             description.Text = definition.Description; preview.Texture = Art(stack.Kind); previewText.Text = "CRAFTING MATERIAL";
             quantityText.Text = stack.Quantity.ToString("N0"); unitText.Text = definition.Space.ToString("N0"); totalText.Text = stack.Space.ToString("N0");
         }
-        amountSlider.MaxValue = Math.Max(1, stack.Quantity);
-        amount.MaxValue = amountSlider.MaxValue;
-        if (resetAmount) amount.Value = 1;
-        else amount.Value = Math.Min(amount.Value, amount.MaxValue);
-        amountSlider.SetValueNoSignal(amount.Value);
+        int next=resetAmount?1:Math.Min(actionQuantity,Math.Max(1,stack.Quantity));
+        actionMaximum=Math.Max(1,stack.Quantity);
+        amountSlider.MaxValue=actionMaximum;
+        SetActionQuantity(next);
+    }
+
+    private int ParseActionQuantity(string text)
+    {
+        if(!long.TryParse(text,System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture,out long parsed))return actionQuantity;
+        return (int)Math.Clamp(parsed,1L,(long)actionMaximum);
+    }
+
+    private void SetActionQuantity(int value)
+    {
+        actionQuantity=Math.Clamp(value,1,actionMaximum);
+        amountSlider.SetValueNoSignal(actionQuantity);
+        amount.Text=actionQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture);
         UpdateActions();
     }
+
+    private int CommitActionQuantity()
+    {
+        SetActionQuantity(ParseActionQuantity(amount.Text));
+        return actionQuantity;
+    }
+
+    private void CommitActionQuantityOnExit()=>CommitActionQuantity();
 
     private void UpdateActions()
     {
@@ -642,7 +670,7 @@ public partial class PlayerInventoryHud : CanvasLayer
         var stack = SelectedStack(); bool empty = stack.IsEmpty;
         dropButton.Disabled = empty || dropPending; amount.Editable = !empty && !dropPending; maxButton.Disabled = empty || dropPending;
         amountSlider.Editable = !empty && !dropPending && stack.Quantity > 1;
-        splitButton.Disabled = empty || dropPending || !selectedAddress.HasValue || amount.Value >= stack.Quantity;
+        splitButton.Disabled = empty || dropPending || !selectedAddress.HasValue || actionQuantity >= stack.Quantity;
         bool hasEmptyQuick = false;
         for (int i = 0; i < QuickSlotCount; i++) if (Inventory.At(InventoryAddress.Hotbar(i)).IsEmpty) { hasEmptyQuick = true; break; }
         pinButton.Disabled = empty || dropPending || selectedAddress is not { Quick: false } || !hasEmptyQuick;

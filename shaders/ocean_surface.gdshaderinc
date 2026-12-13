@@ -200,7 +200,7 @@ float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footp
         // Coverage has already been evaluated before mip filtering. Treat
         // it linearly (Dupuy/Bruneton prefiltered whitecap principle):
         // thresholding averaged height/curvature causes apparent popping.
-        energy=clamp(max(surface.w/amp,0.0)*.58,0.0,.58);
+        energy=clamp(max(surface.w/amp,0.0)*.44,0.0,.44);
     }else{
         energy=.44*smoothstep(.032,.094,surface.w/amp)*smoothstep(.16,.34,surface.x/amp)*
             smoothstep(.28,.69,detail.w);

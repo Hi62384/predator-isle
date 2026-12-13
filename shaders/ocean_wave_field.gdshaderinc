@@ -124,12 +124,12 @@ vec4 ocean_swell_low(vec2 p,float t,float footprint){
     if(ocean_spectrum_dynamic){
         vec4 evolving=ocean_evolving_band(ocean_spectral_swell,ocean_spectral_next_swell,p,footprint,307.0,.6264,.44,-.51,vec2(.13,.47),.56);
         evolving+=ocean_evolving_band(ocean_spectral_wind,ocean_spectral_next_wind,p,footprint,137.0,.3596,.65,.28,vec2(.71,.21),.31);
-        evolving+=ocean_evolving_band(ocean_spectral_chop,ocean_spectral_next_chop,p,footprint,53.0,.2088,.96,1.09,vec2(.37,.83),.035);
+        evolving+=ocean_evolving_band(ocean_spectral_chop,ocean_spectral_next_chop,p,footprint,53.0,.2088,.96,1.09,vec2(.37,.83),0.0);
         return vec4(evolving.xyz*.91,evolving.w*.92);
     }
     vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.56);
     swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.31);
-    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.035);
+    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),0.0);
     // Independent dispersive gravity packets deform the advected spectrum
     // instead of transporting an entirely frozen wave pattern. Reserve
     // amplitude from the baked bands so the existing ground bound holds.

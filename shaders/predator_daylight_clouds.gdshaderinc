@@ -193,8 +193,12 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
                    vec3 solar_t,float day,float moon,float quality,float jitter,float pixel_cone) {
     float span=interval.y-interval.x;
     if(span<=0.0)return vec4(0.0);
-    int max_steps=cloud_step_budget(quality);
-    float flight=smoothstep(.85,1.55,cloud_altitude(origin));
+    float camera_altitude=cloud_altitude(origin);
+    // The stratosphere cannot resolve the close voxel erosion scale.
+    // Keep the analytic density envelope but reduce its integration budget.
+    float far_deck=smoothstep(8.5,14.0,camera_altitude);
+    int max_steps=int(mix(float(cloud_step_budget(quality)),12.0,far_deck));
+    float flight=smoothstep(.85,1.55,camera_altitude);
     float curve=clamp(log2(max(span/(float(max_steps)*.065),1.0))*mix(.62,.46,flight),.001,2.8);
     float inverse_curve=1.0/(exp(curve)-1.0);
     vec3 accum=vec3(0.0);
@@ -216,7 +220,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),.06);
         float weather_footprint=max(ds*length(dir.xz),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
-        float detail=(quality<.5?0.0:1.0)*(1.0-smoothstep(.075,.28,footprint));
+        float detail=(quality<.5?0.0:1.0)*(1.0-far_deck)*(1.0-smoothstep(.075,.28,footprint));
         float end_altitude=cloud_altitude(origin+dir*finish);
         float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*.5));
         float density=cloud_density_interval(p,weather,lod,detail,footprint,
@@ -226,7 +230,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         if(density<.00015)continue;
         // Use filtered column lighting for distant/wide samples, avoiding
         // an expensive secondary ray per unresolved density stratum.
-        float broad_light=max(smoothstep(.16,.52,footprint),smoothstep(4.0,12.0,t));
+        float broad_light=max(far_deck,max(smoothstep(.16,.52,footprint),smoothstep(4.0,12.0,t)));
         float optical=0.0;
         if(broad_light<.999)optical=cloud_light_depth(p,light,weather,quality);
         if(broad_light>.001)optical=mix(optical,
@@ -333,10 +337,12 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
     return vec4(scattering*alpha,alpha);
 }
 
-vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv) {
-    // Evaluate derivatives outside varying ray/coverage control flow.
+vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv,bool depth_owns_downward) {
+    // Derivatives must precede the varying early-out. Do not integrate
+    // downward sky rays a second time when the depth-aware pass owns them.
     float pixel_cone=max(length(dFdx(dir)),length(dFdy(dir)));
-    if(weather.x<=0.001)return vec4(0.0);
+    vec2 pixel=pixel_uv/max(fwidth(pixel_uv),vec2(0.000001));
+    if(weather.x<=0.001||(depth_owns_downward&&dir.y<0.0))return vec4(0.0);
     vec3 origin=predator_sky_camera*0.001;
     origin.y=max(origin.y,0.01);
     float day=smoothstep(-0.19,0.16,sun_dir.y);
@@ -350,7 +356,6 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     if(interval.y>interval.x) {
         // Native pixel coordinates keep the stable blue-noise pattern at
         // one sample per pixel at every viewport size and quality tier.
-        vec2 pixel=pixel_uv/max(fwidth(pixel_uv),vec2(0.000001));
         float jitter=textureLod(cloud_jitter_map,(floor(pixel)+0.5)/64.0,0.0).r;
         low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone);
     }

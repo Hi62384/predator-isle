@@ -233,8 +233,8 @@ void sky() {
         bool active=!sky_debug_full_cloud_resolution&&((AT_QUARTER_RES_PASS && predator_sky_quality<0.5) ||
             (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5));
         vec4 clouds=vec4(0.0);
-        if(active&&!(sky_depth_clouds&&EYEDIR.y<0.0))clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
-            normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV);
+        if(active)clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
+            normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV,sky_depth_clouds);
 #if CURRENT_RENDERER == RENDERER_MOBILE
         COLOR=pack_mobile_cloud(clouds);
         ALPHA=0.0;
@@ -262,10 +262,10 @@ void sky() {
             *mix(0.22,1.0,darkness);
         vec4 clouds;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-        clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
+        clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV,sky_depth_clouds);
 #else
         if(predator_sky_quality>=2.5||sky_debug_full_cloud_resolution) {
-            clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
+            clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV,sky_depth_clouds);
         } else {
             clouds=predator_sky_quality<0.5?QUARTER_RES_COLOR:HALF_RES_COLOR;
 #if CURRENT_RENDERER == RENDERER_MOBILE
