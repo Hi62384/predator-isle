@@ -1,0 +1,798 @@
+{
+  "active_count": 154,
+  "retained": [
+    "akm",
+    "alien_contamination_detector",
+    "anvil_station",
+    "armor_alien_contamination",
+    "armor_bone_chitin",
+    "armor_chemical",
+    "armor_cold_weather",
+    "armor_crystal_field",
+    "armor_diving",
+    "armor_leather",
+    "armor_light_manufactured",
+    "armor_metal_plated",
+    "armor_padded",
+    "arrows",
+    "awm_sniper_rifle",
+    "axe",
+    "bait_container",
+    "bandage",
+    "basic_workbench",
+    "battery_pack",
+    "bedroll",
+    "benelli_m4",
+    "beretta_m9",
+    "blunderbuss",
+    "bolt_action_hunting_rifle",
+    "bow",
+    "breathing_equipment",
+    "canoe",
+    "canteen",
+    "chisel",
+    "climbing_anchor_kit",
+    "climbing_harness",
+    "club",
+    "colt_python",
+    "cooked_fish",
+    "cooked_meat",
+    "cooking_pot",
+    "cooking_station",
+    "crossbow",
+    "crossbow_bolts",
+    "crystal_containment_case",
+    "crystal_detector",
+    "crystal_extraction_tool",
+    "crystal_field_stabilizer",
+    "crystal_power_cell",
+    "crystal_powered_lamp",
+    "crystal_research_station",
+    "desert_eagle",
+    "dive_mask",
+    "door",
+    "double_barrel_shotgun",
+    "dragunov_svd",
+    "dried_meat",
+    "drying_rack",
+    "expedition_backpack",
+    "fal",
+    "fence",
+    "filter_bottle",
+    "filtered_water",
+    "fire_starting_kit",
+    "first_aid_kit",
+    "fish_trap",
+    "fishing_net",
+    "fishing_rod",
+    "flashlight",
+    "floor",
+    "flotation_vest",
+    "fn_five_seven",
+    "forge",
+    "foundation",
+    "g36",
+    "gate",
+    "glock_17",
+    "glock_19",
+    "hammer_weapon",
+    "hand_saw",
+    "handcart",
+    "harvesting_basket",
+    "headlamp",
+    "heavy_cargo_pack",
+    "hoe",
+    "holster",
+    "improvised_melee_weapon",
+    "insect_repellent_container",
+    "knife",
+    "lantern",
+    "lee_enfield",
+    "m14",
+    "m16a4",
+    "m1911",
+    "mac_10",
+    "machete",
+    "medical_bag",
+    "medical_station",
+    "mixed_stew",
+    "mossberg_500",
+    "mp5",
+    "multi_tool",
+    "musket",
+    "ore_collection_container",
+    "paddle",
+    "pickaxe",
+    "pipe_pistol",
+    "planter",
+    "pliers",
+    "portable_generator",
+    "portable_ladder",
+    "portable_rations",
+    "portable_stove",
+    "portable_stretcher",
+    "preserved_food",
+    "quiver",
+    "radiation_detector",
+    "radio",
+    "raft",
+    "ramp",
+    "remington_870",
+    "roof",
+    "rope",
+    "round_shield",
+    "ruger_super_redhawk",
+    "salvage_station",
+    "scrap_revolver",
+    "scrap_shotgun",
+    "sewing_station",
+    "shotgun_ammunition",
+    "shovel",
+    "sickle",
+    "single_shot_break_action_rifle",
+    "single_shot_survival_rifle",
+    "small_pouch",
+    "smith_wesson_model_686",
+    "snare",
+    "snub_nose_revolver",
+    "solar_power_unit",
+    "spear",
+    "splint",
+    "stairs",
+    "standard_manufactured_firearm_ammunition",
+    "storage_case",
+    "storage_chest",
+    "tarp_shelter",
+    "tent",
+    "tool_belt",
+    "torch",
+    "uzi",
+    "wall",
+    "water_collector",
+    "water_purification_station",
+    "water_purifier",
+    "weapon_sheath",
+    "winchester_lever_action_rifle",
+    "window",
+    "wrench"
+  ],
+  "retired": {
+    "dagger": {
+      "name": "Dagger",
+      "reason": "Redundant secondary melee archetype; core knife, machete, axe, spear, club and salvage tool retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "sword": {
+      "name": "Sword",
+      "reason": "Redundant secondary melee archetype; core knife, machete, axe, spear, club and salvage tool retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "hatchet": {
+      "name": "Hatchet",
+      "reason": "Explicitly removed at user request.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "mace": {
+      "name": "Mace",
+      "reason": "Redundant secondary melee archetype; core knife, machete, axe, spear, club and salvage tool retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "staff": {
+      "name": "Staff",
+      "reason": "Redundant secondary melee archetype; core knife, machete, axe, spear, club and salvage tool retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "mining_hammer": {
+      "name": "Mining hammer",
+      "reason": "Explicitly removed at user request.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "scythe": {
+      "name": "Scythe",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "woodworking_plane": {
+      "name": "Woodworking plane",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_drill": {
+      "name": "Portable drill",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "excavation_brush": {
+      "name": "Excavation brush",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "sawed_off_double_barrel": {
+      "name": "Sawed-Off Double Barrel",
+      "reason": "Explicitly removed at user request.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "armor_cloth": {
+      "name": "Cloth / fiber armor",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "armor_heavy_manufactured": {
+      "name": "Heavy manufactured armor",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "armor_radiation": {
+      "name": "Radiation protection set",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "armor_cave": {
+      "name": "Cave exploration set",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "buckler": {
+      "name": "Buckler",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "rectangular_shield": {
+      "name": "Rectangular shield",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "heavy_protective_shield": {
+      "name": "Heavy protective shield",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "satchel": {
+      "name": "Satchel",
+      "reason": "Redundant container size/role; retained pack dimensions and material options cover core storage needs.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "small_backpack": {
+      "name": "Small backpack",
+      "reason": "Redundant container size/role; retained pack dimensions and material options cover core storage needs.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "waterskin": {
+      "name": "Waterskin",
+      "reason": "Redundant container size/role; retained pack dimensions and material options cover core storage needs.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "water_carrier": {
+      "name": "Water carrier",
+      "reason": "Redundant container size/role; retained pack dimensions and material options cover core storage needs.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "resource_basket": {
+      "name": "Resource basket",
+      "reason": "Redundant container size/role; retained pack dimensions and material options cover core storage needs.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "ore_container": {
+      "name": "Ore container",
+      "reason": "Redundant container size/role; retained pack dimensions and material options cover core storage needs.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "frying_pan": {
+      "name": "Frying pan",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "kettle": {
+      "name": "Kettle",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "cooking_stand": {
+      "name": "Cooking stand",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "sleeping_mat": {
+      "name": "Sleeping mat",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "hammock": {
+      "name": "Hammock",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "food_container": {
+      "name": "Food container",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "preservation_container": {
+      "name": "Preservation container",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "food_preparation_kit": {
+      "name": "Food preparation kit",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "wound_dressing": {
+      "name": "Wound dressing",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "medical_pouch": {
+      "name": "Medical pouch",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "herbal_poultice_item": {
+      "name": "Herbal poultice item",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "prepared_antiseptic_dressing": {
+      "name": "Prepared antiseptic dressing",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "advanced_medical_device": {
+      "name": "Advanced medical device",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "slingshot": {
+      "name": "Slingshot",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "hand_sling": {
+      "name": "Hand sling",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "throwing_spear": {
+      "name": "Throwing spear",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "fishing_spear": {
+      "name": "Fishing spear",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "harpoon": {
+      "name": "Harpoon",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "hunting_net": {
+      "name": "Hunting net",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "small_animal_cage_trap": {
+      "name": "Small-animal cage trap",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "tripwire_alarm": {
+      "name": "Tripwire alarm",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "defensive_barrier_trap": {
+      "name": "Defensive barrier trap",
+      "reason": "Secondary or overlapping item outside the curated survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "rope_ladder": {
+      "name": "Rope ladder",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "grappling_device": {
+      "name": "Grappling device",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "climbing_footwear": {
+      "name": "Climbing footwear",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_winch": {
+      "name": "Portable winch",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "cave_marker": {
+      "name": "Cave marker",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "surveying_tool": {
+      "name": "Surveying tool",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "swimming_fins": {
+      "name": "Swimming fins",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "rowboat": {
+      "name": "Rowboat",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "small_sailboat": {
+      "name": "Small sailboat",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "oar": {
+      "name": "Oar",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "sled": {
+      "name": "Sled",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "snowshoes": {
+      "name": "Snowshoes",
+      "reason": "Niche or duplicate transport/exploration gear; primitive raft, canoe and core safety equipment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_floodlight": {
+      "name": "Portable floodlight",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "light_stake": {
+      "name": "Light stake",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "area_light_beacon": {
+      "name": "Area light beacon",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "cave_light_marker": {
+      "name": "Cave light marker",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "power_distribution_box": {
+      "name": "Power distribution box",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "cable_assembly": {
+      "name": "Cable assembly",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_receiver": {
+      "name": "Portable receiver",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "motion_alarm": {
+      "name": "Motion alarm",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "surveillance_camera": {
+      "name": "Surveillance camera",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "air_quality_monitor": {
+      "name": "Air-quality monitor",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "field_research_scanner": {
+      "name": "Field research scanner",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "navigation_device": {
+      "name": "Navigation device",
+      "reason": "Specialized or overlapping device outside the compact survival core.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "high_intensity_defensive_lamp": {
+      "name": "High-intensity defensive lamp",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_light_barrier": {
+      "name": "Portable light barrier",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "automated_defensive_spotlight": {
+      "name": "Automated defensive spotlight",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "protective_light_perimeter_modules": {
+      "name": "Protective light perimeter modules",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "hive_activity_detector": {
+      "name": "Hive activity detector",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_biological_containment_unit": {
+      "name": "Portable biological containment unit",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "crystal_housing": {
+      "name": "Crystal housing",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "resonance_scanner": {
+      "name": "Resonance scanner",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "crystal_research_apparatus": {
+      "name": "Crystal research apparatus",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "crystal_assisted_protective_module": {
+      "name": "Crystal-assisted protective module",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "portable_crystal_beacon": {
+      "name": "Portable crystal beacon",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "prismatic_research_device": {
+      "name": "Prismatic research device",
+      "reason": "Overlapping specialized research/defensive device; essential crystal handling, sensing and containment retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "pillar": {
+      "name": "Pillar",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "post": {
+      "name": "Post",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "barricade": {
+      "name": "Barricade",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "bridge_module": {
+      "name": "Bridge module",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "dock_module": {
+      "name": "Dock module",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "storage_shelf": {
+      "name": "Storage shelf",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "crop_bed": {
+      "name": "Crop bed",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "watchtower_module": {
+      "name": "Watchtower module",
+      "reason": "Secondary construction variant outside the core shelter/storage pieces.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "woodworking_bench": {
+      "name": "Woodworking bench",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "stoneworking_station": {
+      "name": "Stoneworking station",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "metalworking_bench": {
+      "name": "Metalworking bench",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "leatherworking_station": {
+      "name": "Leatherworking station",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "armor_assembly_bench": {
+      "name": "Armor assembly bench",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "food_preservation_station": {
+      "name": "Food preservation station",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "chemistry_laboratory": {
+      "name": "Chemistry laboratory",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "electronics_bench": {
+      "name": "Electronics bench",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "resource_processing_station": {
+      "name": "Resource processing station",
+      "reason": "Overlapping specialist station; core workbench, forge, sewing, cooking, medical and salvage retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "prepared_vegetable_meals": {
+      "name": "Prepared vegetable meals",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "roasted_vegetables": {
+      "name": "Roasted vegetables",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "dried_fish": {
+      "name": "Dried fish",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "herbal_drinks": {
+      "name": "Herbal drinks",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "boiled_water": {
+      "name": "Boiled water",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "sling_projectiles": {
+      "name": "Sling projectiles",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    },
+    "fictional_specialized_ammunition": {
+      "name": "Fictional specialized ammunition",
+      "reason": "Overlapping food/drink variant or low-priority ammunition prop; core consumable visuals retained.",
+      "replacement": null,
+      "legacy_behavior": "Clear retired-item message; never substitute another item."
+    }
+  },
+  "scope": "Curated survival core approved after user requested fewer items. Original version0 remains in Library history."
+}

@@ -1,0 +1,1644 @@
+{
+  "powered_light": [
+    {
+      "id": "flashlight",
+      "name": "Flashlight",
+      "backend_id": "powered_light_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/flashlight.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "emitter",
+          "label": "Emitter",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "emitter",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "lens",
+          "label": "Lens",
+          "materials": [
+            "glass",
+            "tempered_glass"
+          ],
+          "default_material": "glass",
+          "backend_material": "lens",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "reflector",
+          "label": "Reflector",
+          "materials": [
+            "aluminum_alloy"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "reflector",
+          "required": false,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        },
+        {
+          "id": "glow",
+          "label": "Visible emitter glow",
+          "min": 0,
+          "max": 1.5,
+          "default": 0.12,
+          "step": 0.05,
+          "unit": "relative"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "headlamp",
+      "name": "Headlamp",
+      "backend_id": "powered_light_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/headlamp.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "emitter",
+          "label": "Emitter",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "emitter",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "lens",
+          "label": "Lens",
+          "materials": [
+            "glass",
+            "tempered_glass"
+          ],
+          "default_material": "glass",
+          "backend_material": "lens",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "reflector",
+          "label": "Reflector",
+          "materials": [
+            "aluminum_alloy"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "reflector",
+          "required": false,
+          "enabled_default": true
+        },
+        {
+          "id": "secondary_emitter",
+          "label": "Secondary Emitter",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "secondary_emitter",
+          "required": false,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        },
+        {
+          "id": "glow",
+          "label": "Visible emitter glow",
+          "min": 0,
+          "max": 1.5,
+          "default": 0.12,
+          "step": 0.05,
+          "unit": "relative"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_head_strap",
+          "label": "Fitted elastic head strap",
+          "default": true,
+          "socket_id": "head_strap",
+          "backend_attachment": "device_head_strap",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "backend_id": "powered_light_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/lantern.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "emitter",
+          "label": "Emitter",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "emitter",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "lens",
+          "label": "Lens",
+          "materials": [
+            "glass",
+            "tempered_glass"
+          ],
+          "default_material": "glass",
+          "backend_material": "lens",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        },
+        {
+          "id": "glow",
+          "label": "Visible emitter glow",
+          "min": 0,
+          "max": 1.5,
+          "default": 0.12,
+          "step": 0.05,
+          "unit": "relative"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "floodlight",
+      "name": "Floodlight",
+      "backend_id": "powered_light_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/floodlight.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "emitter",
+          "label": "Emitter",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "emitter",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "lens",
+          "label": "Lens",
+          "materials": [
+            "glass",
+            "tempered_glass"
+          ],
+          "default_material": "glass",
+          "backend_material": "lens",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "reflector",
+          "label": "Reflector",
+          "materials": [
+            "aluminum_alloy"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "reflector",
+          "required": false,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        },
+        {
+          "id": "glow",
+          "label": "Visible emitter glow",
+          "min": 0,
+          "max": 1.5,
+          "default": 0.12,
+          "step": 0.05,
+          "unit": "relative"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "defensive",
+      "name": "Defensive",
+      "backend_id": "powered_light_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/defensive.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "aluminum_alloy",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "crystal_prismatic",
+            "crystal_red",
+            "crystal_blue",
+            "crystal_green",
+            "crystal_yellow",
+            "crystal_purple"
+          ],
+          "default_material": "crystal_prismatic",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "emitter",
+          "label": "Emitter",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "emitter",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "lens",
+          "label": "Lens",
+          "materials": [
+            "glass",
+            "tempered_glass"
+          ],
+          "default_material": "glass",
+          "backend_material": "lens",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        },
+        {
+          "id": "glow",
+          "label": "Visible emitter glow",
+          "min": 0,
+          "max": 1.5,
+          "default": 0.12,
+          "step": 0.05,
+          "unit": "relative"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    }
+  ],
+  "electronic_crystal_device": [
+    {
+      "id": "radio",
+      "name": "Radio",
+      "backend_id": "electronic_device_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/radio.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "hard_polymer",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "functional_module",
+          "label": "Functional Module",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "functional_module",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "connectors",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_antenna",
+          "label": "Original radio antenna",
+          "default": true,
+          "socket_id": "antenna",
+          "backend_attachment": "device_antenna",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "motion_alarm",
+      "name": "Motion Alarm",
+      "backend_id": "electronic_device_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/motion_alarm.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "hard_polymer",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "functional_module",
+          "label": "Functional Module",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "functional_module",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "connectors",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "mineral_scanner",
+      "name": "Mineral Scanner",
+      "backend_id": "electronic_device_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/mineral_scanner.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "hard_polymer",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "functional_module",
+          "label": "Functional Module",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "functional_module",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "connectors",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "crystal_detector",
+      "name": "Crystal Detector",
+      "backend_id": "electronic_device_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/crystal_detector.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "hard_polymer",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "functional_module",
+          "label": "Functional Module",
+          "materials": [
+            "crystal_prismatic",
+            "crystal_red",
+            "crystal_blue",
+            "crystal_green",
+            "crystal_yellow",
+            "crystal_purple"
+          ],
+          "default_material": "crystal_prismatic",
+          "backend_material": "functional_module",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "connectors",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "crystal_beacon",
+      "name": "Crystal Beacon",
+      "backend_id": "electronic_device_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/crystal_beacon.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "hard_polymer",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "functional_module",
+          "label": "Functional Module",
+          "materials": [
+            "crystal_prismatic",
+            "crystal_red",
+            "crystal_blue",
+            "crystal_green",
+            "crystal_yellow",
+            "crystal_purple"
+          ],
+          "default_material": "crystal_prismatic",
+          "backend_material": "functional_module",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "connectors",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    },
+    {
+      "id": "portable_research",
+      "name": "Portable Research",
+      "backend_id": "electronic_device_profile_backend",
+      "available": true,
+      "geometry_available": true,
+      "visually_verified": false,
+      "required_assets": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/devices/portable_research.glb"
+      ],
+      "components": [
+        {
+          "id": "housing",
+          "label": "Housing",
+          "materials": [
+            "steel",
+            "stainless_steel",
+            "aluminum_alloy",
+            "titanium_alloy",
+            "hard_polymer",
+            "carbon_fiber_composite"
+          ],
+          "default_material": "hard_polymer",
+          "backend_material": "housing",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "power",
+          "label": "Power",
+          "materials": [
+            "battery_modules"
+          ],
+          "default_material": "battery_modules",
+          "backend_material": "power",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "controls",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "functional_module",
+          "label": "Functional Module",
+          "materials": [
+            "crystal_prismatic",
+            "crystal_red",
+            "crystal_blue",
+            "crystal_green",
+            "crystal_yellow",
+            "crystal_purple"
+          ],
+          "default_material": "crystal_prismatic",
+          "backend_material": "functional_module",
+          "required": true,
+          "enabled_default": true
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "materials": [
+            "electronics"
+          ],
+          "default_material": "electronics",
+          "backend_material": "connectors",
+          "required": true,
+          "enabled_default": true
+        }
+      ],
+      "parameters": [
+        {
+          "id": "size",
+          "label": "Complete assembly scale",
+          "min": 0.85,
+          "max": 1.15,
+          "default": 1,
+          "step": 0.01,
+          "unit": "\u00d7"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "device_mount",
+          "label": "Rear mounting bracket",
+          "default": false,
+          "socket_id": "mount",
+          "backend_attachment": "device_mount",
+          "available": true,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": ""
+        },
+        {
+          "id": "device_external_battery",
+          "label": "External Battery",
+          "default": false,
+          "socket_id": "external_battery",
+          "backend_attachment": "device_external_battery",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        },
+        {
+          "id": "device_sensor",
+          "label": "Sensor",
+          "default": false,
+          "socket_id": "sensor",
+          "backend_attachment": "device_sensor",
+          "available": false,
+          "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+          "material_selection": {
+            "source": "authored material"
+          },
+          "mass_model": "measured_generated_component_volume",
+          "reason": "Compatible authored module not yet implemented."
+        }
+      ],
+      "required_assemblies": [
+        "housing",
+        "power",
+        "controls"
+      ],
+      "seed_behavior": "Authored shape; finish/wear seed only",
+      "construction_status": "authored component geometry validated; visual review pending",
+      "unavailable_reason": ""
+    }
+  ]
+}

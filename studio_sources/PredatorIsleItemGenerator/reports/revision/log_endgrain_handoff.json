@@ -1,0 +1,26 @@
+{
+  "hashes": {
+    "scripts/equipment/ShelterTransportProfiles.gd": "4fb1b44a20075d33be78d0c2c624d91d161c309b02a9616332af66ab5902a529",
+    "tools/build_log_endgrain_maps.py": "00ada02f3416af95a621eee655c25362106b997530ab39843157651ca4044fa4",
+    "tests/LogEndgrainUVTest.gd": "cd8fd54cbc5fe3fbc53faf82eae19f57da77a607f58cef6065775b227cd961c8",
+    "reports/revision/shelter_transport_exports/log_raft.glb": "9e570f5cce88430cfa84462cf876e9112cf4854ffde529bd7044e09f9364bd77"
+  },
+  "gates": [
+    "log_endgrain_gate_verified_receipt.json",
+    "log_endgrain_render_receipt.json"
+  ],
+  "pixels_inspected": [
+    "log_endgrain_v2_oblique.png",
+    "log_endgrain_v2_detail.png"
+  ],
+  "status": "UV/contact/topology passed; muted procedural rings visible; parent art review pending",
+  "unchanged": [
+    "vertex positions",
+    "triangle indices",
+    "bamboo",
+    "fur",
+    "canvas",
+    "other material families"
+  ],
+  "normal_encoding_max_vector_delta": 7.329668006e-05
+}

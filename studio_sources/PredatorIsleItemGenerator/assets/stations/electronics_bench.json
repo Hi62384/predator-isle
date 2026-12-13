@@ -1,0 +1,14 @@
+{
+  "id": "electronics_bench",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/electronics_bench.glb",
+  "triangles": 4396,
+  "components": 34,
+  "dimensions_blender_xyz": [
+    1.4500000476837158,
+    0.7477027773857117,
+    1.6129999160766602
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

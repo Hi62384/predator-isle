@@ -1,0 +1,132 @@
+{
+  "schema": 3,
+  "technical_passed": true,
+  "source_unchanged": true,
+  "source_sha256_before": "231cb550c3f82940f6e10effda3762053793f7470bc6fb7b89c729c960e34d9b",
+  "source_sha256_after": "231cb550c3f82940f6e10effda3762053793f7470bc6fb7b89c729c960e34d9b",
+  "tests": [
+    {
+      "test": "FamilyFoundationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/FamilyFoundationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/FamilyFoundationTest.log"
+    },
+    {
+      "test": "Schema3MalformedStateTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3MalformedStateTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3MalformedStateTest.log"
+    },
+    {
+      "test": "LegacyInputValidationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/LegacyInputValidationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/LegacyInputValidationTest.log"
+    },
+    {
+      "test": "Schema3DiscreteDomainsTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3DiscreteDomainsTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3DiscreteDomainsTest.log"
+    },
+    {
+      "test": "Schema3MethodFilterTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3MethodFilterTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3MethodFilterTest.log"
+    },
+    {
+      "test": "Schema3AllProfileEditorTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3AllProfileEditorTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3AllProfileEditorTest.log"
+    },
+    {
+      "test": "Schema3EditorControlTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3EditorControlTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3EditorControlTest.log"
+    },
+    {
+      "test": "Schema3EditorIntegrationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3EditorIntegrationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3EditorIntegrationTest.log"
+    },
+    {
+      "test": "ManufacturedFinishCompatibilityTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/ManufacturedFinishCompatibilityTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/ManufacturedFinishCompatibilityTest.log"
+    },
+    {
+      "test": "ProfileAssetIsolationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/ProfileAssetIsolationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/ProfileAssetIsolationTest.log"
+    },
+    {
+      "test": "SelectedAssetIsolationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/SelectedAssetIsolationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/SelectedAssetIsolationTest.log"
+    },
+    {
+      "test": "MaterialRoleContextTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/MaterialRoleContextTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/MaterialRoleContextTest.log"
+    },
+    {
+      "test": "GeneratedMeshCacheTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/GeneratedMeshCacheTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/GeneratedMeshCacheTest.log"
+    },
+    {
+      "test": "PremadeMaterialIsolationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/PremadeMaterialIsolationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/PremadeMaterialIsolationTest.log"
+    },
+    {
+      "test": "CustomSurfacePreservationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/CustomSurfacePreservationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/CustomSurfacePreservationTest.log"
+    },
+    {
+      "test": "MaterialTemplateCacheBudgetTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/MaterialTemplateCacheBudgetTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/MaterialTemplateCacheBudgetTest.log"
+    },
+    {
+      "test": "ProductionAuthoredAgeTimingTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/ProductionAuthoredAgeTimingTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/ProductionAuthoredAgeTimingTest.log"
+    },
+    {
+      "test": "BuildingCollisionTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/BuildingCollisionTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/BuildingCollisionTest.log"
+    },
+    {
+      "test": "FirearmRuntimeCullingTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/FirearmRuntimeCullingTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/FirearmRuntimeCullingTest.log"
+    },
+    {
+      "test": "Schema3CatalogGenerationTest",
+      "exit_code": 0,
+      "receipt": "reports/revision/final_schema3_suite/Schema3CatalogGenerationTest_receipt.json",
+      "log": "reports/revision/final_schema3_suite/Schema3CatalogGenerationTest.log"
+    }
+  ],
+  "elapsed_seconds": 117.27186512947083,
+  "digest_scope": "scripts, definitions, scenes, project.godot and export_presets.cfg; assets separately verified",
+  "scope": "Technical source gates only. Not a Windows/native render/art approval or asset content hash."
+}

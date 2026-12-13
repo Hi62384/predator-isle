@@ -1,0 +1,652 @@
+{
+  "profile_patches": {
+    "traditional_crossbow": [
+      {
+        "id": "repeating",
+        "name": "Repeating crossbow",
+        "backend_id": "traditional_repeating_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "stock",
+            "label": "Shaped stock",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "body"
+          },
+          {
+            "id": "limbs",
+            "label": "Flexible limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "flexible_wood",
+              "bamboo",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "flexible_wood",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "string",
+            "label": "Bowstring",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "primitive_plant_cord",
+              "braided_natural_rope",
+              "sinew_cord",
+              "insect_silk_rope",
+              "synthetic_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "primitive_plant_cord",
+            "backend_material": "string"
+          },
+          {
+            "id": "connection",
+            "label": "Limb mount",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze",
+              "hardwood",
+              "braided_natural_rope"
+            ],
+            "default_material": "steel",
+            "backend_material": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Stock grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "rawhide",
+              "hardwood",
+              "hard_polymer"
+            ],
+            "default_material": "leather",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bamboo",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "feed_cradle",
+            "label": "Integrated feed cradle",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "dense_hardwood",
+              "bronze",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "feed_cradle"
+          },
+          {
+            "id": "release_assembly",
+            "label": "Authored release exterior",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "backend_material": "release_assembly"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "leather",
+              "natural_rubber",
+              "synthetic_rubber"
+            ],
+            "default_material": "leather",
+            "backend_material": "stock_padding"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Stock length",
+            "min": 0.5,
+            "max": 1.05,
+            "default": 0.86,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "width",
+            "label": "Limb span",
+            "min": 0.45,
+            "max": 0.95,
+            "default": 0.72,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Stock thickness",
+            "min": 0.045,
+            "max": 0.075,
+            "default": 0.056,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Stock drop",
+            "min": 0,
+            "max": 0.055,
+            "default": 0.035,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_width",
+            "label": "Limb width",
+            "min": 0.025,
+            "max": 0.052,
+            "default": 0.034,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_curvature",
+            "label": "Limb curve depth",
+            "min": 0.04,
+            "max": 0.13,
+            "default": 0.09,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_sight",
+            "label": "Sight",
+            "socket_id": "archery_sight_mount",
+            "available": false,
+            "reason": "Repeating receiver compatibility not authored; no substitute mounted.",
+            "backend_attachment": "crossbow_sight",
+            "visual_model": {
+              "kind": "procedural",
+              "generator": "ArcheryAttachments",
+              "accessory_id": "crossbow_sight"
+            },
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Repeating receiver compatibility not authored; no substitute mounted.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "repeating_feed_mount",
+            "available": true,
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume",
+            "default": true
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "traditional_cradle",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "release_exterior",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "lever_reload_exterior",
+            "implemented": true,
+            "animation_clips": true,
+            "note": "Illustrative external lever motion only; no feeding or functional cycle"
+          },
+          {
+            "id": "bolt_feed_2/6/12",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Static removable exterior feed-envelope artwork"
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "Distinct original repeating exterior body, seated authored feed/reload modules; strict95-case geometry/contact gate and actual two-angle renders passed; independent native art review pending.",
+        "appearance_controls": [],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/repeating_archery/traditional_cradle.tscn",
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/release_exterior.tscn"
+        ],
+        "unavailable_reason": ""
+      }
+    ],
+    "compound_crossbow": [
+      {
+        "id": "repeating",
+        "name": "Repeating compound crossbow",
+        "backend_id": "compound_repeating_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "chassis",
+            "label": "Chassis",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hard_polymer",
+              "aluminum_alloy",
+              "titanium_alloy",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hard_polymer",
+            "backend_material": "chassis"
+          },
+          {
+            "id": "limbs",
+            "label": "Split composite limbs",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "carbon_fiber_composite",
+              "fiberglass_composite"
+            ],
+            "default_material": "carbon_fiber_composite",
+            "backend_material": "limbs"
+          },
+          {
+            "id": "cam_modules",
+            "label": "Authored cams",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "aluminum_alloy",
+            "backend_material": "cam_modules"
+          },
+          {
+            "id": "string",
+            "label": "String and cables",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "synthetic_rope",
+              "insect_silk_rope",
+              "alien_fiber_cord"
+            ],
+            "default_material": "synthetic_rope",
+            "backend_material": "string"
+          },
+          {
+            "id": "release_assembly",
+            "label": "Authored release exterior",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "stainless_steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "release_assembly"
+          },
+          {
+            "id": "grip",
+            "label": "Grip",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "grip"
+          },
+          {
+            "id": "foregrip",
+            "label": "Foregrip",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "hard_polymer"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "foregrip"
+          },
+          {
+            "id": "lever_reload",
+            "label": "Lever reload exterior",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "lever_reload",
+            "incompatible_with": [
+              "crank_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/lever_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "crank_reload",
+            "label": "Crank reload exterior",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "aluminum_alloy",
+              "titanium_alloy"
+            ],
+            "default_material": "steel",
+            "backend_material": "crank_reload",
+            "incompatible_with": [
+              "lever_reload"
+            ],
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/crank_reload_exterior.tscn"
+            ],
+            "description": "Authored exterior component with illustrative animation only; no operating mechanism simulated."
+          },
+          {
+            "id": "feed_cradle",
+            "label": "Integrated feed cradle",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "aluminum_alloy",
+              "titanium_alloy",
+              "hard_polymer",
+              "carbon_fiber_composite"
+            ],
+            "default_material": "hard_polymer",
+            "backend_material": "feed_cradle"
+          },
+          {
+            "id": "stock_padding",
+            "label": "Stock padding",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "natural_rubber",
+              "synthetic_rubber",
+              "leather"
+            ],
+            "default_material": "natural_rubber",
+            "backend_material": "stock_padding"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Chassis length",
+            "min": 0.6,
+            "max": 1.0,
+            "default": 0.8,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "limb_span",
+            "label": "Limb span",
+            "min": 0.42,
+            "max": 0.72,
+            "default": 0.56,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "chassis_width",
+            "label": "Chassis width",
+            "min": 0.045,
+            "max": 0.07,
+            "default": 0.052,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "stock_drop",
+            "label": "Rear stock drop",
+            "min": 0.01,
+            "max": 0.04,
+            "default": 0.025,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [
+          {
+            "id": "crossbow_optic",
+            "label": "Optic",
+            "socket_id": "compound_sight_mount",
+            "available": false,
+            "reason": "Repeating receiver compatibility not authored; no substitute mounted.",
+            "backend_attachment": "crossbow_optic"
+          },
+          {
+            "id": "crossbow_sling",
+            "label": "Sling",
+            "socket_id": "sling_mount",
+            "available": false,
+            "reason": "Repeating receiver compatibility not authored; no substitute mounted.",
+            "backend_attachment": "crossbow_sling"
+          },
+          {
+            "id": "bolt_magazine",
+            "label": "Bolt-feed magazine",
+            "socket_id": "repeating_feed_mount",
+            "available": true,
+            "backend_attachment": "bolt_magazine",
+            "parameters": [
+              {
+                "id": "capacity",
+                "label": "Visible projectile capacity",
+                "options": [
+                  2,
+                  6,
+                  12
+                ],
+                "default": 6
+              }
+            ],
+            "visual_model": {
+              "kind": "authored_module_presets",
+              "paths": [
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+                "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+              ],
+              "visual_only": true,
+              "animation_clips": false,
+              "feed_simulation": false
+            },
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+            ],
+            "material_selection": {
+              "source": "authored_accessory_surfaces"
+            },
+            "mass_model": "measured_generated_component_volume",
+            "default": true
+          },
+          {
+            "id": "crossbow_light",
+            "label": "Light",
+            "socket_id": "light_mount",
+            "available": false,
+            "reason": "Repeating receiver compatibility not authored; no substitute mounted.",
+            "backend_attachment": "crossbow_light"
+          }
+        ],
+        "authored_modules": [
+          {
+            "id": "compound_cradle",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "release_exterior",
+            "implemented": true,
+            "animation_clips": false
+          },
+          {
+            "id": "lever_reload_exterior",
+            "implemented": true,
+            "animation_clips": true,
+            "note": "Illustrative external lever motion only; no feeding or functional cycle"
+          },
+          {
+            "id": "bolt_feed_2/6/12",
+            "implemented": true,
+            "animation_clips": false,
+            "note": "Static removable exterior feed-envelope artwork"
+          },
+          {
+            "id": "cam_hunting",
+            "implemented": true,
+            "animation_clips": false
+          }
+        ],
+        "disabled_components": [],
+        "construction_status": "Distinct original repeating exterior body, seated authored feed/reload modules; strict95-case geometry/contact gate and actual two-angle renders passed; independent native art review pending.",
+        "appearance_controls": [],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/repeating_archery/compound_cradle.tscn",
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/release_exterior.tscn",
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/cam_hunting.tscn"
+        ],
+        "unavailable_reason": ""
+      }
+    ]
+  }
+}

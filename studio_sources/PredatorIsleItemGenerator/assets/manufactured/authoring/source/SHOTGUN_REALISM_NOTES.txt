@@ -1,0 +1,22 @@
+Shotgun art lane v2, 2026-10-27
+Original visual game-prop geometry only, not working assemblies or manufacture data.
+
+Approved artistic baseline: inspected actual M1911_Study_Preview.png from accepted study.
+Primary references consulted:
+https://remington-arms.com/870-series/ (official remarms.com legacy product page redirects here)
+https://www.mossberg.com/500-retrograde-50429.html
+https://stoegerindustries.com/shotguns/coach-gun-shotguns
+https://www.benelliusa.com/shotguns/m4-tactical-semi-auto-shotguns
+https://www.benellidefense.com/wp-content/uploads/2024/10/Catalogo-Defense.pdf
+
+Manufacturer exterior configuration text was accessible; several official image URLs returned HTTP403. The official Benelli catalog was downloaded and its external silhouette page visually inspected; newer telescopic M4A1 furniture is NOT copied into fixed-stock M4 model. Reference photographs are not included in the deliverable. References do not confer trademark/manufacturer endorsement.
+
+Remington870: walnut field configuration, ventilated rib and bead. Sculpted continuous stock/forearm with flush checkering material selection, slim trigger shoe, formed guard, cosmetic exterior port and bolt.
+Mossberg500: one fixed walnut Retrograde configuration, plain barrel/bead, top safety, uninterrupted cut-in corncob forearm surface. Not selectable furniture.
+DoubleBarrelShotgun: traditional English-wrist, side-by-side sporting art model, plain restrained side plates, long barrels. Animated barrel/forearm assembly, top lever, two triggers.
+SawedOffDoubleBarrel: fictional compact side-by-side game silhouette with bird-head grip. No cutting instructions or real alteration data.
+ScrapShotgun: fictional scavenged prop with asymmetric plates, restrained irregular weld appearance, reclaimed wood and cloth. No usable internals.
+BenelliM4: one fixed black pistol-grip stock configuration, protected ghost-ring sights, empty fixed factory-style rail, continuous molded forearm grooves. No optics or accessory pack.
+
+Shared material setup must be PackRealismAPI (or equivalent approved study materials). Use PackWeapon dominant-normal three-axis longitudinal grain UVs; the study pistol UV projection is not suitable for long-gun stocks.
+All caps flat shaded on lofted surfaces; lateral surfaces smoothly shaded. No broad decimation or arbitrary hole-filling.

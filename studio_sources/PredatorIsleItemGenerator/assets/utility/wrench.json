@@ -1,0 +1,14 @@
+{
+  "id": "wrench",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/wrench.glb",
+  "triangles": 712,
+  "components": 3,
+  "dimensions_blender_xyz": [
+    0.08911389112472534,
+    0.015794231556355953,
+    0.2948598302900791
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

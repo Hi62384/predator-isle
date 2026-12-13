@@ -75,13 +75,19 @@ vec3 base_deform(vec3 p){
 		float derivative=1.0-a*(1.0-th*th);
 		p.z-=a*width*th;p.xy*=inversesqrt(derivative);
 	}
-	p.x+=body_radii.x*idle_shear.x*exp(-pow(p.y/body_radii.y,2.0)-pow(p.z/body_radii.z,2.0));
-	p.z+=body_radii.z*idle_shear.z*exp(-pow(p.x/body_radii.x,2.0)-pow(p.y/body_radii.y,2.0));
-	p.y+=body_radii.y*idle_shear.y*exp(-pow(p.x/body_radii.x,2.0)-pow(p.z/body_radii.z,2.0));
+	// GLSL pow(x,2) is undefined for x<0, even with an integer
+	// exponent. Negative rest coordinates previously disappeared on Vulkan
+	// when the rest-pose branch was disabled. Match CPU square arithmetic.
+	vec2 yz=p.yz/body_radii.yz;
+	p.x+=body_radii.x*idle_shear.x*exp(-dot(yz,yz));
+	vec2 xy=p.xy/body_radii.xy;
+	p.z+=body_radii.z*idle_shear.z*exp(-dot(xy,xy));
+	vec2 xz=p.xz/body_radii.xz;
+	p.y+=body_radii.y*idle_shear.y*exp(-dot(xz,xz));
 	float width=body_radii.y*.9;
 	float v=(p.y+body_radii.y)/width;
 	float derivative=1.0-2.0*compression*body_radii.y*v/width*exp(-v*v);
-	p.y+=compression*body_radii.y*exp(-v*v);p.xz*=inversesqrt(derivative);
+	p.y+=compression*body_radii.y*exp(-v*v);p.xz*=inversesqrt(max(derivative,.12));
 	return pose_frame*p;
 }
 vec3 chain_point(int id,float t,bool posed){
@@ -127,7 +133,7 @@ vec3 deform_vertex(vec3 rest,vec4 bind,vec4 chain,vec4 anchor){
 			return mix(a,b,chain.w)+n*(anchor.x-anchor.y*4.0*chain.w*(1.0-chain.w));
 		}
 	}
-	if(id>=0&&id<chain_count)return chain_point(id,chain.y,true)+chain_frame(id,chain.y,true)*anchor.xyz;
+	if(id>=0&&id<chain_count){vec3 posed=chain_point(id,chain.y,true)+chain_frame(id,chain.y,true)*anchor.xyz;if(chain.w>=.999)return posed;return mix(base_deform(rest),posed,chain.w);}
 	return unbound_deform(rest,bind,anchor);
 }
 mat3 sheet_frame(int first,int second,float t,bool posed){
@@ -140,10 +146,12 @@ vec3 deform_normal(vec3 rest,vec3 normal,vec4 bind,vec4 chain,vec4 anchor){
 	if(rest_pose)return normal;
 	int id=int(chain.x+.1)-1;
 	if(bind.z<-.5){int other=int(chain.z+.1)-1;if(id>=0&&other>=0&&id<chain_count&&other<chain_count)return normalize(sheet_frame(id,other,chain.y,true)*transpose(sheet_frame(id,other,chain.y,false))*normal);}
-	if(id>=0&&id<chain_count)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
+	if(id>=0&&id<chain_count&&chain.w>=.999)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
 	float e=.0007;vec3 p=unbound_deform(rest,bind,anchor);
 	vec3 x=(unbound_deform(rest+vec3(e,0,0),bind,anchor)-p)/e;
 	vec3 y=(unbound_deform(rest+vec3(0,e,0),bind,anchor)-p)/e;
 	vec3 z=(unbound_deform(rest+vec3(0,0,e),bind,anchor)-p)/e;
-	return normalize(cross(y,z)*normal.x+cross(z,x)*normal.y+cross(x,y)*normal.z);
+	vec3 shell=normalize(cross(y,z)*normal.x+cross(z,x)*normal.y+cross(x,y)*normal.z);
+	if(id>=0&&id<chain_count){vec3 posed=normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);return normalize(mix(shell,posed,chain.w));}
+	return shell;
 }

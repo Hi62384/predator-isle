@@ -1,0 +1,14 @@
+{
+  "id": "leatherworking_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/leatherworking_station.glb",
+  "triangles": 5424,
+  "components": 37,
+  "dimensions_blender_xyz": [
+    1.350000023841858,
+    0.7782416343688965,
+    1.4179999828338623
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

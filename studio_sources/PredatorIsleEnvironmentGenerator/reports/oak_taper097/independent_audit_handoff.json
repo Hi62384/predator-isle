@@ -1,0 +1,19 @@
+{
+  "baseline_source": "Library released source ZIP v6, isolated copy",
+  "baseline_cavity": {
+    "proper_intersections": 25,
+    "local_rim_folds": 7,
+    "tiny_twig_contacts": 18
+  },
+  "candidate_clearance_in_isolated_baseline": {
+    "lower_bound_radius_factor": 0.95,
+    "old_lower_factor": 0.45,
+    "upper_bound_and_depth": "unchanged",
+    "local_rim_folds": 0,
+    "cavity_faces": 65,
+    "strict_gate_passed": true
+  },
+  "production_changed_by_auditor": false,
+  "owner_integrated_result": "Owner reports9/9 hollow cases strict intersection-free",
+  "nonoak_parity": "nonoak_parity.json"
+}

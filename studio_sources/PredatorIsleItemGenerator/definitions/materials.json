@@ -1,0 +1,3499 @@
+{
+  "copper": {
+    "id": "copper",
+    "name": "Copper",
+    "density": 8960,
+    "density_kg_m3": 8960,
+    "hardness": 0.25,
+    "strength": 0.32,
+    "toughness": 0.65,
+    "elasticity": 0.55,
+    "flexibility": 0.6,
+    "wear_resistance": 0.3,
+    "heat_resistance": 0.5,
+    "corrosion_resistance": 0.72,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.94,
+      0.57,
+      0.35
+    ],
+    "roughness": 0.3,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.55,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.94,
+        0.57,
+        0.35
+      ],
+      "roughness": 0.3,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "bronze": {
+    "id": "bronze",
+    "name": "Bronze",
+    "density": 8800,
+    "density_kg_m3": 8800,
+    "hardness": 0.48,
+    "strength": 0.52,
+    "toughness": 0.58,
+    "elasticity": 0.3,
+    "flexibility": 0.3,
+    "wear_resistance": 0.57,
+    "heat_resistance": 0.54,
+    "corrosion_resistance": 0.78,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.69,
+      0.48,
+      0.25
+    ],
+    "roughness": 0.43,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.6,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.69,
+        0.48,
+        0.25
+      ],
+      "roughness": 0.43,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "brass": {
+    "id": "brass",
+    "name": "Brass",
+    "density": 8500,
+    "density_kg_m3": 8500,
+    "hardness": 0.38,
+    "strength": 0.42,
+    "toughness": 0.52,
+    "elasticity": 0.3,
+    "flexibility": 0.38,
+    "wear_resistance": 0.42,
+    "heat_resistance": 0.48,
+    "corrosion_resistance": 0.67,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.86,
+      0.7,
+      0.32
+    ],
+    "roughness": 0.26,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.53,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.86,
+        0.7,
+        0.32
+      ],
+      "roughness": 0.26,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "iron": {
+    "id": "iron",
+    "name": "Iron",
+    "density": 7870,
+    "density_kg_m3": 7870,
+    "hardness": 0.4,
+    "strength": 0.52,
+    "toughness": 0.64,
+    "elasticity": 0.2,
+    "flexibility": 0.25,
+    "wear_resistance": 0.44,
+    "heat_resistance": 0.65,
+    "corrosion_resistance": 0.22,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "satin",
+    "color": [
+      0.82,
+      0.82,
+      0.8
+    ],
+    "roughness": 0.58,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.78,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "satin",
+      "color": [
+        0.82,
+        0.82,
+        0.8
+      ],
+      "roughness": 0.58,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "steel": {
+    "id": "steel",
+    "name": "Steel",
+    "density": 7850,
+    "density_kg_m3": 7850,
+    "hardness": 0.66,
+    "strength": 0.78,
+    "toughness": 0.78,
+    "elasticity": 0.3,
+    "flexibility": 0.3,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.65,
+    "corrosion_resistance": 0.3,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "satin",
+    "color": [
+      0.82,
+      0.85,
+      0.86
+    ],
+    "roughness": 0.39,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.8,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "satin",
+      "color": [
+        0.82,
+        0.85,
+        0.86
+      ],
+      "roughness": 0.39,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "spring_steel": {
+    "id": "spring_steel",
+    "name": "Spring steel",
+    "density": 7850,
+    "density_kg_m3": 7850,
+    "hardness": 0.68,
+    "strength": 0.85,
+    "toughness": 0.85,
+    "elasticity": 0.3,
+    "flexibility": 0.65,
+    "wear_resistance": 0.74,
+    "heat_resistance": 0.6,
+    "corrosion_resistance": 0.28,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "satin",
+    "color": [
+      0.56,
+      0.62,
+      0.68
+    ],
+    "roughness": 0.44,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.8,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "satin",
+      "color": [
+        0.56,
+        0.62,
+        0.68
+      ],
+      "roughness": 0.44,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "tool_steel": {
+    "id": "tool_steel",
+    "name": "Tool steel",
+    "density": 7850,
+    "density_kg_m3": 7850,
+    "hardness": 0.88,
+    "strength": 0.82,
+    "toughness": 0.55,
+    "elasticity": 0.3,
+    "flexibility": 0.12,
+    "wear_resistance": 0.92,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.33,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "satin",
+    "color": [
+      0.68,
+      0.72,
+      0.76
+    ],
+    "roughness": 0.29,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.82,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "satin",
+      "color": [
+        0.68,
+        0.72,
+        0.76
+      ],
+      "roughness": 0.29,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "stainless_steel": {
+    "id": "stainless_steel",
+    "name": "Stainless steel",
+    "density": 8000,
+    "density_kg_m3": 8000,
+    "hardness": 0.62,
+    "strength": 0.74,
+    "toughness": 0.74,
+    "elasticity": 0.3,
+    "flexibility": 0.32,
+    "wear_resistance": 0.67,
+    "heat_resistance": 0.68,
+    "corrosion_resistance": 0.92,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.91,
+      0.94,
+      0.96
+    ],
+    "roughness": 0.4,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.78,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.91,
+        0.94,
+        0.96
+      ],
+      "roughness": 0.4,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "aluminum_alloy": {
+    "id": "aluminum_alloy",
+    "name": "Aluminum alloy",
+    "density": 2700,
+    "density_kg_m3": 2700,
+    "hardness": 0.4,
+    "strength": 0.55,
+    "toughness": 0.55,
+    "elasticity": 0.4,
+    "flexibility": 0.35,
+    "wear_resistance": 0.4,
+    "heat_resistance": 0.32,
+    "corrosion_resistance": 0.82,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.96,
+      0.97,
+      0.98
+    ],
+    "roughness": 0.34,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.38,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.96,
+        0.97,
+        0.98
+      ],
+      "roughness": 0.34,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "titanium_alloy": {
+    "id": "titanium_alloy",
+    "name": "Titanium alloy",
+    "density": 4430,
+    "density_kg_m3": 4430,
+    "hardness": 0.64,
+    "strength": 0.8,
+    "toughness": 0.72,
+    "elasticity": 0.32,
+    "flexibility": 0.27,
+    "wear_resistance": 0.6,
+    "heat_resistance": 0.65,
+    "corrosion_resistance": 0.96,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "specialist_processing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.68,
+      0.71,
+      0.73
+    ],
+    "roughness": 0.48,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.55,
+    "processing_quality_requirement": 0.85,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.68,
+        0.71,
+        0.73
+      ],
+      "roughness": 0.48,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "tungsten": {
+    "id": "tungsten",
+    "name": "Tungsten",
+    "density": 19300,
+    "density_kg_m3": 19300,
+    "hardness": 0.82,
+    "strength": 0.65,
+    "toughness": 0.22,
+    "elasticity": 0.3,
+    "flexibility": 0.04,
+    "wear_resistance": 0.88,
+    "heat_resistance": 0.98,
+    "corrosion_resistance": 0.83,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "specialist_processing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.56,
+      0.58,
+      0.6
+    ],
+    "roughness": 0.3,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.98,
+    "drawbacks": [
+      "Very dense",
+      "Brittle under impact",
+      "Difficult processing"
+    ],
+    "processing_quality_requirement": 0.85,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.56,
+        0.58,
+        0.6
+      ],
+      "roughness": 0.3,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "tungsten_carbide": {
+    "id": "tungsten_carbide",
+    "name": "Tungsten carbide",
+    "density": 15600,
+    "density_kg_m3": 15600,
+    "hardness": 0.99,
+    "strength": 0.72,
+    "toughness": 0.12,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.99,
+    "heat_resistance": 0.91,
+    "corrosion_resistance": 0.88,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "ordinary",
+    "processing_requirements": [
+      "specialist_processing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.36,
+      0.38,
+      0.39
+    ],
+    "roughness": 0.48,
+    "metallic": 0.9,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.99,
+    "drawbacks": [
+      "Very dense",
+      "Brittle under impact",
+      "Difficult processing"
+    ],
+    "processing_quality_requirement": 0.85,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.36,
+        0.38,
+        0.39
+      ],
+      "roughness": 0.48,
+      "metallic": 0.9
+    },
+    "geometry_class": "rigid"
+  },
+  "lead": {
+    "id": "lead",
+    "name": "Lead",
+    "density": 11340,
+    "density_kg_m3": 11340,
+    "hardness": 0.05,
+    "strength": 0.08,
+    "toughness": 0.24,
+    "elasticity": 0.2,
+    "flexibility": 0.9,
+    "wear_resistance": 0.08,
+    "heat_resistance": 0.16,
+    "corrosion_resistance": 0.75,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.48,
+      0.49,
+      0.53
+    ],
+    "roughness": 0.7,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.08,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.48,
+        0.49,
+        0.53
+      ],
+      "roughness": 0.7,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "gold": {
+    "id": "gold",
+    "name": "Gold",
+    "density": 19300,
+    "density_kg_m3": 19300,
+    "hardness": 0.12,
+    "strength": 0.16,
+    "toughness": 0.44,
+    "elasticity": 0.55,
+    "flexibility": 0.88,
+    "wear_resistance": 0.16,
+    "heat_resistance": 0.47,
+    "corrosion_resistance": 1.0,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "metal_shaping",
+      "finishing"
+    ],
+    "surface": "stainless",
+    "color": [
+      1,
+      0.77,
+      0.29
+    ],
+    "roughness": 0.22,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.35,
+    "drawbacks": [
+      "Very dense",
+      "Soft edges deform",
+      "Low wear resistance; rarity is not performance"
+    ],
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        1,
+        0.77,
+        0.29
+      ],
+      "roughness": 0.22,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "nickel_superalloy": {
+    "id": "nickel_superalloy",
+    "name": "Nickel superalloy",
+    "density": 8400,
+    "density_kg_m3": 8400,
+    "hardness": 0.68,
+    "strength": 0.83,
+    "toughness": 0.75,
+    "elasticity": 0.35,
+    "flexibility": 0.22,
+    "wear_resistance": 0.76,
+    "heat_resistance": 0.95,
+    "corrosion_resistance": 0.93,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "specialist_processing"
+    ],
+    "surface": "stainless",
+    "color": [
+      0.75,
+      0.73,
+      0.68
+    ],
+    "roughness": 0.38,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "metals",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.79,
+    "processing_quality_requirement": 0.85,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        0.75,
+        0.73,
+        0.68
+      ],
+      "roughness": 0.38,
+      "metallic": 1
+    },
+    "geometry_class": "rigid"
+  },
+  "softwood": {
+    "id": "softwood",
+    "name": "Softwood",
+    "density": 500,
+    "density_kg_m3": 500,
+    "hardness": 0.3,
+    "strength": 0.4,
+    "toughness": 0.6,
+    "elasticity": 0.5,
+    "flexibility": 0.25,
+    "wear_resistance": 0.44999999999999996,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "ordinary",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "walnut",
+    "color": [
+      1.25,
+      1.12,
+      0.86
+    ],
+    "roughness": 0.72,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "wood_plants",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.75,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "walnut",
+      "color": [
+        1.25,
+        1.12,
+        0.86
+      ],
+      "roughness": 0.72,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "hardwood": {
+    "id": "hardwood",
+    "name": "Hardwood",
+    "density": 720,
+    "density_kg_m3": 720,
+    "hardness": 0.55,
+    "strength": 0.65,
+    "toughness": 0.72,
+    "elasticity": 0.3,
+    "flexibility": 0.2,
+    "wear_resistance": 0.635,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "walnut",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.6,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "wood_plants",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.8,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "walnut",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.6,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "dense_hardwood": {
+    "id": "dense_hardwood",
+    "name": "Dense hardwood",
+    "density": 1050,
+    "density_kg_m3": 1050,
+    "hardness": 0.72,
+    "strength": 0.65,
+    "toughness": 0.63,
+    "elasticity": 0.3,
+    "flexibility": 0.12,
+    "wear_resistance": 0.635,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "walnut",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.6,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "wood_plants",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.73,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "walnut",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.6,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "flexible_wood": {
+    "id": "flexible_wood",
+    "name": "Flexible wood",
+    "density": 620,
+    "density_kg_m3": 620,
+    "hardness": 0.43,
+    "strength": 0.4,
+    "toughness": 0.8,
+    "elasticity": 0.5,
+    "flexibility": 0.65,
+    "wear_resistance": 0.44999999999999996,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "ordinary",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "walnut",
+    "color": [
+      1.25,
+      1.12,
+      0.86
+    ],
+    "roughness": 0.72,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "wood_plants",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.46,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "walnut",
+      "color": [
+        1.25,
+        1.12,
+        0.86
+      ],
+      "roughness": 0.72,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "bamboo": {
+    "id": "bamboo",
+    "name": "Bamboo",
+    "density": 650,
+    "density_kg_m3": 650,
+    "hardness": 0.48,
+    "strength": 0.7,
+    "toughness": 0.7,
+    "elasticity": 0.65,
+    "flexibility": 0.35,
+    "wear_resistance": 0.59,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "walnut",
+    "color": [
+      1.4,
+      1.45,
+      0.85
+    ],
+    "roughness": 0.58,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "wood_plants",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.65,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "walnut",
+      "color": [
+        1.4,
+        1.45,
+        0.85
+      ],
+      "roughness": 0.58,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "granite": {
+    "id": "granite",
+    "name": "Granite",
+    "density": 2700,
+    "density_kg_m3": 2700,
+    "hardness": 0.78,
+    "strength": 0.45,
+    "toughness": 0.14,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      1.1,
+      1.08,
+      1.06
+    ],
+    "roughness": 0.87,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        1.1,
+        1.08,
+        1.06
+      ],
+      "roughness": 0.87,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "basalt": {
+    "id": "basalt",
+    "name": "Basalt",
+    "density": 2900,
+    "density_kg_m3": 2900,
+    "hardness": 0.78,
+    "strength": 0.5,
+    "toughness": 0.14,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      0.52,
+      0.53,
+      0.52
+    ],
+    "roughness": 0.82,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        0.52,
+        0.53,
+        0.52
+      ],
+      "roughness": 0.82,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "sandstone": {
+    "id": "sandstone",
+    "name": "Sandstone",
+    "density": 2300,
+    "density_kg_m3": 2300,
+    "hardness": 0.42,
+    "strength": 0.24,
+    "toughness": 0.14,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.28,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      0.85,
+      0.72,
+      0.53
+    ],
+    "roughness": 0.92,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        0.85,
+        0.72,
+        0.53
+      ],
+      "roughness": 0.92,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "limestone": {
+    "id": "limestone",
+    "name": "Limestone",
+    "density": 2400,
+    "density_kg_m3": 2400,
+    "hardness": 0.78,
+    "strength": 0.25,
+    "toughness": 0.14,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      1.25,
+      1.2,
+      1.05
+    ],
+    "roughness": 0.92,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        1.25,
+        1.2,
+        1.05
+      ],
+      "roughness": 0.92,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "slate": {
+    "id": "slate",
+    "name": "Slate",
+    "density": 2750,
+    "density_kg_m3": 2750,
+    "hardness": 0.78,
+    "strength": 0.5,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      0.36,
+      0.39,
+      0.43
+    ],
+    "roughness": 0.82,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        0.36,
+        0.39,
+        0.43
+      ],
+      "roughness": 0.82,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "quartzite": {
+    "id": "quartzite",
+    "name": "Quartzite",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.78,
+    "strength": 0.45,
+    "toughness": 0.14,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      1.1,
+      1.08,
+      1.06
+    ],
+    "roughness": 0.87,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        1.1,
+        1.08,
+        1.06
+      ],
+      "roughness": 0.87,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "flint": {
+    "id": "flint",
+    "name": "Flint",
+    "density": 2600,
+    "density_kg_m3": 2600,
+    "hardness": 0.78,
+    "strength": 0.4,
+    "toughness": 0.14,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "stone",
+    "color": [
+      0.55,
+      0.55,
+      0.53
+    ],
+    "roughness": 0.52,
+    "metallic": 0,
+    "normal_scale": 0.23,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stone",
+      "color": [
+        0.55,
+        0.55,
+        0.53
+      ],
+      "roughness": 0.52,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "obsidian": {
+    "id": "obsidian",
+    "name": "Obsidian",
+    "density": 2400,
+    "density_kg_m3": 2400,
+    "hardness": 0.75,
+    "strength": 0.3,
+    "toughness": 0.06,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "carving_or_knapping"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.1,
+      0.09,
+      0.12
+    ],
+    "roughness": 0.19,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "stone",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.9,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.1,
+        0.09,
+        0.12
+      ],
+      "roughness": 0.19,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "bone": {
+    "id": "bone",
+    "name": "Bone",
+    "density": 1800,
+    "density_kg_m3": 1800,
+    "hardness": 0.6,
+    "strength": 0.46,
+    "toughness": 0.48,
+    "elasticity": 0.12,
+    "flexibility": 0.12,
+    "wear_resistance": 0.42,
+    "heat_resistance": 0.32,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "bone",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.57,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "biological_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.56,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.57,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "horn": {
+    "id": "horn",
+    "name": "Horn",
+    "density": 1250,
+    "density_kg_m3": 1250,
+    "hardness": 0.5,
+    "strength": 0.5,
+    "toughness": 0.72,
+    "elasticity": 0.4,
+    "flexibility": 0.3,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.3,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "chitin",
+    "color": [
+      1.4,
+      1.25,
+      1
+    ],
+    "roughness": 0.48,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "biological_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.44,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "chitin",
+      "color": [
+        1.4,
+        1.25,
+        1
+      ],
+      "roughness": 0.48,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "antler": {
+    "id": "antler",
+    "name": "Antler",
+    "density": 1750,
+    "density_kg_m3": 1750,
+    "hardness": 0.6,
+    "strength": 0.57,
+    "toughness": 0.68,
+    "elasticity": 0.12,
+    "flexibility": 0.16,
+    "wear_resistance": 0.54,
+    "heat_resistance": 0.32,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "bone",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.57,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "biological_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.58,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.57,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "chitin": {
+    "id": "chitin",
+    "name": "Chitin",
+    "density": 1400,
+    "density_kg_m3": 1400,
+    "hardness": 0.55,
+    "strength": 0.58,
+    "toughness": 0.5,
+    "elasticity": 0.25,
+    "flexibility": 0.14,
+    "wear_resistance": 0.64,
+    "heat_resistance": 0.37,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "chitin",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.45,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "biological_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.62,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "chitin",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.45,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "hardened_alien_tissue": {
+    "id": "hardened_alien_tissue",
+    "name": "Hardened alien tissue",
+    "density": 1050,
+    "density_kg_m3": 1050,
+    "hardness": 0.12,
+    "strength": 0.72,
+    "toughness": 0.59,
+    "elasticity": 0.9,
+    "flexibility": 0.15,
+    "wear_resistance": 0.68,
+    "heat_resistance": 0.48,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "tissue",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.52,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "biological_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.68,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "tissue",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.52,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "primitive_plant_cord": {
+    "id": "primitive_plant_cord",
+    "name": "Primitive plant cord",
+    "density": 800,
+    "density_kg_m3": 800,
+    "hardness": 0.1,
+    "strength": 0.3,
+    "toughness": 0.45,
+    "elasticity": 0.7,
+    "flexibility": 0.95,
+    "wear_resistance": 0.25,
+    "heat_resistance": 0.16,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "ordinary",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      1.1,
+      1.1,
+      1
+    ],
+    "roughness": 0.95,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.04,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        1.1,
+        1.1,
+        1
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "braided_natural_rope": {
+    "id": "braided_natural_rope",
+    "name": "Braided natural rope",
+    "density": 950,
+    "density_kg_m3": 950,
+    "hardness": 0.1,
+    "strength": 0.52,
+    "toughness": 0.64,
+    "elasticity": 0.7,
+    "flexibility": 0.91,
+    "wear_resistance": 0.47,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "processed",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.92,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.06,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.92,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "sinew_cord": {
+    "id": "sinew_cord",
+    "name": "Sinew cord",
+    "density": 1250,
+    "density_kg_m3": 1250,
+    "hardness": 0.1,
+    "strength": 0.62,
+    "toughness": 0.72,
+    "elasticity": 0.7,
+    "flexibility": 0.86,
+    "wear_resistance": 0.51,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "processed",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      0.62,
+      0.45,
+      0.29
+    ],
+    "roughness": 0.82,
+    "metallic": 0,
+    "normal_scale": 0.24,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.08,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        0.62,
+        0.45,
+        0.29
+      ],
+      "roughness": 0.82,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "insect_silk_rope": {
+    "id": "insect_silk_rope",
+    "name": "Insect silk rope",
+    "density": 1300,
+    "density_kg_m3": 1300,
+    "hardness": 0.1,
+    "strength": 0.75,
+    "toughness": 0.78,
+    "elasticity": 0.7,
+    "flexibility": 0.97,
+    "wear_resistance": 0.52,
+    "heat_resistance": 0.16,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "processed",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      0.86,
+      0.88,
+      0.8
+    ],
+    "roughness": 0.45,
+    "metallic": 0,
+    "normal_scale": 0.1,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.03,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        0.86,
+        0.88,
+        0.8
+      ],
+      "roughness": 0.45,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "synthetic_rope": {
+    "id": "synthetic_rope",
+    "name": "Synthetic rope",
+    "density": 1150,
+    "density_kg_m3": 1150,
+    "hardness": 0.1,
+    "strength": 0.8,
+    "toughness": 0.83,
+    "elasticity": 0.7,
+    "flexibility": 0.94,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.22,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "processed",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      0.38,
+      0.46,
+      0.43
+    ],
+    "roughness": 0.69,
+    "metallic": 0,
+    "normal_scale": 0.35,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.05,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        0.38,
+        0.46,
+        0.43
+      ],
+      "roughness": 0.69,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "steel_cable": {
+    "id": "steel_cable",
+    "name": "Steel cable",
+    "density": 6000,
+    "density_kg_m3": 6000,
+    "hardness": 0.1,
+    "strength": 0.88,
+    "toughness": 0.7,
+    "elasticity": 0.3,
+    "flexibility": 0.94,
+    "wear_resistance": 0.81,
+    "heat_resistance": 0.7,
+    "corrosion_resistance": 0.3,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      0.58,
+      0.61,
+      0.65
+    ],
+    "roughness": 0.43,
+    "metallic": 1,
+    "normal_scale": 0.1,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.05,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        0.58,
+        0.61,
+        0.65
+      ],
+      "roughness": 0.43,
+      "metallic": 1
+    },
+    "geometry_class": "cordage"
+  },
+  "alien_fiber_cord": {
+    "id": "alien_fiber_cord",
+    "name": "Alien fiber cord",
+    "density": 1100,
+    "density_kg_m3": 1100,
+    "hardness": 0.1,
+    "strength": 0.7,
+    "toughness": 0.65,
+    "elasticity": 0.65,
+    "flexibility": 0.88,
+    "wear_resistance": 0.67,
+    "heat_resistance": 0.44,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "twisting_or_braiding"
+    ],
+    "surface": "rope",
+    "color": [
+      0.48,
+      0.52,
+      0.36
+    ],
+    "roughness": 0.75,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "cordage",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.1,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        0.48,
+        0.52,
+        0.36
+      ],
+      "roughness": 0.75,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "leather": {
+    "id": "leather",
+    "name": "Leather",
+    "density": 860,
+    "density_kg_m3": 860,
+    "hardness": 0.25,
+    "strength": 0.55,
+    "toughness": 0.74,
+    "elasticity": 0.65,
+    "flexibility": 0.83,
+    "wear_resistance": 0.65,
+    "heat_resistance": 0.25,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "leather",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.68,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.12,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "leather",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.68,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "rawhide": {
+    "id": "rawhide",
+    "name": "Rawhide",
+    "density": 900,
+    "density_kg_m3": 900,
+    "hardness": 0.18,
+    "strength": 0.65,
+    "toughness": 0.6,
+    "elasticity": 0.65,
+    "flexibility": 0.65,
+    "wear_resistance": 0.53,
+    "heat_resistance": 0.22,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "leather",
+    "color": [
+      1.2,
+      1.15,
+      1
+    ],
+    "roughness": 0.82,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.25,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "leather",
+      "color": [
+        1.2,
+        1.15,
+        1
+      ],
+      "roughness": 0.82,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "cloth": {
+    "id": "cloth",
+    "name": "Cloth",
+    "density": 280,
+    "density_kg_m3": 280,
+    "hardness": 0.08,
+    "strength": 0.26,
+    "toughness": 0.4,
+    "elasticity": 0.8,
+    "flexibility": 0.97,
+    "wear_resistance": 0.25,
+    "heat_resistance": 0.22,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "canvas",
+    "color": [
+      1.05,
+      1.05,
+      1.04
+    ],
+    "roughness": 0.95,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.03,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        1.05,
+        1.05,
+        1.04
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "canvas": {
+    "id": "canvas",
+    "name": "Canvas",
+    "density": 520,
+    "density_kg_m3": 520,
+    "hardness": 0.14,
+    "strength": 0.5,
+    "toughness": 0.65,
+    "elasticity": 0.6,
+    "flexibility": 0.86,
+    "wear_resistance": 0.58,
+    "heat_resistance": 0.26,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.6,
+      0.65,
+      0.51
+    ],
+    "roughness": 0.9,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.1,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.6,
+        0.65,
+        0.51
+      ],
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "wool_felt": {
+    "id": "wool_felt",
+    "name": "Wool / felt",
+    "density": 190,
+    "density_kg_m3": 190,
+    "hardness": 0.06,
+    "strength": 0.18,
+    "toughness": 0.4,
+    "elasticity": 0.85,
+    "flexibility": 0.95,
+    "wear_resistance": 0.24,
+    "heat_resistance": 0.35,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.8,
+      0.76,
+      0.67
+    ],
+    "roughness": 1,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.03,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.8,
+        0.76,
+        0.67
+      ],
+      "roughness": 1,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "waterproof_fabric": {
+    "id": "waterproof_fabric",
+    "name": "Waterproof fabric",
+    "density": 450,
+    "density_kg_m3": 450,
+    "hardness": 0.14,
+    "strength": 0.48,
+    "toughness": 0.58,
+    "elasticity": 0.6,
+    "flexibility": 0.94,
+    "wear_resistance": 0.45,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.6,
+      0.65,
+      0.51
+    ],
+    "roughness": 0.9,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.05,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.6,
+        0.65,
+        0.51
+      ],
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "aramid_fabric": {
+    "id": "aramid_fabric",
+    "name": "Aramid fabric",
+    "density": 500,
+    "density_kg_m3": 500,
+    "hardness": 0.14,
+    "strength": 0.88,
+    "toughness": 0.84,
+    "elasticity": 0.6,
+    "flexibility": 0.86,
+    "wear_resistance": 0.81,
+    "heat_resistance": 0.78,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.77,
+      0.65,
+      0.34
+    ],
+    "roughness": 0.9,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.12,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.77,
+        0.65,
+        0.34
+      ],
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "natural_rubber": {
+    "id": "natural_rubber",
+    "name": "Natural rubber",
+    "density": 930,
+    "density_kg_m3": 930,
+    "hardness": 0.15,
+    "strength": 0.3,
+    "toughness": 0.74,
+    "elasticity": 0.95,
+    "flexibility": 0.99,
+    "wear_resistance": 0.58,
+    "heat_resistance": 0.18,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.25,
+      0.25,
+      0.25
+    ],
+    "roughness": 0.78,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.02,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "roughness": 0.78,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "synthetic_rubber": {
+    "id": "synthetic_rubber",
+    "name": "Synthetic rubber",
+    "density": 1100,
+    "density_kg_m3": 1100,
+    "hardness": 0.15,
+    "strength": 0.42,
+    "toughness": 0.8,
+    "elasticity": 0.95,
+    "flexibility": 0.97,
+    "wear_resistance": 0.73,
+    "heat_resistance": 0.3,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.25,
+      0.25,
+      0.25
+    ],
+    "roughness": 0.78,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.03,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "roughness": 0.78,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "foam": {
+    "id": "foam",
+    "name": "Foam",
+    "density": 65,
+    "density_kg_m3": 65,
+    "hardness": 0.03,
+    "strength": 0.06,
+    "toughness": 0.22,
+    "elasticity": 0.95,
+    "flexibility": 0.98,
+    "wear_resistance": 0.12,
+    "heat_resistance": 0.12,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.29,
+      0.3,
+      0.31
+    ],
+    "roughness": 0.78,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.02,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.29,
+        0.3,
+        0.31
+      ],
+      "roughness": 0.78,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "alien_membrane": {
+    "id": "alien_membrane",
+    "name": "Alien membrane",
+    "density": 1050,
+    "density_kg_m3": 1050,
+    "hardness": 0.12,
+    "strength": 0.62,
+    "toughness": 0.73,
+    "elasticity": 0.9,
+    "flexibility": 0.95,
+    "wear_resistance": 0.57,
+    "heat_resistance": 0.42,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "cutting",
+      "joining"
+    ],
+    "surface": "tissue",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.52,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.04,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "tissue",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.52,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "hard_polymer": {
+    "id": "hard_polymer",
+    "name": "Hard polymer",
+    "density": 1150,
+    "density_kg_m3": 1150,
+    "hardness": 0.3,
+    "strength": 0.54,
+    "toughness": 0.65,
+    "elasticity": 0.5,
+    "flexibility": 0.25,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.24,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.65,
+      0.7,
+      0.62
+    ],
+    "roughness": 0.72,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.4,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.65,
+        0.7,
+        0.62
+      ],
+      "roughness": 0.72,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "flexible_polymer": {
+    "id": "flexible_polymer",
+    "name": "Flexible polymer",
+    "density": 1050,
+    "density_kg_m3": 1050,
+    "hardness": 0.4,
+    "strength": 0.35,
+    "toughness": 0.75,
+    "elasticity": 0.5,
+    "flexibility": 0.93,
+    "wear_resistance": 0.62,
+    "heat_resistance": 0.22,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.35,
+      0.37,
+      0.35
+    ],
+    "roughness": 0.8,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.05,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.35,
+        0.37,
+        0.35
+      ],
+      "roughness": 0.8,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  },
+  "fiberglass_composite": {
+    "id": "fiberglass_composite",
+    "name": "Fiberglass composite",
+    "density": 1850,
+    "density_kg_m3": 1850,
+    "hardness": 0.65,
+    "strength": 0.74,
+    "toughness": 0.58,
+    "elasticity": 0.25,
+    "flexibility": 0.15,
+    "wear_resistance": 0.66,
+    "heat_resistance": 0.4,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.25,
+      0.27,
+      0.26
+    ],
+    "roughness": 0.53,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.72,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.25,
+        0.27,
+        0.26
+      ],
+      "roughness": 0.53,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "carbon_fiber_composite": {
+    "id": "carbon_fiber_composite",
+    "name": "Carbon fiber composite",
+    "density": 1550,
+    "density_kg_m3": 1550,
+    "hardness": 0.65,
+    "strength": 0.88,
+    "toughness": 0.42,
+    "elasticity": 0.25,
+    "flexibility": 0.06,
+    "wear_resistance": 0.74,
+    "heat_resistance": 0.46,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.16,
+      0.17,
+      0.19
+    ],
+    "roughness": 0.34,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.92,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.16,
+        0.17,
+        0.19
+      ],
+      "roughness": 0.34,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "fired_clay": {
+    "id": "fired_clay",
+    "name": "Fired clay",
+    "density": 1900,
+    "density_kg_m3": 1900,
+    "hardness": 0.85,
+    "strength": 0.25,
+    "toughness": 0.12,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.44,
+    "heat_resistance": 0.7,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.56,
+      0.39,
+      0.29
+    ],
+    "roughness": 0.88,
+    "metallic": 0,
+    "normal_scale": 0.24,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.88,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.56,
+        0.39,
+        0.29
+      ],
+      "roughness": 0.88,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "structural_ceramic": {
+    "id": "structural_ceramic",
+    "name": "Structural ceramic",
+    "density": 2500,
+    "density_kg_m3": 2500,
+    "hardness": 0.85,
+    "strength": 0.55,
+    "toughness": 0.12,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.86,
+    "heat_resistance": 0.88,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      1.15,
+      1.14,
+      1.1
+    ],
+    "roughness": 0.33,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.88,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        1.15,
+        1.14,
+        1.1
+      ],
+      "roughness": 0.33,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "protective_ceramic": {
+    "id": "protective_ceramic",
+    "name": "Protective ceramic",
+    "density": 3200,
+    "density_kg_m3": 3200,
+    "hardness": 0.85,
+    "strength": 0.78,
+    "toughness": 0.12,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.95,
+    "heat_resistance": 0.91,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      1.15,
+      1.14,
+      1.1
+    ],
+    "roughness": 0.33,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.88,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        1.15,
+        1.14,
+        1.1
+      ],
+      "roughness": 0.33,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "glass": {
+    "id": "glass",
+    "name": "Glass",
+    "density": 2500,
+    "density_kg_m3": 2500,
+    "hardness": 0.72,
+    "strength": 0.32,
+    "toughness": 0.12,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.72,
+    "heat_resistance": 0.38,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "polymer",
+    "color": [
+      1.3,
+      1.4,
+      1.45
+    ],
+    "roughness": 0.12,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.88,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        1.3,
+        1.4,
+        1.45
+      ],
+      "roughness": 0.12,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "tempered_glass": {
+    "id": "tempered_glass",
+    "name": "Tempered glass",
+    "density": 2500,
+    "density_kg_m3": 2500,
+    "hardness": 0.72,
+    "strength": 0.53,
+    "toughness": 0.22,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.74,
+    "heat_resistance": 0.48,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "polymer",
+    "color": [
+      1.3,
+      1.4,
+      1.45
+    ],
+    "roughness": 0.12,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "manufactured_solids",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.88,
+    "processing_quality_requirement": 0.35,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        1.3,
+        1.4,
+        1.45
+      ],
+      "roughness": 0.12,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "plant_fiber": {
+    "id": "plant_fiber",
+    "name": "Plant fiber",
+    "density": 650,
+    "density_kg_m3": 650,
+    "hardness": 0.1,
+    "strength": 0.3,
+    "toughness": 0.45,
+    "elasticity": 0.7,
+    "flexibility": 0.9,
+    "wear_resistance": 0.275,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.35,
+    "availability": "ordinary",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "rope",
+    "color": [
+      1.1,
+      1.1,
+      1
+    ],
+    "roughness": 0.95,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.1,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "rope",
+      "color": [
+        1.1,
+        1.1,
+        1
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "geometry_class": "cordage"
+  },
+  "resin": {
+    "id": "resin",
+    "name": "Resin / adhesive",
+    "density": 1100,
+    "density_kg_m3": 1100,
+    "hardness": 0.5,
+    "strength": 0.3,
+    "toughness": 0.25,
+    "elasticity": 0.05,
+    "flexibility": 0.05,
+    "wear_resistance": 0.375,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "polymer",
+    "color": [
+      1.6,
+      1.2,
+      0.7
+    ],
+    "roughness": 0.35,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.95,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        1.6,
+        1.2,
+        0.7
+      ],
+      "roughness": 0.35,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "electronics": {
+    "id": "electronics",
+    "name": "Electronics",
+    "density": 1800,
+    "density_kg_m3": 1800,
+    "hardness": 0.3,
+    "strength": 0.5,
+    "toughness": 0.65,
+    "elasticity": 0.5,
+    "flexibility": 0.55,
+    "wear_resistance": 0.475,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "polymer",
+    "color": [
+      0.65,
+      0.7,
+      0.62
+    ],
+    "roughness": 0.72,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.45,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "polymer",
+      "color": [
+        0.65,
+        0.7,
+        0.62
+      ],
+      "roughness": 0.72,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "battery_modules": {
+    "id": "battery_modules",
+    "name": "Battery modules",
+    "density": 2300,
+    "density_kg_m3": 2300,
+    "hardness": 0.4,
+    "strength": 0.55,
+    "toughness": 0.6,
+    "elasticity": 0.4,
+    "flexibility": 0.2,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "stainless",
+    "color": [
+      1.05,
+      1.07,
+      1.09
+    ],
+    "roughness": 0.48,
+    "metallic": 1,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.8,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "stainless",
+      "color": [
+        1.05,
+        1.07,
+        1.09
+      ],
+      "roughness": 0.48,
+      "metallic": 1
+    },
+    "geometry_class": "nonstructural"
+  },
+  "crystal_red": {
+    "id": "crystal_red",
+    "name": "Red Erythra crystal",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.9,
+    "strength": 0.35,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.45,
+      0.16,
+      0.12
+    ],
+    "roughness": 0.22,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "crystal_effects": {},
+    "canon_properties_configured": false,
+    "description": "Configurable fictional visual profile. No crystal powers assigned by default.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.99,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.45,
+        0.16,
+        0.12
+      ],
+      "roughness": 0.22,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "crystal_blue": {
+    "id": "crystal_blue",
+    "name": "Blue Erythra crystal",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.9,
+    "strength": 0.35,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.15,
+      0.28,
+      0.46
+    ],
+    "roughness": 0.22,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "crystal_effects": {},
+    "canon_properties_configured": false,
+    "description": "Configurable fictional visual profile. No crystal powers assigned by default.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.99,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.15,
+        0.28,
+        0.46
+      ],
+      "roughness": 0.22,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "crystal_green": {
+    "id": "crystal_green",
+    "name": "Green Erythra crystal",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.9,
+    "strength": 0.35,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.2,
+      0.4,
+      0.25
+    ],
+    "roughness": 0.22,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "crystal_effects": {},
+    "canon_properties_configured": false,
+    "description": "Configurable fictional visual profile. No crystal powers assigned by default.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.99,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.2,
+        0.4,
+        0.25
+      ],
+      "roughness": 0.22,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "crystal_yellow": {
+    "id": "crystal_yellow",
+    "name": "Yellow Erythra crystal",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.9,
+    "strength": 0.35,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.5,
+      0.43,
+      0.2
+    ],
+    "roughness": 0.22,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "crystal_effects": {},
+    "canon_properties_configured": false,
+    "description": "Configurable fictional visual profile. No crystal powers assigned by default.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.99,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.5,
+        0.43,
+        0.2
+      ],
+      "roughness": 0.22,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "crystal_purple": {
+    "id": "crystal_purple",
+    "name": "Purple Erythra crystal",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.9,
+    "strength": 0.35,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.34,
+      0.21,
+      0.43
+    ],
+    "roughness": 0.22,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "crystal_effects": {},
+    "canon_properties_configured": false,
+    "description": "Configurable fictional visual profile. No crystal powers assigned by default.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.99,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.34,
+        0.21,
+        0.43
+      ],
+      "roughness": 0.22,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "crystal_prismatic": {
+    "id": "crystal_prismatic",
+    "name": "Rainbow / Prismatic Crystal",
+    "density": 2650,
+    "density_kg_m3": 2650,
+    "hardness": 0.9,
+    "strength": 0.35,
+    "toughness": 0.1,
+    "elasticity": 0.01,
+    "flexibility": 0.01,
+    "wear_resistance": 0.5,
+    "heat_resistance": 0.75,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.2,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "forming"
+    ],
+    "surface": "bone",
+    "color": [
+      0.43,
+      0.44,
+      0.46
+    ],
+    "roughness": 0.22,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "crystal_effects": {},
+    "canon_properties_configured": false,
+    "description": "Configurable fictional visual profile. No crystal powers assigned by default.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": false,
+    "stiffness": 0.99,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "bone",
+      "color": [
+        0.43,
+        0.44,
+        0.46
+      ],
+      "roughness": 0.22,
+      "metallic": 0
+    },
+    "geometry_class": "nonstructural"
+  },
+  "alien_fibers": {
+    "id": "alien_fibers",
+    "name": "Alien fibers",
+    "density": 420,
+    "density_kg_m3": 420,
+    "hardness": 0.1,
+    "strength": 0.35,
+    "toughness": 0.5,
+    "elasticity": 0.65,
+    "flexibility": 0.85,
+    "wear_resistance": 0.3,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.85,
+      0.8,
+      0.7
+    ],
+    "roughness": 0.92,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "special",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.15,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.85,
+        0.8,
+        0.7
+      ],
+      "roughness": 0.92,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "alien_biological_materials": {
+    "id": "alien_biological_materials",
+    "name": "Alien biological materials",
+    "density": 1050,
+    "density_kg_m3": 1050,
+    "hardness": 0.12,
+    "strength": 0.3,
+    "toughness": 0.8,
+    "elasticity": 0.9,
+    "flexibility": 0.9,
+    "wear_resistance": 0.46,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "processed",
+    "processing_requirements": [
+      "shaping"
+    ],
+    "surface": "tissue",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.52,
+    "metallic": 0,
+    "normal_scale": 0.3,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "special",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.1,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "tissue",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.52,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
+  "fur": {
+    "id": "fur",
+    "name": "Fur / pelt",
+    "density": 180,
+    "density_kg_m3": 180,
+    "hardness": 0.06,
+    "strength": 0.3,
+    "toughness": 0.52,
+    "elasticity": 0.85,
+    "flexibility": 0.95,
+    "wear_resistance": 0.24,
+    "heat_resistance": 0.35,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.94,
+    "water_resistance": 0.28,
+    "availability": "processed",
+    "processing_requirements": [
+      "hide_preparation",
+      "sewing"
+    ],
+    "surface": "canvas",
+    "color": [
+      0.42,
+      0.31,
+      0.22
+    ],
+    "roughness": 0.96,
+    "metallic": 0,
+    "normal_scale": 0.12,
+    "gameplay_multiplier": 1.0,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "uv_scale": 8.0,
+    "pool": "flexible",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.03,
+    "processing_quality_requirement": 0.15,
+    "appearance": {
+      "surface": "canvas",
+      "color": [
+        0.42,
+        0.31,
+        0.22
+      ],
+      "roughness": 0.96,
+      "metallic": 0
+    },
+    "geometry_class": "flexible"
+  }
+}

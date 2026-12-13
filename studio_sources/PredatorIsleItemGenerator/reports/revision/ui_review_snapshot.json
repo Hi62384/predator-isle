@@ -1,0 +1,8 @@
+{
+  "project": "/workspace/scratch/395fe8e91353/item_ui_review_snapshot/project.godot",
+  "from_production": true,
+  "base_identity_sha256": "3f131ce21b07b209b9b7ea3383dd3d4cf34ea5756a1f6e0eb5d8dfe9dc576f1c",
+  "manifest_sha256": "3adb3e147f404c26d84147552084acb9370d0f1adee868b5fc578f64e78f130f",
+  "main_scene": "res://scenes/Main.tscn",
+  "notes": "Exact current UI/runtime copy, serial imported. Native interactive acceptance remains separate."
+}

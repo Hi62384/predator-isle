@@ -1,0 +1,280 @@
+{
+  "scope": "Exact reviewed candidates promoted into Item Studio runtime copies only; original separate pack unchanged",
+  "assets": [
+    {
+      "id": "BoltActionHuntingRifle",
+      "source": "assets/manufactured/authoring/output/glb/BoltActionHuntingRifle.glb",
+      "sha256": "a00a64635618378c96930ff6a0a76bde9f319f069bd1a40e7d3cfadc51ace0ca",
+      "target": "assets/manufactured/BoltActionHuntingRifle.glb",
+      "receipt": "assets/manufactured/authoring/qa/sling_support_candidate_handoff.json",
+      "baseline_sha256": "ea4d87d6d417a6a0aad03e62c127704a98690706e9b2e0d34dae43c5333f6232"
+    },
+    {
+      "id": "DoubleBarrelShotgun",
+      "source": "assets/manufactured/authoring/output/glb/DoubleBarrelShotgun.glb",
+      "sha256": "23b3543842f6bfda3773d8d104f19591d5450458ff6af53ef43dadb1d941665f",
+      "target": "assets/manufactured/DoubleBarrelShotgun.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "93d145003494a6f1c1d2a82c23a7a30a19d6ce135ce3ec3cac5231a2bfd7551e"
+    },
+    {
+      "id": "DragunovSVD",
+      "source": "assets/manufactured/authoring/output/glb/DragunovSVD.glb",
+      "sha256": "30e4ff7a852ffdde29b016310306b8be0c9124e03b19855fee8eee765e00e9e8",
+      "target": "assets/manufactured/DragunovSVD.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "0d0095c1b87cac31d2e90460fd332a0e9ad1081b28e2e3913957be63ece767af"
+    },
+    {
+      "id": "AWMSniperRifle",
+      "source": "assets/manufactured/authoring/output/glb/AWMSniperRifle.glb",
+      "sha256": "cb20df48df9d1141e2866fbd5d0c3ef1810233f7f6a2463018a055be27564043",
+      "target": "assets/manufactured/AWMSniperRifle.glb",
+      "receipt": "assets/manufactured/authoring/qa/sling_support_candidate_handoff.json",
+      "baseline_sha256": "330879a19a824ecf6ab392adaab03616cb3bc1fab0538e55429285436c5c5452"
+    },
+    {
+      "id": "Remington870",
+      "source": "assets/manufactured/authoring/output/glb/Remington870.glb",
+      "sha256": "37f1a0f6fd6c3d558cbcd9079abb32fe1e3830544fb1fcdfa3d7ccba8d208301",
+      "target": "assets/manufactured/Remington870.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "06e631000e29a048cf7e8193c67db8439e6b65664359129191a139998ecdd99e"
+    },
+    {
+      "id": "Mossberg500",
+      "source": "assets/manufactured/authoring/output/glb/Mossberg500.glb",
+      "sha256": "48f304702d359d37361e4a17615c442daed4d14e6f582b404ea4f3feda8430f2",
+      "target": "assets/manufactured/Mossberg500.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "0e7085d78d01cb6d5c9e29669fa58f0669f62c153488cd64138a096dfb438f81"
+    },
+    {
+      "id": "M16A4",
+      "source": "assets/manufactured/authoring/output/glb/M16A4.glb",
+      "sha256": "f8d0d6be07397c2eb2821a06a168aec3b52ebfdb8710dfa057e5031bb9eee0d9",
+      "target": "assets/manufactured/M16A4.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "94a58328659e253366e63883605cabbd85fbb520a016304b266bf479400823b8"
+    },
+    {
+      "id": "BenelliM4",
+      "source": "assets/manufactured/authoring/output/glb/BenelliM4.glb",
+      "sha256": "eb6acd593f29dfaf1b468e893a772d4c61ece6a8517105454f603f4af457a736",
+      "target": "assets/manufactured/BenelliM4.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "57b8e85d9f0324484885c0167253006e4a9b93829664cbda54907fad7a9c15f5"
+    },
+    {
+      "id": "AKM",
+      "source": "assets/manufactured/authoring/output/glb/AKM.glb",
+      "sha256": "51242e8f1ecd8cc2d5170e75019b2f3d12049cc078aa43dbd34d6659b610f21d",
+      "target": "assets/manufactured/AKM.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "523591a40e85039894bfbb8a3b29efeba3a7cf433917c3a7dbf75a81abc4cd25"
+    },
+    {
+      "id": "FAL",
+      "source": "assets/manufactured/authoring/output/glb/FAL.glb",
+      "sha256": "7bf483f2505b9cc5a81c85ecb2122a644d1897e4fd095ed1d69faff3bab30deb",
+      "target": "assets/manufactured/FAL.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "44026bb20167dd002a4bf8f9104e5313dd746ccb1e46815bb91471c5118a2401"
+    },
+    {
+      "id": "G36",
+      "source": "assets/manufactured/authoring/output/glb/G36.glb",
+      "sha256": "33176e2c881538df60bbb7ab692bd31315f39e4b5930328601e7274a25dbb631",
+      "target": "assets/manufactured/G36.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "9e6fa9f060e118e90abe411a826d1843c8a64dac7317cc65825a07408426495b"
+    },
+    {
+      "id": "LeeEnfield",
+      "source": "assets/manufactured/authoring/output/glb/LeeEnfield.glb",
+      "sha256": "9ba2d80162f21da54e58bb105399c6d8578034b78bde00fa30c2a495ecb71c63",
+      "target": "assets/manufactured/LeeEnfield.glb",
+      "receipt": "assets/manufactured/authoring/qa/sling_support_candidate_handoff.json",
+      "baseline_sha256": "2479e523313076854588fe9650c720586c2d396d8282a7762bdf243760fece72"
+    },
+    {
+      "id": "WinchesterLeverActionRifle",
+      "source": "assets/manufactured/authoring/output/glb/WinchesterLeverActionRifle.glb",
+      "sha256": "a18829eca9937e96375e994991432b0e46d24238115f22fb0c904fe63205bbf9",
+      "target": "assets/manufactured/WinchesterLeverActionRifle.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "0aa465deaa4d15551d942245c119c6ed142d24f341c9428ee3d46d6b880c5b27"
+    },
+    {
+      "id": "SingleShotBreakActionRifle",
+      "source": "assets/manufactured/authoring/output/glb/SingleShotBreakActionRifle.glb",
+      "sha256": "5eb376da3f24ff90f90759337f9adaab1156802ce53b4aa653570823ada341ed",
+      "target": "assets/manufactured/SingleShotBreakActionRifle.glb",
+      "receipt": "assets/manufactured/authoring/qa/sling_support_candidate_handoff.json",
+      "baseline_sha256": "724cf489b03b0389054fa52a3bf6c8aab295c9772bd66cd0291e0b126dfe8070"
+    },
+    {
+      "id": "M14Rifle",
+      "source": "assets/manufactured/authoring/output/glb/M14Rifle.glb",
+      "sha256": "4a474992319fdb07481e848a591059ccb5f1f53589cf829f4e1576493c3eb753",
+      "target": "assets/manufactured/M14Rifle.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "f603733760b3315761abbe98a78da541c6e88a583effce2f5d3cd3e6b6b3e862"
+    },
+    {
+      "id": "MP5",
+      "source": "assets/manufactured/authoring/output/glb/MP5.glb",
+      "sha256": "808c830024dedb1b6c504c2c26ef1c25c3bd457bb8b2990d57d943d19ac2850c",
+      "target": "assets/manufactured/MP5.glb",
+      "receipt": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+      "baseline_sha256": "029f7b1d1317196a8a76dcd5e26b7fee1d100ddbdba603dc4ebbdc68c3c73e7e"
+    },
+    {
+      "id": "PipePistol",
+      "source": "assets/manufactured/authoring/output/glb/PipePistol.glb",
+      "sha256": "df96a90094adf435fea748da4ce8585f44400c99d52d3ddcb03c36683b5c1167",
+      "target": "assets/manufactured/PipePistol.glb",
+      "receipt": "reports/revision/handmade_candidate_evidence.json",
+      "baseline_sha256": "3589aa3519cd1787a41211f2eb2bd19ee3c78d1f2c4bb34cd49257ec60df540e"
+    },
+    {
+      "id": "ScrapRevolver",
+      "source": "assets/manufactured/authoring/output/glb/ScrapRevolver.glb",
+      "sha256": "c12661f0d88485186416eb273e38f0def703364ae64204f7086a6b40736d71db",
+      "target": "assets/manufactured/ScrapRevolver.glb",
+      "receipt": "reports/revision/handmade_candidate_evidence.json",
+      "baseline_sha256": "7aa265d65f9983ac53d61ed159ec64602b4ad04ea81927a3537c500f6d8227a0"
+    },
+    {
+      "id": "SingleShotSurvivalRifle",
+      "source": "assets/manufactured/authoring/output/glb/SingleShotSurvivalRifle.glb",
+      "sha256": "3f1d96dfc5b92ea85703757afdfc4f5a88fd50996996c5589446c017b0f45bd5",
+      "target": "assets/manufactured/SingleShotSurvivalRifle.glb",
+      "receipt": "reports/revision/handmade_candidate_evidence.json",
+      "baseline_sha256": "962e8f876eaed0ad9d932bf0b992b50142ef77b4913231df6fd98a1bdd962c19"
+    },
+    {
+      "id": "ScrapShotgun",
+      "source": "assets/manufactured/authoring/output/glb/ScrapShotgun.glb",
+      "sha256": "9dd5f1826c1422dae8d8a6c82b4baafad8e021712481ad7097869499144395eb",
+      "target": "assets/manufactured/ScrapShotgun.glb",
+      "receipt": "reports/revision/handmade_candidate_evidence.json",
+      "baseline_sha256": "42cc54e4bb6a9f278b744070370590366b4153e596eb7de12aa2301219052df7"
+    },
+    {
+      "id": "Musket",
+      "source": "assets/manufactured/authoring/output/glb/Musket.glb",
+      "sha256": "09a3a8a2a6276b6ec0cff31e27772c9d34cc9ad6dd7cea4a35ed2f6982b6eb99",
+      "target": "assets/manufactured/Musket.glb",
+      "receipt": "assets/manufactured/authoring/qa/sling_support_candidate_handoff.json",
+      "baseline_sha256": "1f1a7a745e781f7714899ee7610ca170124df5941d9592c24a105f790037754d"
+    },
+    {
+      "id": "Blunderbuss",
+      "source": "assets/manufactured/authoring/output/glb/Blunderbuss.glb",
+      "sha256": "51570f3f375b10e9c88c8c91d2f50180fd4e2d11094fe2f51a0c667cf6654b89",
+      "target": "assets/manufactured/Blunderbuss.glb",
+      "receipt": "reports/revision/handmade_candidate_evidence.json",
+      "baseline_sha256": "ba8dfd07d55665512f6940b4b6e194fc8f7b0d5151fc616a80306ad88f9ea73f"
+    },
+    {
+      "id": "Uzi",
+      "source": "assets/manufactured/authoring/output/glb/Uzi.glb",
+      "sha256": "c3cbfb49bc6f2be8172de199eb901df16aaddb5c634a51bad7e9846abac9a7fa",
+      "target": "assets/manufactured/Uzi.glb",
+      "receipt": "reports/revision/compact_current_candidate_handoff.json",
+      "baseline_sha256": "ab02a9d617a001564aa7d2861bb8380f259b482fa3915fa27c1766780af4c220"
+    },
+    {
+      "id": "MAC10",
+      "source": "assets/manufactured/authoring/output/glb/MAC10.glb",
+      "sha256": "78aeaa1abe5b353a3367d8d63e1d7063debafebf26ff249ea39f03d7c0af7ba2",
+      "target": "assets/manufactured/MAC10.glb",
+      "receipt": "reports/revision/compact_current_candidate_handoff.json",
+      "baseline_sha256": "0b4bb0cad9e1f931036c11285bc5b17900faf2097b63ef25b6e011814a983da5"
+    },
+    {
+      "id": "SmithWesson686",
+      "source": "assets/manufactured/authoring/output/glb/SmithWesson686.glb",
+      "sha256": "f50834b87ae3e2eb910b3b8f0e9f524847f5d0fcbcdea168cac0fc1c3a035a34",
+      "target": "assets/manufactured/SmithWesson686.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "d6d9905a162bf02565331ead3d3139ed2c2ca909e4311fe03f7bafd78ee47fb8"
+    },
+    {
+      "id": "ColtPython",
+      "source": "assets/manufactured/authoring/output/glb/ColtPython.glb",
+      "sha256": "76fb945fc0418688e18c9bf489efcb970f094d6731b1ffc03e76e762eddb47fe",
+      "target": "assets/manufactured/ColtPython.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "6cbf29494f5ccb05bf625be84db38e136e6d72e2e7c01b5264abc920160fb243"
+    },
+    {
+      "id": "RugerSuperRedhawk",
+      "source": "assets/manufactured/authoring/output/glb/RugerSuperRedhawk.glb",
+      "sha256": "e45ad1b9995e9cd069244638bbcb4700813789792804a896af32926af22ab90a",
+      "target": "assets/manufactured/RugerSuperRedhawk.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "1e121d5768b29254820ddcfc21e7680f64b4361456498982bf5fc2d85dd4e453"
+    },
+    {
+      "id": "SnubNoseRevolver",
+      "source": "assets/manufactured/authoring/output/glb/SnubNoseRevolver.glb",
+      "sha256": "8ae033d44f037c4ceaae5c85fb6cb18f29343b3b6bd6866edf85580488b10395",
+      "target": "assets/manufactured/SnubNoseRevolver.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "4fa4c610cca6b8c0ff882183ba85b14f3bf34fc528adb805ffac56352cb4ac5b"
+    },
+    {
+      "id": "Glock17",
+      "source": "assets/manufactured/authoring/output/glb/Glock17.glb",
+      "sha256": "08479bdad4646b65e756401c90794668053a8dfd02d2fb863b236881931c7b27",
+      "target": "assets/manufactured/Glock17.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "288f655efaa138970290473c006091e3a27dbea0391a3d9482b6f6a6a511667e"
+    },
+    {
+      "id": "Glock19",
+      "source": "assets/manufactured/authoring/output/glb/Glock19.glb",
+      "sha256": "dedcadf743d626fb71c0f0529e2291be3f9d1dd49757d4641c7017d7513701b1",
+      "target": "assets/manufactured/Glock19.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "99ba7a129e4d627045ea78640b2a91af6177dad7dec254b91dd98e34385ba9b7"
+    },
+    {
+      "id": "M1911",
+      "source": "assets/manufactured/authoring/output/glb/M1911.glb",
+      "sha256": "c8850ebc6ffcdd8f47ce582514fd39fb317ef3affb38305028ca006c1cbc34e9",
+      "target": "assets/manufactured/M1911.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "5c4dba1c11c45d45a5f38fb8d5aeeab5440b571694e254ecdbb5a25cf628c9ab"
+    },
+    {
+      "id": "BerettaM9",
+      "source": "assets/manufactured/authoring/output/glb/BerettaM9.glb",
+      "sha256": "584546c87c8db90c39a0a67eabaa7b0a7f5e2777ff809ef2f562c241a0d21458",
+      "target": "assets/manufactured/BerettaM9.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "8527765eedbf669f6fc0abb5c0840ab2b3ff2e25252cc588bb868b5270b8746f"
+    },
+    {
+      "id": "DesertEagle",
+      "source": "assets/manufactured/authoring/output/glb/DesertEagle.glb",
+      "sha256": "1807cc30bc9209b77c23a22dcb460218bea7fe233672f8ff963d76ee83aaeaf9",
+      "target": "assets/manufactured/DesertEagle.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "fbe77b47373adddfd3c1952a24efaa35d694687524431da2ee831b917df3197d"
+    },
+    {
+      "id": "FNFiveSeven",
+      "source": "assets/manufactured/authoring/output/glb/FNFiveSeven.glb",
+      "sha256": "d5516cdc949aa06418b74e0264dc68151a8d3d620d3709775dedd76fc638a446",
+      "target": "assets/manufactured/FNFiveSeven.glb",
+      "receipt": "reports/revision/primary10_frozen_asset_handoff.json",
+      "baseline_sha256": "329ec2892f4140fad5fb1044ad32587928db6ffd188b064257ee3efa0754cb8e"
+    }
+  ],
+  "approved": true,
+  "backup": "/workspace/scratch/395fe8e91353/item_revision_checkpoints/prepromotion_20261028_223805",
+  "gate": "reports/revision/firearm_review_gate.json"
+}

@@ -1,0 +1,191 @@
+{
+  "mode": "Diagnostics, not universal closed-manifold gate: leaves/membranes/webs legitimately open",
+  "rows": [
+    {
+      "prop_id": "tree_oak",
+      "family": "tree",
+      "triangles": 30112,
+      "min_y": 0.0,
+      "height": 10.1444606781006,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "trunk_and_branches2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "leaf_petioles2",
+          "boundary": 834,
+          "nonmanifold": 0,
+          "components": 139
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 26316,
+          "nonmanifold": 0,
+          "components": 4386
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 1668,
+          "nonmanifold": 0,
+          "components": 139
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 28818,
+          "nonmanifold": 0,
+          "components": 4665
+        }
+      ]
+    },
+    {
+      "prop_id": "tree_hollow_tree",
+      "family": "tree",
+      "triangles": 30172,
+      "min_y": 0.0,
+      "height": 10.1444606781006,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "trunk_and_branches2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "leaf_petioles2",
+          "boundary": 810,
+          "nonmanifold": 0,
+          "components": 135
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 25524,
+          "nonmanifold": 0,
+          "components": 4254
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 1620,
+          "nonmanifold": 0,
+          "components": 135
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 27954,
+          "nonmanifold": 0,
+          "components": 4525
+        }
+      ]
+    },
+    {
+      "prop_id": "tree_moss_covered_tree",
+      "family": "tree",
+      "triangles": 30772,
+      "min_y": -0.000605085224378854,
+      "height": 10.1450653076172,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "trunk_and_branches2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "attached_moss_cushions2",
+          "boundary": 356,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "attached_moss_frond_tips2",
+          "boundary": 4500,
+          "nonmanifold": 0,
+          "components": 900
+        },
+        {
+          "name": "leaf_petioles2",
+          "boundary": 774,
+          "nonmanifold": 0,
+          "components": 129
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 21276,
+          "nonmanifold": 0,
+          "components": 3546
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 1548,
+          "nonmanifold": 0,
+          "components": 129
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 28454,
+          "nonmanifold": 0,
+          "components": 4706
+        }
+      ]
+    },
+    {
+      "prop_id": "tree_fungal_infested_tree",
+      "family": "tree",
+      "triangles": 30732,
+      "min_y": 0.0,
+      "height": 10.1532506942749,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "trunk_and_branches2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "attached_bracket_fungi2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 10
+        },
+        {
+          "name": "leaf_petioles2",
+          "boundary": 810,
+          "nonmanifold": 0,
+          "components": 135
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 22164,
+          "nonmanifold": 0,
+          "components": 3694
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 1620,
+          "nonmanifold": 0,
+          "components": 135
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 24594,
+          "nonmanifold": 0,
+          "components": 3975
+        }
+      ]
+    }
+  ]
+}

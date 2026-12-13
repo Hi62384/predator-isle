@@ -1,6 +1,16 @@
-# Predator Isle organism foundry — version 4
+# Predator Isle organism foundry
 
 The Blob 232 generator is integrated into the game through `scripts/blobs/blob_workshop.gd` in `main.tscn`. Original assets and notices remain under `alien_foundry/`. Generated creatures use a conditioned version of the imported implicit extractor, procedural anatomy and new deformation bindings. They do not replay the archive's bundled mesh.
+
+## Current blob appearance
+
+Automatic DNA version 5 builds grounded, irregular biological masses with sparse
+embedded faces, distributed porous regions, spanning perforated membranes,
+connected cords and localized wet film. Explicit facial, limb and body-profile
+controls remain available. See [CONNECTED_TISSUE_OVERHAUL.md](CONNECTED_TISSUE_OVERHAUL.md)
+for the current construction rules, budgets and validation scope. The appearance
+checkpoint sections below record earlier revisions; their former default anatomy
+and effect limits are historical.
 
 ## Running the game and workshop
 
@@ -20,11 +30,15 @@ The main body uses one smooth Cartesian deformation field shared by every tissue
 
 Active limbs use persistent world-space grips, constrained curves and release/recover/reach/plant/pull phases. Planted appendages drive translation. Candidate curve poses are checked against their actual generated triangles; unsafe poses blend toward a valid pose or release the grip. A stalled gait can fall back to body contraction. Secondary appendages are explicitly identified and do not count as traction limbs.
 
-Opaque tissue uses rest-space pigmentation and tissue-specific roughness. Membranes are small, thick, closed shells between coupled supports. Full transparent cloth simulation and universal welded appendage junctions are not implemented.
+Opaque tissue uses rest-space pigmentation and tissue-specific roughness. Membranes use closed double layers between coupled supports, including translucent perforated veils across body regions. Full cloth simulation and universal welded appendage junctions are not implemented.
 
 ## Results and evidence
 
-Read **[BLOB_V4_REPORT.md](BLOB_V4_REPORT.md)** for root causes, numerical results, performance, demonstrations, reproduction commands and limitations. Current outputs are in **data/blobs_v4/**. Earlier version 3 reports are historical; their count/joint/total-volume checks did not establish local mesh safety.
+The current appearance fixture writes to **data/blob-visual-validation/**. Read
+**[CONNECTED_TISSUE_OVERHAUL.md](CONNECTED_TISSUE_OVERHAUL.md)** for the latest
+overhaul. **[BLOB_V4_REPORT.md](BLOB_V4_REPORT.md)** records the earlier deformation
+repair, reproduction commands and limitations. Earlier version 3 reports are
+historical; their count/joint/total-volume checks did not establish local mesh safety.
 
 ## Blob appearance revision
 

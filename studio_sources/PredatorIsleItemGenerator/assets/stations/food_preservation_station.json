@@ -1,0 +1,14 @@
+{
+  "id": "food_preservation_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/food_preservation_station.glb",
+  "triangles": 6596,
+  "components": 41,
+  "dimensions_blender_xyz": [
+    1.4453481435775757,
+    1.1333158612251282,
+    1.630000114440918
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

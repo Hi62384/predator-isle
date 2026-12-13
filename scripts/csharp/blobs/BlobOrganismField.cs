@@ -33,7 +33,7 @@ public partial class BlobOrganismPipeline
         if(f.TryGetValue("inverse_basis",out var basis))delta=basis.AsBasis()*delta;double minimum=Math.Min(radius.X,Math.Min(radius.Y,radius.Z)),distance=(delta/radius).Length()*minimum-minimum;
         if(B(f,"face_relief")&&delta.Z>0)
         {
-            var q=delta/radius;q.Z-=BlobFaceShape.Read(f).Relief(q);
+            var q=delta/radius;q.Z-=BlobFaceShape.Foundation(q);
             distance=q.Length()*minimum-minimum;
         }
         return distance;
@@ -56,7 +56,7 @@ public partial class BlobOrganismPipeline
     }
     private D Extract(int quality)
     {
-        var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);foreach(var value in features){var f=value.AsGodotDictionary();if((!f.ContainsKey("points")||B(f,"fused_path"))&&!B(f,"subtract"))bounds=bounds.Merge(f["bounds"].AsAabb());}bounds=bounds.Grow((float)(Size*.3));double cell=bounds.Size[(int)bounds.Size.MaxAxisIndex()]/new[]{40.0,60,84}[quality];bounds.Position+=new Vector3(.73f,.37f,.91f)*(float)cell*(float)extraction_offset;
+        var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);foreach(var value in features){var f=value.AsGodotDictionary();if((!f.ContainsKey("points")||B(f,"fused_path"))&&!B(f,"subtract"))bounds=bounds.Merge(f["bounds"].AsAabb());}bounds=bounds.Grow((float)(Size*.3));double cell=bounds.Size[(int)bounds.Size.MaxAxisIndex()]/new[]{36.0,48,68}[quality];bounds.Position+=new Vector3(.73f,.37f,.91f)*(float)cell*(float)extraction_offset;
         var dims=new Vector3I((int)Math.Ceiling(bounds.Size.X/cell)+1,(int)Math.Ceiling(bounds.Size.Y/cell)+1,(int)Math.Ceiling(bounds.Size.Z/cell)+1);var values=new float[checked(dims.X*dims.Y*dims.Z)];Array.Fill(values,100);
         visualField=new BlobVisualField(features,dna,Tissues,(float)cell,stages.Count>=6);
         static Vector3I Truncate(Vector3 v)=>new((int)v.X,(int)v.Y,(int)v.Z);
@@ -92,20 +92,9 @@ public partial class BlobOrganismPipeline
             float blend=(float)Math.Clamp(.5-(second-nearest)/Math.Max(Size*.16,.001),0,.5);
             int tissue=Math.Max(0,owner.Tissue),otherTissue=Math.Max(0,other.Tissue);
             var color=palette[tissue].Lerp(palette[otherTissue],blend);
-            // Facial material masks are evaluated in the same coordinates as the geometry.
-            // The shader decodes categorical vertex IDs before raster interpolation.
+            // Facial organs are now authored on the independent local face
+            // mesh. The coarse shell is plain supporting tissue.
             int surfaceTissue=tissue,underTissue=otherTissue;float surfaceBlend=blend;
-            if(materials&&owner.Face is BlobFaceShape face)
-            {
-                var q=owner.Local(p);color=face.Pigment(q,color);
-                var masks=face.WetOrganMasks(q);
-                float strength=Math.Max(masks.X,masks.Y)*(1-blend);
-                if(strength>.08f)
-                {
-                    surfaceTissue=masks.X>masks.Y?11:12;
-                    underTissue=tissue;surfaceBlend=1-strength;
-                }
-            }
             colors[i]=materials?color:new Color(.36f,.32f,.26f);
             uvs[i]=new Vector2(surfaceTissue,wetness);uvs2[i]=new Vector2(underTissue,surfaceBlend);
             owners[i]=owner.Id;var center=owner.Center;
@@ -115,27 +104,28 @@ public partial class BlobOrganismPipeline
     }
     private Color TissueColor(string tissue)
     {
-        // Linear-space pigments, deliberately restricted to bruised violet and charcoal.
-        // Tissue contrast is driven by anatomy, not by picking a single skin color.
-        var baseColor=new[]{new Color(.145f,.139f,.155f),new Color(.165f,.161f,.174f),
-            new Color(.104f,.100f,.119f),new Color(.154f,.132f,.162f),new Color(.120f,.108f,.135f)}
+        // Actual dark linear reflectance, not display-space pastel RGB.
+        // Keep the variation among anatomical tissues greater than the
+        // variation among the five seed palettes.
+        var baseColor=new[]{new Color(.032f,.029f,.037f),new Color(.043f,.042f,.046f),
+            new Color(.026f,.024f,.036f),new Color(.044f,.032f,.047f),new Color(.035f,.029f,.043f)}
             [Math.Clamp(dna["palette"].AsInt32(),0,4)];
         float shift=(float)N(dna,"pigment_shift");
-        baseColor=baseColor.Lerp(shift>0?new Color(.145f,.103f,.157f):new Color(.080f,.086f,.111f),Math.Abs(shift));
+        baseColor=baseColor.Lerp(shift>0?new Color(.056f,.031f,.057f):new Color(.035f,.041f,.048f),Math.Abs(shift));
         return tissue switch
         {
-            "sac"=>baseColor.Lerp(new Color(.205f,.165f,.210f),.66f),
-            "sponge"=>baseColor.Lerp(new Color(.083f,.072f,.094f),.65f),
-            "root"=>baseColor.Lerp(new Color(.145f,.115f,.140f),.52f),
-            "cavity"=>baseColor.Lerp(new Color(.015f,.010f,.021f),.86f),
-            "face"=>baseColor.Lerp(new Color(.180f,.149f,.181f),.58f),
-            "membrane"=>baseColor.Lerp(new Color(.165f,.127f,.158f),.71f),
-            "belly"=>baseColor.Lerp(new Color(.058f,.047f,.069f),.65f),
-            "leg"=>baseColor.Lerp(new Color(.146f,.125f,.144f),.55f),
-            "cartilage"=>baseColor.Lerp(new Color(.053f,.052f,.070f),.72f),
-            "vein"=>baseColor.Lerp(new Color(.040f,.019f,.055f),.82f),
-            "eye"=>new Color(.022f,.017f,.032f),
-            "mouth"=>new Color(.034f,.013f,.026f),
+            "sac"=>baseColor.Lerp(new Color(.068f,.044f,.061f),.82f),
+            "sponge"=>baseColor.Lerp(new Color(.055f,.047f,.050f),.71f),
+            "root"=>baseColor.Lerp(new Color(.061f,.038f,.048f),.70f),
+            "cavity"=>new Color(.0045f,.0026f,.0060f),
+            "face"=>baseColor.Lerp(new Color(.068f,.054f,.057f),.60f),
+            "membrane"=>baseColor.Lerp(new Color(.069f,.030f,.049f),.78f),
+            "belly"=>baseColor.Lerp(new Color(.022f,.019f,.027f),.65f),
+            "leg"=>baseColor.Lerp(new Color(.046f,.040f,.044f),.60f),
+            "cartilage"=>baseColor.Lerp(new Color(.067f,.067f,.072f),.72f),
+            "vein"=>new Color(.020f,.008f,.022f),
+            "eye"=>new Color(.007f,.005f,.011f),
+            "mouth"=>new Color(.012f,.0038f,.009f),
             _=>baseColor
         };
     }

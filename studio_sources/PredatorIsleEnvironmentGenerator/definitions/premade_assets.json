@@ -1,0 +1,5918 @@
+[
+  {
+    "asset_id": "molted_exoskeletons",
+    "display_name": "Molted exoskeletons",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/molted_exoskeletons.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "insect_shell_fragments",
+    "display_name": "Insect shell fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/insect_shell_fragments.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "chitin_plates",
+    "display_name": "Chitin plates",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/chitin_plates.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "giant_mandible_fragments",
+    "display_name": "Giant mandible fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/giant_mandible_fragments.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wing_fragments",
+    "display_name": "Wing fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wing_fragments.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "shed_skins",
+    "display_name": "Shed skins",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/shed_skins.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "giant_insect_body_shell_remains",
+    "display_name": "Giant insect body-shell remains",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/giant_insect_body_shell_remains.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_cocoon_shells",
+    "display_name": "Broken cocoon shells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_cocoon_shells.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "eggshell_fragments",
+    "display_name": "Eggshell fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/eggshell_fragments.glb",
+    "category": "Insect remains",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "small_bones",
+    "display_name": "Small bones",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/small_bones.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "large_bones",
+    "display_name": "Large bones",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/large_bones.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "skulls",
+    "display_name": "Skulls",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/skulls.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "jawbones",
+    "display_name": "Jawbones",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/jawbones.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "vertebrae",
+    "display_name": "Vertebrae",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/vertebrae.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "rib_sections",
+    "display_name": "Rib sections",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/rib_sections.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "horns",
+    "display_name": "Horns",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/horns.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "antlers",
+    "display_name": "Antlers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/antlers.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "teeth",
+    "display_name": "Teeth",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/teeth.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "claws",
+    "display_name": "Claws",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/claws.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "feathers",
+    "display_name": "Feathers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/feathers.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "shed_scales",
+    "display_name": "Shed scales",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/shed_scales.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "eggs",
+    "display_name": "Eggs",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/eggs.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_eggshells",
+    "display_name": "Broken eggshells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_eggshells.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "animal_skeleton_arrangements",
+    "display_name": "Animal skeleton arrangements",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/animal_skeleton_arrangements.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "giant_animal_skeletons",
+    "display_name": "Giant animal skeletons",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/giant_animal_skeletons.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_skeletons",
+    "display_name": "Fossil skeletons",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_skeletons.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_skulls",
+    "display_name": "Fossil skulls",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_skulls.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_vertebrae",
+    "display_name": "Fossil vertebrae",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_vertebrae.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_ribcages",
+    "display_name": "Fossil ribcages",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_ribcages.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_teeth",
+    "display_name": "Fossil teeth",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_teeth.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_claws",
+    "display_name": "Fossil claws",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_claws.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_shells",
+    "display_name": "Fossil shells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_shells.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "ammonites",
+    "display_name": "Ammonites",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/ammonites.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "trilobites",
+    "display_name": "Trilobites",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/trilobites.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossilized_fish",
+    "display_name": "Fossilized fish",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossilized_fish.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_eggs",
+    "display_name": "Fossil eggs",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_eggs.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fossil_nests",
+    "display_name": "Fossil nests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fossil_nests.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "plant_fossils",
+    "display_name": "Plant fossils",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/plant_fossils.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "leaf_fossils",
+    "display_name": "Leaf fossils",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/leaf_fossils.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "petrified_wood",
+    "display_name": "Petrified wood",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/petrified_wood.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "embedded_fossil_fragments",
+    "display_name": "Embedded fossil fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/embedded_fossil_fragments.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "bone_beds",
+    "display_name": "Bone beds",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/bone_beds.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "burrow_entrance_decorations",
+    "display_name": "Burrow entrance decorations",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/burrow_entrance_decorations.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "animal_dens",
+    "display_name": "Animal dens",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/animal_dens.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "ground_nests",
+    "display_name": "Ground nests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/ground_nests.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "tree_nests",
+    "display_name": "Tree nests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/tree_nests.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "bird_nests",
+    "display_name": "Bird nests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/bird_nests.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "bee_nests",
+    "display_name": "Bee nests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/bee_nests.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wasp_nests",
+    "display_name": "Wasp nests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wasp_nests.glb",
+    "category": "Animal remains and fossils",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "pinecones",
+    "display_name": "Pinecones",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/pinecones.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fallen_fruit",
+    "display_name": "Fallen fruit",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fallen_fruit.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "coconut_husks",
+    "display_name": "Coconut husks",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/coconut_husks.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "shells",
+    "display_name": "Shells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/shells.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_shells",
+    "display_name": "Broken shells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_shells.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "snail_shells",
+    "display_name": "Snail shells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/snail_shells.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "crab_shells",
+    "display_name": "Crab shells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/crab_shells.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "coral_fragments",
+    "display_name": "Coral fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/coral_fragments.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "empty_sea_urchin_tests",
+    "display_name": "Empty sea urchin tests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/empty_sea_urchin_tests.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "insect_exoskeleton_fragments",
+    "display_name": "Insect exoskeleton fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/insect_exoskeleton_fragments.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "small_bone_fragments",
+    "display_name": "Small bone fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/small_bone_fragments.glb",
+    "category": "Natural debris",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wooden_crates",
+    "display_name": "Wooden crates",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wooden_crates.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "military_supply_crates",
+    "display_name": "Military supply crates",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/military_supply_crates.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "supply_boxes",
+    "display_name": "Supply boxes",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/supply_boxes.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "ammunition_boxes",
+    "display_name": "Ammunition boxes",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/ammunition_boxes.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "metal_storage_containers",
+    "display_name": "Metal storage containers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/metal_storage_containers.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "barrels",
+    "display_name": "Barrels",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/barrels.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wooden_chests",
+    "display_name": "Wooden chests",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wooden_chests.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "lockers",
+    "display_name": "Lockers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/lockers.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "toolboxes",
+    "display_name": "Toolboxes",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/toolboxes.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "supply_lockers",
+    "display_name": "Supply lockers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/supply_lockers.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "storage_cabinets",
+    "display_name": "Storage cabinets",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/storage_cabinets.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "specimen_containers",
+    "display_name": "Specimen containers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/specimen_containers.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "damaged_containers",
+    "display_name": "Damaged containers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/damaged_containers.glb",
+    "category": "Containers",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "searching"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "research_terminals",
+    "display_name": "Research terminals",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/research_terminals.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "computers",
+    "display_name": "Computers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/computers.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "monitors",
+    "display_name": "Monitors",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/monitors.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "scientific_instruments",
+    "display_name": "Scientific instruments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/scientific_instruments.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "laboratory_furniture",
+    "display_name": "Laboratory furniture",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/laboratory_furniture.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "laboratory_tables",
+    "display_name": "Laboratory tables",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/laboratory_tables.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "specimen_tanks",
+    "display_name": "Specimen tanks",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/specimen_tanks.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "generators",
+    "display_name": "Generators",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/generators.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "teleportation_equipment",
+    "display_name": "Teleportation equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/teleportation_equipment.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "crystal_extraction_equipment",
+    "display_name": "Crystal extraction equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/crystal_extraction_equipment.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "security_cameras",
+    "display_name": "Security cameras",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/security_cameras.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "spotlights",
+    "display_name": "Spotlights",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/spotlights.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "floodlights",
+    "display_name": "Floodlights",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/floodlights.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "antennas",
+    "display_name": "Antennas",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/antennas.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "communication_towers",
+    "display_name": "Communication towers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/communication_towers.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "power_equipment",
+    "display_name": "Power equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/power_equipment.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "autonomous_security_robots",
+    "display_name": "Autonomous security robots",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/autonomous_security_robots.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "drones",
+    "display_name": "Drones",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/drones.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_robots",
+    "display_name": "Broken robots",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_robots.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "industrial_consoles",
+    "display_name": "Industrial consoles",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/industrial_consoles.glb",
+    "category": "Military and research",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mine_carts",
+    "display_name": "Mine carts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mine_carts.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "rail_modules",
+    "display_name": "Rail modules",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/rail_modules.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mining_drills",
+    "display_name": "Mining drills",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mining_drills.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mining_supports",
+    "display_name": "Mining supports",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mining_supports.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "ore_containers",
+    "display_name": "Ore containers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/ore_containers.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "conveyors",
+    "display_name": "Conveyors",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/conveyors.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "rock_crushers",
+    "display_name": "Rock crushers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/rock_crushers.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mining_lamps",
+    "display_name": "Mining lamps",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mining_lamps.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "industrial_cables",
+    "display_name": "Industrial cables",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/industrial_cables.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "pipes",
+    "display_name": "Pipes",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/pipes.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "pumps",
+    "display_name": "Pumps",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/pumps.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mining_machines",
+    "display_name": "Mining machines",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mining_machines.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "cranes",
+    "display_name": "Cranes",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/cranes.glb",
+    "category": "Mining equipment",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "straw_huts",
+    "display_name": "Straw huts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/straw_huts.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "stick_shelters",
+    "display_name": "Stick shelters",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/stick_shelters.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "tents",
+    "display_name": "Tents",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/tents.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "tarps",
+    "display_name": "Tarps",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/tarps.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "sleeping_bags",
+    "display_name": "Sleeping bags",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/sleeping_bags.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "beds",
+    "display_name": "Beds",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/beds.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "storage_baskets",
+    "display_name": "Storage baskets",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/storage_baskets.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "campfire_structures",
+    "display_name": "Campfire structures",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/campfire_structures.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "cooking_equipment",
+    "display_name": "Cooking equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/cooking_equipment.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "lanterns",
+    "display_name": "Lanterns",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/lanterns.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wooden_fences",
+    "display_name": "Wooden fences",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wooden_fences.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "primitive_storage_containers",
+    "display_name": "Primitive storage containers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/primitive_storage_containers.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wooden_doors",
+    "display_name": "Wooden doors",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wooden_doors.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "windows",
+    "display_name": "Windows",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/windows.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wooden_walls",
+    "display_name": "Wooden walls",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wooden_walls.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "stone_walls",
+    "display_name": "Stone walls",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/stone_walls.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "roof_modules",
+    "display_name": "Roof modules",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/roof_modules.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "workbenches",
+    "display_name": "Workbenches",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/workbenches.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "furnaces",
+    "display_name": "Furnaces",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/furnaces.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "chairs",
+    "display_name": "Chairs",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/chairs.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "tables",
+    "display_name": "Tables",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/tables.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "carts",
+    "display_name": "Carts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/carts.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wells",
+    "display_name": "Wells",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wells.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "abandoned_garden_objects",
+    "display_name": "Abandoned garden objects",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/abandoned_garden_objects.glb",
+    "category": "Survivor and settlement",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "modular_bunker_components",
+    "display_name": "Modular bunker components",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/modular_bunker_components.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "concrete_barriers",
+    "display_name": "Concrete barriers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/concrete_barriers.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "watchtowers",
+    "display_name": "Watchtowers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/watchtowers.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "guard_posts",
+    "display_name": "Guard posts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/guard_posts.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "gates",
+    "display_name": "Gates",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/gates.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "fencing",
+    "display_name": "Fencing",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/fencing.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "utility_poles",
+    "display_name": "Utility poles",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/utility_poles.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "roadside_objects",
+    "display_name": "Roadside objects",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/roadside_objects.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "bridge_components",
+    "display_name": "Bridge components",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/bridge_components.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "cable_connectors",
+    "display_name": "Cable connectors",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/cable_connectors.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "drainage_structures",
+    "display_name": "Drainage structures",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/drainage_structures.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_signs",
+    "display_name": "Broken signs",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_signs.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "warning_signs",
+    "display_name": "Warning signs",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/warning_signs.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_wooden_platforms",
+    "display_name": "Broken wooden platforms",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_wooden_platforms.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "rusted_industrial_supports",
+    "display_name": "Rusted industrial supports",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/rusted_industrial_supports.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "vehicle_wrecks",
+    "display_name": "Vehicle wrecks",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/vehicle_wrecks.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "damaged_machinery",
+    "display_name": "Damaged machinery",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/damaged_machinery.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_industrial_equipment",
+    "display_name": "Broken industrial equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_industrial_equipment.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "scrapped_metal_objects",
+    "display_name": "Scrapped metal objects",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/scrapped_metal_objects.glb",
+    "category": "Ruins and infrastructure",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "pagodas",
+    "display_name": "Pagodas",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/pagodas.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "temple_modules",
+    "display_name": "Temple modules",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/temple_modules.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "wooden_bridges",
+    "display_name": "Wooden bridges",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/wooden_bridges.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "stone_lanterns",
+    "display_name": "Stone lanterns",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/stone_lanterns.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "ancient_stair_modules",
+    "display_name": "Ancient stair modules",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/ancient_stair_modules.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "ornamental_gateways",
+    "display_name": "Ornamental gateways",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/ornamental_gateways.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "small_shrines",
+    "display_name": "Small shrines",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/small_shrines.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "cliffside_architectural_modules",
+    "display_name": "Cliffside architectural modules",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/cliffside_architectural_modules.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "hermit_huts",
+    "display_name": "Hermit huts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/hermit_huts.glb",
+    "category": "Mountain cultural objects",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "scrap_metal",
+    "display_name": "Scrap metal",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/scrap_metal.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "broken_machine_parts",
+    "display_name": "Broken machine parts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/broken_machine_parts.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "damaged_electronics",
+    "display_name": "Damaged electronics",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/damaged_electronics.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "abandoned_tools",
+    "display_name": "Abandoned tools",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/abandoned_tools.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "supply_containers",
+    "display_name": "Supply containers",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/supply_containers.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "crates",
+    "display_name": "Crates",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/crates.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "vehicle_wreck_fragments",
+    "display_name": "Vehicle wreck fragments",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/vehicle_wreck_fragments.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mining_equipment",
+    "display_name": "Mining equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mining_equipment.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "laboratory_equipment",
+    "display_name": "Laboratory equipment",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/laboratory_equipment.glb",
+    "category": "Salvage",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "dismantling"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "coconuts",
+    "display_name": "Coconuts",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/coconuts.glb",
+    "category": "Harvestable vegetation",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "breaking"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "bones",
+    "display_name": "Bones",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/bones.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "chitin",
+    "display_name": "Chitin",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/chitin.glb",
+    "category": "Biological resources",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "barnacles",
+    "display_name": "Barnacles",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/barnacles.glb",
+    "category": "Biome-specialized props",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "mussels",
+    "display_name": "Mussels",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/mussels.glb",
+    "category": "Biome-specialized props",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "limpets",
+    "display_name": "Limpets",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/limpets.glb",
+    "category": "Biome-specialized props",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  },
+  {
+    "asset_id": "marine_sponges",
+    "display_name": "Marine sponges",
+    "file_path": "res://studio_sources/PredatorIsleEnvironmentGenerator/assets/blender_premade/marine_sponges.glb",
+    "category": "Biome-specialized props",
+    "default_scale": [
+      1,
+      1,
+      1
+    ],
+    "allowed_variation": [
+      "rotation",
+      "uniform_scale",
+      "material",
+      "dirt",
+      "rust",
+      "moss",
+      "snow",
+      "ash",
+      "damage",
+      "alien_overgrowth"
+    ],
+    "collision_information": {
+      "type": "bounds",
+      "enabled_when": "promoted",
+      "static_only": true
+    },
+    "interaction_metadata": {
+      "interaction_type": "gathering"
+    },
+    "status": "missing",
+    "source": "Required external modeled asset; not supplied",
+    "export_policy": "block_when_missing"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Powered Light \u2014 actual separate authored assemblies",
+    "ids": [
+      "powered_light",
+      "powered_light",
+      "powered_light",
+      "powered_light"
+    ],
+    "profiles": [
+      "flashlight",
+      "headlamp",
+      "lantern",
+      "floodlight"
+    ]
+  },
+  {
+    "title": "Powered Light \u2014 actual separate authored assemblies",
+    "ids": [
+      "powered_light"
+    ],
+    "profiles": [
+      "defensive"
+    ]
+  },
+  {
+    "title": "Electronic Crystal Device \u2014 actual separate authored assemblies",
+    "ids": [
+      "electronic_crystal_device",
+      "electronic_crystal_device",
+      "electronic_crystal_device",
+      "electronic_crystal_device"
+    ],
+    "profiles": [
+      "radio",
+      "motion_alarm",
+      "mineral_scanner",
+      "crystal_detector"
+    ]
+  },
+  {
+    "title": "Electronic Crystal Device \u2014 actual separate authored assemblies",
+    "ids": [
+      "electronic_crystal_device",
+      "electronic_crystal_device"
+    ],
+    "profiles": [
+      "crystal_beacon",
+      "portable_research"
+    ]
+  }
+]

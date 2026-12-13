@@ -1,0 +1,77 @@
+{
+  "assets": [
+    {
+      "asset": "Rock Boulder Cracked",
+      "provider": "Poly Haven",
+      "asset_url": "https://polyhaven.com/a/rock_boulder_cracked",
+      "license": "CC0 1.0 Universal",
+      "license_spdx": "CC0-1.0",
+      "attribution": "Created using Rock Boulder Cracked from Poly Haven, licensed under CC0 1.0 Universal.",
+      "license_url": "https://polyhaven.com/license",
+      "authors": {
+        "Photography": "Dimitrios Savva",
+        "Processing": "Dario Barresi"
+      },
+      "downloaded_utc": "2026-10-28",
+      "source_resolution": "1K",
+      "source_coverage_metres": 1.4,
+      "processing": "Albedo luminance/chroma adjustment for geological palette. Raw source JPGs unchanged. Rock Boulder Cracked runtime normal repairs invalid RG texels and reconstructs positive Z; Cliff Side normal and all roughness unchanged. No AI-generated imagery.",
+      "source_files": {
+        "rock_boulder_cracked_rough_1k.jpg": {
+          "sha256": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_rough_1k.jpg"
+        },
+        "rock_boulder_cracked_nor_gl_1k.jpg": {
+          "sha256": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_nor_gl_1k.jpg"
+        },
+        "rock_boulder_cracked_diff_1k.jpg": {
+          "sha256": "e88c9e50109c7f610bc380a00b9bdac5954c392bb02134dedeea3358da57276a",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_diff_1k.jpg"
+        }
+      }
+    },
+    {
+      "asset": "Cliff Side",
+      "provider": "Poly Haven",
+      "asset_url": "https://polyhaven.com/a/cliff_side",
+      "license": "CC0 1.0 Universal",
+      "license_spdx": "CC0-1.0",
+      "attribution": "Created using Cliff Side from Poly Haven, licensed under CC0 1.0 Universal.",
+      "license_url": "https://polyhaven.com/license",
+      "authors": {
+        "Photography": [
+          "Dario Barresi",
+          "James Ray Cock"
+        ],
+        "Processing": "Jenelle van Heerden"
+      },
+      "downloaded_utc": "2026-10-28",
+      "source_resolution": "1K",
+      "source_coverage_metres": 1.8,
+      "processing": "Albedo luminance/chroma adjustment for geological palette. Raw source JPGs unchanged. Rock Boulder Cracked runtime normal repairs invalid RG texels and reconstructs positive Z; Cliff Side normal and all roughness unchanged. No AI-generated imagery.",
+      "source_files": {
+        "cliff_side_rough_1k.jpg": {
+          "sha256": "9d62079c5fc52d1a0dc659d2ad7f807e489dea18b5cb1a130bcea276fdc9f550",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_rough_1k.jpg"
+        },
+        "cliff_side_diff_1k.jpg": {
+          "sha256": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_diff_1k.jpg"
+        },
+        "cliff_side_nor_gl_1k.jpg": {
+          "sha256": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_nor_gl_1k.jpg"
+        }
+      }
+    }
+  ],
+  "runtime_normal_repair": {
+    "source": "assets/geology_surfaces/source/rock_boulder_cracked_nor_gl_1k.jpg",
+    "runtime": "assets/geology_surfaces/rock_boulder_cracked_normal.png",
+    "changed_rg_pixels": 6,
+    "pixel_count": 1048576,
+    "operation": "Preserve all valid source RG bytes. Project only invalid RG pairs to nearest quantized unit-disk vector along original direction; reconstruct positive Z from final RG. Raw CC0 JPG unchanged.",
+    "sha256": "aab02f21f56b8f9f04461cda9796be9c2e0cb5559fdd4baca6c500d132dcb717"
+  }
+}

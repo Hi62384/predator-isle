@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/BuildingCollisionTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 289488896,
+  "elapsed_seconds": 27.40347524200115,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 331,
+  "total_elapsed_seconds": 27.404842265998013
+}

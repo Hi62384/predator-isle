@@ -1,0 +1,14 @@
+{
+  "id": "stoneworking_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/stoneworking_station.glb",
+  "triangles": 3572,
+  "components": 31,
+  "dimensions_blender_xyz": [
+    1.3200000524520874,
+    0.7804999947547913,
+    1.1234999895095825
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

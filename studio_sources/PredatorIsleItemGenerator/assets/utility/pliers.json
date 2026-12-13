@@ -1,0 +1,14 @@
+{
+  "id": "pliers",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/pliers.glb",
+  "triangles": 1004,
+  "components": 7,
+  "dimensions_blender_xyz": [
+    0.1080000028014183,
+    0.03400000091642141,
+    0.3034486547112465
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

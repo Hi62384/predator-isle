@@ -1,0 +1,209 @@
+{
+  "mode": "Diagnostics, not universal closed-manifold gate: leaves/membranes/webs legitimately open",
+  "rows": [
+    {
+      "prop_id": "tree_oak",
+      "family": "tree",
+      "triangles": 31580,
+      "min_y": 0.0,
+      "height": 10.4142770767212,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "trunk_and_branches2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "leaf_petioles2",
+          "boundary": 1128,
+          "nonmanifold": 0,
+          "components": 188
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 22776,
+          "nonmanifold": 0,
+          "components": 3796
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 2256,
+          "nonmanifold": 0,
+          "components": 188
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 26160,
+          "nonmanifold": 0,
+          "components": 4173
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_prickly_pear_cactus",
+      "family": "plant",
+      "triangles": 5136,
+      "min_y": 0.0,
+      "height": 1.14133071899414,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 2016,
+          "nonmanifold": 0,
+          "components": 576
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 2016,
+          "nonmanifold": 0,
+          "components": 582
+        }
+      ]
+    },
+    {
+      "prop_id": "rock_medium_boulders",
+      "family": "rock",
+      "triangles": 5760,
+      "min_y": 0.0,
+      "height": 1.33017110824585,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 granite2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "ore_iron",
+      "family": "ore",
+      "triangles": 9036,
+      "min_y": 0.0,
+      "height": 1.76209235191345,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Host rock \u00b7 basalt2",
+          "boundary": 1937,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "Exposed irregular iron mineral crust2",
+          "boundary": 1629,
+          "nonmanifold": 0,
+          "components": 145
+        },
+        {
+          "name": "Quartz _ mineral seam2",
+          "boundary": 392,
+          "nonmanifold": 0,
+          "components": 18
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "crystal_crystal_clusters",
+      "family": "crystal",
+      "triangles": 6192,
+      "min_y": 0.0,
+      "height": 1.5625969171524,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Crystal prism facets2",
+          "boundary": 54,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Termination _ growth zoning2",
+          "boundary": 54,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "Host matrix \u00b7 Host rock \u00b7 basalt2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 10
+        }
+      ]
+    },
+    {
+      "prop_id": "cave_stalactites",
+      "family": "cave",
+      "triangles": 1200,
+      "min_y": 0.0,
+      "height": 2.2695951461792,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Deposited calcite2",
+          "boundary": 338,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Accretion bands _ mineral staining2",
+          "boundary": 322,
+          "nonmanifold": 0,
+          "components": 20
+        },
+        {
+          "name": "Fresh wet growth2",
+          "boundary": 24,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    }
+  ]
+}

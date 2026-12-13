@@ -1,0 +1,1432 @@
+[
+  {
+    "id": "lanyard",
+    "name": "Carrying loop",
+    "category": "strap",
+    "compatible_sockets": [
+      "lanyard_mount",
+      "lanyard"
+    ],
+    "compatible_item_types": [
+      "blade_weapon",
+      "axe",
+      "pickaxe",
+      "hammer_club",
+      "spear_staff",
+      "digging_tool",
+      "torch"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "lanyard"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "lanyard_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "connection",
+      "backend_source": "fittings",
+      "fallback_for_metals": "leather"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "mass_note": "Derived at generation from the rendered component volume and selected material density; not a fixed attachment mass."
+  },
+  {
+    "id": "belt_pouches",
+    "name": "Matching belt pouches",
+    "category": "belt",
+    "compatible_sockets": [
+      "belt_pouches_mount"
+    ],
+    "compatible_item_types": [
+      "armor_cloth_padded",
+      "armor_leather",
+      "armor_bone_chitin",
+      "armor_rigid_plated",
+      "armor_technical_protection"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "mass_kg": 0.08,
+    "material": "canvas",
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "belt_pouches"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "belt_pouches_mount",
+    "geometry_available": false
+  },
+  {
+    "id": "extra_pouch",
+    "name": "Additional pouch",
+    "category": "container",
+    "compatible_sockets": [
+      "extra_pouch_mount",
+      "pack_accessory"
+    ],
+    "compatible_item_types": [
+      "backpack_bag",
+      "water_container"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "mass_kg": 0.08,
+    "material": "canvas",
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "extra_pouch"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "extra_pouch_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "bedroll_straps",
+    "name": "Attached bedroll",
+    "category": "strap",
+    "compatible_sockets": [
+      "bedroll_straps_mount"
+    ],
+    "compatible_item_types": [
+      "backpack_bag",
+      "water_container"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "mass_kg": 0.08,
+    "material": "canvas",
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "bedroll_straps"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "bedroll_straps_mount",
+    "geometry_available": false
+  },
+  {
+    "id": "carrying_sling",
+    "name": "Carrying sling",
+    "category": "strap",
+    "compatible_sockets": [
+      "carrying_sling_mount"
+    ],
+    "compatible_item_types": [
+      "pipe_pistol",
+      "scrap_revolver",
+      "single_shot_survival_rifle",
+      "scrap_shotgun",
+      "musket",
+      "blunderbuss"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "mass_kg": 0.08,
+    "material": "canvas",
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "carrying_sling"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "carrying_sling_mount",
+    "geometry_available": true
+  },
+  {
+    "id": "sheath",
+    "name": "Sheath",
+    "category": "sheath",
+    "compatible_sockets": [
+      "blade_cover",
+      "sheath"
+    ],
+    "compatible_item_types": [
+      "blade_weapon",
+      "armor_leather"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "blade_cover",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carrying_strap",
+    "name": "Carrying strap",
+    "category": "carrying_strap",
+    "compatible_sockets": [
+      "carry",
+      "carrying_strap_mount"
+    ],
+    "compatible_item_types": [
+      "blade_weapon",
+      "storage_container"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "carry",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "head_cover",
+    "name": "Head cover",
+    "category": "head_cover",
+    "compatible_sockets": [
+      "head_cover"
+    ],
+    "compatible_item_types": [
+      "axe"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "head_cover",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carrying_loop",
+    "name": "Carrying loop",
+    "category": "strap",
+    "compatible_sockets": [
+      "lanyard"
+    ],
+    "compatible_item_types": [
+      "axe"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "lanyard"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "lanyard",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "connection",
+      "backend_source": "fittings",
+      "fallback_for_metals": "leather"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "mass_note": "Derived at generation from the rendered component volume and selected material density; not a fixed attachment mass.",
+    "alias_of": "lanyard"
+  },
+  {
+    "id": "pouches",
+    "name": "Removable belt pouches",
+    "category": "belt",
+    "compatible_sockets": [
+      "belt"
+    ],
+    "compatible_item_types": [
+      "armor_cloth_padded",
+      "armor_leather",
+      "armor_bone_chitin",
+      "armor_rigid_plated",
+      "armor_technical_protection"
+    ],
+    "size_requirements": {
+      "max_extent_m": 0.5
+    },
+    "material": "canvas",
+    "visual_model": {
+      "kind": "procedural",
+      "backend_attachment": "belt_pouches"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "belt",
+    "geometry_available": true,
+    "alias_of": "belt_pouches",
+    "mass_model": "measured_generated_component_volume",
+    "visually_verified": false
+  },
+  {
+    "id": "belt",
+    "name": "Belt",
+    "category": "belt",
+    "compatible_sockets": [
+      "belt"
+    ],
+    "compatible_item_types": [
+      "armor_cloth_padded",
+      "armor_leather",
+      "armor_bone_chitin"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "belt",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "cloak",
+    "name": "Cloak",
+    "category": "cloak",
+    "compatible_sockets": [
+      "cloak"
+    ],
+    "compatible_item_types": [
+      "armor_cloth_padded",
+      "armor_leather",
+      "armor_bone_chitin"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "cloak",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "light",
+    "name": "Light",
+    "category": "light",
+    "compatible_sockets": [
+      "light",
+      "light_mount"
+    ],
+    "compatible_item_types": [
+      "armor_bone_chitin",
+      "shield"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "light",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "removable_plates",
+    "name": "Removable Plates",
+    "category": "removable_plates",
+    "compatible_sockets": [
+      "removable_plates"
+    ],
+    "compatible_item_types": [
+      "armor_rigid_plated"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "removable_plates",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "lights",
+    "name": "Lights",
+    "category": "lights",
+    "compatible_sockets": [
+      "lights"
+    ],
+    "compatible_item_types": [
+      "armor_rigid_plated"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "lights",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "respirator",
+    "name": "Respirator",
+    "category": "respirator",
+    "compatible_sockets": [
+      "respirator"
+    ],
+    "compatible_item_types": [
+      "armor_technical_protection"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "respirator",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "headlamp",
+    "name": "Headlamp",
+    "category": "headlamp",
+    "compatible_sockets": [
+      "headlamp"
+    ],
+    "compatible_item_types": [
+      "armor_technical_protection"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "headlamp",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "category": "battery",
+    "compatible_sockets": [
+      "battery"
+    ],
+    "compatible_item_types": [
+      "armor_technical_protection"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "battery",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "radio",
+    "name": "Radio",
+    "category": "radio",
+    "compatible_sockets": [
+      "radio"
+    ],
+    "compatible_item_types": [
+      "armor_technical_protection"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "radio",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "detector",
+    "name": "Detector",
+    "category": "detector",
+    "compatible_sockets": [
+      "detector"
+    ],
+    "compatible_item_types": [
+      "armor_technical_protection"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "detector",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "crystal_module",
+    "name": "Crystal Module",
+    "category": "crystal_module",
+    "compatible_sockets": [
+      "crystal_module"
+    ],
+    "compatible_item_types": [
+      "armor_technical_protection"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "crystal_module",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "point_cover",
+    "name": "Point Cover",
+    "category": "point_cover",
+    "compatible_sockets": [
+      "point_cover_mount"
+    ],
+    "compatible_item_types": [
+      "spear_staff"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "point_cover_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "sling",
+    "name": "Sling",
+    "category": "sling",
+    "compatible_sockets": [
+      "sling_mount"
+    ],
+    "compatible_item_types": [
+      "spear_staff"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "sling_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carry_sling",
+    "name": "Carry Sling",
+    "category": "carry_sling",
+    "compatible_sockets": [
+      "carry_sling_mount"
+    ],
+    "compatible_item_types": [
+      "shield"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "carry_sling_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "emblem",
+    "name": "Emblem",
+    "category": "emblem",
+    "compatible_sockets": [
+      "emblem_mount"
+    ],
+    "compatible_item_types": [
+      "shield"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "emblem_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "bow_sight",
+    "name": "Sight",
+    "category": "bow_sight",
+    "compatible_sockets": [
+      "archery_sight_mount",
+      "compound_sight_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_bow",
+      "compound_bow"
+    ],
+    "size_requirements": {},
+    "visual_model": {
+      "kind": "procedural",
+      "generator": "ArcheryAttachments",
+      "accessory_id": "bow_sight"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "archery_sight_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "authored_accessory_surfaces"
+    },
+    "mass_model": "measured_generated_component_volume"
+  },
+  {
+    "id": "bow_stabilizer",
+    "name": "Stabilizer",
+    "category": "bow_stabilizer",
+    "compatible_sockets": [
+      "stabilizer_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_bow",
+      "compound_bow"
+    ],
+    "size_requirements": {},
+    "visual_model": {
+      "kind": "procedural",
+      "generator": "ArcheryAttachments",
+      "accessory_id": "bow_stabilizer"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "stabilizer_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "authored_accessory_surfaces"
+    },
+    "mass_model": "measured_generated_component_volume"
+  },
+  {
+    "id": "archery_quiver",
+    "name": "Ordinary quiver",
+    "category": "archery_quiver",
+    "compatible_sockets": [
+      "archery_quiver_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_bow",
+      "compound_bow"
+    ],
+    "size_requirements": {},
+    "visual_model": {
+      "kind": "procedural",
+      "generator": "ArcheryAttachments",
+      "accessory_id": "archery_quiver"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "archery_quiver_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "authored_accessory_surfaces"
+    },
+    "mass_model": "measured_generated_component_volume"
+  },
+  {
+    "id": "arrow_feed_magazine",
+    "name": "Arrow-feed magazine",
+    "category": "arrow_feed_magazine",
+    "compatible_sockets": [
+      "projectile_feed_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_bow",
+      "compound_bow"
+    ],
+    "size_requirements": {},
+    "visual_model": {
+      "kind": "authored_module_presets",
+      "paths": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+      ],
+      "visual_only": true,
+      "animation_clips": false,
+      "feed_simulation": false
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "projectile_feed_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "authored_accessory_surfaces"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "required_assets": [
+      "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_2.tscn",
+      "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_4.tscn",
+      "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/arrow_feed_6.tscn"
+    ],
+    "parameters": [
+      {
+        "id": "capacity",
+        "label": "Visible projectile capacity",
+        "options": [
+          2,
+          4,
+          6
+        ],
+        "default": 4
+      },
+      {
+        "id": "mount_offset",
+        "label": "Vertical mounting offset",
+        "min": -0.025,
+        "max": 0.025,
+        "default": 0,
+        "unit": "m",
+        "step": 0.001
+      }
+    ]
+  },
+  {
+    "id": "crossbow_sight",
+    "name": "Sight",
+    "category": "crossbow_sight",
+    "compatible_sockets": [
+      "archery_sight_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_crossbow"
+    ],
+    "size_requirements": {},
+    "visual_model": {
+      "kind": "procedural",
+      "generator": "ArcheryAttachments",
+      "accessory_id": "crossbow_sight"
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "archery_sight_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "authored_accessory_surfaces"
+    },
+    "mass_model": "measured_generated_component_volume"
+  },
+  {
+    "id": "crossbow_sling",
+    "name": "Sling",
+    "category": "crossbow_sling",
+    "compatible_sockets": [
+      "sling_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_crossbow",
+      "compound_crossbow"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "sling_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "bolt_magazine",
+    "name": "Bolt-feed magazine",
+    "category": "bolt_magazine",
+    "compatible_sockets": [
+      "projectile_feed_mount",
+      "repeating_feed_mount"
+    ],
+    "compatible_item_types": [
+      "traditional_crossbow",
+      "compound_crossbow"
+    ],
+    "size_requirements": {},
+    "visual_model": {
+      "kind": "authored_module_presets",
+      "paths": [
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+        "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+      ],
+      "visual_only": true,
+      "animation_clips": false,
+      "feed_simulation": false
+    },
+    "functional_modifiers": {},
+    "required_mounting_interface": "projectile_feed_mount",
+    "geometry_available": true,
+    "visually_verified": false,
+    "material_selection": {
+      "source": "authored_accessory_surfaces"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "required_assets": [
+      "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_2.tscn",
+      "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_6.tscn",
+      "res://studio_sources/PredatorIsleItemGenerator/assets/modules/archery/bolt_feed_12.tscn"
+    ],
+    "parameters": [
+      {
+        "id": "capacity",
+        "label": "Visible projectile capacity",
+        "options": [
+          2,
+          6,
+          12
+        ],
+        "default": 6
+      }
+    ]
+  },
+  {
+    "id": "crossbow_optic",
+    "name": "Optic",
+    "category": "crossbow_optic",
+    "compatible_sockets": [
+      "compound_sight_mount"
+    ],
+    "compatible_item_types": [
+      "compound_crossbow"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "compound_sight_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "crossbow_light",
+    "name": "Light",
+    "category": "crossbow_light",
+    "compatible_sockets": [
+      "light_mount"
+    ],
+    "compatible_item_types": [
+      "compound_crossbow"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "light_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "end_fittings",
+    "name": "End fitting module",
+    "category": "end_fittings",
+    "compatible_sockets": [
+      "rope_end"
+    ],
+    "compatible_item_types": [
+      "rope_cordage"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "rope_end",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "storage_reel",
+    "name": "Storage reel",
+    "category": "storage_reel",
+    "compatible_sockets": [
+      "coil_storage"
+    ],
+    "compatible_item_types": [
+      "rope_cordage"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "coil_storage",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "bedroll",
+    "name": "Attached bedroll",
+    "category": "bedroll",
+    "compatible_sockets": [
+      "pack_accessory"
+    ],
+    "compatible_item_types": [
+      "backpack_bag"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "pack_accessory",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "water_carrier",
+    "name": "Water carrier",
+    "category": "water_carrier",
+    "compatible_sockets": [
+      "pack_accessory"
+    ],
+    "compatible_item_types": [
+      "backpack_bag"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "pack_accessory",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "tool_holder",
+    "name": "Tool holder",
+    "category": "tool_holder",
+    "compatible_sockets": [
+      "pack_accessory"
+    ],
+    "compatible_item_types": [
+      "backpack_bag"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "pack_accessory",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "container_lock",
+    "name": "Container Lock",
+    "category": "container_lock",
+    "compatible_sockets": [
+      "container_lock_mount"
+    ],
+    "compatible_item_types": [
+      "storage_container"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "container_lock_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "container_label",
+    "name": "Container Label",
+    "category": "container_label",
+    "compatible_sockets": [
+      "container_label_mount"
+    ],
+    "compatible_item_types": [
+      "storage_container"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "container_label_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "filter",
+    "name": "Filter",
+    "category": "filter",
+    "compatible_sockets": [
+      "filter_mount"
+    ],
+    "compatible_item_types": [
+      "water_container"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "filter_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "drinking_cup",
+    "name": "Drinking Cup",
+    "category": "drinking_cup",
+    "compatible_sockets": [
+      "drinking_cup_mount"
+    ],
+    "compatible_item_types": [
+      "water_container"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "drinking_cup_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carrier_sling",
+    "name": "Carrier Sling",
+    "category": "carrier_sling",
+    "compatible_sockets": [
+      "carrier_sling_mount"
+    ],
+    "compatible_item_types": [
+      "water_container"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "carrier_sling_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "pot_hanger",
+    "name": "Pot Hanger",
+    "category": "pot_hanger",
+    "compatible_sockets": [
+      "pot_hanger_mount"
+    ],
+    "compatible_item_types": [
+      "cooking_vessel"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "pot_hanger_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "detachable_handle",
+    "name": "Detachable Handle",
+    "category": "detachable_handle",
+    "compatible_sockets": [
+      "detachable_handle_mount"
+    ],
+    "compatible_item_types": [
+      "cooking_vessel"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "detachable_handle_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carry_case",
+    "name": "Carry Case",
+    "category": "carry_case",
+    "compatible_sockets": [
+      "carry_case_mount"
+    ],
+    "compatible_item_types": [
+      "cooking_vessel"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "carry_case_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "lantern",
+    "name": "Lantern",
+    "category": "lantern",
+    "compatible_sockets": [
+      "ridge_lantern",
+      "lantern_mount"
+    ],
+    "compatible_item_types": [
+      "shelter",
+      "raft_watercraft"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "ridge_lantern",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "storage_pouch",
+    "name": "Storage Pouch",
+    "category": "storage_pouch",
+    "compatible_sockets": [
+      "storage_pouch_mount"
+    ],
+    "compatible_item_types": [
+      "shelter"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "storage_pouch_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "rain_collector",
+    "name": "Rain Collector",
+    "category": "rain_collector",
+    "compatible_sockets": [
+      "rain_collector_mount"
+    ],
+    "compatible_item_types": [
+      "shelter"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "rain_collector_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carry_bag",
+    "name": "Carry Bag",
+    "category": "carry_bag",
+    "compatible_sockets": [
+      "carry_bag_mount"
+    ],
+    "compatible_item_types": [
+      "bedroll"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "carry_bag_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "extra_groundsheet",
+    "name": "Extra Groundsheet",
+    "category": "extra_groundsheet",
+    "compatible_sockets": [
+      "extra_groundsheet_mount"
+    ],
+    "compatible_item_types": [
+      "bedroll"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "extra_groundsheet_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "paddle",
+    "name": "Paddle",
+    "category": "paddle",
+    "compatible_sockets": [
+      "paddle_mount"
+    ],
+    "compatible_item_types": [
+      "raft_watercraft"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "paddle_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "anchor",
+    "name": "Anchor",
+    "category": "anchor",
+    "compatible_sockets": [
+      "anchor_mount"
+    ],
+    "compatible_item_types": [
+      "raft_watercraft"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "anchor_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "storage_box",
+    "name": "Storage Box",
+    "category": "storage_box",
+    "compatible_sockets": [
+      "storage_box_mount"
+    ],
+    "compatible_item_types": [
+      "raft_watercraft"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": null,
+    "functional_modifiers": {},
+    "required_mounting_interface": "storage_box_mount",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "carry_loop",
+    "name": "Carry loop",
+    "category": "carry_loop",
+    "compatible_sockets": [
+      "handle_base"
+    ],
+    "compatible_item_types": [
+      "torch"
+    ],
+    "size_requirements": {},
+    "visual_model": "procedural:LightFishingProfiles/CarryLoop",
+    "functional_modifiers": {},
+    "required_mounting_interface": "handle_base",
+    "material_selection": {
+      "fixed": "braided_natural_rope"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "wall_bracket",
+    "name": "Wall bracket",
+    "category": "wall_bracket",
+    "compatible_sockets": [
+      "shaft_mount"
+    ],
+    "compatible_item_types": [
+      "torch"
+    ],
+    "size_requirements": {},
+    "visual_model": "procedural:LightFishingProfiles/WallPlate",
+    "functional_modifiers": {},
+    "required_mounting_interface": "shaft_mount",
+    "material_selection": {
+      "source": "retainer"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "device_mount",
+    "name": "Rear mounting bracket",
+    "category": "device_mount",
+    "compatible_sockets": [
+      "mount"
+    ],
+    "compatible_item_types": [
+      "powered_light",
+      "electronic_crystal_device"
+    ],
+    "size_requirements": {},
+    "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+    "functional_modifiers": {},
+    "required_mounting_interface": "mount",
+    "material_selection": {
+      "source": "authored material"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "device_external_battery",
+    "name": "External Battery",
+    "category": "device_external_battery",
+    "compatible_sockets": [
+      "external_battery"
+    ],
+    "compatible_item_types": [
+      "powered_light",
+      "electronic_crystal_device"
+    ],
+    "size_requirements": {},
+    "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+    "functional_modifiers": {},
+    "required_mounting_interface": "external_battery",
+    "material_selection": {
+      "source": "authored material"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "device_sensor",
+    "name": "Sensor",
+    "category": "device_sensor",
+    "compatible_sockets": [
+      "sensor"
+    ],
+    "compatible_item_types": [
+      "powered_light",
+      "electronic_crystal_device"
+    ],
+    "size_requirements": {},
+    "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+    "functional_modifiers": {},
+    "required_mounting_interface": "sensor",
+    "material_selection": {
+      "source": "authored material"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": false,
+    "visually_verified": false
+  },
+  {
+    "id": "device_head_strap",
+    "name": "Fitted elastic head strap",
+    "category": "device_head_strap",
+    "compatible_sockets": [
+      "head_strap"
+    ],
+    "compatible_item_types": [
+      "powered_light"
+    ],
+    "size_requirements": {},
+    "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+    "functional_modifiers": {},
+    "required_mounting_interface": "head_strap",
+    "material_selection": {
+      "source": "authored material"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "device_antenna",
+    "name": "Original radio antenna",
+    "category": "device_antenna",
+    "compatible_sockets": [
+      "antenna"
+    ],
+    "compatible_item_types": [
+      "electronic_crystal_device"
+    ],
+    "size_requirements": {},
+    "visual_model": "res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/AuthoredDeviceProfiles.gd",
+    "functional_modifiers": {},
+    "required_mounting_interface": "antenna",
+    "material_selection": {
+      "source": "authored material"
+    },
+    "mass_model": "measured_generated_component_volume",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "bait_holder",
+    "name": "Bait Holder",
+    "category": "bait_holder",
+    "compatible_sockets": [
+      "bait_holder_mount"
+    ],
+    "compatible_item_types": [
+      "trap"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": "procedural",
+    "functional_modifiers": {},
+    "required_mounting_interface": "bait_holder_mount",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "marker",
+    "name": "Marker",
+    "category": "marker",
+    "compatible_sockets": [
+      "marker_mount"
+    ],
+    "compatible_item_types": [
+      "trap"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": "procedural",
+    "functional_modifiers": {},
+    "required_mounting_interface": "marker_mount",
+    "geometry_available": true,
+    "visually_verified": false
+  },
+  {
+    "id": "alarm",
+    "name": "Alarm",
+    "category": "alarm",
+    "compatible_sockets": [
+      "alarm_mount"
+    ],
+    "compatible_item_types": [
+      "trap"
+    ],
+    "size_requirements": {},
+    "mass_kg": null,
+    "material": null,
+    "visual_model": "procedural",
+    "functional_modifiers": {},
+    "required_mounting_interface": "alarm_mount",
+    "geometry_available": true,
+    "visually_verified": false
+  }
+]

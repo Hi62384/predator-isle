@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/CustomSurfacePreservationTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 77385728,
+  "elapsed_seconds": 0.5026406859979033,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 283,
+  "total_elapsed_seconds": 0.5076437869975052
+}

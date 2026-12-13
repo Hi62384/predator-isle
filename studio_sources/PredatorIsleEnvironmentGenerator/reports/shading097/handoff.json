@@ -1,0 +1,46 @@
+{
+  "status": "Shared viewer correction implemented and native Linux Compatibility A/B plus scale/contact checked",
+  "cause": "Shared Compatibility self-shadow acne from shadow_bias0.03 and shadow_normal_bias0.2, confirmed by native released/OFF/0.1+1.0 comparison on identical cactus and agave geometry/materials.",
+  "change": {
+    "shadow_bias": [
+      0.03,
+      0.1
+    ],
+    "shadow_normal_bias": [
+      0.2,
+      1.0
+    ]
+  },
+  "unchanged_by_this_repair": [
+    "exported PBR materials",
+    "texture pixels",
+    "mesh geometry",
+    "MSAA2X",
+    "light color/energy",
+    "Filmic tonemap",
+    "ambient0.12",
+    "cast shadows remain enabled",
+    "ground/grid noncasters"
+  ],
+  "files_changed": [
+    "scripts/ui/PropViewer.gd",
+    "tests/PreviewGroundingTests.gd"
+  ],
+  "hashes": {
+    "scripts/ui/PropViewer.gd": "f4dadf4717f56eafb51473517cdf28fbb477888b130d3738e822592d2f3a9763",
+    "tests/PreviewGroundingTests.gd": "e8dcc4d1f2749785de8a03e863b98a5c11b75ac058de513b7be4e29d16a8ce47"
+  },
+  "test_report": "reports/debris096/preview_grounding.json",
+  "native_comparison": "/workspace/scratch/395fe8e91353/shading_comparison_native.png",
+  "scale_contact_snapshot": "/workspace/scratch/395fe8e91353/shadow_scale_qa097_0237/project.godot",
+  "reference": "https://docs.godotengine.org/en/stable/tutorials/3d/lights_and_shadows.html",
+  "limits": [
+    "Linux Compatibility native comparison only; Windows native renderer not verified.",
+    "Visual contact assessment bounded to inspected previews and camera angles."
+  ],
+  "native_scale_contact": {
+    "screenshot": "/workspace/scratch/395fe8e91353/shadow_scale_native.png",
+    "sha256": "71e9929c983622dfbf910c4c58c2bd357453b3e2f8252cd17e3cf04905d00063",
+    "observed": "Acorn and large trunk bases retain visible contact shadows without obvious detachment; cactus/agave acne absent."
+  }
+}

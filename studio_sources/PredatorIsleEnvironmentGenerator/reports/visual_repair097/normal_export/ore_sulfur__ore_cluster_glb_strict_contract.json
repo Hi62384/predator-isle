@@ -1,0 +1,2232 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "integer token /accessors/0/bufferView",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /accessors/0/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/0/count",
+      "passed": true,
+      "detail": "3801"
+    },
+    {
+      "name": "integer token /accessors/1/bufferView",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "integer token /accessors/1/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/1/count",
+      "passed": true,
+      "detail": "3801"
+    },
+    {
+      "name": "integer token /accessors/2/bufferView",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "integer token /accessors/2/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/2/count",
+      "passed": true,
+      "detail": "3801"
+    },
+    {
+      "name": "integer token /accessors/3/bufferView",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /accessors/3/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/3/count",
+      "passed": true,
+      "detail": "3801"
+    },
+    {
+      "name": "integer token /accessors/4/bufferView",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "integer token /accessors/4/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/4/count",
+      "passed": true,
+      "detail": "3801"
+    },
+    {
+      "name": "integer token /accessors/5/bufferView",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "integer token /accessors/5/componentType",
+      "passed": true,
+      "detail": "5123"
+    },
+    {
+      "name": "integer token /accessors/5/count",
+      "passed": true,
+      "detail": "3801"
+    },
+    {
+      "name": "integer token /accessors/6/bufferView",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "integer token /accessors/6/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/6/count",
+      "passed": true,
+      "detail": "1440"
+    },
+    {
+      "name": "integer token /accessors/7/bufferView",
+      "passed": true,
+      "detail": "7"
+    },
+    {
+      "name": "integer token /accessors/7/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/7/count",
+      "passed": true,
+      "detail": "1440"
+    },
+    {
+      "name": "integer token /accessors/8/bufferView",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /accessors/8/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/8/count",
+      "passed": true,
+      "detail": "1440"
+    },
+    {
+      "name": "integer token /accessors/9/bufferView",
+      "passed": true,
+      "detail": "9"
+    },
+    {
+      "name": "integer token /accessors/9/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/9/count",
+      "passed": true,
+      "detail": "1440"
+    },
+    {
+      "name": "integer token /accessors/10/bufferView",
+      "passed": true,
+      "detail": "10"
+    },
+    {
+      "name": "integer token /accessors/10/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/10/count",
+      "passed": true,
+      "detail": "1440"
+    },
+    {
+      "name": "integer token /accessors/11/bufferView",
+      "passed": true,
+      "detail": "11"
+    },
+    {
+      "name": "integer token /accessors/11/componentType",
+      "passed": true,
+      "detail": "5123"
+    },
+    {
+      "name": "integer token /accessors/11/count",
+      "passed": true,
+      "detail": "1440"
+    },
+    {
+      "name": "integer token /accessors/12/bufferView",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /accessors/12/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/12/count",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /accessors/13/bufferView",
+      "passed": true,
+      "detail": "13"
+    },
+    {
+      "name": "integer token /accessors/13/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/13/count",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /accessors/14/bufferView",
+      "passed": true,
+      "detail": "14"
+    },
+    {
+      "name": "integer token /accessors/14/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/14/count",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /accessors/15/bufferView",
+      "passed": true,
+      "detail": "15"
+    },
+    {
+      "name": "integer token /accessors/15/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/15/count",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /accessors/16/bufferView",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /accessors/16/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/16/count",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /accessors/17/bufferView",
+      "passed": true,
+      "detail": "17"
+    },
+    {
+      "name": "integer token /accessors/17/componentType",
+      "passed": true,
+      "detail": "5121"
+    },
+    {
+      "name": "integer token /accessors/17/count",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /accessors/18/bufferView",
+      "passed": true,
+      "detail": "18"
+    },
+    {
+      "name": "integer token /accessors/18/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/18/count",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /accessors/19/bufferView",
+      "passed": true,
+      "detail": "19"
+    },
+    {
+      "name": "integer token /accessors/19/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/19/count",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /accessors/20/bufferView",
+      "passed": true,
+      "detail": "20"
+    },
+    {
+      "name": "integer token /accessors/20/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/20/count",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /accessors/21/bufferView",
+      "passed": true,
+      "detail": "21"
+    },
+    {
+      "name": "integer token /accessors/21/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/21/count",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /accessors/22/bufferView",
+      "passed": true,
+      "detail": "22"
+    },
+    {
+      "name": "integer token /accessors/22/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/22/count",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /accessors/23/bufferView",
+      "passed": true,
+      "detail": "23"
+    },
+    {
+      "name": "integer token /accessors/23/componentType",
+      "passed": true,
+      "detail": "5121"
+    },
+    {
+      "name": "integer token /accessors/23/count",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /accessors/24/bufferView",
+      "passed": true,
+      "detail": "24"
+    },
+    {
+      "name": "integer token /accessors/24/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/24/count",
+      "passed": true,
+      "detail": "1083"
+    },
+    {
+      "name": "integer token /accessors/25/bufferView",
+      "passed": true,
+      "detail": "25"
+    },
+    {
+      "name": "integer token /accessors/25/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/25/count",
+      "passed": true,
+      "detail": "1083"
+    },
+    {
+      "name": "integer token /accessors/26/bufferView",
+      "passed": true,
+      "detail": "26"
+    },
+    {
+      "name": "integer token /accessors/26/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/26/count",
+      "passed": true,
+      "detail": "1083"
+    },
+    {
+      "name": "integer token /accessors/27/bufferView",
+      "passed": true,
+      "detail": "27"
+    },
+    {
+      "name": "integer token /accessors/27/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/27/count",
+      "passed": true,
+      "detail": "1083"
+    },
+    {
+      "name": "integer token /accessors/28/bufferView",
+      "passed": true,
+      "detail": "28"
+    },
+    {
+      "name": "integer token /accessors/28/componentType",
+      "passed": true,
+      "detail": "5126"
+    },
+    {
+      "name": "integer token /accessors/28/count",
+      "passed": true,
+      "detail": "1083"
+    },
+    {
+      "name": "integer token /accessors/29/bufferView",
+      "passed": true,
+      "detail": "29"
+    },
+    {
+      "name": "integer token /accessors/29/componentType",
+      "passed": true,
+      "detail": "5123"
+    },
+    {
+      "name": "integer token /accessors/29/count",
+      "passed": true,
+      "detail": "1083"
+    },
+    {
+      "name": "integer token /bufferViews/0/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/0/byteLength",
+      "passed": true,
+      "detail": "45612"
+    },
+    {
+      "name": "integer token /bufferViews/0/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/0/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/1/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/1/byteLength",
+      "passed": true,
+      "detail": "60816"
+    },
+    {
+      "name": "integer token /bufferViews/1/byteOffset",
+      "passed": true,
+      "detail": "45612"
+    },
+    {
+      "name": "integer token /bufferViews/1/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/1/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/2/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/2/byteLength",
+      "passed": true,
+      "detail": "45612"
+    },
+    {
+      "name": "integer token /bufferViews/2/byteOffset",
+      "passed": true,
+      "detail": "106428"
+    },
+    {
+      "name": "integer token /bufferViews/2/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/2/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/3/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/3/byteLength",
+      "passed": true,
+      "detail": "30408"
+    },
+    {
+      "name": "integer token /bufferViews/3/byteOffset",
+      "passed": true,
+      "detail": "152040"
+    },
+    {
+      "name": "integer token /bufferViews/3/byteStride",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /bufferViews/3/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/4/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/4/byteLength",
+      "passed": true,
+      "detail": "60816"
+    },
+    {
+      "name": "integer token /bufferViews/4/byteOffset",
+      "passed": true,
+      "detail": "182448"
+    },
+    {
+      "name": "integer token /bufferViews/4/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/4/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/5/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/5/byteLength",
+      "passed": true,
+      "detail": "7602"
+    },
+    {
+      "name": "integer token /bufferViews/5/byteOffset",
+      "passed": true,
+      "detail": "243264"
+    },
+    {
+      "name": "integer token /bufferViews/5/target",
+      "passed": true,
+      "detail": "34963"
+    },
+    {
+      "name": "integer token /bufferViews/6/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/6/byteLength",
+      "passed": true,
+      "detail": "17280"
+    },
+    {
+      "name": "integer token /bufferViews/6/byteOffset",
+      "passed": true,
+      "detail": "250868"
+    },
+    {
+      "name": "integer token /bufferViews/6/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/6/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/7/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/7/byteLength",
+      "passed": true,
+      "detail": "23040"
+    },
+    {
+      "name": "integer token /bufferViews/7/byteOffset",
+      "passed": true,
+      "detail": "268148"
+    },
+    {
+      "name": "integer token /bufferViews/7/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/7/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/8/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/8/byteLength",
+      "passed": true,
+      "detail": "17280"
+    },
+    {
+      "name": "integer token /bufferViews/8/byteOffset",
+      "passed": true,
+      "detail": "291188"
+    },
+    {
+      "name": "integer token /bufferViews/8/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/8/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/9/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/9/byteLength",
+      "passed": true,
+      "detail": "11520"
+    },
+    {
+      "name": "integer token /bufferViews/9/byteOffset",
+      "passed": true,
+      "detail": "308468"
+    },
+    {
+      "name": "integer token /bufferViews/9/byteStride",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /bufferViews/9/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/10/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/10/byteLength",
+      "passed": true,
+      "detail": "23040"
+    },
+    {
+      "name": "integer token /bufferViews/10/byteOffset",
+      "passed": true,
+      "detail": "319988"
+    },
+    {
+      "name": "integer token /bufferViews/10/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/10/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/11/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/11/byteLength",
+      "passed": true,
+      "detail": "2880"
+    },
+    {
+      "name": "integer token /bufferViews/11/byteOffset",
+      "passed": true,
+      "detail": "343028"
+    },
+    {
+      "name": "integer token /bufferViews/11/target",
+      "passed": true,
+      "detail": "34963"
+    },
+    {
+      "name": "integer token /bufferViews/12/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/12/byteLength",
+      "passed": true,
+      "detail": "720"
+    },
+    {
+      "name": "integer token /bufferViews/12/byteOffset",
+      "passed": true,
+      "detail": "345908"
+    },
+    {
+      "name": "integer token /bufferViews/12/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/12/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/13/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/13/byteLength",
+      "passed": true,
+      "detail": "960"
+    },
+    {
+      "name": "integer token /bufferViews/13/byteOffset",
+      "passed": true,
+      "detail": "346628"
+    },
+    {
+      "name": "integer token /bufferViews/13/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/13/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/14/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/14/byteLength",
+      "passed": true,
+      "detail": "720"
+    },
+    {
+      "name": "integer token /bufferViews/14/byteOffset",
+      "passed": true,
+      "detail": "347588"
+    },
+    {
+      "name": "integer token /bufferViews/14/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/14/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/15/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/15/byteLength",
+      "passed": true,
+      "detail": "480"
+    },
+    {
+      "name": "integer token /bufferViews/15/byteOffset",
+      "passed": true,
+      "detail": "348308"
+    },
+    {
+      "name": "integer token /bufferViews/15/byteStride",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /bufferViews/15/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/16/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/16/byteLength",
+      "passed": true,
+      "detail": "960"
+    },
+    {
+      "name": "integer token /bufferViews/16/byteOffset",
+      "passed": true,
+      "detail": "348788"
+    },
+    {
+      "name": "integer token /bufferViews/16/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/16/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/17/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/17/byteLength",
+      "passed": true,
+      "detail": "60"
+    },
+    {
+      "name": "integer token /bufferViews/17/byteOffset",
+      "passed": true,
+      "detail": "349748"
+    },
+    {
+      "name": "integer token /bufferViews/17/target",
+      "passed": true,
+      "detail": "34963"
+    },
+    {
+      "name": "integer token /bufferViews/18/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/18/byteLength",
+      "passed": true,
+      "detail": "2736"
+    },
+    {
+      "name": "integer token /bufferViews/18/byteOffset",
+      "passed": true,
+      "detail": "349808"
+    },
+    {
+      "name": "integer token /bufferViews/18/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/18/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/19/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/19/byteLength",
+      "passed": true,
+      "detail": "3648"
+    },
+    {
+      "name": "integer token /bufferViews/19/byteOffset",
+      "passed": true,
+      "detail": "352544"
+    },
+    {
+      "name": "integer token /bufferViews/19/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/19/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/20/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/20/byteLength",
+      "passed": true,
+      "detail": "2736"
+    },
+    {
+      "name": "integer token /bufferViews/20/byteOffset",
+      "passed": true,
+      "detail": "356192"
+    },
+    {
+      "name": "integer token /bufferViews/20/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/20/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/21/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/21/byteLength",
+      "passed": true,
+      "detail": "1824"
+    },
+    {
+      "name": "integer token /bufferViews/21/byteOffset",
+      "passed": true,
+      "detail": "358928"
+    },
+    {
+      "name": "integer token /bufferViews/21/byteStride",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /bufferViews/21/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/22/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/22/byteLength",
+      "passed": true,
+      "detail": "3648"
+    },
+    {
+      "name": "integer token /bufferViews/22/byteOffset",
+      "passed": true,
+      "detail": "360752"
+    },
+    {
+      "name": "integer token /bufferViews/22/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/22/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/23/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/23/byteLength",
+      "passed": true,
+      "detail": "228"
+    },
+    {
+      "name": "integer token /bufferViews/23/byteOffset",
+      "passed": true,
+      "detail": "364400"
+    },
+    {
+      "name": "integer token /bufferViews/23/target",
+      "passed": true,
+      "detail": "34963"
+    },
+    {
+      "name": "integer token /bufferViews/24/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/24/byteLength",
+      "passed": true,
+      "detail": "12996"
+    },
+    {
+      "name": "integer token /bufferViews/24/byteOffset",
+      "passed": true,
+      "detail": "364628"
+    },
+    {
+      "name": "integer token /bufferViews/24/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/24/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/25/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/25/byteLength",
+      "passed": true,
+      "detail": "17328"
+    },
+    {
+      "name": "integer token /bufferViews/25/byteOffset",
+      "passed": true,
+      "detail": "377624"
+    },
+    {
+      "name": "integer token /bufferViews/25/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/25/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/26/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/26/byteLength",
+      "passed": true,
+      "detail": "12996"
+    },
+    {
+      "name": "integer token /bufferViews/26/byteOffset",
+      "passed": true,
+      "detail": "394952"
+    },
+    {
+      "name": "integer token /bufferViews/26/byteStride",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /bufferViews/26/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/27/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/27/byteLength",
+      "passed": true,
+      "detail": "8664"
+    },
+    {
+      "name": "integer token /bufferViews/27/byteOffset",
+      "passed": true,
+      "detail": "407948"
+    },
+    {
+      "name": "integer token /bufferViews/27/byteStride",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /bufferViews/27/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/28/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/28/byteLength",
+      "passed": true,
+      "detail": "17328"
+    },
+    {
+      "name": "integer token /bufferViews/28/byteOffset",
+      "passed": true,
+      "detail": "416612"
+    },
+    {
+      "name": "integer token /bufferViews/28/byteStride",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "integer token /bufferViews/28/target",
+      "passed": true,
+      "detail": "34962"
+    },
+    {
+      "name": "integer token /bufferViews/29/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/29/byteLength",
+      "passed": true,
+      "detail": "2166"
+    },
+    {
+      "name": "integer token /bufferViews/29/byteOffset",
+      "passed": true,
+      "detail": "433940"
+    },
+    {
+      "name": "integer token /bufferViews/29/target",
+      "passed": true,
+      "detail": "34963"
+    },
+    {
+      "name": "integer token /bufferViews/30/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/30/byteLength",
+      "passed": true,
+      "detail": "2141885"
+    },
+    {
+      "name": "integer token /bufferViews/30/byteOffset",
+      "passed": true,
+      "detail": "436106"
+    },
+    {
+      "name": "integer token /bufferViews/31/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/31/byteLength",
+      "passed": true,
+      "detail": "662159"
+    },
+    {
+      "name": "integer token /bufferViews/31/byteOffset",
+      "passed": true,
+      "detail": "2577991"
+    },
+    {
+      "name": "integer token /bufferViews/32/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/32/byteLength",
+      "passed": true,
+      "detail": "2323364"
+    },
+    {
+      "name": "integer token /bufferViews/32/byteOffset",
+      "passed": true,
+      "detail": "3240150"
+    },
+    {
+      "name": "integer token /bufferViews/33/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/33/byteLength",
+      "passed": true,
+      "detail": "155309"
+    },
+    {
+      "name": "integer token /bufferViews/33/byteOffset",
+      "passed": true,
+      "detail": "5563514"
+    },
+    {
+      "name": "integer token /bufferViews/34/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/34/byteLength",
+      "passed": true,
+      "detail": "166457"
+    },
+    {
+      "name": "integer token /bufferViews/34/byteOffset",
+      "passed": true,
+      "detail": "5718823"
+    },
+    {
+      "name": "integer token /bufferViews/35/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/35/byteLength",
+      "passed": true,
+      "detail": "284176"
+    },
+    {
+      "name": "integer token /bufferViews/35/byteOffset",
+      "passed": true,
+      "detail": "5885280"
+    },
+    {
+      "name": "integer token /bufferViews/36/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/36/byteLength",
+      "passed": true,
+      "detail": "166457"
+    },
+    {
+      "name": "integer token /bufferViews/36/byteOffset",
+      "passed": true,
+      "detail": "6169456"
+    },
+    {
+      "name": "integer token /bufferViews/37/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/37/byteLength",
+      "passed": true,
+      "detail": "284176"
+    },
+    {
+      "name": "integer token /bufferViews/37/byteOffset",
+      "passed": true,
+      "detail": "6335913"
+    },
+    {
+      "name": "integer token /bufferViews/38/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/38/byteLength",
+      "passed": true,
+      "detail": "166457"
+    },
+    {
+      "name": "integer token /bufferViews/38/byteOffset",
+      "passed": true,
+      "detail": "6620089"
+    },
+    {
+      "name": "integer token /bufferViews/39/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/39/byteLength",
+      "passed": true,
+      "detail": "284176"
+    },
+    {
+      "name": "integer token /bufferViews/39/byteOffset",
+      "passed": true,
+      "detail": "6786546"
+    },
+    {
+      "name": "integer token /bufferViews/40/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/40/byteLength",
+      "passed": true,
+      "detail": "2214537"
+    },
+    {
+      "name": "integer token /bufferViews/40/byteOffset",
+      "passed": true,
+      "detail": "7070724"
+    },
+    {
+      "name": "integer token /bufferViews/41/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/41/byteLength",
+      "passed": true,
+      "detail": "283941"
+    },
+    {
+      "name": "integer token /bufferViews/41/byteOffset",
+      "passed": true,
+      "detail": "9285264"
+    },
+    {
+      "name": "integer token /bufferViews/42/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/42/byteLength",
+      "passed": true,
+      "detail": "283941"
+    },
+    {
+      "name": "integer token /bufferViews/42/byteOffset",
+      "passed": true,
+      "detail": "9569208"
+    },
+    {
+      "name": "integer token /bufferViews/43/buffer",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /bufferViews/43/byteLength",
+      "passed": true,
+      "detail": "283941"
+    },
+    {
+      "name": "integer token /bufferViews/43/byteOffset",
+      "passed": true,
+      "detail": "9853152"
+    },
+    {
+      "name": "integer token /buffers/0/byteLength",
+      "passed": true,
+      "detail": "10137093"
+    },
+    {
+      "name": "integer token /images/0/bufferView",
+      "passed": true,
+      "detail": "30"
+    },
+    {
+      "name": "integer token /images/1/bufferView",
+      "passed": true,
+      "detail": "31"
+    },
+    {
+      "name": "integer token /images/2/bufferView",
+      "passed": true,
+      "detail": "32"
+    },
+    {
+      "name": "integer token /images/3/bufferView",
+      "passed": true,
+      "detail": "33"
+    },
+    {
+      "name": "integer token /images/4/bufferView",
+      "passed": true,
+      "detail": "34"
+    },
+    {
+      "name": "integer token /images/5/bufferView",
+      "passed": true,
+      "detail": "35"
+    },
+    {
+      "name": "integer token /images/6/bufferView",
+      "passed": true,
+      "detail": "36"
+    },
+    {
+      "name": "integer token /images/7/bufferView",
+      "passed": true,
+      "detail": "37"
+    },
+    {
+      "name": "integer token /images/8/bufferView",
+      "passed": true,
+      "detail": "38"
+    },
+    {
+      "name": "integer token /images/9/bufferView",
+      "passed": true,
+      "detail": "39"
+    },
+    {
+      "name": "integer token /images/10/bufferView",
+      "passed": true,
+      "detail": "40"
+    },
+    {
+      "name": "integer token /images/11/bufferView",
+      "passed": true,
+      "detail": "41"
+    },
+    {
+      "name": "integer token /images/12/bufferView",
+      "passed": true,
+      "detail": "42"
+    },
+    {
+      "name": "integer token /images/13/bufferView",
+      "passed": true,
+      "detail": "43"
+    },
+    {
+      "name": "integer token /materials/0/normalTexture/index",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /materials/0/pbrMetallicRoughness/baseColorTexture/index",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /materials/0/pbrMetallicRoughness/metallicRoughnessTexture/index",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "integer token /materials/1/normalTexture/index",
+      "passed": true,
+      "detail": "13"
+    },
+    {
+      "name": "integer token /materials/1/pbrMetallicRoughness/baseColorTexture/index",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /materials/1/pbrMetallicRoughness/metallicRoughnessTexture/index",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "integer token /materials/2/normalTexture/index",
+      "passed": true,
+      "detail": "14"
+    },
+    {
+      "name": "integer token /materials/2/pbrMetallicRoughness/baseColorTexture/index",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "integer token /materials/2/pbrMetallicRoughness/metallicRoughnessTexture/index",
+      "passed": true,
+      "detail": "7"
+    },
+    {
+      "name": "integer token /materials/4/normalTexture/index",
+      "passed": true,
+      "detail": "15"
+    },
+    {
+      "name": "integer token /materials/4/pbrMetallicRoughness/baseColorTexture/index",
+      "passed": true,
+      "detail": "9"
+    },
+    {
+      "name": "integer token /materials/4/pbrMetallicRoughness/metallicRoughnessTexture/index",
+      "passed": true,
+      "detail": "10"
+    },
+    {
+      "name": "attribute accessor integer /meshes/0/primitives/0/attributes/COLOR_0",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "attribute accessor integer /meshes/0/primitives/0/attributes/NORMAL",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "attribute accessor integer /meshes/0/primitives/0/attributes/POSITION",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "attribute accessor integer /meshes/0/primitives/0/attributes/TANGENT",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "attribute accessor integer /meshes/0/primitives/0/attributes/TEXCOORD_0",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /meshes/0/primitives/0/indices",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "integer token /meshes/0/primitives/0/material",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /meshes/0/primitives/0/mode",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "attribute accessor integer /meshes/1/primitives/0/attributes/COLOR_0",
+      "passed": true,
+      "detail": "10"
+    },
+    {
+      "name": "attribute accessor integer /meshes/1/primitives/0/attributes/NORMAL",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "attribute accessor integer /meshes/1/primitives/0/attributes/POSITION",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "attribute accessor integer /meshes/1/primitives/0/attributes/TANGENT",
+      "passed": true,
+      "detail": "7"
+    },
+    {
+      "name": "attribute accessor integer /meshes/1/primitives/0/attributes/TEXCOORD_0",
+      "passed": true,
+      "detail": "9"
+    },
+    {
+      "name": "integer token /meshes/1/primitives/0/indices",
+      "passed": true,
+      "detail": "11"
+    },
+    {
+      "name": "integer token /meshes/1/primitives/0/material",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "integer token /meshes/1/primitives/0/mode",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "attribute accessor integer /meshes/2/primitives/0/attributes/COLOR_0",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "attribute accessor integer /meshes/2/primitives/0/attributes/NORMAL",
+      "passed": true,
+      "detail": "14"
+    },
+    {
+      "name": "attribute accessor integer /meshes/2/primitives/0/attributes/POSITION",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "attribute accessor integer /meshes/2/primitives/0/attributes/TANGENT",
+      "passed": true,
+      "detail": "13"
+    },
+    {
+      "name": "attribute accessor integer /meshes/2/primitives/0/attributes/TEXCOORD_0",
+      "passed": true,
+      "detail": "15"
+    },
+    {
+      "name": "integer token /meshes/2/primitives/0/indices",
+      "passed": true,
+      "detail": "17"
+    },
+    {
+      "name": "integer token /meshes/2/primitives/0/material",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "integer token /meshes/2/primitives/0/mode",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "attribute accessor integer /meshes/3/primitives/0/attributes/COLOR_0",
+      "passed": true,
+      "detail": "22"
+    },
+    {
+      "name": "attribute accessor integer /meshes/3/primitives/0/attributes/NORMAL",
+      "passed": true,
+      "detail": "20"
+    },
+    {
+      "name": "attribute accessor integer /meshes/3/primitives/0/attributes/POSITION",
+      "passed": true,
+      "detail": "18"
+    },
+    {
+      "name": "attribute accessor integer /meshes/3/primitives/0/attributes/TANGENT",
+      "passed": true,
+      "detail": "19"
+    },
+    {
+      "name": "attribute accessor integer /meshes/3/primitives/0/attributes/TEXCOORD_0",
+      "passed": true,
+      "detail": "21"
+    },
+    {
+      "name": "integer token /meshes/3/primitives/0/indices",
+      "passed": true,
+      "detail": "23"
+    },
+    {
+      "name": "integer token /meshes/3/primitives/0/material",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /meshes/3/primitives/0/mode",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "attribute accessor integer /meshes/4/primitives/0/attributes/COLOR_0",
+      "passed": true,
+      "detail": "28"
+    },
+    {
+      "name": "attribute accessor integer /meshes/4/primitives/0/attributes/NORMAL",
+      "passed": true,
+      "detail": "26"
+    },
+    {
+      "name": "attribute accessor integer /meshes/4/primitives/0/attributes/POSITION",
+      "passed": true,
+      "detail": "24"
+    },
+    {
+      "name": "attribute accessor integer /meshes/4/primitives/0/attributes/TANGENT",
+      "passed": true,
+      "detail": "25"
+    },
+    {
+      "name": "attribute accessor integer /meshes/4/primitives/0/attributes/TEXCOORD_0",
+      "passed": true,
+      "detail": "27"
+    },
+    {
+      "name": "integer token /meshes/4/primitives/0/indices",
+      "passed": true,
+      "detail": "29"
+    },
+    {
+      "name": "integer token /meshes/4/primitives/0/material",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "integer token /meshes/4/primitives/0/mode",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "index array tokens /nodes/0/children",
+      "passed": true,
+      "detail": "[1, 2, 3, 4, 5, 6, 8]"
+    },
+    {
+      "name": "integer token /nodes/1/mesh",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /nodes/2/mesh",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "integer token /nodes/3/mesh",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "integer token /nodes/4/mesh",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /nodes/5/mesh",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "index array tokens /nodes/6/children",
+      "passed": true,
+      "detail": "[7]"
+    },
+    {
+      "name": "index array tokens /nodes/8/children",
+      "passed": true,
+      "detail": "[9]"
+    },
+    {
+      "name": "integer token /samplers/0/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/0/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/0/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/0/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/1/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/1/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/1/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/1/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/2/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/2/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/2/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/2/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/3/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/3/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/3/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/3/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/4/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/4/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/4/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/4/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/5/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/5/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/5/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/5/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/6/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/6/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/6/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/6/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/7/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/7/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/7/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/7/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/8/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/8/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/8/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/8/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/9/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/9/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/9/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/9/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/10/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/10/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/10/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/10/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/11/magFilter",
+      "passed": true,
+      "detail": "9729"
+    },
+    {
+      "name": "integer token /samplers/11/minFilter",
+      "passed": true,
+      "detail": "9987"
+    },
+    {
+      "name": "integer token /samplers/11/wrapS",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /samplers/11/wrapT",
+      "passed": true,
+      "detail": "10497"
+    },
+    {
+      "name": "integer token /scene",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "index array tokens /scenes/0/nodes",
+      "passed": true,
+      "detail": "[0]"
+    },
+    {
+      "name": "integer token /textures/0/sampler",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /textures/0/source",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "integer token /textures/1/sampler",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "integer token /textures/1/source",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "integer token /textures/2/sampler",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "integer token /textures/2/source",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "integer token /textures/3/sampler",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /textures/3/source",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /textures/4/sampler",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "integer token /textures/4/source",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "integer token /textures/5/sampler",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "integer token /textures/5/source",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "integer token /textures/6/sampler",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "integer token /textures/6/source",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /textures/7/sampler",
+      "passed": true,
+      "detail": "7"
+    },
+    {
+      "name": "integer token /textures/7/source",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "integer token /textures/8/sampler",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /textures/8/source",
+      "passed": true,
+      "detail": "7"
+    },
+    {
+      "name": "integer token /textures/9/sampler",
+      "passed": true,
+      "detail": "9"
+    },
+    {
+      "name": "integer token /textures/9/source",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "integer token /textures/10/sampler",
+      "passed": true,
+      "detail": "10"
+    },
+    {
+      "name": "integer token /textures/10/source",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /textures/11/sampler",
+      "passed": true,
+      "detail": "11"
+    },
+    {
+      "name": "integer token /textures/11/source",
+      "passed": true,
+      "detail": "9"
+    },
+    {
+      "name": "integer token /textures/12/sampler",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "integer token /textures/12/source",
+      "passed": true,
+      "detail": "10"
+    },
+    {
+      "name": "integer token /textures/13/sampler",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "integer token /textures/13/source",
+      "passed": true,
+      "detail": "11"
+    },
+    {
+      "name": "integer token /textures/14/sampler",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "integer token /textures/14/source",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "name": "integer token /textures/15/sampler",
+      "passed": true,
+      "detail": "11"
+    },
+    {
+      "name": "integer token /textures/15/source",
+      "passed": true,
+      "detail": "13"
+    },
+    {
+      "name": "rock_boulder_cracked_normal embedded tangent normals remain normalized",
+      "passed": true,
+      "detail": {
+        "max_length_error": 0.0038675327301611606,
+        "min_length": 0.9961324672698388
+      }
+    },
+    {
+      "name": "rock_boulder_cracked_normal blue channel is correctly encoded",
+      "passed": true,
+      "detail": {
+        "max_blue_error": 0.001956893853342745
+      }
+    },
+    {
+      "name": "ore_normal embedded tangent normals remain normalized",
+      "passed": true,
+      "detail": {
+        "max_length_error": 0.0038675327301611606,
+        "min_length": 0.9961324672698388
+      }
+    },
+    {
+      "name": "ore_normal blue channel is correctly encoded",
+      "passed": true,
+      "detail": {
+        "max_blue_error": 0.001941484881585076
+      }
+    },
+    {
+      "name": "ore_normal2 embedded tangent normals remain normalized",
+      "passed": true,
+      "detail": {
+        "max_length_error": 0.0038675327301611606,
+        "min_length": 0.9961324672698388
+      }
+    },
+    {
+      "name": "ore_normal2 blue channel is correctly encoded",
+      "passed": true,
+      "detail": {
+        "max_blue_error": 0.001941484881585076
+      }
+    },
+    {
+      "name": "ore_normal3 embedded tangent normals remain normalized",
+      "passed": true,
+      "detail": {
+        "max_length_error": 0.0038675327301611606,
+        "min_length": 0.9961324672698388
+      }
+    },
+    {
+      "name": "ore_normal3 blue channel is correctly encoded",
+      "passed": true,
+      "detail": {
+        "max_blue_error": 0.001941484881585076
+      }
+    }
+  ],
+  "path": "reports/visual_repair097/normal_export/ore_sulfur__ore_cluster.glb",
+  "scope": "Strict integer JSON tokens and actual embedded PBR image bytes; not rendered appearance."
+}

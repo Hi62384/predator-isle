@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c462akl5tkb33"
+path="res://.godot/imported/leaf_lance.obj-e24392144a648ec92c7cd7673a39d4e8.mesh"
+
+[deps]
+
+files=["res://.godot/imported/leaf_lance.obj-e24392144a648ec92c7cd7673a39d4e8.mesh"]
+
+source_file="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/leaf_lance.obj"
+dest_files=["res://.godot/imported/leaf_lance.obj-e24392144a648ec92c7cd7673a39d4e8.mesh", "res://.godot/imported/leaf_lance.obj-e24392144a648ec92c7cd7673a39d4e8.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

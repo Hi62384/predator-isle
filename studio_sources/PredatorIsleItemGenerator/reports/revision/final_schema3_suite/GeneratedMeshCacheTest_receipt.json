@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/GeneratedMeshCacheTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 174813184,
+  "elapsed_seconds": 2.260486563998711,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 251,
+  "total_elapsed_seconds": 2.2611591659988335
+}

@@ -1,0 +1,605 @@
+{
+  "families": {
+    "crafting_station": [
+      {
+        "id": "sewing",
+        "name": "Sewing",
+        "backend_id": "station_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "work_surface",
+            "label": "Work surface",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "steel",
+              "granite",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "work_surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "frame",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "functional_module",
+            "label": "Fixed authored sewing assembly",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "functional_module",
+            "material_editable": false,
+            "help": "Preserves original module materials; no interchangeable machine modules available."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "work_height",
+            "label": "Work height",
+            "min": 0.8,
+            "max": 1.05,
+            "default": 0.8025,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "width",
+            "label": "Bench width",
+            "min": 1.16,
+            "max": 1.6,
+            "default": 1.16,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "depth",
+            "label": "Bench depth",
+            "min": 0.58,
+            "max": 0.85,
+            "default": 0.58,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "top_thickness",
+            "label": "Worktop thickness",
+            "min": 0.04,
+            "max": 0.09,
+            "default": 0.065,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [],
+        "appearance_controls": [],
+        "seed_behavior": "shape",
+        "description": "Hybrid station: fixed authored functional module retains its own geometry and materials; base dimensions, work surface, frame and shelf are customizable. Module count, capacity simulation and machinery attachments are unavailable.",
+        "required_assemblies": [
+          "work_surface",
+          "frame",
+          "connections",
+          "functional_module"
+        ],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/sewing_top.glb",
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/sewing_treadle.glb"
+        ]
+      },
+      {
+        "id": "armor",
+        "name": "Armor",
+        "backend_id": "station_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "work_surface",
+            "label": "Work surface",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "steel",
+              "granite",
+              "fiberglass_composite"
+            ],
+            "default_material": "steel",
+            "backend_material": "work_surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "frame",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "lower_shelf",
+            "label": "Lower shelf",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "steel",
+              "granite",
+              "fiberglass_composite"
+            ],
+            "default_material": "steel",
+            "backend_material": "work_surface",
+            "material_source": "work_surface",
+            "material_editable": false
+          },
+          {
+            "id": "functional_module",
+            "label": "Fixed authored armor assembly",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "functional_module",
+            "material_editable": false,
+            "help": "Preserves original module materials; no interchangeable machine modules available."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "work_height",
+            "label": "Work height",
+            "min": 0.75,
+            "max": 1.05,
+            "default": 0.8575,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "width",
+            "label": "Bench width",
+            "min": 1.5,
+            "max": 1.8,
+            "default": 1.6,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "depth",
+            "label": "Bench depth",
+            "min": 0.72,
+            "max": 0.95,
+            "default": 0.76,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "top_thickness",
+            "label": "Worktop thickness",
+            "min": 0.04,
+            "max": 0.09,
+            "default": 0.065,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [],
+        "appearance_controls": [],
+        "seed_behavior": "finish",
+        "description": "Hybrid station: fixed authored functional module retains its own geometry and materials; base dimensions, work surface, frame and shelf are customizable. Module count, capacity simulation and machinery attachments are unavailable. Default metal-top seed changes finish; authored assembly keeps its original geometry.",
+        "required_assemblies": [
+          "work_surface",
+          "frame",
+          "connections",
+          "functional_module"
+        ],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/armor_top.glb"
+        ]
+      },
+      {
+        "id": "anvil",
+        "name": "Anvil",
+        "backend_id": "station_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "work_surface",
+            "label": "Work surface",
+            "materials": [
+              "hardwood",
+              "steel",
+              "granite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "work_surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "frame",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "functional_module",
+            "label": "Fixed authored anvil assembly",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "functional_module",
+            "material_editable": false,
+            "help": "Preserves original module materials; no interchangeable machine modules available."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "work_height",
+            "label": "Anvil working-face height",
+            "min": 0.82,
+            "max": 1.08,
+            "default": 0.95,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "width",
+            "label": "Bench width",
+            "min": 0.54,
+            "max": 0.78,
+            "default": 0.58,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "depth",
+            "label": "Bench depth",
+            "min": 0.46,
+            "max": 0.66,
+            "default": 0.5,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "top_thickness",
+            "label": "Worktop thickness",
+            "min": 0.04,
+            "max": 0.085,
+            "default": 0.055,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [],
+        "appearance_controls": [],
+        "seed_behavior": "finish",
+        "description": "Hybrid anvil exterior: unchanged authored functional module on a purpose-specific procedural base. Real compatible base dimensions/materials and storage only. Module count, processing capacity and machinery attachments unavailable. Seed varies finish/wood sampling, not the fixed functional-module shape.",
+        "required_assemblies": [
+          "work_surface",
+          "frame",
+          "connections",
+          "functional_module"
+        ],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/anvil_top.glb"
+        ]
+      },
+      {
+        "id": "processing",
+        "name": "Processing",
+        "backend_id": "station_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "work_surface",
+            "label": "Work surface",
+            "materials": [
+              "hardwood",
+              "softwood",
+              "steel",
+              "granite",
+              "fiberglass_composite"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "work_surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "materials": [
+              "hardwood",
+              "bamboo",
+              "steel"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "frame",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "functional_module",
+            "label": "Fixed authored processing assembly",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "functional_module",
+            "material_editable": false,
+            "help": "Preserves original module materials; no interchangeable machine modules available."
+          },
+          {
+            "id": "collection_tray",
+            "label": "Collection tray and support runners",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "hardwood"
+            ],
+            "default_material": "hardwood",
+            "backend_material": "functional_module",
+            "material_editable": false,
+            "required_assets": [
+              "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/processing_tray.glb"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "id": "work_height",
+            "label": "Work height",
+            "min": 0.72,
+            "max": 1.02,
+            "default": 0.75,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "width",
+            "label": "Bench width",
+            "min": 1.1,
+            "max": 1.6,
+            "default": 1.1,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "depth",
+            "label": "Bench depth",
+            "min": 0.72,
+            "max": 0.95,
+            "default": 0.8,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "top_thickness",
+            "label": "Worktop thickness",
+            "min": 0.035,
+            "max": 0.075,
+            "default": 0.055,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [],
+        "appearance_controls": [],
+        "seed_behavior": "finish",
+        "description": "Hybrid processing exterior: unchanged authored functional module on a purpose-specific procedural base. Real compatible base dimensions/materials and storage only. Module count, processing capacity and machinery attachments unavailable. Seed varies finish/wood sampling, not the fixed functional-module shape.",
+        "required_assemblies": [
+          "work_surface",
+          "frame",
+          "connections",
+          "functional_module"
+        ],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/processing_top.glb"
+        ]
+      },
+      {
+        "id": "forge",
+        "name": "Forge",
+        "backend_id": "station_profile_backend",
+        "available": true,
+        "geometry_available": true,
+        "visually_verified": false,
+        "components": [
+          {
+            "id": "work_surface",
+            "label": "Work surface",
+            "materials": [
+              "granite",
+              "basalt",
+              "steel"
+            ],
+            "default_material": "granite",
+            "backend_material": "work_surface",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "materials": [
+              "steel",
+              "iron"
+            ],
+            "default_material": "steel",
+            "backend_material": "frame",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "connectors",
+            "label": "Connections",
+            "materials": [
+              "steel",
+              "bronze"
+            ],
+            "default_material": "steel",
+            "backend_material": "connectors",
+            "required": true,
+            "enabled_default": true
+          },
+          {
+            "id": "functional_module",
+            "label": "Fixed authored forge assembly",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel"
+            ],
+            "default_material": "steel",
+            "backend_material": "functional_module",
+            "material_editable": false,
+            "help": "Preserves original module materials; no interchangeable machine modules available."
+          }
+        ],
+        "parameters": [
+          {
+            "id": "work_height",
+            "label": "Hearth support height",
+            "min": 0.48,
+            "max": 0.75,
+            "default": 0.5725,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "width",
+            "label": "Bench width",
+            "min": 0.9,
+            "max": 1.08,
+            "default": 0.9,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "depth",
+            "label": "Bench depth",
+            "min": 0.82,
+            "max": 1.0,
+            "default": 0.82,
+            "unit": "m",
+            "step": 0.01
+          },
+          {
+            "id": "top_thickness",
+            "label": "Worktop thickness",
+            "min": 0.065,
+            "max": 0.13,
+            "default": 0.095,
+            "step": 0.001,
+            "unit": "m"
+          }
+        ],
+        "attachments": [],
+        "appearance_controls": [],
+        "seed_behavior": "finish",
+        "description": "Hybrid forge exterior: unchanged authored functional module on a purpose-specific procedural base. Real compatible base dimensions/materials and storage only. Module count, processing capacity and machinery attachments unavailable. Seed varies finish/wood sampling, not the fixed functional-module shape.",
+        "required_assemblies": [
+          "work_surface",
+          "frame",
+          "connections",
+          "functional_module"
+        ],
+        "required_assets": [
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/forge_upper.glb",
+          "res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/forge_blower.glb"
+        ]
+      }
+    ]
+  }
+}

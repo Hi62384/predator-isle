@@ -1,0 +1,183 @@
+{
+  "status": "Authoritative five-record override after low-poly support correction; all exact-code numeric gates and refreshed renders passed, pending native mini-review; no production promotion",
+  "scope": "Only added exterior support geometry and hunting/Musket stem-to-wood extension. Original triangles, SurfaceUV, part names, matrices, parents and metadata retained exactly within recorded quantization.",
+  "baseline_manifest": "assets/manufactured/authoring/qa/longgun_current_candidate_handoff.json",
+  "before": "reports/revision/longgun_sling_contact_before.json",
+  "after": "reports/revision/longgun_sling_contact_after.json",
+  "preservation": "reports/revision/sling_preservation.json",
+  "source_dependencies": {
+    "assets/manufactured/authoring/source/item_studio_pistols.py": "238c54651a375a63d2ecff04aac6748a893536619367eb8916322cdeeb0be2bc",
+    "assets/manufactured/authoring/source/asset_api.py": "a929fd71b30091261661f93cae0981249af733487d7a28b4583a156cbb1a9dbe",
+    "assets/manufactured/authoring/source/item_studio_shotguns.py": "f858ff3214a6ad37f61891549255314e374fc1d123273d1f448aaa0c10cadb7b",
+    "assets/manufactured/authoring/source/item_studio_m1911_reference.py": "dd05033f0d0efdd3e885ee385c732efd8709a685ab63af4f0939df1368462ed6",
+    "assets/manufactured/authoring/source/item_studio_fiveseven_reference.py": "a859c3e64dd3c220cc210810d6b6a79cee9199be97e12a9c95cc210f72a09061",
+    "assets/manufactured/authoring/source/realism_api.py": "b561a8f95cf56f9597da08e55d8438237fd0ec5aee7816e7d164dc0dc6c4ad0c",
+    "assets/manufactured/authoring/source/item_studio_revolver_finish.py": "b2a2553b63fa1247326239a72c30a3fff42c8a07c636a6dcf24f0c6632729886",
+    "assets/manufactured/authoring/source/item_studio_desert_reference.py": "c9d391b4e1b9e0b1aed27da888695d6dcc4c30a88899d518aedf30bea6f8e3ab",
+    "assets/manufactured/authoring/source/item_studio_snipers.py": "51eea13cace3a7926a6b10671519e6dabad4635eaed66c9329ad340ea06b102f",
+    "assets/manufactured/authoring/source/item_studio_remaining_rifle_contours.py": "38c2b2176eb8cce9e74b07fa33a3ce37bfcfa34c0652fa08e7e34c047cbb385a",
+    "assets/manufactured/authoring/source/item_studio_integrity_caps.py": "36a74c49a236d638476fe0a43290d114175f64e303a701fea6bac39e1737f321",
+    "assets/manufactured/authoring/source/item_studio_revolver_reference.py": "9fad94aed70c44d95670ee6da6724faab4063d46f4dec69ea6b964398d32a698",
+    "assets/manufactured/authoring/source/lane_military_realism.py": "fb309869ac69c081be325f905d4f87a1390f3556f1fc5de9a4a92b8427ab0b94",
+    "assets/manufactured/authoring/source/pack_realism_api.py": "77e1a41734edc235ae8b575a60191dc792f0ecec91dd9289c5a189ccbdfba1ce",
+    "assets/manufactured/authoring/source/item_studio_integrity_longguns.py": "f6f4043ee07fb10f9662b9e02952d4b79f0280191c0fea2f550be419956534af",
+    "assets/manufactured/authoring/source/item_studio_benelli_contour.py": "108f4f72032ddbb45ca2adac037205e22a5ae959c7a542603db3bb98076ababe",
+    "assets/manufactured/authoring/source/item_studio_handmade.py": "e649f26a866e3c656875e462727c0a5fb5a09519758d7c5c1d5bd0ce23211845",
+    "assets/manufactured/authoring/source/final_historical_corrections.py": "15f3acb24cd6a632ac36f85d217e81a6902d16815cb3fcde30cb0204b5436719",
+    "assets/manufactured/authoring/source/item_studio_sling_supports.py": "0124bd78a379c55fcf24f4231e130c88fd0c32dc237909e4f968a22a830b2e02",
+    "assets/manufactured/authoring/source/item_studio_awm_contour.py": "7c89e0e5eaac35d762e6ced334c5771e2838049a87cc69368b9b4d30f81eda90",
+    "assets/manufactured/authoring/source/item_studio_revolver_volume.py": "32570be3604d3d51624e826769ddb8070a3b8701acb74cd5d3f162c8e323f399",
+    "assets/manufactured/authoring/source/lane_military.py": "b4178fe453f5decc3572e49b61cdd0896dd58fd13d3d5933310fc026b2732815",
+    "assets/manufactured/authoring/source/item_studio_distinct_revolvers.py": "3b74e57fbb7031e0b197f4479ba46b31792142d3b46a72f8dca4d893f149740f",
+    "assets/manufactured/authoring/source/item_studio_hunting.py": "7f3b3a755d3a1b806173c82f4c15922847dd4b93a8d1a6bd11458e4b6eab9072",
+    "assets/manufactured/authoring/source/item_studio_m9_reference.py": "f88f5757eeb72ccb257bfb98451d315b993cb5b92ac777d0a60b938fed20ee7c",
+    "assets/manufactured/authoring/source/item_studio_military_contours.py": "74efde05def926822a59ea2f8b68f838819337f658d0f402625cba409b7c0afb",
+    "assets/manufactured/authoring/source/item_studio_revolvers.py": "485e8f89c78e9c1bba3ca2646849151bfac27e3206c9a37dca63d3dfb4e1b695",
+    "assets/manufactured/authoring/source/item_studio_m1911_integrity.py": "8846ac17e697901b42aae047201dd74c4ec9adf8d8fe3549c2cab16d05d94cbb",
+    "assets/manufactured/authoring/source/item_studio_glock_reference.py": "cd353ed8b383730586a0215299d2b3e91a1888f19fc14f5f41990519831ba8fd",
+    "assets/manufactured/authoring/source/item_studio_ruger_frozen_geometry.py": "1eeb4238b8d1ebe4d9ac4b5549f5b9f466fef643f0b8bc346e8c52c0f894db59"
+  },
+  "limits": [
+    "Visual art supports only, no functional or internal mechanism claim",
+    "Contact evidence covers the named sling paths, not all hardware on every firearm",
+    "Updated full view is threequarter only; prior side/opposite/muzzle previews predate these narrow supports and are intentionally excluded",
+    "No changed 870/500 buried studs, M14 connected loops, Benelli inset slot or double-barrel release hardware"
+  ],
+  "assets": [
+    {
+      "id": "BoltActionHuntingRifle",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/BoltActionHuntingRifle.glb",
+      "glb_sha256": "a00a64635618378c96930ff6a0a76bde9f319f069bd1a40e7d3cfadc51ace0ca",
+      "blend": "assets/manufactured/authoring/output/individual/BoltActionHuntingRifle.blend",
+      "blend_sha256": "06c890f943cf013c1eaffeecf0c8c4390a10252b940315e7ec234ef82942c96b",
+      "module": "item_studio_sling_supports",
+      "source": "assets/manufactured/authoring/source/item_studio_sling_supports.py",
+      "source_sha256": "0124bd78a379c55fcf24f4231e130c88fd0c32dc237909e4f968a22a830b2e02",
+      "triangles": 11400,
+      "strict_gate": "assets/manufactured/authoring/qa/BoltActionHuntingRifle_sling_integrity.json",
+      "source_uv_pivot_gate": "assets/manufactured/authoring/qa/BoltActionHuntingRifle_mesh_validation.json",
+      "previews": [
+        {
+          "path": "assets/manufactured/authoring/previews/BoltActionHuntingRifle_threequarter.png",
+          "sha256": "76b4e35d4a5d8600ef0f2240aacab6fc1f64c8f6291d6eded23f4bc25eab14f6"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/BoltActionHuntingRifle_sling_front_threequarter.png",
+          "sha256": "68caa6d73f349a4b49297f3c555b164648536053e2287a72e932486af19cfd3d"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/BoltActionHuntingRifle_sling_rear_threequarter.png",
+          "sha256": "64c34ce1803c2635b52091de0718ab7a56785b4272c7c76073edee0fccf5feac"
+        }
+      ]
+    },
+    {
+      "id": "LeeEnfield",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/LeeEnfield.glb",
+      "glb_sha256": "9ba2d80162f21da54e58bb105399c6d8578034b78bde00fa30c2a495ecb71c63",
+      "blend": "assets/manufactured/authoring/output/individual/LeeEnfield.blend",
+      "blend_sha256": "72961228597d5d3169e54532c67301f486430e1e2cca866c7364ff93e9153b4c",
+      "module": "item_studio_sling_supports",
+      "source": "assets/manufactured/authoring/source/item_studio_sling_supports.py",
+      "source_sha256": "0124bd78a379c55fcf24f4231e130c88fd0c32dc237909e4f968a22a830b2e02",
+      "triangles": 14292,
+      "strict_gate": "assets/manufactured/authoring/qa/LeeEnfield_sling_integrity.json",
+      "source_uv_pivot_gate": "assets/manufactured/authoring/qa/LeeEnfield_mesh_validation.json",
+      "previews": [
+        {
+          "path": "assets/manufactured/authoring/previews/LeeEnfield_threequarter.png",
+          "sha256": "eeed8d72e3372ea0b0732b3b1c4e959f0e9ab79990f03d8e9e20c619575e84e7"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/LeeEnfield_sling_front_threequarter.png",
+          "sha256": "0b2d021b79fcb43c42fb0032fbea3876e7408a6dc22ab238e796dc61f533a29b"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/LeeEnfield_sling_rear_threequarter.png",
+          "sha256": "1448a4c1c531f9a341c6245d706ae07f59c78bd70b6242d6805f1bb69d0c1418"
+        }
+      ]
+    },
+    {
+      "id": "SingleShotBreakActionRifle",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/SingleShotBreakActionRifle.glb",
+      "glb_sha256": "5eb376da3f24ff90f90759337f9adaab1156802ce53b4aa653570823ada341ed",
+      "blend": "assets/manufactured/authoring/output/individual/SingleShotBreakActionRifle.blend",
+      "blend_sha256": "eec3a205fed0f0260557efdf1628ca5ef66ef53a9b7af44872ca759f97b8d5fa",
+      "module": "item_studio_sling_supports",
+      "source": "assets/manufactured/authoring/source/item_studio_sling_supports.py",
+      "source_sha256": "0124bd78a379c55fcf24f4231e130c88fd0c32dc237909e4f968a22a830b2e02",
+      "triangles": 8600,
+      "strict_gate": "assets/manufactured/authoring/qa/SingleShotBreakActionRifle_sling_integrity.json",
+      "source_uv_pivot_gate": "assets/manufactured/authoring/qa/SingleShotBreakActionRifle_mesh_validation.json",
+      "previews": [
+        {
+          "path": "assets/manufactured/authoring/previews/SingleShotBreakActionRifle_threequarter.png",
+          "sha256": "e938e7e2ec7b1118767567a7d603f2542d52155de5e887cc55ba9d8ee4e89de3"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/SingleShotBreakActionRifle_sling_rear_threequarter.png",
+          "sha256": "665f6e99722fe2d944bc864b302635a46cb10bbd22cf6ece54af915778841507"
+        }
+      ]
+    },
+    {
+      "id": "AWMSniperRifle",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/AWMSniperRifle.glb",
+      "glb_sha256": "cb20df48df9d1141e2866fbd5d0c3ef1810233f7f6a2463018a055be27564043",
+      "blend": "assets/manufactured/authoring/output/individual/AWMSniperRifle.blend",
+      "blend_sha256": "b348c092685df4919140421595d477eae9e5eae01469c4dae4fa3323da3bc503",
+      "module": "item_studio_sling_supports",
+      "source": "assets/manufactured/authoring/source/item_studio_sling_supports.py",
+      "source_sha256": "0124bd78a379c55fcf24f4231e130c88fd0c32dc237909e4f968a22a830b2e02",
+      "triangles": 20700,
+      "strict_gate": "assets/manufactured/authoring/qa/AWMSniperRifle_sling_integrity.json",
+      "source_uv_pivot_gate": "assets/manufactured/authoring/qa/AWMSniperRifle_mesh_validation.json",
+      "previews": [
+        {
+          "path": "assets/manufactured/authoring/previews/AWMSniperRifle_threequarter.png",
+          "sha256": "54eac173cb987b650e5119ed0015273245581c8179cbfb19dbc87ceacb83c488"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/AWMSniperRifle_sling_front_threequarter.png",
+          "sha256": "850c63a3862f346e4734ef3ab2543d940b06f3fff0e82c3901c9670b9a5edf69"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/AWMSniperRifle_sling_rear_threequarter.png",
+          "sha256": "2b7aa2cf40b8fa3df9c6b42b888cd01cdec42ccd59f0eebc936de6ec9c5180db"
+        }
+      ]
+    },
+    {
+      "id": "Musket",
+      "candidate_glb": "assets/manufactured/authoring/output/glb/Musket.glb",
+      "glb_sha256": "09a3a8a2a6276b6ec0cff31e27772c9d34cc9ad6dd7cea4a35ed2f6982b6eb99",
+      "blend": "assets/manufactured/authoring/output/individual/Musket.blend",
+      "blend_sha256": "ee976209ca673ac1c733facd06a6802059b93e64f475bfb1f418c0ac3c49aeb8",
+      "module": "item_studio_sling_supports",
+      "source": "assets/manufactured/authoring/source/item_studio_sling_supports.py",
+      "source_sha256": "0124bd78a379c55fcf24f4231e130c88fd0c32dc237909e4f968a22a830b2e02",
+      "triangles": 10828,
+      "strict_gate": "assets/manufactured/authoring/qa/Musket_sling_integrity.json",
+      "source_uv_pivot_gate": "assets/manufactured/authoring/qa/Musket_mesh_validation.json",
+      "previews": [
+        {
+          "path": "assets/manufactured/authoring/previews/Musket_threequarter.png",
+          "sha256": "a0e1656d1681035f5d8916ff8a0eecc2cbf7aacf8dbde39cbd9bd5e64cb08776"
+        },
+        {
+          "path": "assets/manufactured/authoring/previews/Musket_sling_front_threequarter.png",
+          "sha256": "32e74afceb876ac1fc166ce4bf1a6c813787fefa1ae711e68c80516d510d0221"
+        }
+      ]
+    }
+  ],
+  "supersedes": "Four affected rows of longgun_current_candidate_handoff.json and Musket row of handmade_candidate_evidence.json; never promote their older hashes",
+  "receipts": [
+    "reports/revision/sling_optimized_receipt.json",
+    "reports/revision/sling_optimized_render_receipt.json"
+  ],
+  "rebuild_recipe": "blender -b -t 2 --python-exit-code 1 --python assets/manufactured/authoring/source/build_realistic_asset.py -- --module item_studio_sling_supports --id <ID> (run via tools/run_guarded.py)",
+  "reproducibility": "Repair source wraps the included original constructors and creates supports in the normal build path. No baseline BLEND or private checkpoint is required to rebuild. Private old BLEND copies are used only for preservation comparison.",
+  "visual_inspection": "All eight latest low-poly close-ups and five refreshed full views inspected; attached support paths visible. Native mini-gallery review remains separate."
+}

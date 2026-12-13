@@ -1,0 +1,2195 @@
+{
+  "mode": "Diagnostics, not universal closed-manifold gate: leaves/membranes/webs legitimately open",
+  "rows": [
+    {
+      "prop_id": "plant_short_grass",
+      "family": "plant",
+      "triangles": 1008,
+      "min_y": 0.0,
+      "height": 0.209748834371567,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 756,
+          "nonmanifold": 0,
+          "components": 63
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 756,
+          "nonmanifold": 0,
+          "components": 63
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_tall_grass",
+      "family": "plant",
+      "triangles": 1008,
+      "min_y": 0.0,
+      "height": 1.88573753833771,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 756,
+          "nonmanifold": 0,
+          "components": 63
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 756,
+          "nonmanifold": 0,
+          "components": 63
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_dry_grass",
+      "family": "plant",
+      "triangles": 1008,
+      "min_y": 0.0,
+      "height": 0.733495235443115,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 756,
+          "nonmanifold": 0,
+          "components": 63
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 756,
+          "nonmanifold": 0,
+          "components": 63
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_cattails",
+      "family": "plant",
+      "triangles": 3480,
+      "min_y": -0.00624418212100863,
+      "height": 0.967322468757629,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "folded_blades2",
+          "boundary": 348,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 348,
+          "nonmanifold": 0,
+          "components": 58
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_reeds",
+      "family": "plant",
+      "triangles": 3016,
+      "min_y": -0.00624418212100863,
+      "height": 1.01854825019836,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "folded_blades2",
+          "boundary": 348,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 1624,
+          "nonmanifold": 0,
+          "components": 116
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1972,
+          "nonmanifold": 0,
+          "components": 174
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_sedges",
+      "family": "plant",
+      "triangles": 3016,
+      "min_y": -0.00624418212100863,
+      "height": 1.01854825019836,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "folded_blades2",
+          "boundary": 348,
+          "nonmanifold": 0,
+          "components": 29
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 1624,
+          "nonmanifold": 0,
+          "components": 116
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1972,
+          "nonmanifold": 0,
+          "components": 174
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_berry_bush",
+      "family": "plant",
+      "triangles": 3574,
+      "min_y": 0.0,
+      "height": 1.37868428230286,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 1440,
+          "nonmanifold": 0,
+          "components": 120
+        },
+        {
+          "name": "attached_stems2",
+          "boundary": 36,
+          "nonmanifold": 0,
+          "components": 16
+        },
+        {
+          "name": "berry_clusters2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 40
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1476,
+          "nonmanifold": 0,
+          "components": 176
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_flowering_bush",
+      "family": "plant",
+      "triangles": 2614,
+      "min_y": 0.0,
+      "height": 1.37868428230286,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 1440,
+          "nonmanifold": 0,
+          "components": 120
+        },
+        {
+          "name": "attached_stems2",
+          "boundary": 36,
+          "nonmanifold": 0,
+          "components": 16
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1476,
+          "nonmanifold": 0,
+          "components": 136
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_thorn_bush",
+      "family": "plant",
+      "triangles": 2614,
+      "min_y": 0.0,
+      "height": 1.37868428230286,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 1440,
+          "nonmanifold": 0,
+          "components": 120
+        },
+        {
+          "name": "attached_stems2",
+          "boundary": 36,
+          "nonmanifold": 0,
+          "components": 16
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1476,
+          "nonmanifold": 0,
+          "components": 136
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_daisy",
+      "family": "plant",
+      "triangles": 1560,
+      "min_y": -0.00139730097725987,
+      "height": 0.558460593223572,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 210,
+          "nonmanifold": 0,
+          "components": 15
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 960,
+          "nonmanifold": 0,
+          "components": 60
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1170,
+          "nonmanifold": 0,
+          "components": 85
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_poppy",
+      "family": "plant",
+      "triangles": 1070,
+      "min_y": -0.00163629162125289,
+      "height": 0.514035224914551,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 210,
+          "nonmanifold": 0,
+          "components": 15
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 400,
+          "nonmanifold": 0,
+          "components": 25
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 610,
+          "nonmanifold": 0,
+          "components": 50
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_dandelion",
+      "family": "plant",
+      "triangles": 1510,
+      "min_y": -0.00136677909176797,
+      "height": 0.577704071998596,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 300,
+          "nonmanifold": 0,
+          "components": 15
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 800,
+          "nonmanifold": 0,
+          "components": 50
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1100,
+          "nonmanifold": 0,
+          "components": 75
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_clover",
+      "family": "plant",
+      "triangles": 1210,
+      "min_y": -0.00138161168433726,
+      "height": 0.560992956161499,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 210,
+          "nonmanifold": 0,
+          "components": 15
+        },
+        {
+          "name": "silhouette_foliage_12",
+          "boundary": 560,
+          "nonmanifold": 0,
+          "components": 35
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 770,
+          "nonmanifold": 0,
+          "components": 60
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_ferns",
+      "family": "plant",
+      "triangles": 1888,
+      "min_y": -0.00907526072114706,
+      "height": 0.632504522800446,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 32,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Hybrid_leaf_fern_card2",
+          "boundary": 408,
+          "nonmanifold": 0,
+          "components": 68
+        },
+        {
+          "name": "Hybrid_leaf_fern_card3",
+          "boundary": 510,
+          "nonmanifold": 0,
+          "components": 85
+        },
+        {
+          "name": "Hybrid_leaf_fern_card4",
+          "boundary": 426,
+          "nonmanifold": 0,
+          "components": 71
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1376,
+          "nonmanifold": 0,
+          "components": 225
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_bracken",
+      "family": "plant",
+      "triangles": 1888,
+      "min_y": -0.00907526072114706,
+      "height": 0.632504522800446,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 32,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Hybrid_leaf_fern_card2",
+          "boundary": 408,
+          "nonmanifold": 0,
+          "components": 68
+        },
+        {
+          "name": "Hybrid_leaf_fern_card3",
+          "boundary": 510,
+          "nonmanifold": 0,
+          "components": 85
+        },
+        {
+          "name": "Hybrid_leaf_fern_card4",
+          "boundary": 426,
+          "nonmanifold": 0,
+          "components": 71
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1376,
+          "nonmanifold": 0,
+          "components": 225
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_giant_ferns",
+      "family": "plant",
+      "triangles": 1888,
+      "min_y": -0.00907526165246964,
+      "height": 3.12622117996216,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 32,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Hybrid_leaf_fern_card2",
+          "boundary": 408,
+          "nonmanifold": 0,
+          "components": 68
+        },
+        {
+          "name": "Hybrid_leaf_fern_card3",
+          "boundary": 510,
+          "nonmanifold": 0,
+          "components": 85
+        },
+        {
+          "name": "Hybrid_leaf_fern_card4",
+          "boundary": 426,
+          "nonmanifold": 0,
+          "components": 71
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1376,
+          "nonmanifold": 0,
+          "components": 225
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_monstera_like_plants",
+      "family": "plant",
+      "triangles": 1022,
+      "min_y": 0.0,
+      "height": 0.911535263061523,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 196,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "attached_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 196,
+          "nonmanifold": 0,
+          "components": 8
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_philodendron_like_plants",
+      "family": "plant",
+      "triangles": 1022,
+      "min_y": 0.0,
+      "height": 0.911535263061523,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 196,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "attached_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 196,
+          "nonmanifold": 0,
+          "components": 8
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_agave",
+      "family": "plant",
+      "triangles": 1520,
+      "min_y": 0.0,
+      "height": 0.498359978199005,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_yucca",
+      "family": "plant",
+      "triangles": 1520,
+      "min_y": 0.0,
+      "height": 0.498359978199005,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_aloe_like_succulents",
+      "family": "plant",
+      "triangles": 1520,
+      "min_y": 0.0,
+      "height": 0.498359978199005,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "curved_living_surfaces2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_barrel_cactus",
+      "family": "plant",
+      "triangles": 2628,
+      "min_y": 0.0,
+      "height": 1.17114424705505,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 1188,
+          "nonmanifold": 0,
+          "components": 324
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1188,
+          "nonmanifold": 0,
+          "components": 325
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_columnar_cactus",
+      "family": "plant",
+      "triangles": 3207,
+      "min_y": 8.35802239050609e-14,
+      "height": 2.72593903541565,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "seeds_and_flower_centers2",
+          "boundary": 1287,
+          "nonmanifold": 0,
+          "components": 351
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1287,
+          "nonmanifold": 0,
+          "components": 352
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_water_lilies",
+      "family": "plant",
+      "triangles": 748,
+      "min_y": -0.00286514963954687,
+      "height": 0.130065158009529,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "folded_blades2",
+          "boundary": 252,
+          "nonmanifold": 0,
+          "components": 14
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 128,
+          "nonmanifold": 0,
+          "components": 8
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 380,
+          "nonmanifold": 0,
+          "components": 23
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_duckweed_clusters",
+      "family": "plant",
+      "triangles": 588,
+      "min_y": 0.0076228748075664,
+      "height": 0.0176192242652178,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "folded_blades2",
+          "boundary": 252,
+          "nonmanifold": 0,
+          "components": 14
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 252,
+          "nonmanifold": 0,
+          "components": 14
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_kelp",
+      "family": "plant",
+      "triangles": 1176,
+      "min_y": -0.00116554752457887,
+      "height": 4.84842300415039,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 672,
+          "nonmanifold": 0,
+          "components": 48
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 672,
+          "nonmanifold": 0,
+          "components": 54
+        }
+      ]
+    },
+    {
+      "prop_id": "plant_seaweed",
+      "family": "plant",
+      "triangles": 1176,
+      "min_y": -0.00116554752457887,
+      "height": 4.84842300415039,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "living_stems2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 672,
+          "nonmanifold": 0,
+          "components": 48
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 672,
+          "nonmanifold": 0,
+          "components": 54
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_fallen_logs",
+      "family": "root_vine",
+      "triangles": 929,
+      "min_y": 0.0313142314553261,
+      "height": 0.764469146728516,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 94,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "exposed_wood2",
+          "boundary": 103,
+          "nonmanifold": 0,
+          "components": 14
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 63,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_rotten_logs",
+      "family": "root_vine",
+      "triangles": 1709,
+      "min_y": 0.0313142314553261,
+      "height": 0.764469146728516,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 94,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "exposed_wood2",
+          "boundary": 143,
+          "nonmanifold": 0,
+          "components": 14
+        },
+        {
+          "name": "rotted_inner_wood2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "moss_fibers2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 10
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 103,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_hollow_logs",
+      "family": "root_vine",
+      "triangles": 1489,
+      "min_y": 0.0313142314553261,
+      "height": 0.764469146728516,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 94,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "exposed_wood2",
+          "boundary": 143,
+          "nonmanifold": 0,
+          "components": 14
+        },
+        {
+          "name": "rotted_inner_wood2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 63,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_split_logs",
+      "family": "root_vine",
+      "triangles": 929,
+      "min_y": 0.0313142314553261,
+      "height": 0.764469146728516,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 94,
+          "nonmanifold": 0,
+          "components": 4
+        },
+        {
+          "name": "exposed_wood2",
+          "boundary": 103,
+          "nonmanifold": 0,
+          "components": 14
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 63,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_tree_stumps",
+      "family": "root_vine",
+      "triangles": 1120,
+      "min_y": 0.0,
+      "height": 0.869842112064362,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "exposed_wood2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_broken_stumps",
+      "family": "root_vine",
+      "triangles": 1120,
+      "min_y": 0.0,
+      "height": 0.916593730449677,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "exposed_wood2",
+          "boundary": 40,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_exposed_root_networks",
+      "family": "root_vine",
+      "triangles": 2367,
+      "min_y": -0.129261299967766,
+      "height": 0.253893256187439,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 135,
+          "nonmanifold": 0,
+          "components": 28
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 135,
+          "nonmanifold": 0,
+          "components": 28
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_hanging_vines",
+      "family": "root_vine",
+      "triangles": 1260,
+      "min_y": -0.0215445179492235,
+      "height": 3.67265868186951,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_climbing_vines",
+      "family": "root_vine",
+      "triangles": 1260,
+      "min_y": -0.0215445179492235,
+      "height": 3.67265868186951,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_lianas",
+      "family": "root_vine",
+      "triangles": 1260,
+      "min_y": -0.0215445179492235,
+      "height": 3.67265868186951,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        }
+      ]
+    },
+    {
+      "prop_id": "root_vine_ivy_growth",
+      "family": "root_vine",
+      "triangles": 2700,
+      "min_y": -0.0215445179492235,
+      "height": 3.67265868186951,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "weathered_bark2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "Hybrid_leaf_lobed2",
+          "boundary": 880,
+          "nonmanifold": 0,
+          "components": 40
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 880,
+          "nonmanifold": 0,
+          "components": 45
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_mushroom_clusters",
+      "family": "fungus",
+      "triangles": 4810,
+      "min_y": -0.00878604967147112,
+      "height": 1.01005423069,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "cap_surface2",
+          "boundary": 168,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 1344,
+          "nonmanifold": 0,
+          "components": 210
+        },
+        {
+          "name": "spore_tissue2",
+          "boundary": 110,
+          "nonmanifold": 0,
+          "components": 22
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1286,
+          "nonmanifold": 0,
+          "components": 239
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_small_mushrooms",
+      "family": "fungus",
+      "triangles": 4810,
+      "min_y": -0.00878604967147112,
+      "height": 1.01005423069,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "cap_surface2",
+          "boundary": 168,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 1344,
+          "nonmanifold": 0,
+          "components": 210
+        },
+        {
+          "name": "spore_tissue2",
+          "boundary": 110,
+          "nonmanifold": 0,
+          "components": 22
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1286,
+          "nonmanifold": 0,
+          "components": 239
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_large_mushrooms",
+      "family": "fungus",
+      "triangles": 4810,
+      "min_y": -0.00878604967147112,
+      "height": 1.01005423069,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "cap_surface2",
+          "boundary": 168,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 1344,
+          "nonmanifold": 0,
+          "components": 210
+        },
+        {
+          "name": "spore_tissue2",
+          "boundary": 110,
+          "nonmanifold": 0,
+          "components": 22
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1286,
+          "nonmanifold": 0,
+          "components": 239
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_glowing_mushrooms",
+      "family": "fungus",
+      "triangles": 4810,
+      "min_y": -0.0202754996716976,
+      "height": 2.19910049438477,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "cap_surface2",
+          "boundary": 168,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 1344,
+          "nonmanifold": 0,
+          "components": 210
+        },
+        {
+          "name": "spore_tissue2",
+          "boundary": 110,
+          "nonmanifold": 0,
+          "components": 22
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1286,
+          "nonmanifold": 0,
+          "components": 239
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_puffballs",
+      "family": "fungus",
+      "triangles": 2184,
+      "min_y": 0.0,
+      "height": 0.58029967546463,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "cap_surface2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 56,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 56,
+          "nonmanifold": 0,
+          "components": 14
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_giant_puffballs",
+      "family": "fungus",
+      "triangles": 2184,
+      "min_y": 0.0,
+      "height": 4.46384382247925,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "cap_surface2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 56,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 56,
+          "nonmanifold": 0,
+          "components": 14
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_coral_like_fungi",
+      "family": "fungus",
+      "triangles": 2604,
+      "min_y": -0.0102921770885587,
+      "height": 0.519155144691467,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 168,
+          "nonmanifold": 0,
+          "components": 28
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 168,
+          "nonmanifold": 0,
+          "components": 35
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_mycelium_threads",
+      "family": "fungus",
+      "triangles": 3776,
+      "min_y": 0.0,
+      "height": 0.00519730988889933,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 150
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 149
+        }
+      ]
+    },
+    {
+      "prop_id": "fungus_mycelium_patches",
+      "family": "fungus",
+      "triangles": 3776,
+      "min_y": 0.0,
+      "height": 0.00519730988889933,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "stalk_tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "gills_and_pores2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 150
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 149
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_giant_termite_mounds",
+      "family": "insect",
+      "triangles": 3840,
+      "min_y": 0.0,
+      "height": 2.6088125705719,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Earthen colony architecture2",
+          "boundary": 64,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Open cavity lining2",
+          "boundary": 64,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_anthills",
+      "family": "insect",
+      "triangles": 11148,
+      "min_y": -0.0461179465055466,
+      "height": 1.61347687244415,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Earthen colony architecture2",
+          "boundary": 312,
+          "nonmanifold": 0,
+          "components": 11
+        },
+        {
+          "name": "Open cavity lining2",
+          "boundary": 312,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "Resin seams and deposits2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 3
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 14
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_egg_clusters",
+      "family": "insect",
+      "triangles": 10630,
+      "min_y": -0.0064982115291059,
+      "height": 1.10183012485504,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Resin seams and deposits2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 36
+        },
+        {
+          "name": "Connected silk filaments2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 36
+        },
+        {
+          "name": "Egg or cocoon outer wall2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 84
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_individual_eggs",
+      "family": "insect",
+      "triangles": 1552,
+      "min_y": -0.00911630410701036,
+      "height": 1.7601615190506,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Resin seams and deposits2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 3
+        },
+        {
+          "name": "Connected silk filaments2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 3
+        },
+        {
+          "name": "Egg or cocoon outer wall2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 7
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_cocoon_clusters",
+      "family": "insect",
+      "triangles": 7888,
+      "min_y": -0.0115172397345304,
+      "height": 1.78522169589996,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Connected silk filaments2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 60
+        },
+        {
+          "name": "Egg or cocoon outer wall2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 72
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_web_sheets",
+      "family": "insect",
+      "triangles": 5240,
+      "min_y": -0.0250000022351742,
+      "height": 2.56642627716064,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Resin seams and deposits2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 6
+        },
+        {
+          "name": "Connected silk filaments2",
+          "boundary": 0,
+          "nonmanifold": 36,
+          "components": 10
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 36,
+          "components": 16
+        }
+      ]
+    },
+    {
+      "prop_id": "insect_web_curtains",
+      "family": "insect",
+      "triangles": 3456,
+      "min_y": 0.306137651205063,
+      "height": 1.99594676494598,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Connected silk filaments2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 81
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 81
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_alien_biomass_masses",
+      "family": "alien",
+      "triangles": 5904,
+      "min_y": 0.0,
+      "height": 1.14599895477295,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Neural folds continuous skin2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_organic_nodules",
+      "family": "alien",
+      "triangles": 9624,
+      "min_y": 0.00147100165486336,
+      "height": 1.59401106834412,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Swollen hive tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 5
+        },
+        {
+          "name": "Connected vascular fibers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 85
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 90
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_tendrils",
+      "family": "alien",
+      "triangles": 1220,
+      "min_y": 0.0135934241116047,
+      "height": 1.4785361289978,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Swollen hive tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 2
+        },
+        {
+          "name": "Connected vascular fibers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 18
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 20
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_thick_neural_conduits",
+      "family": "alien",
+      "triangles": 638,
+      "min_y": -0.0564043447375298,
+      "height": 0.806116044521332,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Swollen hive tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Connected vascular fibers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 9
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 10
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_sponge_like_organic_tissue",
+      "family": "alien",
+      "triangles": 7330,
+      "min_y": 0.0150000005960464,
+      "height": 1.7350367307663,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Swollen hive tissue2",
+          "boundary": 591,
+          "nonmanifold": 0,
+          "components": 12
+        },
+        {
+          "name": "Connected vascular fibers2",
+          "boundary": 591,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 4
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_inflated_sacs",
+      "family": "alien",
+      "triangles": 2230,
+      "min_y": -0.00425190851092339,
+      "height": 2.20425176620483,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Swollen hive tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Connected vascular fibers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 20
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 21
+        }
+      ]
+    },
+    {
+      "prop_id": "alien_egg_like_pods",
+      "family": "alien",
+      "triangles": 3094,
+      "min_y": -0.00425190851092339,
+      "height": 2.22485184669495,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Swollen hive tissue2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "Connected vascular fibers2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 20
+        },
+        {
+          "name": "Stretched membrane2",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 1
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 144,
+          "nonmanifold": 0,
+          "components": 22
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_fallen_leaves",
+      "family": "debris",
+      "triangles": 208,
+      "min_y": 0.0,
+      "height": 0.0467566475272179,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 156,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 156,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_pine_needles",
+      "family": "debris",
+      "triangles": 1820,
+      "min_y": -1.23982317745686e-07,
+      "height": 0.0265499390661716,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "Hybrid_leaf_needle2",
+          "boundary": 1690,
+          "nonmanifold": 0,
+          "components": 104
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 1690,
+          "nonmanifold": 0,
+          "components": 104
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_bark_chips",
+      "family": "debris",
+      "triangles": 728,
+      "min_y": 0.0,
+      "height": 0.0686880424618721,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "organic_debris2",
+          "boundary": 156,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "fresh_breaks2",
+          "boundary": 156,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_small_twigs",
+      "family": "debris",
+      "triangles": 846,
+      "min_y": 0.0,
+      "height": 0.0865272954106331,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "organic_debris2",
+          "boundary": 28,
+          "nonmanifold": 0,
+          "components": 20
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 28,
+          "nonmanifold": 0,
+          "components": 20
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_fallen_petals",
+      "family": "debris",
+      "triangles": 182,
+      "min_y": 0.0,
+      "height": 0.0614720322191715,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 208,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 208,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_dead_flowers",
+      "family": "debris",
+      "triangles": 208,
+      "min_y": 0.0,
+      "height": 0.0467566475272179,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "silhouette_foliage_02",
+          "boundary": 156,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 156,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_acorns",
+      "family": "debris",
+      "triangles": 1872,
+      "min_y": 0.0,
+      "height": 0.0251895301043987,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "organic_debris2",
+          "boundary": 117,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "fresh_breaks2",
+          "boundary": 117,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_seeds",
+      "family": "debris",
+      "triangles": 936,
+      "min_y": 0.0,
+      "height": 0.119364552199841,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "organic_debris2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    },
+    {
+      "prop_id": "debris_seed_pods",
+      "family": "debris",
+      "triangles": 1406,
+      "min_y": 0.0,
+      "height": 0.155743852257729,
+      "closed_inward_components": [],
+      "directed_mismatch_surfaces": [],
+      "zero_area_surfaces": [],
+      "surface_closure": [
+        {
+          "name": "organic_debris2",
+          "boundary": 0,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "fresh_breaks2",
+          "boundary": 50,
+          "nonmanifold": 0,
+          "components": 13
+        },
+        {
+          "name": "COMBINED_ALL_NODES_WORLD_SPACE",
+          "boundary": 50,
+          "nonmanifold": 0,
+          "components": 13
+        }
+      ]
+    }
+  ]
+}

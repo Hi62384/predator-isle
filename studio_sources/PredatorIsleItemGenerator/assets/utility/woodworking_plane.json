@@ -1,0 +1,14 @@
+{
+  "id": "woodworking_plane",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/utility/woodworking_plane.glb",
+  "triangles": 1252,
+  "components": 6,
+  "dimensions_blender_xyz": [
+    0.2630399018526077,
+    0.06800000369548798,
+    0.14974558353424072
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

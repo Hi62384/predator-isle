@@ -1,0 +1,2201 @@
+{
+  "families": {
+    "pickaxe": [
+      {
+        "id": "short_mining_pick",
+        "name": "Short mining pick",
+        "backend_id": "pickaxe",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 1.5,
+            "default": 0.42,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_span",
+            "label": "Head span",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.29,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_asymmetry",
+            "label": "Working-end asymmetry",
+            "min": -0.2,
+            "max": 0.2,
+            "default": 0.05,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "point_profile",
+            "label": "Point taper",
+            "min": 0.35,
+            "max": 1.5,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "second_end",
+            "label": "Second End",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "second_end",
+            "material_source": "head",
+            "material_editable": false
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "long_pickaxe",
+        "name": "Long pickaxe",
+        "backend_id": "pickaxe",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 1.5,
+            "default": 0.9,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.036,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_span",
+            "label": "Head span",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.58,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_asymmetry",
+            "label": "Working-end asymmetry",
+            "min": -0.2,
+            "max": 0.2,
+            "default": 0.05,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "point_profile",
+            "label": "Point taper",
+            "min": 0.35,
+            "max": 1.5,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "second_end",
+            "label": "Second End",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "second_end",
+            "material_source": "head",
+            "material_editable": false
+          },
+          {
+            "id": "chisel_end",
+            "label": "Chisel End",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "chisel_end",
+            "material_source": "head",
+            "material_editable": false
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "double_pick",
+        "name": "Double pick",
+        "backend_id": "pickaxe",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 1.5,
+            "default": 0.85,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.036,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_span",
+            "label": "Head span",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.62,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_asymmetry",
+            "label": "Working-end asymmetry",
+            "min": -0.2,
+            "max": 0.2,
+            "default": 0.05,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "point_profile",
+            "label": "Point taper",
+            "min": 0.35,
+            "max": 1.5,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "second_end",
+            "label": "Second End",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "second_end",
+            "material_source": "head",
+            "material_editable": false
+          },
+          {
+            "id": "chisel_end",
+            "label": "Chisel End",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "chisel_end",
+            "material_source": "head",
+            "material_editable": false
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "pick_chisel",
+        "name": "Pick-chisel",
+        "backend_id": "pickaxe",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 1.5,
+            "default": 0.68,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_span",
+            "label": "Head span",
+            "min": 0.22,
+            "max": 0.9,
+            "default": 0.5,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "arm_asymmetry",
+            "label": "Working-end asymmetry",
+            "min": -0.2,
+            "max": 0.2,
+            "default": 0.05,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "point_profile",
+            "label": "Point taper",
+            "min": 0.35,
+            "max": 1.5,
+            "default": 0.72,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "second_end",
+            "label": "Second End",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "second_end",
+            "material_source": "head",
+            "material_editable": false
+          },
+          {
+            "id": "chisel_end",
+            "label": "Chisel End",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "chisel_end",
+            "material_source": "head",
+            "material_editable": false
+          }
+        ],
+        "attachments": []
+      }
+    ],
+    "hammer_club": [
+      {
+        "id": "club",
+        "name": "Club",
+        "backend_id": "hammer_weapon",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.35,
+            "max": 1.1,
+            "default": 0.65,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "crown_width",
+            "label": "Crown width factor",
+            "min": 0.7,
+            "max": 1.5,
+            "default": 1.0,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "crown_position",
+            "label": "Crown position",
+            "min": 0.7,
+            "max": 0.92,
+            "default": 0.83,
+            "unit": "ratio",
+            "step": 0.01
+          },
+          {
+            "id": "curvature",
+            "label": "Body curvature",
+            "min": 0,
+            "max": 0.04,
+            "default": 0.012,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "body",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "body"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "mallet",
+        "name": "Mallet",
+        "backend_id": "hammer_weapon",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 0.85,
+            "default": 0.36,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.09,
+            "max": 0.25,
+            "default": 0.16,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "face_width",
+            "label": "Striking face height",
+            "min": 0.025,
+            "max": 0.095,
+            "default": 0.075,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_depth",
+            "label": "Head depth",
+            "min": 0.025,
+            "max": 0.1,
+            "default": 0.07,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "second_face",
+            "label": "Second Face",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "second_face"
+          },
+          {
+            "id": "counterweight",
+            "label": "Counterweight",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "counterweight"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "utility_hammer",
+        "name": "Utility hammer",
+        "backend_id": "hammer_weapon",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 0.85,
+            "default": 0.34,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.09,
+            "max": 0.25,
+            "default": 0.13,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "face_width",
+            "label": "Striking face height",
+            "min": 0.025,
+            "max": 0.095,
+            "default": 0.035,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_depth",
+            "label": "Head depth",
+            "min": 0.025,
+            "max": 0.1,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "second_face",
+            "label": "Second Face",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "second_face",
+            "material_source": "head",
+            "material_editable": false
+          },
+          {
+            "id": "counterweight",
+            "label": "Counterweight",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "counterweight"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "warhammer",
+        "name": "Warhammer",
+        "backend_id": "hammer_weapon",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 0.85,
+            "default": 0.6,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.09,
+            "max": 0.25,
+            "default": 0.17,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "face_width",
+            "label": "Striking face height",
+            "min": 0.025,
+            "max": 0.095,
+            "default": 0.045,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_depth",
+            "label": "Head depth",
+            "min": 0.025,
+            "max": 0.1,
+            "default": 0.04,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "counterweight",
+            "label": "Counterweight",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "counterweight"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "mace",
+        "name": "Mace",
+        "backend_id": "hammer_weapon",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.25,
+            "max": 0.85,
+            "default": 0.56,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.09,
+            "max": 0.25,
+            "default": 0.17,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "face_width",
+            "label": "Crown radius",
+            "min": 0.025,
+            "max": 0.095,
+            "default": 0.052,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "flange_count",
+            "label": "Flange count",
+            "min": 3,
+            "max": 10,
+            "default": 6,
+            "unit": "count",
+            "step": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "flanges",
+            "label": "Flanges",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "flanges"
+          },
+          {
+            "id": "counterweight",
+            "label": "Counterweight",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "counterweight"
+          }
+        ],
+        "attachments": []
+      }
+    ],
+    "digging_tool": [
+      {
+        "id": "digging_stick",
+        "name": "Digging stick",
+        "backend_id": "shovel",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.5,
+            "max": 1.6,
+            "default": 1.1,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "curvature",
+            "label": "Shaft curvature",
+            "min": 0,
+            "max": 0.04,
+            "default": 0.01,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "hoe",
+        "name": "Hoe",
+        "backend_id": "shovel",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.5,
+            "max": 1.5,
+            "default": 1.15,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.16,
+            "max": 0.38,
+            "default": 0.2,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "blade_width",
+            "label": "Head width",
+            "min": 0.12,
+            "max": 0.4,
+            "default": 0.22,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "curvature",
+            "label": "Shaft curvature",
+            "min": 0,
+            "max": 0.06,
+            "default": 0.018,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "auxiliary_grip",
+            "label": "Auxiliary Grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "auxiliary_grip"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "shovel",
+        "name": "Round-point shovel",
+        "backend_id": "shovel",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.5,
+            "max": 1.5,
+            "default": 1.05,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.16,
+            "max": 0.38,
+            "default": 0.25,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "blade_width",
+            "label": "Head width",
+            "min": 0.12,
+            "max": 0.4,
+            "default": 0.23,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "curvature",
+            "label": "Shaft curvature",
+            "min": 0,
+            "max": 0.06,
+            "default": 0.018,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          },
+          {
+            "id": "dish_depth",
+            "label": "Concavity",
+            "min": 0.012,
+            "max": 0.05,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "auxiliary_grip",
+            "label": "Auxiliary Grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "auxiliary_grip"
+          },
+          {
+            "id": "footrest",
+            "label": "Footrest",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "footrest"
+          },
+          {
+            "id": "reinforced_edge",
+            "label": "Reinforced Edge",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "reinforced_edge"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "scoop",
+        "name": "Broad scoop",
+        "backend_id": "shovel",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.5,
+            "max": 1.5,
+            "default": 0.85,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.16,
+            "max": 0.38,
+            "default": 0.29,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "blade_width",
+            "label": "Head width",
+            "min": 0.12,
+            "max": 0.4,
+            "default": 0.32,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "curvature",
+            "label": "Shaft curvature",
+            "min": 0,
+            "max": 0.06,
+            "default": 0.018,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          },
+          {
+            "id": "dish_depth",
+            "label": "Concavity",
+            "min": 0.012,
+            "max": 0.05,
+            "default": 0.035,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "auxiliary_grip",
+            "label": "Auxiliary Grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "auxiliary_grip"
+          },
+          {
+            "id": "footrest",
+            "label": "Footrest",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "footrest"
+          },
+          {
+            "id": "reinforced_edge",
+            "label": "Reinforced Edge",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "reinforced_edge"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "spade",
+        "name": "Straight-edge spade",
+        "backend_id": "shovel",
+        "available": true,
+        "visually_verified": false,
+        "parameters": [
+          {
+            "id": "length",
+            "label": "Shaft length",
+            "min": 0.5,
+            "max": 1.5,
+            "default": 0.95,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "thickness",
+            "label": "Shaft diameter",
+            "min": 0.022,
+            "max": 0.048,
+            "default": 0.032,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_size",
+            "label": "Head length",
+            "min": 0.16,
+            "max": 0.38,
+            "default": 0.27,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "blade_width",
+            "label": "Head width",
+            "min": 0.12,
+            "max": 0.4,
+            "default": 0.2,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "curvature",
+            "label": "Shaft curvature",
+            "min": 0,
+            "max": 0.06,
+            "default": 0.018,
+            "unit": "m",
+            "step": 0.001
+          },
+          {
+            "id": "head_angle",
+            "label": "Head angle",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "unit": "deg",
+            "step": 1
+          },
+          {
+            "id": "dish_depth",
+            "label": "Concavity",
+            "min": 0.012,
+            "max": 0.05,
+            "default": 0.025,
+            "unit": "m",
+            "step": 0.001
+          }
+        ],
+        "components": [
+          {
+            "id": "handle",
+            "label": "Shaft / body",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "handle"
+          },
+          {
+            "id": "head",
+            "label": "Working head",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "head"
+          },
+          {
+            "id": "connection",
+            "label": "Structural connection",
+            "required": true,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "braided_natural_rope",
+              "plant_fiber",
+              "leather",
+              "rawhide"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "fittings"
+          },
+          {
+            "id": "grip",
+            "label": "Optional fitted grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "braided_natural_rope",
+              "leather",
+              "natural_rubber",
+              "canvas",
+              "rawhide",
+              "plant_fiber"
+            ],
+            "default_material": "leather",
+            "backend_material_key": "wrap"
+          },
+          {
+            "id": "auxiliary_grip",
+            "label": "Auxiliary Grip",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "hardwood",
+              "softwood",
+              "bamboo",
+              "steel",
+              "aluminum_alloy",
+              "hard_polymer",
+              "fiberglass_composite",
+              "flexible_polymer"
+            ],
+            "default_material": "hardwood",
+            "backend_material_key": "auxiliary_grip"
+          },
+          {
+            "id": "footrest",
+            "label": "Footrest",
+            "required": false,
+            "enabled_default": true,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "footrest"
+          },
+          {
+            "id": "reinforced_edge",
+            "label": "Reinforced Edge",
+            "required": false,
+            "enabled_default": false,
+            "materials": [
+              "steel",
+              "iron",
+              "bronze",
+              "hardwood",
+              "bone",
+              "granite",
+              "obsidian"
+            ],
+            "default_material": "steel",
+            "backend_material_key": "reinforced_edge"
+          }
+        ],
+        "attachments": []
+      }
+    ]
+  }
+}

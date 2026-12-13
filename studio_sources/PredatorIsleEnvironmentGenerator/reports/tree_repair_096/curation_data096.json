@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "base_count": 58,
+  "grouped_ids": 174,
+  "families": {
+    "tree": 11,
+    "plant": 11,
+    "root_vine": 4,
+    "rock": 5,
+    "ore": 8,
+    "crystal": 1,
+    "cave": 4,
+    "fungus": 4,
+    "insect": 4,
+    "alien": 4,
+    "debris": 2
+  },
+  "errors": [],
+  "scope": "Curated IDs and installed source inputs, not visual/model quality acceptance."
+}

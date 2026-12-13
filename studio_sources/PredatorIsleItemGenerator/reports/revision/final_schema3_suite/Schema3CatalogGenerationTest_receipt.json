@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/Schema3CatalogGenerationTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 536809472,
+  "elapsed_seconds": 37.950321478998376,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 363,
+  "total_elapsed_seconds": 37.95101536400034
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "title": "Cordage forms \u2014 actual laid and braided fibers",
+    "ids": [
+      "rope_cordage",
+      "rope_cordage",
+      "rope_cordage",
+      "rope_cordage"
+    ],
+    "profiles": [
+      "primitive",
+      "braided",
+      "sinew",
+      "cable"
+    ]
+  },
+  {
+    "title": "Fine and manufactured cordage forms",
+    "ids": [
+      "rope_cordage",
+      "rope_cordage",
+      "rope_cordage",
+      "rope_cordage"
+    ],
+    "profiles": [
+      "string",
+      "twine",
+      "insect_silk",
+      "synthetic"
+    ]
+  },
+  {
+    "title": "Tailored bag construction profiles",
+    "ids": [
+      "backpack_bag",
+      "backpack_bag",
+      "backpack_bag",
+      "backpack_bag"
+    ],
+    "profiles": [
+      "pouch",
+      "satchel",
+      "small_backpack",
+      "framed_cargo"
+    ]
+  },
+  {
+    "title": "Expedition straps \u2014 leather and cordage",
+    "ids": [
+      "backpack_bag",
+      "backpack_bag",
+      "backpack_bag",
+      "backpack_bag"
+    ],
+    "profiles": [
+      "expedition",
+      "expedition",
+      "expedition",
+      "expedition"
+    ],
+    "overrides": [
+      {
+        "components": {
+          "straps": {
+            "enabled": true,
+            "material_id": "leather"
+          }
+        }
+      },
+      {
+        "components": {
+          "straps": {
+            "enabled": true,
+            "material_id": "braided_natural_rope"
+          }
+        }
+      },
+      {
+        "components": {
+          "straps": {
+            "enabled": true,
+            "material_id": "synthetic_rope"
+          }
+        }
+      },
+      {
+        "components": {
+          "straps": {
+            "enabled": true,
+            "material_id": "canvas"
+          }
+        }
+      }
+    ]
+  }
+]

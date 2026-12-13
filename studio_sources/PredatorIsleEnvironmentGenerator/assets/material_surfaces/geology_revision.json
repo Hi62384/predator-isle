@@ -1,0 +1,29 @@
+{
+  "version": "0.9.6-dev mineral-fabric-2",
+  "source": "author_geology_surfaces.py",
+  "provenance": "Original periodic mathematical mineral fabric; no third-party pixel inputs.",
+  "anatomy": [
+    "feldspar grains",
+    "smoky quartz grains",
+    "dark biotite inclusions",
+    "subtle mineral-contact relief"
+  ],
+  "maps": {
+    "albedo": {
+      "file": "granite_albedo.png",
+      "sha256": "9e9537cab28adb740639dd2dfd4dd23ea1f0e96cfd4e1f3282037c07e56ef8c2",
+      "bytes": 312387
+    },
+    "normal": {
+      "file": "granite_normal.png",
+      "sha256": "21b2676b8389b51d9d72d418c20fd194416e60c5717cf4d209f8f640d4b9b0c0",
+      "bytes": 226122
+    },
+    "roughness": {
+      "file": "granite_roughness.png",
+      "sha256": "400bbdcfa35233b9f949b9f1a9b3104dfdd84587b640c7f5d5bd8b61b9f9e55f",
+      "bytes": 106313
+    }
+  },
+  "reference_scope": "Mineral identity/ordinary copper occurrence informed by museum descriptions, not photo-matched reconstruction."
+}

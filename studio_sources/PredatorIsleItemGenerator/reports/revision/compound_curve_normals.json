@@ -1,0 +1,52 @@
+{
+	"errors": [],
+	"mesh_checks": 30,
+	"records": [
+		{
+			"lod": 0,
+			"profile": "compact",
+			"triangles": 6532
+		},
+		{
+			"lod": 1,
+			"profile": "compact",
+			"triangles": 7108
+		},
+		{
+			"lod": 2,
+			"profile": "compact",
+			"triangles": 7684
+		},
+		{
+			"lod": 0,
+			"profile": "hunting",
+			"triangles": 6532
+		},
+		{
+			"lod": 1,
+			"profile": "hunting",
+			"triangles": 7108
+		},
+		{
+			"lod": 2,
+			"profile": "hunting",
+			"triangles": 7684
+		},
+		{
+			"lod": 0,
+			"profile": "long",
+			"triangles": 6532
+		},
+		{
+			"lod": 1,
+			"profile": "long",
+			"triangles": 7108
+		},
+		{
+			"lod": 2,
+			"profile": "long",
+			"triangles": 7684
+		}
+	],
+	"scope": "Curved strip smoothing, retained chamfer creases and public GLB normals; not native visual approval"
+}

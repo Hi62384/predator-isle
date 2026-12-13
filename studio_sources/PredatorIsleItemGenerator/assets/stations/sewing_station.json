@@ -1,0 +1,14 @@
+{
+  "id": "sewing_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/sewing_station.glb",
+  "triangles": 9136,
+  "components": 54,
+  "dimensions_blender_xyz": [
+    1.159999966621399,
+    0.6472679376602173,
+    1.2079999446868896
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

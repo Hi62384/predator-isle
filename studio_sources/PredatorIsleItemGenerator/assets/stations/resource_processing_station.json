@@ -1,0 +1,14 @@
+{
+  "id": "resource_processing_station",
+  "asset_path": "res://studio_sources/PredatorIsleItemGenerator/assets/stations/resource_processing_station.glb",
+  "triangles": 3662,
+  "components": 27,
+  "dimensions_blender_xyz": [
+    1.1100000143051147,
+    0.7800000011920929,
+    0.9980000257492065
+  ],
+  "status": "authored_pending_native_review",
+  "provenance": "Original project game art; shared material sources retain assets/materials provenance",
+  "method": "premade"
+}

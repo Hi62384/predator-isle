@@ -1,0 +1,1590 @@
+{
+	"failures": [],
+	"passed": true,
+	"records": [
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 0,
+			"triangles": 360
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 0,
+			"triangles": 2250
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 0,
+			"triangles": 5760
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 1,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 1,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 1,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 5,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 5,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 5,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 6,
+			"triangles": 384
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 6,
+			"triangles": 2400
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 6,
+			"triangles": 4704
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 384
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 2400
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 4704
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 963173,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 963173,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_boulder",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 963173,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 0,
+			"triangles": 222
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 0,
+			"triangles": 888
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 0,
+			"triangles": 2796
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 1,
+			"triangles": 222
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 1,
+			"triangles": 888
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 1,
+			"triangles": 2376
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 5,
+			"triangles": 222
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 5,
+			"triangles": 888
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 5,
+			"triangles": 3174
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 6,
+			"triangles": 222
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 6,
+			"triangles": 888
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 6,
+			"triangles": 3174
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 234
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 936
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 2904
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 216
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 864
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 3078
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 228
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 912
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 2892
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 963173,
+			"triangles": 214
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 963173,
+			"triangles": 856
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_outcrop",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 963173,
+			"triangles": 2710
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 0,
+			"triangles": 282
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 0,
+			"triangles": 1128
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 0,
+			"triangles": 2538
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 1,
+			"triangles": 294
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 1,
+			"triangles": 1176
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 1,
+			"triangles": 2646
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 5,
+			"triangles": 300
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 5,
+			"triangles": 1200
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 5,
+			"triangles": 2700
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 6,
+			"triangles": 294
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 6,
+			"triangles": 1176
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 6,
+			"triangles": 2646
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 294
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 1176
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 2646
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 300
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 1200
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 2700
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 300
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 1200
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 2700
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 963173,
+			"triangles": 294
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 963173,
+			"triangles": 1176
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_fractured",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 963173,
+			"triangles": 2646
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 0,
+			"triangles": 786
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 0,
+			"triangles": 1362
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 0,
+			"triangles": 3594
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 1,
+			"triangles": 768
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 1,
+			"triangles": 1362
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 1,
+			"triangles": 3756
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 5,
+			"triangles": 780
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 5,
+			"triangles": 1626
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 5,
+			"triangles": 3312
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 6,
+			"triangles": 786
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 6,
+			"triangles": 1704
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 6,
+			"triangles": 3654
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 768
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 1614
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 3666
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 780
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 1950
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 4560
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 792
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 2268
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 3840
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 963173,
+			"triangles": 768
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 963173,
+			"triangles": 1614
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_rubble",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 963173,
+			"triangles": 4194
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 0,
+			"triangles": 360
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 0,
+			"triangles": 2250
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 0,
+			"triangles": 5760
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 1,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 1,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 1,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 5,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 5,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 5,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 6,
+			"triangles": 384
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 6,
+			"triangles": 2400
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 6,
+			"triangles": 4704
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 384
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 2400
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 4704
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 963173,
+			"triangles": 408
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 963173,
+			"triangles": 2550
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_slab",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 963173,
+			"triangles": 4998
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 0,
+			"triangles": 216
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 0,
+			"triangles": 1350
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 0,
+			"triangles": 3456
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 1,
+			"triangles": 192
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 1,
+			"triangles": 1200
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 1,
+			"triangles": 3072
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 5,
+			"triangles": 216
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 5,
+			"triangles": 1350
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 5,
+			"triangles": 3456
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 6,
+			"triangles": 240
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 6,
+			"triangles": 1500
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 6,
+			"triangles": 3840
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 216
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 1350
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 3456
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 216
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 1350
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 3456
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 240
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 1500
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 3840
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 963173,
+			"triangles": 240
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 963173,
+			"triangles": 1500
+		},
+		{
+			"boundary": 0,
+			"id": "basalt_host_column",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 963173,
+			"triangles": 3840
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 886
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 4034
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 7424
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 896
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 3956
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 7334
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 796
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 3660
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 6894
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 670
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 1958
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 3844
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 646
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 1866
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 3824
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 728
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 2050
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__loose_fragment",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 3946
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 886
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 4034
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 7424
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 896
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 3956
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 7334
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 796
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 3660
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_rock",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 6894
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 1040
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 4070
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 7496
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 1024
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 4070
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 7486
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 980
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 3790
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crust",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 6958
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 798
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 2204
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 5362
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 768
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 2176
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 5720
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 778
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 2304
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__ore_cluster",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 5436
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 731,
+			"triangles": 886
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 731,
+			"triangles": 4034
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 731,
+			"triangles": 7424
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 785122,
+			"triangles": 896
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 785122,
+			"triangles": 3956
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 785122,
+			"triangles": 7334
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 0,
+			"seed": 24681,
+			"triangles": 796
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 1,
+			"seed": 24681,
+			"triangles": 3660
+		},
+		{
+			"boundary": 0,
+			"id": "ore_sulfur__crystal_bearing",
+			"mismatches": 0,
+			"quality": 2,
+			"seed": 24681,
+			"triangles": 6894
+		}
+	]
+}

@@ -1,0 +1,58 @@
+{
+  "state": "Re-frozen after six-pixel runtime normal correction; fresh executable/parity validation running.",
+  "source_sha256": {
+    "scripts/generators/RockGenerator.gd": "96405280a99450d7b78464ad0b7953946b73eb6262ce0ffdce3ba461a80b1ad3",
+    "scripts/generators/OreNodeGenerator.gd": "e3ea740030381f1a56751a5fd6e61d93c648b01fe689ada464ecba66ff48071d",
+    "tools/prepare_geology_cc0.py": "f5f7e2c040b39a50ccfc0df6b089c7afca55ee96736c1baf0894f7d563103bc0",
+    "assets/geology_surfaces/weathered_stone_albedo.png": "342b12d317669803a54462e0dff79974f4a86248ee23b09c148cc9fb287e55fa",
+    "assets/geology_surfaces/weathered_sediment_albedo.png": "3ba0ae3750c062258ffce37df70d3dd2e12380d2ebedf46678513526cbc7cfa8",
+    "assets/geology_surfaces/PROVENANCE.json": "eebfb1807c5dce67b38f5e91868942c336f9c648694db52682954da18e779a92",
+    "assets/geology_surfaces/bedded_sandstone_albedo.png": "757cbcba9f387eaf536c2b4dfe4b0708d21b8b007d834b2ad1122e5f01908b2c",
+    "assets/geology_surfaces/source/rock_boulder_cracked_rough_1k.jpg": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+    "assets/geology_surfaces/source/cliff_side_rough_1k.jpg": "9d62079c5fc52d1a0dc659d2ad7f807e489dea18b5cb1a130bcea276fdc9f550",
+    "assets/geology_surfaces/source/rock_boulder_cracked_nor_gl_1k.jpg": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+    "assets/geology_surfaces/source/cliff_side_diff_1k.jpg": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5",
+    "assets/geology_surfaces/source/rock_boulder_cracked_diff_1k.jpg": "e88c9e50109c7f610bc380a00b9bdac5954c392bb02134dedeea3358da57276a",
+    "assets/geology_surfaces/source/cliff_side_nor_gl_1k.jpg": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3",
+    "assets/geology_surfaces/rock_boulder_cracked_normal.png": "aab02f21f56b8f9f04461cda9796be9c2e0cb5559fdd4baca6c500d132dcb717"
+  },
+  "native_acceptance": {
+    "root_review": "2026-10-28 03:03UTC",
+    "candidate": "geology_preview097/candidate0300",
+    "screenshots": [
+      "geology0300_native.png",
+      "geology0300_close_native.png"
+    ],
+    "ids": [
+      "rock_granite",
+      "rock_sandstone",
+      "ore_tin",
+      "ore_copper"
+    ],
+    "seed": 785122,
+    "quality": "Medium",
+    "scope": "Actual production Godot viewer. Root accepted bounded stone detail, distinct sandstone bedding and integrated ore; no claim of photogrammetry-quality geometry or per-seed visual review."
+  },
+  "post_review_changes": {
+    "gold": "Approved material-only correction: gold embedded seam previously remained white quartz when protruding nuggets were removed; gold color c9a84d, metallic0.72, roughness0.38.22metal identity cases verified seam geometry and gold material; not separately rendered.",
+    "basalt": "Added basalt to existing nonradial weathered-bend exclusion. Basalt outcrop uses columnar construction even though shape==outcrop; applying bend folded one narrow Low-LOD triangle, causing3raw-host/7partitioned directed-edge mismatches at sulfur cluster731Low. Exclusion preserves234hosttriangles and fixes0mismatches/0boundary; ore806\u2192798triangles. No material/globalgeometry/seam changes, target increase or waiver.",
+    "runtime_normal": "Source JPEG had6RG pairs outside unit disk; newlossless runtimePNG repairs only6invalidRGpairs, keepsallvalidRGexact, reconstructspositiveZ. Raw CC0 source retained. Normalmaxlengtherror0.00386753<existing0.018. No thresholds changed. Reverse the sole normal-path substitution in RockGenerator to recover exact prior d19745b9 sourceSHA; geometry/UV/materialcolor/roughness untouched."
+  },
+  "dependency_scope": {
+    "OreNodeGenerator": "Uses Rock.generate host; affected basalt sulfur/titanium and other hosts validated by integration.",
+    "CrystalGenerator": "Host matrix calls Rock.generate; geode shell uses Rock.materials(basalt).",
+    "CaveFormationGenerator": "Rock route calls rounded limestone Rock.generate; no direct basalt correction impact, broader material changes covered by integration."
+  },
+  "targeted_validation": {
+    "winding": "winding_regression.json:198cases0failures;144basalt hosts6shapes\u00d78seeds\u00d73LODs plus54sulfur6presets\u00d73seeds\u00d73LODs",
+    "quick": "budgets_quick.json:36cases0failures,6IDs\u00d72seeds\u00d73LODs before basalt-only repair",
+    "identity": "metal_identity.json:22cases0failures,11metals\u00d72seeds; no externalmetal growth, visible seam contracts",
+    "actual": "actual0301/topology/summary.json:6Medium actualUIexports strict topology pass, combinedboundary/nonmanifold0 before basalt-only repair",
+    "guard": "winding_regression_guard.json:exit0 completed18.6seconds cleanup_complete after_release",
+    "normal_map": "normal_map_repair.json and tests/test_geology_normal_maps097.py: allchecks pass;6changedRGpixels/1,048,576, validRGexact, unitdisk, existinglength/bluecontracts.",
+    "normal_actual_glb": "Integration confirms correctedsource4actualexports granite/sulfurcluster/crystalcluster/cavestalagmite:1084strictmaterial/normal checks all pass, geometrystrictall4clean. Integration also confirms focused/504unchanged/global15passed. FreshEXE/full177parity remains releaseworker/verifier responsibility."
+  },
+  "integration_pending": "Fresh executable +177source/PCK parity after normalmapfix. Prior targeted126actualGLB matrix passed afterbasaltfix. Integration owns broader geometrymatrix results and will certify geometry unchanged by normal-only correction.",
+  "provenance": "assets/geology_surfaces/PROVENANCE.json; CC0-1.0 PolyHaven Rock Boulder Cracked and Cliff Side photographic maps; source URLs/authors/hashes retained. THIRD_PARTY_NOTICES integrated by releaseworker.",
+  "release_status": "No Library upload by geology worker; final packaging gated by integration."
+}

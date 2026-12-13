@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/run_godot_test.py",
+    "res://tests/Schema3MethodFilterTest.gd"
+  ],
+  "exit_code": 0,
+  "reason": "completed",
+  "peak_rss": 131747840,
+  "elapsed_seconds": 1.5070436260029965,
+  "cleanup_complete": true,
+  "terminal_receipt_stage": "after_release",
+  "pid": 71,
+  "total_elapsed_seconds": 1.5078692550014239
+}

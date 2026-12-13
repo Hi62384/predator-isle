@@ -1,0 +1,91 @@
+{
+  "biomes": 36,
+  "definitions": 870,
+  "dna": {
+    "damage": 0.0,
+    "detail": 0.65,
+    "material_variation": 0.25,
+    "params": {},
+    "quality": 1,
+    "seed": 24681,
+    "size": 1.0,
+    "variation": 0.55,
+    "weathering": 0.15
+  },
+  "error": "",
+  "export_glb": {
+    "bytes": 3525896,
+    "ok": true,
+    "path": "/workspace/scratch/395fe8e91353/prop_generator_20261027/reports/packed_release_tree_oak.glb"
+  },
+  "generator_families": 11,
+  "generator_version": "0.9.7",
+  "headless": true,
+  "materials": {
+    "alpha_mask_materials": 2,
+    "texture_dimensions": [
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_bark_albedo.png",
+        "slot": "albedo_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_bark_roughness.png",
+        "slot": "roughness_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_bark_normal.png",
+        "slot": "normal_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_spray_albedo.png",
+        "slot": "albedo_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_spray_roughness.png",
+        "slot": "roughness_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_spray_normal.png",
+        "slot": "normal_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_leaf_albedo.png",
+        "slot": "albedo_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_leaf_roughness.png",
+        "slot": "roughness_texture",
+        "width": 512
+      },
+      {
+        "height": 512,
+        "path": "res://assets/hybrid_components/textures/oak_leaf_normal.png",
+        "slot": "normal_texture",
+        "width": 512
+      }
+    ],
+    "unique_materials": 3,
+    "unique_textures": 9,
+    "unreadable_textures": []
+  },
+  "native_windows": false,
+  "passed": true,
+  "prop_id": "tree_oak",
+  "startup_errors": [],
+  "triangles": 15884
+}

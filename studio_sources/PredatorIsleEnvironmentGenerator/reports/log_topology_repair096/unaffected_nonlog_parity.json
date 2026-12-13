@@ -1,0 +1,154 @@
+{
+  "passed": true,
+  "cases": 21,
+  "scope": "Exact decoded accessor bytes, embedded image bytes, material properties and node transforms/meshes, ignoring display names only",
+  "records": [
+    {
+      "quality": 0,
+      "id": "root_vine_tree_stumps",
+      "passed": true,
+      "before": "b9cb8c33488cd297855ffe2ddb70baf2dca402060d07a51cdd4dda49617de8e2",
+      "after": "b9cb8c33488cd297855ffe2ddb70baf2dca402060d07a51cdd4dda49617de8e2"
+    },
+    {
+      "quality": 0,
+      "id": "root_vine_broken_stumps",
+      "passed": true,
+      "before": "71b376f89c625c155b2341ccb8b9771f8d65aede4fc593552e280b4a77bf38a8",
+      "after": "71b376f89c625c155b2341ccb8b9771f8d65aede4fc593552e280b4a77bf38a8"
+    },
+    {
+      "quality": 0,
+      "id": "root_vine_exposed_root_networks",
+      "passed": true,
+      "before": "a3cb2a6492c7727a51fbae1f6f0053a28ed2bf081db8468babfd18d1eace3b81",
+      "after": "a3cb2a6492c7727a51fbae1f6f0053a28ed2bf081db8468babfd18d1eace3b81"
+    },
+    {
+      "quality": 0,
+      "id": "root_vine_hanging_vines",
+      "passed": true,
+      "before": "e0afc709b6f89e52c07cf23381df91b0804ff570c41e2493176c31d0e8df67b8",
+      "after": "e0afc709b6f89e52c07cf23381df91b0804ff570c41e2493176c31d0e8df67b8"
+    },
+    {
+      "quality": 0,
+      "id": "root_vine_climbing_vines",
+      "passed": true,
+      "before": "e0afc709b6f89e52c07cf23381df91b0804ff570c41e2493176c31d0e8df67b8",
+      "after": "e0afc709b6f89e52c07cf23381df91b0804ff570c41e2493176c31d0e8df67b8"
+    },
+    {
+      "quality": 0,
+      "id": "root_vine_lianas",
+      "passed": true,
+      "before": "e0afc709b6f89e52c07cf23381df91b0804ff570c41e2493176c31d0e8df67b8",
+      "after": "e0afc709b6f89e52c07cf23381df91b0804ff570c41e2493176c31d0e8df67b8"
+    },
+    {
+      "quality": 0,
+      "id": "root_vine_ivy_growth",
+      "passed": true,
+      "before": "d80785eb89c65521ebf542ca8712dea20d46b133d3898d482a1e785f1ebb7523",
+      "after": "d80785eb89c65521ebf542ca8712dea20d46b133d3898d482a1e785f1ebb7523"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_tree_stumps",
+      "passed": true,
+      "before": "a1cb97affe1fdb894b41bfd5b272033781457e8a2dfdcd1ae349758ec6a88662",
+      "after": "a1cb97affe1fdb894b41bfd5b272033781457e8a2dfdcd1ae349758ec6a88662"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_broken_stumps",
+      "passed": true,
+      "before": "5a546b8b01d7dbd12363814ba1be9c5c7f7746944367cb97f40d43fa9eea7913",
+      "after": "5a546b8b01d7dbd12363814ba1be9c5c7f7746944367cb97f40d43fa9eea7913"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_exposed_root_networks",
+      "passed": true,
+      "before": "dd2f6a490af652eac1554fc381a1409d4d1a3c6889e391cc5606b68cebaaf0dc",
+      "after": "dd2f6a490af652eac1554fc381a1409d4d1a3c6889e391cc5606b68cebaaf0dc"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_hanging_vines",
+      "passed": true,
+      "before": "632bca129b9781ed9a82fad8d2f7c62723b858fd8bccc258ae46aaf83f5535f1",
+      "after": "632bca129b9781ed9a82fad8d2f7c62723b858fd8bccc258ae46aaf83f5535f1"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_climbing_vines",
+      "passed": true,
+      "before": "632bca129b9781ed9a82fad8d2f7c62723b858fd8bccc258ae46aaf83f5535f1",
+      "after": "632bca129b9781ed9a82fad8d2f7c62723b858fd8bccc258ae46aaf83f5535f1"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_lianas",
+      "passed": true,
+      "before": "632bca129b9781ed9a82fad8d2f7c62723b858fd8bccc258ae46aaf83f5535f1",
+      "after": "632bca129b9781ed9a82fad8d2f7c62723b858fd8bccc258ae46aaf83f5535f1"
+    },
+    {
+      "quality": 1,
+      "id": "root_vine_ivy_growth",
+      "passed": true,
+      "before": "28fcb91a303f790c0399e531814945aa35a175d27651550d43489b749dc7b61d",
+      "after": "28fcb91a303f790c0399e531814945aa35a175d27651550d43489b749dc7b61d"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_tree_stumps",
+      "passed": true,
+      "before": "5b3361609df720db3101dbc71f60d89ec0fdebd132df7f7a833af1feacb0948d",
+      "after": "5b3361609df720db3101dbc71f60d89ec0fdebd132df7f7a833af1feacb0948d"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_broken_stumps",
+      "passed": true,
+      "before": "02e2abdeb841c2312c2b6b1254cb7f619533e70c73ce122cbba94df268dc3e77",
+      "after": "02e2abdeb841c2312c2b6b1254cb7f619533e70c73ce122cbba94df268dc3e77"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_exposed_root_networks",
+      "passed": true,
+      "before": "7fa252f2bad0e29bf02909b41e922e99765e00ee332ae76d98e99c084adbfd9b",
+      "after": "7fa252f2bad0e29bf02909b41e922e99765e00ee332ae76d98e99c084adbfd9b"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_hanging_vines",
+      "passed": true,
+      "before": "d49f67f8ab6a0368c966600980df879fe5fb4ac689bcaaa00e2b5a3142a07d6a",
+      "after": "d49f67f8ab6a0368c966600980df879fe5fb4ac689bcaaa00e2b5a3142a07d6a"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_climbing_vines",
+      "passed": true,
+      "before": "d49f67f8ab6a0368c966600980df879fe5fb4ac689bcaaa00e2b5a3142a07d6a",
+      "after": "d49f67f8ab6a0368c966600980df879fe5fb4ac689bcaaa00e2b5a3142a07d6a"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_lianas",
+      "passed": true,
+      "before": "d49f67f8ab6a0368c966600980df879fe5fb4ac689bcaaa00e2b5a3142a07d6a",
+      "after": "d49f67f8ab6a0368c966600980df879fe5fb4ac689bcaaa00e2b5a3142a07d6a"
+    },
+    {
+      "quality": 2,
+      "id": "root_vine_ivy_growth",
+      "passed": true,
+      "before": "00544fd88e10a4f2bec68c38806f638d38796551dc7ae591335d56be1dbe5b7b",
+      "after": "00544fd88e10a4f2bec68c38806f638d38796551dc7ae591335d56be1dbe5b7b"
+    }
+  ]
+}

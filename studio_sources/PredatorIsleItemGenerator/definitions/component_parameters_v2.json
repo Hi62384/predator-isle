@@ -1,0 +1,184 @@
+{
+  "pickaxe": [
+    {
+      "id": "arm_span",
+      "label": "Pick span",
+      "min": 0.25,
+      "max": 0.9,
+      "default": 0.572,
+      "step": 0.01
+    },
+    {
+      "id": "arm_asymmetry",
+      "label": "Arm asymmetry",
+      "min": -0.2,
+      "max": 0.2,
+      "default": 0.05,
+      "step": 0.01
+    }
+  ],
+  "hammer_weapon": [
+    {
+      "id": "face_width",
+      "label": "Striking face width",
+      "min": 0.025,
+      "max": 0.06,
+      "default": 0.035,
+      "step": 0.001
+    },
+    {
+      "id": "head_depth",
+      "label": "Head depth",
+      "min": 0.025,
+      "max": 0.07,
+      "default": 0.04,
+      "step": 0.001
+    }
+  ],
+  "shovel": [
+    {
+      "id": "blade_width",
+      "label": "Blade width",
+      "min": 0.12,
+      "max": 0.38,
+      "default": 0.22,
+      "step": 0.01
+    },
+    {
+      "id": "dish_depth",
+      "label": "Blade cup depth",
+      "min": 0.012,
+      "max": 0.05,
+      "default": 0.032,
+      "step": 0.001
+    }
+  ],
+  "hoe": [
+    {
+      "id": "blade_width",
+      "label": "Blade width",
+      "min": 0.1,
+      "max": 0.38,
+      "default": 0.22,
+      "step": 0.01
+    }
+  ],
+  "sickle": [
+    {
+      "id": "hook_depth",
+      "label": "Blade hook depth",
+      "min": 0.015,
+      "max": 0.05,
+      "default": 0.032,
+      "step": 0.001
+    }
+  ],
+  "hand_saw": [
+    {
+      "id": "tooth_density",
+      "label": "Teeth per metre",
+      "min": 60,
+      "max": 160,
+      "default": 110,
+      "step": 5
+    }
+  ],
+  "chisel": [
+    {
+      "id": "blade_width",
+      "label": "Blade width",
+      "min": 0.018,
+      "max": 0.08,
+      "default": 0.03,
+      "step": 0.001
+    }
+  ],
+  "bow": [
+    {
+      "id": "limb_width",
+      "label": "Limb width",
+      "min": 0.025,
+      "max": 0.055,
+      "default": 0.038,
+      "step": 0.001
+    },
+    {
+      "id": "recurve",
+      "label": "Tip recurve",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.05
+    },
+    {
+      "id": "grip_length",
+      "label": "Grip length",
+      "min": 0.1,
+      "max": 0.2,
+      "default": 0.14,
+      "step": 0.01
+    }
+  ],
+  "crossbow": [
+    {
+      "id": "stock_drop",
+      "label": "Stock drop",
+      "min": 0.015,
+      "max": 0.055,
+      "default": 0.033,
+      "step": 0.001
+    },
+    {
+      "id": "limb_width",
+      "label": "Limb width",
+      "min": 0.022,
+      "max": 0.045,
+      "default": 0.032,
+      "step": 0.001
+    }
+  ],
+  "knife": [
+    {
+      "id": "tip_profile",
+      "label": "Tip profile",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.05
+    },
+    {
+      "id": "blade_belly",
+      "label": "Blade belly",
+      "min": 0.75,
+      "max": 1.45,
+      "default": 1,
+      "step": 0.05
+    },
+    {
+      "id": "grip_length",
+      "label": "Grip length",
+      "min": 0.1,
+      "max": 0.17,
+      "default": 0.12,
+      "step": 0.005
+    }
+  ],
+  "machete": [
+    {
+      "id": "blade_belly",
+      "label": "Blade belly",
+      "min": 0.7,
+      "max": 1.45,
+      "default": 1,
+      "step": 0.05
+    },
+    {
+      "id": "grip_length",
+      "label": "Grip length",
+      "min": 0.1,
+      "max": 0.17,
+      "default": 0.14,
+      "step": 0.005
+    }
+  ]
+}

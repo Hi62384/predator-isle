@@ -1,0 +1,301 @@
+{
+  "modules": [
+    {
+      "id": "sewing_top",
+      "source": "sewing_station",
+      "source_sha256": "95cc0d6992472c7611ced890bb75b572617e82ae8d88a01d11b732cdc58a1633",
+      "source_mount_z": 0.8025,
+      "names": [
+        "Cast sewing machine body",
+        "Polished needle plate",
+        "Visual needle bar",
+        "Presser foot",
+        "Handwheel",
+        "Handwheel column bearing",
+        "Handwheel seated axle",
+        "Handwheel hub",
+        "Handwheel spoke",
+        "Handwheel spoke.001",
+        "Handwheel spoke.002",
+        "Handwheel spoke.003",
+        "Seated spool pin",
+        "Thread spool",
+        "Inset identification plate",
+        "Draped cloth under needle"
+      ],
+      "bounds_blender": [
+        [
+          -0.4607720673084259,
+          -0.2800756096839905,
+          0.001043558120727539
+        ],
+        [
+          0.17000000178813934,
+          0.11999999731779099,
+          0.40549999475479126
+        ]
+      ],
+      "path": "assets/modules/stations/sewing_top.glb",
+      "sha256": "9efefbee49c0a60f16f63b67f367ba03a376fcc13bcd86a655d43ed9dfe2467e"
+    },
+    {
+      "id": "sewing_treadle",
+      "source": "sewing_station",
+      "source_sha256": "95cc0d6992472c7611ced890bb75b572617e82ae8d88a01d11b732cdc58a1633",
+      "source_mount_z": 0,
+      "names": [
+        "Treadle cast side left",
+        "Treadle cast side right",
+        "Foot treadle",
+        "Pedal axle support bracket",
+        "Pedal axle support bracket.001",
+        "Supported treadle pedal axle",
+        "Treadle opening rail",
+        "Treadle opening rail.001",
+        "Treadle opening rail.002",
+        "Treadle opening rail.003",
+        "Treadle opening rail.004",
+        "Treadle opening rail.005",
+        "Treadle opening rail.006",
+        "Treadle drive wheel",
+        "Treadle wheel bearing bracket",
+        "Treadle wheel seated axle",
+        "Wheel spoke",
+        "Wheel spoke.001",
+        "Wheel spoke.002"
+      ],
+      "bounds_blender": [
+        [
+          -0.47942572832107544,
+          -0.19499999284744263,
+          0.07999999821186066
+        ],
+        [
+          0.48000001907348633,
+          0.26500001549720764,
+          0.6277531385421753
+        ]
+      ],
+      "path": "assets/modules/stations/sewing_treadle.glb",
+      "sha256": "52d661927254db087ddc786344939d7c96ce4cf2222897f5e05ed999f7aada13"
+    },
+    {
+      "id": "armor_top",
+      "source": "armor_assembly_bench",
+      "source_sha256": "9b707c22494b3f45412e46e266b6c850b7d5c96863f30898ec3b792f6abb1531",
+      "source_mount_z": 0.8575000166893005,
+      "names": [
+        "Torso form stand",
+        "Padded torso assembly form",
+        "Form securing belt",
+        "Form securing belt.001",
+        "Shaped protective panel blank",
+        "Shaped protective panel blank.001",
+        "Shaped protective panel blank.002",
+        "Rivet sorting tray bottom",
+        "Rivet sorting tray side",
+        "Rivet sorting tray side.001",
+        "Rivet sorting tray end",
+        "Rivet sorting tray end.001",
+        "Loose broad rivet",
+        "Loose broad rivet.001",
+        "Loose broad rivet.002",
+        "Loose broad rivet.003",
+        "Loose broad rivet.004",
+        "Loose broad rivet.005",
+        "Contoured hammer handle",
+        "Hammer forged head"
+      ],
+      "bounds_blender": [
+        [
+          -0.6850000023841858,
+          -0.2805880904197693,
+          -7.729977369308472e-08
+        ],
+        [
+          0.6100000143051147,
+          0.3009999990463257,
+          0.7499999403953552
+        ]
+      ],
+      "path": "assets/modules/stations/armor_top.glb",
+      "sha256": "91d2eff73f726f10270db3b113f6c2e03444e49652d3bc996c140ea03e92ff84"
+    },
+    {
+      "id": "anvil_top",
+      "source": "anvil_station",
+      "source_sha256": "e87d8a97d99e0c479b13da9d8a68b06708fdadd501fbb935b69a81c4c6939535",
+      "source_mount_z": 0.6,
+      "names": [
+        "Forged anvil body and heel",
+        "Hardened working face",
+        "Rounded tapering horn",
+        "Base retaining bolt",
+        "Base retaining bolt.001",
+        "Base retaining bolt.002",
+        "Base retaining bolt.003",
+        "Contoured hammer handle",
+        "Hammer forged head"
+      ],
+      "bounds_blender": [
+        [
+          -0.23000000417232513,
+          -0.11179132014513016,
+          -1.4901161193847656e-08
+        ],
+        [
+          0.5199999809265137,
+          0.11179132014513016,
+          0.40172865986824036
+        ]
+      ],
+      "path": "assets/modules/stations/anvil_top.glb",
+      "sha256": "05405ede9f5e107a3b0bdfed2d4b46b8b5ab0b99da2efbfaa213f19aa427a983"
+    },
+    {
+      "id": "processing_top",
+      "source": "resource_processing_station",
+      "source_sha256": "ff89e18b7ee7b28b38547e349f9c773c832466161dbe3ecb1c232cf4a3e190a2",
+      "source_mount_z": 0.75,
+      "names": [
+        "Flared feed hopper",
+        "Hopper rim",
+        "Hopper rim.001",
+        "Enclosed processing drum",
+        "Crank wheel",
+        "Crank spoke",
+        "Crank spoke.001",
+        "Crank spoke.002",
+        "Crank hand grip"
+      ],
+      "bounds_blender": [
+        [
+          -0.31169918179512024,
+          -0.23999999463558197,
+          -0.14800000190734863
+        ],
+        [
+          0.5600000023841858,
+          0.23999999463558197,
+          0.24800002574920654
+        ]
+      ],
+      "path": "assets/modules/stations/processing_top.glb",
+      "sha256": "d55b7734749e1dabd09213e9fed18c0fabbe6ca28741f035d350a623a11a272c"
+    },
+    {
+      "id": "processing_tray",
+      "source": "resource_processing_station",
+      "source_sha256": "ff89e18b7ee7b28b38547e349f9c773c832466161dbe3ecb1c232cf4a3e190a2",
+      "source_mount_z": 0.424,
+      "names": [
+        "Graded collection tray bottom",
+        "Graded collection tray side",
+        "Graded collection tray side.001",
+        "Graded collection tray end",
+        "Graded collection tray end.001"
+      ],
+      "bounds_blender": [
+        [
+          -0.35100001096725464,
+          -0.41600000858306885,
+          6.984919309616089e-09
+        ],
+        [
+          0.35100001096725464,
+          0.0560000017285347,
+          0.12600000202655792
+        ]
+      ],
+      "path": "assets/modules/stations/processing_tray.glb",
+      "sha256": "6b69bc305d3d48c6094da2b99efe4a4cc4a12fb60edcb8d944643f2f3e8e58b9"
+    },
+    {
+      "id": "forge_upper",
+      "source": "forge",
+      "source_sha256": "84cdba908e953c775841aefd81aee117921ce2b8d28bab4fcaf26f4c8f1952d3",
+      "source_mount_z": 0.6,
+      "names": [
+        "Coal bed support",
+        "Fire bowl rim bottom",
+        "Fire bowl rim side",
+        "Fire bowl rim side.001",
+        "Fire bowl rim end",
+        "Fire bowl rim end.001",
+        "Cold coal",
+        "Cold coal.001",
+        "Cold coal.002",
+        "Cold coal.003",
+        "Cold coal.004",
+        "Cold coal.005",
+        "Cold coal.006",
+        "Cold coal.007",
+        "Cold coal.008",
+        "Cold coal.009",
+        "Cold coal.010",
+        "Cold coal.011",
+        "Cold coal.012",
+        "Cold coal.013",
+        "Cold coal.014",
+        "Cold coal.015",
+        "Cold coal.016",
+        "Cold coal.017",
+        "Cold coal.018",
+        "Cold coal.019",
+        "Cold coal.020",
+        "Cold coal.021",
+        "Cold coal.022",
+        "Cold coal.023",
+        "Hood rear support",
+        "Hood rear support.001",
+        "Sheet metal extraction hood",
+        "Square chimney neck",
+        "Hood lip reinforcement",
+        "Hood lip reinforcement.001",
+        "Front tool rest"
+      ],
+      "bounds_blender": [
+        [
+          -0.4699999988079071,
+          -0.4399999976158142,
+          -0.02749999426305294
+        ],
+        [
+          0.4699999988079071,
+          0.36000001430511475,
+          1.4500000476837158
+        ]
+      ],
+      "path": "assets/modules/stations/forge_upper.glb",
+      "sha256": "7c0826d354fb31b62f12b392512c8e67f847176d4430f3f7ad191223846846d6"
+    },
+    {
+      "id": "forge_blower",
+      "source": "forge",
+      "source_sha256": "84cdba908e953c775841aefd81aee117921ce2b8d28bab4fcaf26f4c8f1952d3",
+      "source_mount_z": 0.23,
+      "names": [
+        "Decorative blower housing",
+        "Blower housing seam",
+        "Gauge bezel",
+        "Gauge recessed dial",
+        "Gauge pointer"
+      ],
+      "bounds_blender": [
+        [
+          0.4100000262260437,
+          0.03944115340709686,
+          -5.36035038578575e-09
+        ],
+        [
+          0.6899999976158142,
+          0.23000001907348633,
+          0.2800000011920929
+        ]
+      ],
+      "path": "assets/modules/stations/forge_blower.glb",
+      "sha256": "031f7d0341ee3bbdcd3cf5806f517dcb8bfa7c5578607febd72eb99376aea5d6"
+    }
+  ],
+  "original_sources_unchanged": true
+}

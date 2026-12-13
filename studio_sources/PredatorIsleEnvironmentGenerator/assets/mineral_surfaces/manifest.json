@@ -1,0 +1,24 @@
+{
+  "version": "096-mineral-growth-1",
+  "size": 256,
+  "tileable": true,
+  "provenance": "Original mathematical PBR maps, no external pixel inputs.",
+  "limits": "Surface-only cloudy mineral approximation; no refraction or volumetric transmission.",
+  "maps": {
+    "albedo": {
+      "file": "quartz_albedo.png",
+      "sha256": "96373c6541b38182693bd150fe516cb26bac2ad66a8c144416124a9d9d30a7f3",
+      "bytes": 27851
+    },
+    "normal": {
+      "file": "quartz_normal.png",
+      "sha256": "64c991447966e06bab875ef24d8767257e0d46e6d406d1b02789e52e477a5ee0",
+      "bytes": 7554
+    },
+    "roughness": {
+      "file": "quartz_roughness.png",
+      "sha256": "4f217571b311e1673911e46456a5b9161f7e9cb5dc4fc0b2f9bcba1392145ff7",
+      "bytes": 16548
+    }
+  }
+}

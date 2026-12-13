@@ -1,0 +1,78 @@
+[
+  {
+    "title": "Storage Container \u2014 actual hollow construction",
+    "ids": [
+      "storage_container",
+      "storage_container",
+      "storage_container",
+      "storage_container"
+    ],
+    "profiles": [
+      "basket",
+      "box",
+      "crate",
+      "chest"
+    ]
+  },
+  {
+    "title": "Storage Container \u2014 actual hollow construction",
+    "ids": [
+      "storage_container",
+      "storage_container"
+    ],
+    "profiles": [
+      "barrel",
+      "equipment_case"
+    ]
+  },
+  {
+    "title": "Water Container \u2014 actual hollow construction",
+    "ids": [
+      "water_container",
+      "water_container",
+      "water_container",
+      "water_container"
+    ],
+    "profiles": [
+      "waterskin",
+      "bottle",
+      "canteen",
+      "flask"
+    ]
+  },
+  {
+    "title": "Water Container \u2014 actual hollow construction",
+    "ids": [
+      "water_container",
+      "water_container"
+    ],
+    "profiles": [
+      "jug",
+      "large_carrier"
+    ]
+  },
+  {
+    "title": "Cooking Vessel \u2014 actual hollow construction",
+    "ids": [
+      "cooking_vessel",
+      "cooking_vessel",
+      "cooking_vessel",
+      "cooking_vessel"
+    ],
+    "profiles": [
+      "bowl",
+      "pot",
+      "pan",
+      "kettle"
+    ]
+  },
+  {
+    "title": "Cooking Vessel \u2014 actual hollow construction",
+    "ids": [
+      "cooking_vessel"
+    ],
+    "profiles": [
+      "large_vessel"
+    ]
+  }
+]

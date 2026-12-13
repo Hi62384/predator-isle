@@ -1,0 +1,636 @@
+{
+	"errors": [],
+	"passed": true,
+	"rows": [
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 0,
+			"triangles": 864
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 0,
+			"triangles": 2556
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 0,
+			"triangles": 5136
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 1,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 1,
+			"triangles": 3408
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 1,
+			"triangles": 6848
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 3,
+			"triangles": 1296
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 3,
+			"triangles": 3834
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 3,
+			"triangles": 7704
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 6,
+			"triangles": 864
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 6,
+			"triangles": 2556
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 6,
+			"triangles": 5136
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 17,
+			"triangles": 1008
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 17,
+			"triangles": 2982
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 17,
+			"triangles": 5992
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 25,
+			"triangles": 1008
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 25,
+			"triangles": 2982
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 25,
+			"triangles": 5992
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 31,
+			"triangles": 1008
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 31,
+			"triangles": 2982
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 31,
+			"triangles": 5992
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 731,
+			"triangles": 864
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 731,
+			"triangles": 2556
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 731,
+			"triangles": 5136
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 785122,
+			"triangles": 864
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 785122,
+			"triangles": 2556
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 785122,
+			"triangles": 5136
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 963173,
+			"triangles": 1008
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 963173,
+			"triangles": 2982
+		},
+		{
+			"id": "plant_prickly_pear_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 963173,
+			"triangles": 5992
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 0,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 0,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 0,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 1,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 1,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 1,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 3,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 3,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 3,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 6,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 6,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 6,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 17,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 17,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 17,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 25,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 25,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 25,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 31,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 31,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 31,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 731,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 731,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 731,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 785122,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 785122,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 785122,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 963173,
+			"triangles": 1152
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 963173,
+			"triangles": 2628
+		},
+		{
+			"id": "plant_barrel_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 963173,
+			"triangles": 4872
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 0,
+			"triangles": 714
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.000000000000150253954785996,
+			"q": 1,
+			"seed": 0,
+			"triangles": 3306
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.000000000000150253954785996,
+			"q": 2,
+			"seed": 0,
+			"triangles": 5988
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 1,
+			"triangles": 1176
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 1,
+			"triangles": 3426
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 1,
+			"triangles": 7530
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 3,
+			"triangles": 714
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.000000000000096079706148576,
+			"q": 1,
+			"seed": 3,
+			"triangles": 3306
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.000000000000096079706148576,
+			"q": 2,
+			"seed": 3,
+			"triangles": 5988
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 6,
+			"triangles": 324
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 6,
+			"triangles": 1899
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 6,
+			"triangles": 3546
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 17,
+			"triangles": 1140
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 17,
+			"triangles": 3426
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 17,
+			"triangles": 7422
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 25,
+			"triangles": 1140
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 25,
+			"triangles": 3525
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 25,
+			"triangles": 7530
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 31,
+			"triangles": 324
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 31,
+			"triangles": 1899
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 31,
+			"triangles": 3546
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 731,
+			"triangles": 714
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0000000000000835802239050609,
+			"q": 1,
+			"seed": 731,
+			"triangles": 3207
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0000000000000213489267225902,
+			"q": 2,
+			"seed": 731,
+			"triangles": 6096
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 785122,
+			"triangles": 714
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.000000000000197119894734289,
+			"q": 1,
+			"seed": 785122,
+			"triangles": 3207
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.000000000000197119894734289,
+			"q": 2,
+			"seed": 785122,
+			"triangles": 5988
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 0,
+			"seed": 963173,
+			"triangles": 1140
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 1,
+			"seed": 963173,
+			"triangles": 3415
+		},
+		{
+			"id": "plant_columnar_cactus",
+			"min_y": 0.0,
+			"q": 2,
+			"seed": 963173,
+			"triangles": 7408
+		}
+	]
+}

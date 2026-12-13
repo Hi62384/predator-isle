@@ -1,0 +1,50 @@
+{
+  "scope": "Actual native production-viewer QA snapshots reviewed by coordinating agent as bounded visual improvements. Not final user acceptance, all-seed art certification, or native Windows launch proof. Screenshot hashes preserve evidence independently of temporary workspace paths. Gold identity correction and young/old hollow follow-up are covered separately by targeted test receipts.",
+  "files": [
+    {
+      "file": "reports/visual_repair097/native/oak_close_native.png",
+      "sha256": "16087ff8bc62265bcec687e1d1ac6643aaf36c832a05bd4ff8e9d63e6ac217ef",
+      "bytes": 116150
+    },
+    {
+      "file": "reports/visual_repair097/native/oak_wood_native.png",
+      "sha256": "dca257643f70e2c2f59cc1c180f405473b17a11962d371e7f26b56febacd2e6b",
+      "bytes": 83399
+    },
+    {
+      "file": "reports/visual_repair097/native/cactus0254_native.png",
+      "sha256": "d9e27e39c1aaf31c5b786047191169649c48e9e70660a37c41637a36dc9dc183",
+      "bytes": 79696
+    },
+    {
+      "file": "reports/visual_repair097/native/cactus0254_rotated_native.png",
+      "sha256": "3fb7797659cc2e193f6932e36c361ef54057cdc0888189fdb57990751d995e8f",
+      "bytes": 82960
+    },
+    {
+      "file": "reports/visual_repair097/native/geology0300_native.png",
+      "sha256": "8867cc136b52c49ef71dd7918d61dc1840ef2e9ec9bed2862547045527c5fdd9",
+      "bytes": 88248
+    },
+    {
+      "file": "reports/visual_repair097/native/geology0300_close_native.png",
+      "sha256": "7db43ac5343517b12a8381fb6a89b15ab172b0bc5dc970d49866b357917e302f",
+      "bytes": 123854
+    },
+    {
+      "file": "reports/visual_repair097/native/hollow0308_native.png",
+      "sha256": "c9e2070e56ae5420217b41378f2d13d29bedfecf49e9cb121e1810d07a57bd2c",
+      "bytes": 147197
+    },
+    {
+      "file": "reports/visual_repair097/native/shading_comparison_native.png",
+      "sha256": "13faa0cbad147b4b8c0a7fc094f47cfa354f435f0b93645b1072ac8ff2138a40",
+      "bytes": 115227
+    },
+    {
+      "file": "reports/visual_repair097/native/shadow_scale_native.png",
+      "sha256": "71e9929c983622dfbf910c4c58c2bd357453b3e2f8252cd17e3cf04905d00063",
+      "bytes": 90081
+    }
+  ]
+}

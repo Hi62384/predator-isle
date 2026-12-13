@@ -1,0 +1,568 @@
+{
+  "club": {
+    "material": [
+      "head",
+      "fabric"
+    ]
+  },
+  "spear": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "staff": {
+    "material": [
+      "head",
+      "fabric"
+    ]
+  },
+  "improvised_melee_weapon": {
+    "material": [
+      "head",
+      "fabric"
+    ]
+  },
+  "harvesting_basket": {
+    "material": [
+      "fabric"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "ore_collection_container": {
+    "material": [
+      "fabric"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "rectangular_shield": {
+    "material": [
+      "head"
+    ]
+  },
+  "heavy_protective_shield": {
+    "material": [
+      "head"
+    ]
+  },
+  "small_pouch": {
+    "material": [
+      "handle"
+    ]
+  },
+  "tool_belt": {
+    "material": [
+      "fittings",
+      "handle"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "satchel": {
+    "material": [
+      "handle"
+    ]
+  },
+  "medical_bag": {
+    "material": [
+      "handle"
+    ]
+  },
+  "quiver": {
+    "material": [
+      "fabric",
+      "handle"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "weapon_sheath": {
+    "material": [
+      "fabric",
+      "handle"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "holster": {
+    "material": [
+      "fabric",
+      "handle"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps",
+      "reinforcement"
+    ]
+  },
+  "waterskin": {
+    "material": [
+      "fabric"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "canteen": {
+    "material": [
+      "handle"
+    ]
+  },
+  "water_carrier": {
+    "material": [
+      "handle"
+    ]
+  },
+  "storage_case": {
+    "material": [
+      "fittings",
+      "fabric"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "resource_basket": {
+    "material": [
+      "fabric"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "ore_container": {
+    "material": [
+      "fabric"
+    ],
+    "attachment": [
+      "extra_pouch",
+      "bedroll_straps"
+    ]
+  },
+  "torch": {
+    "material": [
+      "head"
+    ]
+  },
+  "cooking_pot": {
+    "material": [
+      "handle"
+    ]
+  },
+  "kettle": {
+    "material": [
+      "handle"
+    ]
+  },
+  "sleeping_mat": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "bedroll": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "tent": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "tarp_shelter": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "hammock": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "water_collector": {
+    "material": [
+      "fittings",
+      "handle"
+    ]
+  },
+  "food_container": {
+    "material": [
+      "handle"
+    ]
+  },
+  "preservation_container": {
+    "material": [
+      "handle"
+    ]
+  },
+  "bandage": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "wound_dressing": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "splint": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "first_aid_kit": {
+    "material": [
+      "handle"
+    ]
+  },
+  "medical_pouch": {
+    "material": [
+      "handle"
+    ]
+  },
+  "bow": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "crossbow": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "slingshot": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "hand_sling": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "throwing_spear": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "fishing_rod": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "fishing_net": {
+    "material": [
+      "fittings",
+      "fabric",
+      "handle"
+    ]
+  },
+  "fishing_spear": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "harpoon": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "fish_trap": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "hunting_net": {
+    "material": [
+      "fittings",
+      "fabric",
+      "handle"
+    ]
+  },
+  "small_animal_cage_trap": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "snare": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "bait_container": {
+    "material": [
+      "handle"
+    ]
+  },
+  "defensive_barrier_trap": {
+    "material": [
+      "fittings",
+      "fabric",
+      "handle"
+    ]
+  },
+  "climbing_harness": {
+    "material": [
+      "body",
+      "fabric",
+      "handle"
+    ]
+  },
+  "cave_marker": {
+    "material": [
+      "head",
+      "fabric"
+    ]
+  },
+  "flotation_vest": {
+    "material": [
+      "handle"
+    ]
+  },
+  "raft": {
+    "material": [
+      "fittings",
+      "fabric",
+      "handle"
+    ]
+  },
+  "canoe": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "rowboat": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "small_sailboat": {
+    "material": [
+      "handle"
+    ]
+  },
+  "oar": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "paddle": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "handcart": {
+    "material": [
+      "fabric"
+    ]
+  },
+  "sled": {
+    "material": [
+      "fittings",
+      "fabric",
+      "handle"
+    ]
+  },
+  "snowshoes": {
+    "material": [
+      "fabric",
+      "handle"
+    ]
+  },
+  "portable_stretcher": {
+    "material": [
+      "fittings",
+      "fabric"
+    ]
+  },
+  "battery_pack": {
+    "material": [
+      "finish"
+    ]
+  },
+  "navigation_device": {
+    "material": [
+      "finish"
+    ]
+  },
+  "foundation": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "floor": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "wall": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "roof": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "door": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "window": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "stairs": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "ramp": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "pillar": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "post": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "fence": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "gate": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "barricade": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "bridge_module": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "dock_module": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "storage_shelf": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "storage_chest": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "planter": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "crop_bed": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "watchtower_module": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "basic_workbench": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "woodworking_bench": {
+    "material": [
+      "fittings"
+    ]
+  },
+  "filter_bottle": {
+    "material": [
+      "finish"
+    ]
+  },
+  "herbal_poultice_item": {
+    "material": [
+      "finish"
+    ]
+  },
+  "prepared_antiseptic_dressing": {
+    "material": [
+      "finish"
+    ]
+  },
+  "insect_repellent_container": {
+    "material": [
+      "finish"
+    ]
+  },
+  "advanced_medical_device": {
+    "material": [
+      "finish"
+    ]
+  },
+  "climbing_footwear": {
+    "material": [
+      "finish"
+    ]
+  },
+  "swimming_fins": {
+    "material": [
+      "finish"
+    ]
+  },
+  "dive_mask": {
+    "material": [
+      "finish"
+    ]
+  }
+}
