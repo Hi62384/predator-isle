@@ -871,6 +871,17 @@ public partial class MigrationChecks : Node
                 GD.Print($"C# deterministic cave discovery checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"network-routes-only")>=0)
+            {
+                _mode="network-routes";CaveRouteChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);
+                GD.Print($"C# cave route checks passed: {_checks}");await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-only")>=0)
+            {
+                _mode="network-quality";CaveGenerationQualityChecks.Run(Require,false);
+                MigrationEvidence.Write(_mode,_checks,true,CaveGenerationQualityChecks.Measurements);
+                GD.Print($"C# full cave quality checks passed: {_checks}");await Finish();return;
+            }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "network-only"))
             {
                 _mode = "network"; CaveRouteChecks.Run(Require); CaveGenerationQualityChecks.Run(Require,false); MigrationEvidence.Write(_mode, _checks, true,CaveGenerationQualityChecks.Measurements);

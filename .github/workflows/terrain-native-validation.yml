@@ -122,7 +122,11 @@ jobs:
         timeout-minutes: 12
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-            quarry rings sampling gpu-pipeline collision network discovery
+            quarry rings sampling gpu-pipeline collision network-routes discovery
+      - name: Verify all 40 cave geometry and collision cases
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 7
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- network-quality
       - name: Verify all primary cave biome and terrain-specific paths
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 13

@@ -80,10 +80,13 @@ jobs:
         run: |
           bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
       - name: Verify native worker limits, terrain and collision
-        # The 40-case cave survey has its own 360s watchdog; leave room for
-        # the other modes in the same invocation without weakening their gates.
+        # Preserve separate owned process limits instead of making the full
+        # geometry cohort compete with unrelated route parity in one process.
         timeout-minutes: 9
-        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery network
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery network-routes
+      - name: Verify all 40 cave geometry and collision cases
+        timeout-minutes: 7
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- network-quality
       - name: Verify renderer queues and sample parity
         timeout-minutes: 6
         env:

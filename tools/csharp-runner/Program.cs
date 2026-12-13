@@ -40,6 +40,8 @@ string[] caveFitArguments=string.IsNullOrWhiteSpace(caveFitBaseline)
 const string migrationScene="res://tools/csharp/migration_checks.tscn";
 var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Arguments,bool Rendered,bool CapFrames,int Deadline)>(StringComparer.Ordinal)
 {
+    ["network-routes"]=(migrationScene,"network-routes",new[]{"network-routes-only"},false,false,360),
+    ["network-quality"]=(migrationScene,"network-quality",new[]{"network-quality-only"},false,false,360),
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
     ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
     ["cave-lifetime"]=(migrationScene,"cave-lifetime",new[]{"cave-lifetime-only"},false,false,180),

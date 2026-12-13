@@ -26,9 +26,15 @@ public partial class RouteSolver : RefCounted
         => SolveCore(stations,surface,half_width,headroom,roof,maximum_depth,grade,start_floor,end_floor,cover,
             flat_start_metres,flat_end_metres,true);
 
+    internal D SolveDryWalking(Vector2[] stations,Callable surface,Func<Vector2,double> waterAt,
+        double half_width,double headroom,double roof,double maximum_depth,double grade,double start_floor,
+        double end_floor,float[] cover,double flat_start_metres,double flat_end_metres)
+        => SolveCore(stations,surface,half_width,headroom,roof,maximum_depth,grade,start_floor,end_floor,cover,
+            flat_start_metres,flat_end_metres,true,waterAt);
+
     private D SolveCore(Vector2[] stations,Callable surface,double half_width,double headroom,double roof,
         double maximum_depth,double grade,double start_floor,double end_floor,float[]? cover,
-        double flat_start_metres,double flat_end_metres,bool terrainAwareEntrance)
+        double flat_start_metres,double flat_end_metres,bool terrainAwareEntrance,Func<Vector2,double>? waterAt=null)
     {
         var reject = new D { ["valid"] = false, ["points"] = System.Array.Empty<Vector3>(), ["reason"] = "invalid_input" };
         D Reject(string reason) { reject["reason"] = reason; return reject; }
@@ -40,6 +46,7 @@ public partial class RouteSolver : RefCounted
         cover ??= System.Array.Empty<float>();
         if (cover.Length > 0 && cover.Length != stations.Length) return reject;
         int count = stations.Length;
+        var drySamples=waterAt is null?null:new (double Ground,double Water)[count][];
         var lower = new double[count]; var upper = new double[count]; var distances = new double[count]; var cumulative = new double[count]; var fieldBounds = new Vector2[count]; double length = 0;
         for (int i = 0; i < count; i++)
         {
@@ -47,11 +54,18 @@ public partial class RouteSolver : RefCounted
             var tangent = (stations[Math.Min(i + 1, count - 1)] - stations[Math.Max(i - 1, 0)]).Normalized();
             if (tangent.LengthSquared() < .5) return reject;
             var side = new Vector2(-tangent.Y, tangent.X); double lowest = double.PositiveInfinity, highest = double.NegativeInfinity;
-            foreach (float fraction in LateralFractions)
+            if(drySamples is not null)drySamples[i]=new (double Ground,double Water)[LateralFractions.Length];
+            for(int lane=0;lane<LateralFractions.Length;lane++)
             {
+                float fraction=LateralFractions[lane];
                 var q = point + side * (float)(half_width + 2) * fraction; double h = sampleSurface(q.X, q.Y);
                 if (!double.IsFinite(h)) return reject;
                 lowest = Math.Min(lowest, h); highest = Math.Max(highest, h);
+                if(drySamples is not null)
+                {
+                    double w=waterAt!(q);if(!double.IsFinite(w))return Reject("invalid_water_sample");
+                    drySamples[i][lane]=(h,w);
+                }
             }
             double coverage = cover.Length > 0 ? cover[i] : 1;
             if (!double.IsFinite(coverage) || coverage < 0 || coverage > 1) return reject;
@@ -84,6 +98,14 @@ public partial class RouteSolver : RefCounted
             double rise = distances[i + 1] * grade; lower[i] = Math.Max(lower[i], lower[i + 1] - rise); upper[i] = Math.Min(upper[i], upper[i + 1] + rise);
             if (lower[i] > upper[i] + .0000001) return Reject("backward_slope_envelope_empty");
         }
+        double[]? dryFloors=null;
+        if(drySamples is not null)
+        {
+            if(!CaveDryFloorBands.TryResolve(lower,upper,distances,cumulative,drySamples,headroom,grade,
+                start_floor,end_floor,flat_start_metres,flat_end_metres,out var chosen))
+                return Reject("dry_floor_bands_unreachable");
+            dryFloors=chosen;
+        }
         var points = new Vector3[count]; double previous = start_floor, maximumGrade = 0, minCover = double.PositiveInfinity, maxDepth = 0;
         for (int i = 0; i < count; i++)
         {
@@ -97,7 +119,7 @@ public partial class RouteSolver : RefCounted
             // cover envelope still chooses the maximum admissible elevation.
             if (i > 0) { low = Math.Max(low, previous - distances[i] * grade); high = Math.Min(high, previous + distances[i] * grade); }
             if (low > high + .0000001) return Reject("selected_floor_envelope_empty");
-            double floor = Math.Clamp(desired, low, Math.Max(low, high)); points[i] = new(stations[i].X, (float)floor, stations[i].Y);
+            double floor = dryFloors is not null?dryFloors[i]:Math.Clamp(desired, low, Math.Max(low, high)); points[i] = new(stations[i].X, (float)floor, stations[i].Y);
             if (i > 0) maximumGrade = Math.Max(maximumGrade, Math.Abs(floor - previous) / distances[i]);
             previous = floor; minCover = Math.Min(minCover, fieldBounds[i].X - floor - headroom); maxDepth = Math.Max(maxDepth, fieldBounds[i].Y - floor);
         }

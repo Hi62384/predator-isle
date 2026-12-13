@@ -45,6 +45,22 @@ internal static class CaveRouteChecks
                 require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), $"Route envelope differs: variation={variation}, end={end}, flat={flat}, cover={useCover}");
             }
         }
+        // A low dry terrace has a forbidden floor-height gap between an
+        // exposed dry path and a fully buried path. Descend under the ridge,
+        // not through the wet gap. Keep all route and support assertions.
+        var coastal=Enumerable.Range(0,81).Select(i=>new Vector2(i*3,0)).ToArray();
+        double CoastHeight(double x,double z)=>14+16*Math.Clamp((x-75)/25,0,1)-6*Math.Clamp((x-180)/60,0,1);
+        var coastalSurface=Callable.From<double,double,double>(CoastHeight);
+        var coastalCover=coastal.Select(p=>(float)Math.Clamp((p.X-75)/75,0,1)).ToArray();
+        using var dry=candidate.SolveDryWalking(coastal,coastalSurface,_=>8,4,8,10,-1000,.14,13.95,-7,coastalCover,0,26);
+        require(dry["valid"].AsBool(),"A feasible dry coastal floor-band route was rejected: "+dry["reason"]);
+        var dryPoints=dry["points"].AsVector3Array();
+        require(dryPoints.Length==coastal.Length&&dryPoints.All(p=>CoastHeight(p.X,p.Z)-p.Y>=10||p.Y>10),
+            "Water-aware route selected a wet exposed floor");
+        require(dryPoints.Zip(dryPoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=.14*pair.First.DistanceTo(pair.Second)+.001),
+            "Water-aware route exceeded the original slope bound");
+        using var flooded=candidate.SolveDryWalking(coastal,coastalSurface,_=>15,4,8,10,-1000,.14,13.95,-7,coastalCover,0,26);
+        require(!flooded["valid"].AsBool(),"A submerged mouth passed water-aware route admission");
         var bad = candidate.solve(path, default, 4, 8, 10, 400, .2, 0, -30);
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");
