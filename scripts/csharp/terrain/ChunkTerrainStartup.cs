@@ -182,6 +182,8 @@ public partial class ChunkTerrain
     [Export] public bool ocean_spray { get; set; } = true;
     private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial;
     private OceanSpectrumPlayback? dynamicOceanSpectrum;
+    internal int DynamicOceanPublishedFrames=>dynamicOceanSpectrum?.PublishedFrames??0;
+    internal double DynamicOceanLastSolveMilliseconds=>dynamicOceanSpectrum?.LastSolveMilliseconds??0;
     [Export] public bool ocean_dynamic_spectrum { get; set; } = true;
 
     // Hysteresis prevents reassigning the material at the altitude boundary.

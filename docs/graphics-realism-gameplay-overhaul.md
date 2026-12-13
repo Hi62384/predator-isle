@@ -52,3 +52,16 @@ Performance and image quality must be established with actual native-renderer
 results and in-game reference views. Static checks or a successful C# build alone
 are not visual acceptance. No claim is made that the supplied reference images
 have been matched or that a hardware FPS target is met.
+
+## Actual-world evidence
+
+The Compatibility visual workflow additionally launches the normal saved
+startup through the owned runner (player-world-visual). It verifies physical
+spawn and real live FFT publication, captures the actual terrain and player
+at spawn, streams to the reported coastal XZ, and captures 84, 316 and 2809 m
+views. Each capture records camera coordinates, terrain publication counts,
+render scale and spectral frame count. Ground, coastal and cloud-top views
+also record renderer timing samples. These are real main-scene captures,
+not synthetic reference geometry. The six-minute owned process deadline and
+existing bounded memory allowance still apply; compare the resulting PNGs
+with user references before accepting the visual overhaul.
