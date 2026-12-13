@@ -10,14 +10,16 @@ void fragment(){
     float footprint=max(length(dx),length(dy));
     float distance_to_eye=length(VERTEX);
     vec4 detail=ocean_detail(p,ocean_time(),dx,dy,distance_to_eye,footprint);
-    if(dry_cave_ground(world_position))discard;
     vec4 shore_field=ocean_shore_sample(p);
-    if(shore_field.a>.99&&shore_field.g>6.0)discard;
-    vec2 slope=ocean_surface_slope(detail,footprint);
+    vec2 gradient=ocean_world_gradient(dx,dy,dFdx(-shore_field.g),dFdy(-shore_field.g));
+    if(dry_cave_ground(world_position))discard;
+    if(shore_field.g>5.0&&ocean_shore_blocked(p))discard;
+    vec4 surface=ocean_surface_state(detail,footprint,shore_field,max(-shore_field.g,0.0),mix(80.0,shore_field.r,shore_field.a),gradient);
+    vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
-    float foam=ocean_whitecaps(detail,distance_to_eye,footprint);
-    ALBEDO=mix(ocean_body_color(deep_color,detail,fresnel),vec3(.78,.85,.83),foam);
+    float foam=ocean_whitecaps(detail,surface,distance_to_eye,footprint);
+    ALBEDO=mix(ocean_body_color(deep_color,detail,fresnel,surface.x),vec3(.78,.85,.83),foam);
     ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);
     SPECULAR=.5*(1.0-.62*foam);
 }

@@ -7,6 +7,7 @@ public partial class ChunkTerrain
 {
     private OceanShorePlan? oceanShorePlan;
     private OceanShoreRenderer? oceanShoreRenderer;
+    private OceanShoreFilmRenderer? oceanShoreFilm;
     private OceanShoreField? oceanShoreField;
     private Image? oceanShoreImage;
     private ImageTexture? oceanShoreTexture;
@@ -41,12 +42,21 @@ public partial class ChunkTerrain
         var key=new Vector3I((int)Math.Floor(point.X/span),(int)Math.Floor(point.Y/span),0);
         return committedRender.TryGetValue(key,out var data)&&OceanShorePlan.TryHeight(data,point,out float height)?height:null;
     }
-    private void InvalidateOceanShoreEffects()
+    private void InvalidateOceanShoreEffects(bool includeFilm=true)
     {
         // Hide immediately, but keep the admission deadline. A rapid
         // camera teleport or successive cave publications cannot bypass
         // the strict two-scans-per-second limit.
         oceanShoreRenderer?.Hide();oceanShoreLastFocus=Vector2.Inf;
+        if(includeFilm)
+        {
+            oceanShoreFilm?.Hide();
+            if(oceanShoreField?.SetFilmActive(false)==true&&oceanShoreImage is not null&&oceanShoreTexture is not null)
+            {
+                oceanShoreImage.SetData(OceanShoreField.Side,OceanShoreField.Side,false,Image.Format.Rgbaf,oceanShoreField.Bytes);
+                oceanShoreTexture.Update(oceanShoreImage);
+            }
+        }
     }
     private void InitializeOceanShoreField()
     {
@@ -97,6 +107,7 @@ public partial class ChunkTerrain
             eye.IsFinite()&&eye.Y>water_level-2&&eye.Y<water_level+280&&oceanBaseMaterial is not null;
         if(!enabled)
         {
+            oceanShoreFilm?.Hide();
             if(oceanShoreFieldBound)
             {
                 oceanShoreField!.SetEnabled(false);
@@ -116,6 +127,9 @@ public partial class ChunkTerrain
         float time=(float)oceanPresentationTime*Math.Clamp((float)P("wave_speed"),0,5);
         oceanShoreField.Rebuild(new Vector2(eye.X,eye.Z),(float)water_level,time,elapsed,
             PublishedOceanHeight,BlockedOceanShore);
+        bool film=ocean_shore_detail&&ocean_wave_geometry&&eye.Y>=water_level-.5&&eye.Y<=water_level+22&&
+            oceanShoreField.HasRunupNear(new Vector2(eye.X,eye.Z),38f);
+        oceanShoreField.SetFilmActive(film);
         LastOceanShoreFieldMilliseconds=(Time.GetTicksUsec()-now)*.001;
         if(oceanShoreImage is null)
         {
@@ -130,6 +144,13 @@ public partial class ChunkTerrain
             oceanShoreTexture!.Update(oceanShoreImage);
         }
         BindOceanShoreField(true);
+        if(film)
+        {
+            oceanShoreFilm??=new OceanShoreFilmRenderer(this);
+            oceanShoreFilm.Publish(oceanShoreField.Origin+Vector2.One*(OceanShoreField.Span*.5f),(float)water_level,
+                oceanShoreTexture!,(float)P("wave_speed"));
+        }
+        else oceanShoreFilm?.Hide();
     }
     private void UpdateOceanShoreEffects(Vector3 eye)
     {
@@ -139,13 +160,13 @@ public partial class ChunkTerrain
             !eye.IsFinite()||eye.Y<water_level-.5||eye.Y>water_level+22||
             oceanBaseMaterial is null)
         {
-            if(oceanShorePlan is not null)InvalidateOceanShoreEffects();
+            if(oceanShorePlan is not null)InvalidateOceanShoreEffects(false);
             return;
         }
         Vector2 focus=new(eye.X,eye.Z);
         ulong now=Time.GetTicksUsec();
         bool relocated=!oceanShoreLastFocus.IsFinite()||oceanShoreLastFocus.DistanceSquaredTo(focus)>12*12;
-        if(relocated)InvalidateOceanShoreEffects();
+        if(relocated)InvalidateOceanShoreEffects(false);
         if(now<oceanShoreNextScan)return;
         // At most two scans a second. Every height comes from immutable
         // managed mesh buffers; no worker, raycast or native data readback.

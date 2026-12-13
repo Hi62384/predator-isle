@@ -37,7 +37,8 @@ void forest_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,ou
  // When both pixel axes span a complete repeat and bump detail is off,
  // offset variants read the same fully minified material. Avoid the hash,
  // two offset calculations and redundant anisotropic texture reads.
- if(fine<=.001 && terrain_full_repeat(dx,dy)){surface=forest_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
+ float collapsed=(1.0-terrain_normal_fade(fine))*terrain_footprint_blend(dx,dy);
+ if(collapsed>=1.0){surface=forest_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  // Texture phase uses local coordinates + wrapped chunk origin. Only the broad
  // anti-repeat selector uses world UV: no quarter-metre texel quantization at
  // multi-million-metre saved-world starts, and no chunk-local noise resets.
@@ -56,8 +57,10 @@ void forest_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,ou
   second=forest_texel(id,b,dx,dy);
   if(fine>.001)second_normal=unpack_normal(forest_normal_texel(id,b,dx,dy));
  }
- surface=mix(first,second,blend);t=vec3(0,0,1);
- if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);}
+ surface=mix(first,second,blend);
+ if(collapsed>0.0)surface=mix(surface,forest_texel(id,uv,dx,dy),collapsed);
+ t=vec3(0,0,1);
+ if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);t.xy*=terrain_normal_fade(fine);}
 }
 vec4 forest_average(int id){
  if(id==0)return mix(textureLod(jungle_colors,vec3(0,0,0),TERRAIN_MEAN_MIP),textureLod(forest_colors,vec3(0,0,0),TERRAIN_MEAN_MIP),.18);

@@ -63,7 +63,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
     // Includes the production terrain/beach material and four connected-shore
     // phases as well as the original ocean optics and coverage fixture.
-    ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,240),
+    ["ocean-surface"]=(migrationScene,"ocean-surface",new[]{"ocean-surface"},true,false,420),
+    ["ocean-reference"]=(migrationScene,"ocean-reference",new[]{"ocean-reference"},true,false,420),
     ["worker-exit-fence"]=(migrationScene,"worker-exit-fence",new[]{"worker-exit-fence"},false,false,90),
     ["shoreline-field"]=(migrationScene,"shoreline-field",new[]{"shoreline-field"},false,false,90),
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
@@ -73,6 +74,15 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-high-altitude-route"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-route",new[]{"terrain-streaming-history"},false,true,420),
     ["terrain-high-altitude-rendered"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-rendered",new[]{"ownership-route-rendered","terrain-streaming-history"},true,true,600)
 };
+// Individually measured phases retain the same default 180s/2-GiB
+// limits (300s for software Vulkan) as the original GPU-materials check.
+string[] oceanPhases={"coverage","refraction","breakers","appearance","shoreline"};
+foreach(string phase in oceanPhases)
+{
+    string mode="ocean-surface-"+phase;
+    sceneModes[mode]=(migrationScene,mode,new[]{"ocean-surface","ocean-phase="+phase},true,false,
+        testRenderer is "forward_plus" or "mobile"?300:180);
+}
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;
 static bool IsCaveScene(string mode) => mode.StartsWith("gpu-cave-scene-",StringComparison.Ordinal)
     &&mode.Length=="gpu-cave-scene-".Length+1&&mode[^1] is >= '0' and <= '7';
@@ -93,6 +103,11 @@ if(long.TryParse(Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_MEMORY_M
 if(modes.Any(mode=>sceneModes.TryGetValue(mode,out var scene)&&scene.Rendered)&&
     testRenderer is not ("gl_compatibility" or "forward_plus" or "mobile"))
     throw new ArgumentException("Rendered scene modes require PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility, forward_plus, or mobile.");
+// Preserve the comprehensive legacy command without accumulating unrelated
+// shader compiler allocations within one native renderer process.
+modes = modes.SelectMany(mode => mode == "gpu-materials"
+    ? new[]{"gpu-materials"}.Concat(oceanPhases.Select(phase=>"ocean-surface-"+phase)).ToArray()
+    : new[]{mode}).ToArray();
 // Godot workers often exit between WaitForExit(500) and a memory probe.
 // A process lifetime race is not a failed terrain assertion; the runner must
 // still collect the child exit code and its semantic report.
@@ -236,6 +251,7 @@ foreach (string mode in modes)
     if(explicitScene&&sceneMode.Arguments.Length>0)
     {start.ArgumentList.Add("--");foreach(string argument in sceneMode.Arguments)start.ArgumentList.Add(argument);}
     if (mode is "blob" or "rings" or "sampling" or "sampling-benchmark" or "terrain-performance" or "quarry" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-all-biomes" or "cave-biomes" or "cave-payload" or "gpu-pipeline" or "gpu-queues" or "gpu-terrain" or "collision" or "field" or "worker" or "network" or "discovery" or "samplers" or "placement" or "tissue" or "beach" or "coast" or "tropical" || mode.StartsWith("gpu-biome-",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--"); start.ArgumentList.Add(mode + "-only"); }
+    if(mode=="gpu-materials")start.ArgumentList.Add("terrain-materials-only");
     if(mode=="startup-reference"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=cpu");start.ArgumentList.Add("terrain-generation=cpu");start.ArgumentList.Add("terrain-shared-samples=off");}
     if(mode is "startup-grid" or "startup-vulkan-grid"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=grid");}
     if(mode=="startup-path"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-path-check");}

@@ -87,10 +87,21 @@ public partial class MigrationChecks : Node
                 GD.Print($"Connected shoreline field checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-reference") >= 0)
+            {
+                _mode="ocean-reference";
+                var evidence=await OceanAppearanceChecks.Run(this,Require,true);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Reference ocean captures complete: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-surface") >= 0)
             {
-                _mode="ocean-surface";
-                var evidence=await OceanSurfaceChecks.Run(this,Require);
+                string phase="all";
+                foreach(string argument in OS.GetCmdlineUserArgs())
+                    if(argument.StartsWith("ocean-phase=",StringComparison.Ordinal))phase=argument["ocean-phase=".Length..];
+                _mode=phase=="all"?"ocean-surface":"ocean-surface-"+phase;
+                var evidence=await OceanSurfaceChecks.Run(this,Require,phase);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Production ocean surface checks passed: {_checks}");
                 await Finish();return;
@@ -669,9 +680,11 @@ public partial class MigrationChecks : Node
             {
                 _mode="gpu-materials";
                 await TerrainGpuMaterialSamplingChecks.Run(this,Require);
-                // Existing Compatibility, Mobile and Forward+ CI runs exercise
-                // the production water shaders without a separate workflow.
-                TerrainGpuMaterialSamplingChecks.Measurements["ocean_surface"]=await OceanSurfaceChecks.Run(this,Require);
+                // The owned runner executes the water suite in a separate
+                // native process to release the terrain shader allocations.
+                // Keep the legacy direct scene invocation comprehensive.
+                if(Array.IndexOf(OS.GetCmdlineUserArgs(),"terrain-materials-only")<0)
+                    TerrainGpuMaterialSamplingChecks.Measurements["ocean_surface"]=await OceanSurfaceChecks.Run(this,Require);
                 MigrationEvidence.Write(_mode,_checks,true,TerrainGpuMaterialSamplingChecks.Measurements);
                 GD.Print($"C# all-biome GPU material checks passed: {_checks}");
                 await Finish();return;
@@ -941,7 +954,7 @@ public partial class MigrationChecks : Node
         System.GC.Collect(); System.GC.WaitForPendingFinalizers();
         if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_DONE");Console.Out.Flush();}
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if((_mode is "ocean-surface" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
+        if((_mode.StartsWith("ocean-surface",StringComparison.Ordinal)||_mode is "ocean-reference" or "worker-exit-fence")&&WorkerExitFenceChecks.UsesTwoWorkers)
         {
             // Fixture resources and their finalizers are already released.
             // Flush renderer submissions, then drain the single LP queue
