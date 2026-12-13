@@ -562,6 +562,24 @@ public partial class PlayerMovementCheck : Node3D
         camera.LookAt(dropPosition + Vector3.Up*.17f, Vector3.Up);
         var target = piles.Target(camera.GlobalPosition, -camera.GlobalBasis.Z);
         Require(target is { Kind: ResourceKind.Wood, Quantity: 1 }, "Dropped wood was not targetable.");
+        // Opening the inventory or releasing the cursor must prevent the
+        // same physical key from collecting through an inactive game view.
+        camera._Input(KeyPress(Key.Tab));
+        camera._UnhandledInput(KeyPress(Key.E));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1, "Modal input collected a resource.");
+        camera._Input(KeyPress(Key.Tab));
+        camera._Input(KeyPress(Key.Escape));
+        camera._UnhandledInput(KeyPress(Key.E));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1, "Released mouse allowed pickup.");
+        camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+        camera._UnhandledInput(KeyPress(Key.E, true));
+        await WaitTicks(tree, 1);
+        camera._PhysicsProcess(Tick);
+        Require(piles.PileCount == 1 && inv.Count(ResourceKind.Wood) == wood - 1, "Echo input collected a resource.");
         camera._UnhandledInput(KeyPress(Key.E));
         await WaitTicks(tree, 1);
         camera._PhysicsProcess(Tick);

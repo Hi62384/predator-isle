@@ -26,6 +26,15 @@ public partial class FreeCamera : Camera3D
     internal bool ModalOpen => InventoryOpen || SettingsOpen;
     internal bool InventoryOpen => inventory?.IsOpen == true;
     private Input.MouseModeEnum mouseModeBeforeInventory;
+    // Headless DisplayServer cannot capture a native cursor. Preserve the requested
+    // mode there so keyboard and modal tests execute the same state machine.
+    // A real display always reads the actual OS mouse state.
+    private Input.MouseModeEnum requestedMouseMode = Input.MouseModeEnum.Visible;
+    private Input.MouseModeEnum GameplayMouseMode
+    {
+        get => DisplayServer.GetName() == "headless" ? requestedMouseMode : Input.MouseMode;
+        set { requestedMouseMode = value; Input.MouseMode = value; }
+    }
     private Label? modeLabel;
     private bool initialGroundPending, collisionPending, toggleRequested, showMovementHud;
     private Vector3 lastEye;
@@ -53,7 +62,7 @@ public partial class FreeCamera : Camera3D
         speedLabel=GetNodeOrNull<Label>("../Interface/FlightSpeed");
         modeLabel=GetNodeOrNull<Label>("../Interface/MovementMode");
         CreateInputActions(); _set_debug_overlay_visible(debug_overlay_visible);
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        GameplayMouseMode = Input.MouseModeEnum.Captured;
         foreach (string name in new[] { "_badlands_feature_active", "badlands_preview", "start_in_badlands", "_tropical_feature_active", "tropical_preview", "start_in_tropical", "_coast_feature_active", "start_in_coast", "_mountain_feature_active", "start_in_mountain", "_jungle_feature_active", "_forest_feature_active", "_savanna_feature_active", "_swamp_feature_active", "start_in_swamp", "start_in_jungle", "start_in_forest", "start_in_savanna" })
             if (Flag(name)) { _pitch = RotationDegrees.X; break; }
         if (start_in_player_mode) _pitch = 0;
@@ -100,15 +109,15 @@ public partial class FreeCamera : Camera3D
         if (inventory is null || inventory.IsOpen == open) return;
         if (open)
         {
-            mouseModeBeforeInventory = Input.MouseMode;
+            mouseModeBeforeInventory = GameplayMouseMode;
             toggleRequested = false;
             inventory.SetOpen(true);
-            Input.MouseMode = Input.MouseModeEnum.Visible;
+            GameplayMouseMode = Input.MouseModeEnum.Visible;
         }
         else
         {
             inventory.SetOpen(false);
-            Input.MouseMode = mouseModeBeforeInventory;
+            GameplayMouseMode = mouseModeBeforeInventory;
         }
     }
 
@@ -174,19 +183,19 @@ public partial class FreeCamera : Camera3D
             // or rotate the camera; its full-screen overlay handles outside clicks.
             if (InventoryOpen) return;
         }
-        if (input is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (input is InputEventMouseMotion motion && GameplayMouseMode == Input.MouseModeEnum.Captured)
         {
             _pitch = System.Math.Clamp(_pitch - motion.Relative.Y * mouse_sensitivity, -89, 89);
             RotationDegrees = new((float)_pitch, RotationDegrees.Y - (float)(motion.Relative.X * mouse_sensitivity), RotationDegrees.Z);
             GetViewport().SetInputAsHandled();
         }
-        else if (input.IsActionPressed("freecam_release_mouse")) { Input.MouseMode = Input.MouseModeEnum.Visible; GetViewport().SetInputAsHandled(); }
+        else if (input.IsActionPressed("freecam_release_mouse")) { GameplayMouseMode = Input.MouseModeEnum.Visible; GetViewport().SetInputAsHandled(); }
         else if (input.IsActionPressed("toggle_debug_overlay") && !input.IsEcho()) { _set_debug_overlay_visible(!debug_overlay_visible); GetViewport().SetInputAsHandled(); }
     }
 
     public override void _Notification(int what)
     {
-        if (what == NotificationApplicationFocusOut && Input.MouseMode == Input.MouseModeEnum.Captured) Input.MouseMode = Input.MouseModeEnum.Visible;
+        if (what == NotificationApplicationFocusOut && GameplayMouseMode == Input.MouseModeEnum.Captured) GameplayMouseMode = Input.MouseModeEnum.Visible;
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -198,7 +207,7 @@ public partial class FreeCamera : Camera3D
         }
         if (input is InputEventMouseButton mouse)
         {
-            if (mouse.ButtonIndex == MouseButton.Left && mouse.Pressed) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (mouse.ButtonIndex == MouseButton.Left && mouse.Pressed) GameplayMouseMode = Input.MouseModeEnum.Captured;
             else if (Flying && mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelUp) SetFlightSpeed(move_speed * 1.2);
             else if (Flying && mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelDown) SetFlightSpeed(move_speed / 1.2);
             else if (!Flying && mouse.Pressed && inventory is not null &&
@@ -210,7 +219,7 @@ public partial class FreeCamera : Camera3D
         }
         else if (!Flying && inventory is not null && input.IsActionPressed("freecam_up") && !input.IsEcho())
         {
-            if (Input.MouseMode == Input.MouseModeEnum.Captured) resourcePickupRequested = true;
+            if (GameplayMouseMode == Input.MouseModeEnum.Captured) resourcePickupRequested = true;
             GetViewport().SetInputAsHandled();
         }
         else if (input.IsActionPressed("toggle_player_flight") && !input.IsEcho())
@@ -408,7 +417,7 @@ public partial class FreeCamera : Camera3D
         if (Flying) GlobalPosition += direction * (float)(speed * delta);
         else
         {
-            bool controls = !ModalOpen && Input.MouseMode == Input.MouseModeEnum.Captured;
+            bool controls = !ModalOpen && GameplayMouseMode == Input.MouseModeEnum.Captured;
             bool running = controls && Input.IsActionPressed("freecam_sprint");
             MoveGrounded(controls ? axes : Vector2.Zero, running,
                 controls && Input.IsActionJustPressed("player_jump"), delta);
@@ -463,7 +472,7 @@ public partial class FreeCamera : Camera3D
                 inventory.CompleteDrop(true, $"Dropped {request.Quantity:N0} × {InventoryResources.Get(request.Kind).Name}.");
             else inventory.CompleteDrop(false, "Drop unavailable (pile limit or changed stack). Nothing was removed.");
         }
-        if (ModalOpen || Flying || AwaitingGround || Input.MouseMode != Input.MouseModeEnum.Captured)
+        if (ModalOpen || Flying || AwaitingGround || GameplayMouseMode != Input.MouseModeEnum.Captured)
         {
             resourcePickupRequested = false;
             resourceTargetDelay = 0;
