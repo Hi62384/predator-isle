@@ -34,6 +34,9 @@ internal static class OceanAppearanceChecks
         var settings=TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres");
         ChunkTerrain.ApplyOceanAppearance(oceanMaterial,settings,false);
         ChunkTerrain.BindOceanDetail(oceanMaterial);
+        using var evolution=new OceanSpectrumPlayback();
+        evolution.Seek(1.4);
+        evolution.Attach(oceanMaterial);
         oceanMaterial.SetShaderParameter("ocean_span",32768f);
         oceanMaterial.SetShaderParameter("ocean_time_override",1.4f);
         // Bind the same published field used by the live scene. Every sample
@@ -112,6 +115,7 @@ internal static class OceanAppearanceChecks
                 using var distant=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean.gdshader")};
                 ChunkTerrain.ApplyOceanAppearance(distant,settings,false);
                 ChunkTerrain.BindOceanDetail(distant);
+                evolution.Attach(distant);
                 foreach(var material in new[]{beach,oceanMaterial,distant})
                 {
                     material.SetShaderParameter("ocean_shore_map",fieldTexture);
@@ -119,7 +123,7 @@ internal static class OceanAppearanceChecks
                 }
                 distant.SetShaderParameter("ocean_shore_required",true);
                 var plan=new OceanShorePlan();
-                var effects=new OceanShoreRenderer(world,oceanMaterial,true);
+                var effects=new OceanShoreRenderer(world,oceanMaterial,true,evolution);
                 var film=new OceanShoreFilmRenderer(world);
                 var images=new Godot.Collections.Array<string>();
                 async Task Frame(string label,Vector3 eye,Vector3 target,float time,int intervals)
@@ -138,6 +142,7 @@ internal static class OceanAppearanceChecks
                     material.SetShaderParameter("ocean_span",intervals>0?32768f:0f);
                     material.SetShaderParameter("ocean_grid_intervals",intervals);
                     material.SetShaderParameter("ocean_time_override",time);
+                    evolution.Seek(time*material.GetShaderParameter("wave_speed").AsDouble());
                     ocean.Position=new Vector3(MathF.Floor(eye.X*.5f)*2f,0,MathF.Floor(eye.Z*.5f)*2f);
                     if(eye.Y<22)
                     {

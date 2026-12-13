@@ -38,8 +38,13 @@ movement hand framing, stack quantity input, and placeholder resource art.
   https://www.guerrilla-games.com/read/nubis-evolved
 * Material provenance is recorded in the embedded studios and resource-art document.
 
-No third-party shader source was copied verbatim. This is not a full time-evolving
-FFT ocean solver or a temporally reprojected volumetric cloud renderer. The flight
+No third-party shader source was copied verbatim. The ocean now has a portable, time-evolving directional Fourier height solver.
+It uses three independent inverse-FFT cascades, exact spectral slopes, a smooth
+height cap and area-averaged positive crest coverage. The bounded CPU worker
+publishes reusable pairs of mipmapped float textures and interpolates snapshots.
+Compatibility does not need RenderingDevice compute. This is not a full 3D
+fluid solver or full choppy-wave Jacobian/foam advection, nor is the cloud
+renderer temporally reprojected. The flight
 composite is bounded to the balanced ray budget and enables above approximately
 900 m with a lower 780 m disable threshold. Opaque scene depth is available;
 individual transparent foreground layers cannot supply their own depth.

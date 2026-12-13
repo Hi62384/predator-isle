@@ -74,6 +74,7 @@ public partial class PlayerMovementCheck : Node3D
         camera.SetPhysicsProcess(false);
         CheckSpaceInventoryModel();
         CheckResourceArt();
+        OceanSpectrumChecks.Run(Require);
         await CheckInventory(tree, camera);
         await CheckResourceWorld(tree, camera);
         await CheckHands(tree, camera);

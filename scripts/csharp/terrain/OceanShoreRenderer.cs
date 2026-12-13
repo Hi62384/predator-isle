@@ -30,7 +30,7 @@ internal sealed class OceanShoreRenderer
     internal int ActiveSegments=>sheets.VisibleInstanceCount;
     internal int ActiveSpraySprites=>spray is not null&&sprayNode is {Visible:true}?spray.VisibleInstanceCount*DropletsPerSegment:0;
 
-    internal OceanShoreRenderer(Node parent,ShaderMaterial source,bool enableSpray)
+    internal OceanShoreRenderer(Node parent,ShaderMaterial source,bool enableSpray,OceanSpectrumPlayback? evolution=null)
     {
         sourceMaterial=source;
         root=new Node3D{Name="NearShoreEffects",Visible=false};
@@ -38,6 +38,7 @@ internal sealed class OceanShoreRenderer
         sheetMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean_breaker.gdshader"),RenderPriority=1};
         Copy(source,sheetMaterial,"wave_height","wave_speed","shallow_color","deep_color","water_roughness");
         ChunkTerrain.BindOceanDetail(sheetMaterial);
+        evolution?.Attach(sheetMaterial);
         sheets=Instances(CreateSheet(sheetMaterial));
         sheetNode=new MultiMeshInstance3D{Name="CurlingBreakers",Multimesh=sheets,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
@@ -47,6 +48,7 @@ internal sealed class OceanShoreRenderer
             sprayMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean_spray.gdshader"),RenderPriority=2};
             Copy(source,sprayMaterial,"wave_height","wave_speed");
             ChunkTerrain.BindOceanSpectrum(sprayMaterial);
+            evolution?.Attach(sprayMaterial);
             spray=Instances(CreateSpray(sprayMaterial));
             sprayNode=new MultiMeshInstance3D{Name="BreakerSpray",Multimesh=spray,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};

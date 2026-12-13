@@ -181,6 +181,8 @@ public partial class ChunkTerrain
     [Export] public bool ocean_breaking_waves { get; set; } = true;
     [Export] public bool ocean_spray { get; set; } = true;
     private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial;
+    private OceanSpectrumPlayback? dynamicOceanSpectrum;
+    [Export] public bool ocean_dynamic_spectrum { get; set; } = true;
 
     // Hysteresis prevents reassigning the material at the altitude boundary.
     // Screen-color reads/copies do not exist in the far/headless shader.
@@ -334,6 +336,16 @@ public partial class ChunkTerrain
             oceanRefractedMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader")};
             ApplyOceanAppearance(oceanRefractedMaterial,_settings_snapshot,ocean_use_legacy_palette);
             BindOceanDetail(oceanRefractedMaterial);
+        }
+        // Initialize a single shared portable spectral worker lazily, after
+        // startup. Static imported textures remain the disabled/headless
+        // fallback, and never depend on GPU compute availability.
+        if(ocean_dynamic_spectrum&&DisplayServer.GetName()!="headless"&&
+            ocean_wave_geometry&&(float)P("wave_height")>0)
+        {
+            dynamicOceanSpectrum=new OceanSpectrumPlayback();
+            foreach(var consumer in new[]{oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial})
+                if(consumer is not null)dynamicOceanSpectrum.Attach(consumer);
         }
         // Headless streaming and server-side checks need the canonical plane
         // and cave mask bindings, not 32,768 invisible render triangles.

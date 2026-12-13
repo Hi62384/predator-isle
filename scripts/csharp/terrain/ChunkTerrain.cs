@@ -436,6 +436,7 @@ public partial class ChunkTerrain : Node3D
         // aliases rather than clearing a potentially borrowed publication map.
         _staged=new D();_active_chunks=new D();_chunk_pool.Clear();
         ReleaseConfiguredSampler();ReleaseConfigurationResources();
+        dynamicOceanSpectrum?.Dispose();dynamicOceanSpectrum=null;
         ReleaseGeneratedTerrainReferences();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");
     }

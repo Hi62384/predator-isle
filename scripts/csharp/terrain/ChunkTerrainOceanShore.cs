@@ -20,6 +20,11 @@ public partial class ChunkTerrain
         if(DisplayServer.GetName()=="headless"||authority_only||oceanBaseMaterial is null)return;
         oceanPresentationTime+=Math.Max(0,delta);
         RenderingServer.GlobalShaderParameterSet("predator_ocean_time",(float)oceanPresentationTime);
+        if(_water is {Visible:true}&&dynamicOceanSpectrum is not null)
+        {
+            double speed=Math.Clamp((double)P("wave_speed"),0,5);
+            dynamicOceanSpectrum.Advance(delta*speed,oceanPresentationTime*speed);
+        }
     }
     private ulong oceanShoreNextScan;
     private Vector2 oceanShoreLastFocus=Vector2.Inf;
@@ -178,7 +183,7 @@ public partial class ChunkTerrain
         oceanShorePlan??=new OceanShorePlan();
         oceanShorePlan.Rebuild(focus,(float)water_level,PublishedOceanHeight,BlockedOceanShore);
         if(oceanShorePlan.Count==0){oceanShoreRenderer?.Hide();return;}
-        oceanShoreRenderer??=new OceanShoreRenderer(this,oceanBaseMaterial,ocean_spray);
+        oceanShoreRenderer??=new OceanShoreRenderer(this,oceanBaseMaterial,ocean_spray,dynamicOceanSpectrum);
         oceanShoreRenderer.Publish(oceanShorePlan.Origin,oceanShorePlan.Anchors,(float)water_level);
         oceanShoreRenderer.SetSprayVisible(ocean_spray);
     }
