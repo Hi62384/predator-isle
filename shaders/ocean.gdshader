@@ -18,8 +18,9 @@ void fragment(){
     vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
-    float foam=ocean_whitecaps(detail,surface,distance_to_eye,footprint);
+    float foam=ocean_whitecaps(detail,surface,distance_to_eye,footprint)*mix(1.0,smoothstep(1.8,5.6,shore_field.r),shore_field.a);
     ALBEDO=mix(ocean_body_color(deep_color,detail,fresnel,surface.x),vec3(.78,.85,.83),foam);
     ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);
     SPECULAR=.5*(1.0-.62*foam);
+    if(ocean_debug_foam){ALBEDO=vec3(0.0);EMISSION=vec3(foam);SPECULAR=0.0;ROUGHNESS=1.0;}
 }

@@ -46,6 +46,11 @@ void fragment(){
     // Do not paint floating quads on rocks, disconnected pits, or
     // terrain beyond the actual shallow water film.
     if(above<-.05||above>.85||gap<-.008||gap>.24||length(hit.xz-p)>3.0)discard;
+    // Evaluate on the opaque terrain's actual world position, not the
+    // approximate displaced atlas quad. Derivatives of the quad are
+    // evaluated above; guard the projected sample across discontinuities.
+    p=hit.xz;
+    shore=ocean_shore_sample(p);
     if(ocean_shore_blocked(p))discard;
     vec3 swash=ocean_beach_swash(p,ocean_shore_time(),shore,above,footprint);
     float admission=swash.x*extent*(1.0-smoothstep(.12,.24,gap));
@@ -55,7 +60,7 @@ void fragment(){
     if(n.y<0.0)n=-n;
     float t=ocean_shore_time();
     vec2 ripples=vec2(cos(dot(p,vec2(5.3,2.7))-t*3.1),cos(dot(p,vec2(-8.1,5.7))+t*4.2));
-    n=normalize(mix(n,vec3(0.0,1.0,0.0),.28)+vec3(ripples.x*.036,0.0,ripples.y*.028));
+    n=normalize(mix(n,vec3(0.0,1.0,0.0),.28)+vec3(ripples.x*.018,0.0,ripples.y*.014));
     NORMAL=normalize(mat3(VIEW_MATRIX)*n);
     float f=1.0-clamp(dot(NORMAL,VIEW),0.0,1.0);
     float fresnel=.0204+.9796*f*f*f*f*f;
@@ -63,7 +68,7 @@ void fragment(){
     // The transparent layer has its own normals, reflected light and depth,
     // instead of whitening the underlying sand material.
     ALBEDO=mix(vec3(.035,.095,.085),vec3(.91,.94,.92),foam);
-    ROUGHNESS=mix(.095,.74,foam);
+    ROUGHNESS=mix(.17,.78,foam);
     SPECULAR=mix(.52,.17,foam);
     ALPHA=admission*mix(clamp(.026+fresnel*.90+gap*.31,.025,.84),.98,foam);
 }

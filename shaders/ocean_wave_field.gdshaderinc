@@ -75,13 +75,30 @@ vec4 ocean_spectral_band(sampler2D map,vec2 p,float t,float footprint,float peri
     vec4 encoded=textureLod(map,uv,mip);
     vec2 slope=(encoded.gb*2.0-1.0)*slope_range;
     vec2 grad=slope+warp_size*(slope.x*cos(a)*k0+slope.y*cos(b)*k1);
-    return vec4((encoded.r*2.0-1.0)*height_range,transpose(rotation)*grad,encoded.a*foam_weight);
+    float h=(encoded.r*2.0-1.0)*height_range;
+    // A second independently advected, rotated and incommensurate field
+    // breaks frozen directional repetition. Differentiate its smooth blend
+    // too, so the apparent normal stays consistent with the actual height.
+    if(period>100.0){
+        const mat2 turn=mat2(vec2(.438,.899),vec2(-.899,.438));
+        vec2 q2=turn*q*1.173;
+        vec4 other=textureLod(map,(q2-vec2(velocity*.73*t,velocity*.19*t))/period+phase+vec2(.37,.19),min(9.0,mip+.24));
+        float h2=(other.r*2.0-1.0)*height_range;
+        vec2 g2=transpose(turn)*((other.gb*2.0-1.0)*slope_range)*1.173;
+        vec2 k=vec2(.0147,-.0119);
+        float arg=dot(q,k)-t*.037+phase.x*6.2831853;
+        float mix_weight=.43+.16*sin(arg);
+        grad=mix(grad,g2,mix_weight)+(h2-h)*.16*cos(arg)*k;
+        h=mix(h,h2,mix_weight);
+        encoded.a=mix(encoded.a,other.a,mix_weight);
+    }
+    return vec4(h,transpose(rotation)*grad,encoded.a*foam_weight);
 }
 vec4 ocean_swell_low(vec2 p,float t,float footprint){
     if(!ocean_spectrum_enabled)return ocean_swell_legacy(p,t,footprint);
-    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.78);
-    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.52);
-    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.065);
+    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.56);
+    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.31);
+    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.035);
     // Independent dispersive gravity packets deform the advected spectrum
     // instead of transporting an entirely frozen wave pattern. Reserve
     // amplitude from the baked bands so the existing ground bound holds.

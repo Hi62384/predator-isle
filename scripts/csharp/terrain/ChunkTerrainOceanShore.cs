@@ -165,7 +165,10 @@ public partial class ChunkTerrain
         }
         Vector2 focus=new(eye.X,eye.Z);
         ulong now=Time.GetTicksUsec();
-        bool relocated=!oceanShoreLastFocus.IsFinite()||oceanShoreLastFocus.DistanceSquaredTo(focus)>12*12;
+        bool relocated=!oceanShoreLastFocus.IsFinite()||oceanShoreLastFocus.DistanceSquaredTo(focus)>55*55;
+        // Ordinary movement keeps the preceding valid lip/spray batch
+        // until its replacement is available. Large relocations and cave
+        // invalidations still discard the old geometry immediately.
         if(relocated)InvalidateOceanShoreEffects(false);
         if(now<oceanShoreNextScan)return;
         // At most two scans a second. Every height comes from immutable

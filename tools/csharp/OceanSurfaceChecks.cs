@@ -493,6 +493,22 @@ internal static class OceanSurfaceChecks
                 }
                 GD.Print($"OCEAN_WHITECAP_COVERAGE {capPixels}/{capSamples}");
                 SaveCapture(noWhitecaps,"high-altitude-without-whitecaps");
+                // Freeze time and move the actual presentation mesh. The
+                // coverage debug view isolates foam from specular/reflection.
+                material.SetShaderParameter("ocean_debug_foam",true);
+                using var foamBefore=await Capture();
+                var oldOceanPosition=ocean.Position;
+                ocean.Position+=new Vector3(2,0,-2);
+                using var foamAfter=await Capture();
+                ocean.Position=oldOceanPosition;
+                material.SetShaderParameter("ocean_debug_foam",false);
+                double foamError=0;int foamCount=0;
+                for(int y=12;y<foamBefore.GetHeight()-12;y+=3)for(int x=12;x<foamBefore.GetWidth()-12;x+=3){
+                    foamError+=Math.Abs(foamBefore.GetPixel(x,y).R-foamAfter.GetPixel(x,y).R);foamCount++;
+                }
+                double meanFoamError=foamError/Math.Max(1,foamCount);
+                GD.Print($"OCEAN_FOAM_RECENTER_MAE {meanFoamError:F6}");
+                require(meanFoamError<.035,$"Frozen-time foam shifts with the mesh origin: {meanFoamError:F6}.");
                 require(capPixels>0&&capPixels<capSamples*.28,
                     $"Offshore whitewater is absent or spreads over too much of the surface: {capPixels}/{capSamples}.");
                 coast.SetShaderParameter("ocean_detail_enabled",false);
