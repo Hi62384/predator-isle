@@ -626,7 +626,7 @@ public partial class ChunkTerrain
         DispatchPublicationDependency();
         double savedBudget=upload_budget_ms;try{upload_budget_ms=ringBudget.UploadMilliseconds/Math.Max(1,caves.Length);for(int index=0;index<caves.Length;index++){var stream=caves[(ringCaveCursor+index)%caves.Length];var actor=authorityCaves.FirstOrDefault(pair=>pair.Value==stream);var protectedPoint=actor.Value is not null&&authorityActors.TryGetValue(actor.Key,out var body)?body.GlobalPosition:point;int otherJobs=caves.Where(other=>other!=stream).Sum(other=>other.job_count());int caveSlots=Math.Max(0,Math.Min(capacity-terrainReservation-otherJobs,capacity-ringStream.NumericalJobs-otherJobs));stream.tick(_teleport_pending?_teleport_destination:protectedPoint,protectedPoint,caveSlots,!caveTurn&&ringStream.LastError.Length==0&&urgentTerrain);}ringCaveCursor=caves.Length>0?(ringCaveCursor+1)%caves.Length:0;}finally{upload_budget_ms=savedBudget;}
         if(capacity==1&&caveTurn&&ringStream.RunningJobs==0)preferCaveLane=false;
-        Mark("cave");CommitRings();
+        Mark("cave");CommitRings();CompletePublishedRingTeleport();
         // CommitRings may have just prepared a new exact dependency. Admit it
         // immediately if capacity is still free; never dispatch twice here.
         DispatchPublicationDependency();
@@ -1007,6 +1007,28 @@ public partial class ChunkTerrain
         foreach(var key in ringProposedParentKeys)
             if(!committedRender.ContainsKey(key)&&!ringChangedParentKeys.Contains(key))return null;
         return ringChangedParentKeys;
+    }
+
+    // Request can reuse an already published cut, for example when only the
+    // teleport altitude changes. No upload/acknowledgement will follow in that
+    // case. Complete the teleport only after the same cave/collision gates
+    // used for a new cut have certified the existing parent set.
+    private void CompletePublishedRingTeleport()
+    {
+        if(!_teleport_pending||ringStream is null||!ringStream.IsCoverageComplete||
+            ringStream.LastError.Length>0||ringUploading is not null||!Valid(target))return;
+        if(_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))
+        {ringPublicationWait="teleport destination cave collision";return;}
+        var caves=CaveStreams().ToArray();
+        foreach(var stream in caves)
+        {
+            if(!stream.PartitionReady(_active_chunks,null))
+            {ringPublicationWait="teleport existing cave opening mesh/collision transaction";return;}
+        }
+        foreach(var stream in caves)stream.partition_committed();
+        target!.GlobalPosition=_teleport_destination;
+        _teleport_pending=false;ringPublicationWait="";ringStream.AllowLocalPublication=true;
+        _update_water_position();
     }
 
     private void CommitRings()

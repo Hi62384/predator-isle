@@ -860,14 +860,26 @@ public partial class PlayerMovementCheck : Node3D
         Vector3 coast=new(-88,11,11);
         float coastGround=(float)terrain._get_height(coast.X,coast.Z);
         coast.Y=Math.Max((float)terrain.water_level+11,coastGround+4);
-        terrain.request_teleport(coast);
-        deadline.Restart();
-        while(terrain._teleport_pending||camera.GlobalPosition.DistanceTo(coast)>.5f)
+        async Task TeleportAndRequire(Vector3 destination,double seconds,string label)
         {
-            if(deadline.Elapsed.TotalSeconds>90)throw new TimeoutException("Reported coast did not stream in the actual world.");
-            if(terrain.last_error.Length>0)throw new InvalidOperationException(terrain.last_error);
-            await Draw();
+            terrain.request_teleport(destination);
+            deadline.Restart();
+            while(terrain._teleport_pending||camera.GlobalPosition.DistanceTo(destination)>.5f)
+            {
+                if(deadline.Elapsed.TotalSeconds>seconds)
+                {
+                    using var progress=terrain.get_ring_progress();
+                    string wait=progress.ContainsKey("publication_wait")?progress["publication_wait"].ToString():"unknown";
+                    throw new TimeoutException($"{label}: destination={destination}, camera={camera.GlobalPosition}, pending={terrain._teleport_pending}, wait={wait}; {terrain.get_partition_debug()}");
+                }
+                if(terrain.last_error.Length>0)throw new InvalidOperationException(terrain.last_error);
+                await Draw();
+            }
         }
+        await TeleportAndRequire(coast,90,"Reported coast did not stream in the actual world");
+        // Reusing the same horizontal cut must not require a new upload.
+        await TeleportAndRequire(coast+Vector3.Up*2,15,"Same-cut altitude teleport stalled");
+        await TeleportAndRequire(coast,15,"Same-cut return teleport stalled");
         Vector3 seaDirection=Vector3.Forward;
         double lowest=double.PositiveInfinity;
         for(int i=0;i<16;i++)
