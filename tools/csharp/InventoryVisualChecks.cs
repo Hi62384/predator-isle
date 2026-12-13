@@ -209,7 +209,7 @@ public partial class InventoryVisualChecks : Node
         viewport.AddChild(camera);camera.LookAt(Vector3.Zero,Vector3.Up);
         try
         {
-            for(int i=0;i<6;i++)await WaitDraw();
+            for(int frame=0;frame<6;frame++)await WaitDraw();
             Save(viewport,directory+"/DroppedResources.png");
         }
         finally{viewport.QueueFree();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);}
