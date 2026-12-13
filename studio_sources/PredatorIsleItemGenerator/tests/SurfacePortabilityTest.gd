@@ -30,14 +30,16 @@ func run()->void:
 	var glb_path:String="user://item_realism_portable.glb"
 	var glb:=E.export_mesh(result.root,glb_path)
 	if not glb.get("ok",false):failures.append("Portable export failed: "+str(glb))
-	elif not glb.get("projection_fallback",false):failures.append("Portable projection fallback not disclosed")
+	elif int(glb.get("projection_baked_surfaces",0))<1:failures.append("No triplanar surface was baked to portable UVs")
 	else:
 		var document:=GLTFDocument.new();var state:=GLTFState.new()
 		if document.append_from_file(glb_path,state)!=OK:failures.append("Cannot load actual GLB")
 		else:
 			var root:=document.generate_scene(state)
 			if root==null:failures.append("Empty GLB scene")
-			else:root.free()
+			else:
+				if has_triplanar(root):failures.append("Reloaded GLB unexpectedly requires native projection")
+				root.free()
 	if not has_triplanar(result.root):failures.append("Export mutated original material")
 	result.root.free()
 	print("SURFACE_PORTABILITY ",failures)

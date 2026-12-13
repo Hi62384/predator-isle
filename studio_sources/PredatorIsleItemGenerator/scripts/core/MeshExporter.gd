@@ -1,5 +1,6 @@
 extends RefCounted
 const NormalExport = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/GLTFNormalExport.gd")
+const Projection = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PortableProjectionBake.gd")
 static func export_mesh(node: Node3D, path: String) -> Dictionary:
 	if not is_instance_valid(node): return {"error": "Generate or load an asset first"}
 	var pristine = node.duplicate(7)
@@ -18,10 +19,11 @@ static func _restore_preview(node: Node) -> void:
 static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 	var extension = path.get_extension().to_lower()
 	var error = OK
-	var projection_fallback:bool=false
+	var projection:Dictionary={"baked":0,"fallback":0,"pixels":0}
 	if extension == "glb" or extension == "gltf":
-		# glTF cannot encode Godot triplanar projection; explicitly use the saved UV fallback.
-		projection_fallback=_portable_uv_fallback(node,{})
+		# Bake supported local-space projection into bounded portable UV/PBR
+		# atlases. Unsupported features remain explicitly disclosed fallbacks.
+		projection=Projection.prepare(node)
 		var document = GLTFDocument.new()
 		var state = GLTFState.new()
 		error = document.append_from_scene(node, state)
@@ -57,7 +59,10 @@ static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 		return {"error": "Unsupported export type. Choose .glb, .tscn, .obj, .res or .tres"}
 	if error != OK: return {"error": "Export failed with error " + str(error)}
 	if not FileAccess.file_exists(path): return {"error": "Export did not create a file"}
-	return {"ok": true, "path": path, "bytes": FileAccess.get_file_as_bytes(path).size(),"projection_fallback":projection_fallback,"note":"GLB uses UV fallback for triplanar surfaces; use a native Godot scene for matching projection." if projection_fallback else ""}
+	var note:String=""
+	if int(projection.fallback)>0:note="Some GLB surfaces exceeded the projection bake budget or used unsupported features and retain UV fallback. Native Godot scenes retain exact projection."
+	elif int(projection.baked)>0:note="Triplanar PBR sampled into portable UV atlases; native shader filtering remains exclusive to native Godot scenes."
+	return {"ok":true,"path":path,"bytes":FileAccess.get_file_as_bytes(path).size(),"projection_fallback":int(projection.fallback)>0,"projection_baked_surfaces":int(projection.baked),"projection_fallback_surfaces":int(projection.fallback),"projection_baked_pixels":int(projection.pixels),"note":note}
 static func _portable_uv_fallback(node:Node,cache:Dictionary)->bool:
 	var changed:bool=false
 	if node is MeshInstance3D and node.mesh:
