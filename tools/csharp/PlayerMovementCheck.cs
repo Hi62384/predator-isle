@@ -73,6 +73,7 @@ public partial class PlayerMovementCheck : Node3D
         Require(body.CollisionLayer == 2 && body.CollisionMask == 1, "Player collision filtering is wrong.");
         camera.SetPhysicsProcess(false);
         CheckSpaceInventoryModel();
+        CheckResourceArt();
         await CheckInventory(tree, camera);
         await CheckResourceWorld(tree, camera);
         await CheckHands(tree, camera);
@@ -474,6 +475,37 @@ public partial class PlayerMovementCheck : Node3D
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         Require(hands.Visible, "Closing inventory did not restore the hands.");
+    }
+
+    private void CheckResourceArt()
+    {
+        foreach(var definition in InventoryResources.All)
+        {
+            using var mesh=ResourcePileMeshes.Build(definition.Kind);
+            Require(mesh.GetSurfaceCount() is >=1 and <=2,"Resource art has an unbounded material count.");
+            int triangles=0;
+            for(int surface=0;surface<mesh.GetSurfaceCount();surface++)
+            {
+                using var arrays=mesh.SurfaceGetArrays(surface);
+                var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                var uv=arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                Require(vertices.Length==normals.Length&&vertices.Length==uv.Length&&indices.Length%3==0,
+                    "Resource mesh lost normal, UV or index data: "+definition.Kind);
+                foreach(var p in vertices)Require(p.IsFinite(),"Nonfinite resource vertex.");
+                foreach(var n in normals)Require(n.IsFinite()&&n.LengthSquared()>.8f,"Invalid resource normal.");
+                triangles+=indices.Length/3;
+                var material=mesh.SurfaceGetMaterial(surface) as StandardMaterial3D;
+                Require(material is {AlbedoTexture:not null,NormalTexture:not null,RoughnessTexture:not null,NormalEnabled:true},
+                    "Resource is missing textured PBR channels: "+definition.Kind);
+            }
+            Require(triangles>=100&&triangles<=ResourcePileMeshes.MaximumTriangles,
+                $"Resource mesh exceeds the bounded detail budget: {definition.Kind} {triangles}");
+            var aabb=mesh.GetAabb();
+            Require(aabb.Position.Y>=-.02f&&aabb.Size.X>.12f&&aabb.Size.Length()<1.3f,
+                "Resource dimensions no longer fit the drop/pickup envelope: "+definition.Kind);
+        }
     }
 
     private static InputEventKey KeyPress(Key key, bool echo = false) =>

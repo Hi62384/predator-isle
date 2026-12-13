@@ -64,6 +64,24 @@ public partial class InventoryVisualChecks : Node
         await WaitDraw();
         Save(viewport, $"{directory}/HUD-{suffix}.png");
         hud.SetOpen(true);
+        for(int i=0;i<120&&!hud.ResourceIconsReady;i++)await WaitDraw();
+        Require(hud.ResourceIconsReady,"Textured resource icon studio failed.");
+        foreach(var definition in InventoryResources.All)
+        {
+            using var image=hud.ResourceIcon(definition.Kind)!.GetImage();
+            int visible=0,clear=0;
+            var colors=new System.Collections.Generic.HashSet<int>();
+            for(int y=0;y<image.GetHeight();y+=2)for(int x=0;x<image.GetWidth();x+=2)
+            {
+                var pixel=image.GetPixel(x,y);
+                if(pixel.A>.65f){visible++;colors.Add((pixel.R8/8<<10)|(pixel.G8/8<<5)|pixel.B8/8);}
+                if(pixel.A<.05f)clear++;
+            }
+            Require(visible>250&&clear>250&&colors.Count>12,
+                "Resource thumbnail has no textured model or transparent background: "+definition.Kind);
+            Require(image.SavePng($"{directory}/Resource-{definition.Kind}-{suffix}.png")==Error.Ok,
+                "Could not retain resource icon evidence.");
+        }
         await WaitDraw();
         var bounds = new Rect2(Vector2.Zero, new Vector2(size.X, size.Y));
         Require(bounds.Encloses(panel.GetGlobalRect()), $"Inventory clipped at {suffix}.");

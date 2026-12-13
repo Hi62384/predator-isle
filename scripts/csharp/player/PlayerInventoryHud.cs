@@ -33,7 +33,9 @@ public partial class PlayerInventoryHud : CanvasLayer
     private InventoryAddress? selectedAddress = InventoryAddress.Hotbar(0);
     private ResourceKind selectedResource;
     private int selectedEquipment = -1;
-    private bool resourceMode, refreshQueued, dropPending;
+    private bool resourceMode, refreshQueued, dropPending, iconBakeStarted;
+    internal bool ResourceIconsReady {get;private set;}
+    internal Texture2D? ResourceIcon(ResourceKind kind)=>Art(kind);
     private InventoryDropRequest? drag;
     public bool IsOpen { get; private set; }
     public int SelectedQuickSlot { get; private set; }
@@ -483,7 +485,27 @@ public partial class PlayerInventoryHud : CanvasLayer
             drag = null; GetViewport().GuiGetFocusOwner()?.ReleaseFocus();
             SelectQuickSlot(SelectedQuickSlot);
         }
-        else Refresh();
+        else
+        {
+            Refresh();
+            BeginResourceIcons();
+        }
+    }
+
+    private async void BeginResourceIcons()
+    {
+        if(iconBakeStarted)return;
+        iconBakeStarted=true;
+        try
+        {
+            foreach(var definition in InventoryResources.All)Art(definition.Kind);
+            bool ready=await ResourceInventoryIcons.Bake(this,icons);
+            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())ResourceIconsReady=ready;
+        }
+        catch(Exception error)
+        {
+            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())GD.PushError("Resource thumbnails: "+error);
+        }
     }
 
     internal void SelectQuickSlot(int index)
