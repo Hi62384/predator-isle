@@ -19,6 +19,9 @@ global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 u
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
+// At flight altitude the depth-aware pass owns downward rays, including
+// the transparent ocean. Upward sky rays remain on the normal sky path.
+uniform bool sky_depth_clouds = false;
 // Test-only toggle of the direct HDR core, not cloud illumination or diffuse glare.
 uniform bool sky_direct_sun = true;
 // Diagnostics only, default off; compare identical integration budgets with
@@ -230,7 +233,7 @@ void sky() {
         bool active=!sky_debug_full_cloud_resolution&&((AT_QUARTER_RES_PASS && predator_sky_quality<0.5) ||
             (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5));
         vec4 clouds=vec4(0.0);
-        if(active)clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
+        if(active&&!(sky_depth_clouds&&EYEDIR.y<0.0))clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
             normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV);
 #if CURRENT_RENDERER == RENDERER_MOBILE
         COLOR=pack_mobile_cloud(clouds);
@@ -272,6 +275,7 @@ void sky() {
 #endif
         }
 #endif
+        if(sky_depth_clouds&&EYEDIR.y<0.0)clouds=vec4(0.0);
         COLOR=sky_debug_cloud_alpha?sky_output(vec3(clamp(clouds.a,0.0,1.0))):
             sky_output(sky_deband(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds),SCREEN_UV));
     }

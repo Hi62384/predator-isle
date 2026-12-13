@@ -2,7 +2,7 @@ name: Sky shoreline and hands regression
 
 on:
   push:
-    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity, dev/ocean-spectral-surf-refinement]
+    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity, dev/ocean-spectral-surf-refinement, dev/graphics-realism-gameplay-overhaul]
     paths:
       - 'scripts/csharp/**'
       - 'shaders/**'

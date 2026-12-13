@@ -64,43 +64,27 @@ public partial class SkyWeatherChecks
                 throw new InvalidOperationException("Cloud diagnostic substitution became ambiguous: " + oldText);
             return code.Replace(oldText, newText, StringComparison.Ordinal);
         }
-        // One bounded performance candidate: only Balanced interval counts
-        // change, retaining the tested two-point density/lighting centroid.
-        string balancedBudget75=ReplaceOnce(source,"quality<1.5?40:","quality<1.5?30:");
-        balancedBudget75=ReplaceOnce(balancedBudget75,"quality<1.5?32:","quality<1.5?24:");
-        string densityBlock = "float density=cloud_density_interval(p,weather,lod,detail,footprint,\n" +
-            "            start_altitude,midpoint_altitude,end_altitude);";
-        int centroidStart=source.IndexOf("float node=0.2113248654+",StringComparison.Ordinal);
-        int centroidEnd=source.IndexOf("p=origin+dir*t;",centroidStart,StringComparison.Ordinal)+"p=origin+dir*t;".Length;
-        if(centroidStart<0||centroidEnd<=centroidStart)throw new InvalidOperationException("Cloud quadrature source block missing.");
-        string centroidBlock=source[centroidStart..centroidEnd];
-        // Reconstruct the old point integrator only in this fixture. Keeping
-        // it as a rendered negative control proves that future gates still
-        // detect the original mechanism, without shipping legacy branches.
-        string midpoint = ReplaceOnce(source, centroidBlock, densityBlock);
-        midpoint = ReplaceOnce(midpoint,
-            "cloud_source(optical,source_density,cloud_altitude(p),alignment,weather,solar_t,day,moon)",
-            "cloud_source(optical,density,cloud_altitude(p),alignment,weather,solar_t,day,moon)");
-        string mean = ReplaceOnce(midpoint,
+        // Keep the diagnostic variants tied to the actual integrator.
+        // The old shared-centroid quadrature block is no longer shipped.
+        string balancedBudget75=ReplaceOnce(source,"quality<1.5?64:","quality<1.5?48:");
+        balancedBudget75=ReplaceOnce(balancedBudget75,"quality<1.5?56:","quality<1.5?42:");
+        string midpoint=ReplaceOnce(source,"float sample_offset=.5+.76*sample_jitter;","float sample_offset=.5;");
+        string mean=ReplaceOnce(midpoint,
             "return textureLod(cloud_volume_filtered,uvw+vec3(0.5/32.0),lod).rgb;",
             "return vec3(0.68156,0.50454,0.50556);");
-        string dense = ReplaceOnce(midpoint,
-            "int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))+extra));",
-            "int max_steps=int(clamp(ceil(span/0.020),1.0,160.0));");
-        dense = ReplaceOnce(dense, "for(int i=0;i<96;i++)", "for(int i=0;i<160;i++)");
-        string lightBlock = "float optical=0.0;\n" +
-            "        if(broad_light<0.999)optical=cloud_light_depth(p,light,weather,quality);\n" +
-            "        if(broad_light>0.001)optical=mix(optical,\n" +
-            "            column_optical_depth(p.xz+light.xz*0.8,weather,lod)*0.65,broad_light);";
-        string flatLight = ReplaceOnce(midpoint, lightBlock, "float optical=0.75;");
-        string gauss = ReplaceOnce(midpoint, densityBlock,
-            "vec3 near_point=origin+dir*(start+ds*0.2113248654);\n" +
-            "        vec3 far_point=origin+dir*(start+ds*0.7886751346);\n" +
-            "        float density=0.5*(cloud_density_interval(near_point,weather,lod,detail,footprint,\n" +
-            "            start_altitude,midpoint_altitude,end_altitude)+\n" +
-            "            cloud_density_interval(far_point,weather,lod,detail,footprint,\n" +
-            "            start_altitude,midpoint_altitude,end_altitude));");
-        string gaussFlatLight = ReplaceOnce(gauss, lightBlock, "float optical=0.75;");
+        string dense=ReplaceOnce(source,"int max_steps=cloud_step_budget(quality);","int max_steps=160;");
+        dense=ReplaceOnce(dense,"for(int i=0;i<128;i++)","for(int i=0;i<160;i++)");
+        string lightBlock="float optical=0.0;\n"+
+            "        if(broad_light<.999)optical=cloud_light_depth(p,light,weather,quality);\n"+
+            "        if(broad_light>.001)optical=mix(optical,\n"+
+            "            column_optical_depth(p.xz+light.xz*.8,weather,lod)*.65,broad_light);";
+        string flatLight=ReplaceOnce(midpoint,lightBlock,"float optical=0.75;");
+        string gauss=ReplaceOnce(midpoint,
+            "float density=cloud_density_interval(p,weather,lod,detail,footprint,\n"+
+            "            start_altitude,midpoint_altitude,end_altitude);",
+            "float density=.5*(cloud_density_interval(origin+dir*(start+ds*.2113248654),weather,lod,detail,footprint,start_altitude,midpoint_altitude,end_altitude)+\n"+
+            "            cloud_density_interval(origin+dir*(start+ds*.7886751346),weather,lod,detail,footprint,start_altitude,midpoint_altitude,end_altitude));");
+        string gaussFlatLight=ReplaceOnce(gauss,lightBlock,"float optical=0.75;");
         string? selected = Array.Find(OS.GetCmdlineUserArgs(), arg => arg.StartsWith("cloud-variant=", StringComparison.Ordinal));
         string[]? selectedNames = selected?["cloud-variant=".Length..].Split(',');
         try

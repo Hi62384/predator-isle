@@ -495,13 +495,13 @@ internal static class OceanSurfaceChecks
                 SaveCapture(noWhitecaps,"high-altitude-without-whitecaps");
                 // Freeze time and move the actual presentation mesh. The
                 // coverage debug view isolates foam from specular/reflection.
-                material.SetShaderParameter("ocean_debug_foam",true);
+                coast.SetShaderParameter("ocean_debug_foam",true);
                 using var foamBefore=await Capture();
                 var oldOceanPosition=ocean.Position;
                 ocean.Position+=new Vector3(2,0,-2);
                 using var foamAfter=await Capture();
                 ocean.Position=oldOceanPosition;
-                material.SetShaderParameter("ocean_debug_foam",false);
+                coast.SetShaderParameter("ocean_debug_foam",false);
                 double foamError=0;int foamCount=0;
                 for(int y=12;y<foamBefore.GetHeight()-12;y+=3)for(int x=12;x<foamBefore.GetWidth()-12;x+=3){
                     foamError+=Math.Abs(foamBefore.GetPixel(x,y).R-foamAfter.GetPixel(x,y).R);foamCount++;
