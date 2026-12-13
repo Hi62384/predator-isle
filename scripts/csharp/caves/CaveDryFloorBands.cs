@@ -53,7 +53,7 @@ internal static class CaveDryFloorBands
             {
                 double rise=distances[i+1]*grade;
                 var expanded=new List<Band>();
-                foreach(var b in reachable[i+1])Add(expanded,b.Low-rise,b.High+rise);
+                foreach(var nextBand in reachable[i+1])Add(expanded,nextBand.Low-rise,nextBand.High+rise);
                 var intersection=new List<Band>();int a=0,b=0;
                 while(a<allowed.Count&&b<expanded.Count)
                 {
