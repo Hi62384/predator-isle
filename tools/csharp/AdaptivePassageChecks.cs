@@ -52,6 +52,8 @@ internal static class AdaptivePassageChecks
         var first=mesher.build(field,left,2);var second=neighbour.build(field,right,2);
         require(first.Count>0&&second.Count>0&&mesher.AdaptiveTetrahedra>0&&neighbour.AdaptiveTetrahedra>0,
             "Narrow passage failed to activate local fine extraction");
+        require(mesher.AdaptiveFineTetrahedra>0&&neighbour.AdaptiveFineTetrahedra>0,
+            "Narrow floor did not activate the second-level conforming extraction");
         var av=first[(int)Mesh.ArrayType.Vertex].AsVector3Array().Where(p=>p.X==64).Select(p=>p+(Vector3)left*64).ToHashSet();
         var bv=second[(int)Mesh.ArrayType.Vertex].AsVector3Array().Where(p=>p.X==0).Select(p=>p+(Vector3)right*64).ToHashSet();
         require(av.Count>0&&av.SetEquals(bv),"Adaptive passage opened a chunk seam");
@@ -66,6 +68,7 @@ internal static class AdaptivePassageChecks
         // shoulder/ceiling assertions are relaxed for the smaller passage.
         var result=CaveTraversalMeshChecks.Run(field,new[]{edge},.2,require);
         result["adaptive_tetrahedra"]=mesher.AdaptiveTetrahedra+neighbour.AdaptiveTetrahedra;
+        result["second_level_floor_tetrahedra"]=mesher.AdaptiveFineTetrahedra+neighbour.AdaptiveFineTetrahedra;
         result["additional_field_samples"]=mesher.AdaptiveSamples+neighbour.AdaptiveSamples;
         result["matching_seam_vertices"]=av.Count;
         result["all_transition_masks"]=8;

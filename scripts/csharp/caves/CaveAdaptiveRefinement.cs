@@ -13,7 +13,7 @@ namespace PredatorIsle.Caves;
 internal sealed class CaveAdaptiveRefinement
 {
     private readonly CaveField field;
-    private readonly Dictionary<Vector3,bool> split=new();
+    private readonly Dictionary<Vector3,bool> split=new(), fineSplit=new();
     internal bool Enabled {get;}
     internal CaveAdaptiveRefinement(CaveField field)
     {
@@ -29,7 +29,7 @@ internal sealed class CaveAdaptiveRefinement
     // otherwise borrow a vertex from a sloping room margin and tilt a
     // collision facet across an otherwise grade-safe support.
 
-    private bool Near(Vector3 p,double margin)
+    private bool Near(Vector3 p,double margin,bool narrowFloorOnly=false)
     {
         if(!Enabled||!field.TryGetBin(field.bin_cell(p),out var features))return false;
         foreach(int i in features)
@@ -41,7 +41,8 @@ internal sealed class CaveAdaptiveRefinement
             double along=q.Dot(direction)/field.SpanSquared[i];
             double radius=(q-direction*(float)Math.Clamp(along,0,1)).Length();
             bool narrow=size.X<2.55f||size.Y<3.5f;
-            double horizontal=narrow?size.X+CavePassageProfile.MaximumWidthExpansion:
+            if(narrowFloorOnly&&!narrow)continue;
+            double horizontal=narrowFloorOnly?size.X+.25f:narrow?size.X+CavePassageProfile.MaximumWidthExpansion:
                 Math.Min(size.X+.15f,2.65f);
             if(radius>horizontal+margin)continue;
             double floor=a.Y+((double)b.Y-a.Y)*along;
@@ -53,7 +54,11 @@ internal sealed class CaveAdaptiveRefinement
                     floor=b.Y+(along-1)*field.SpanLength[i]*field.EndpointGrades[i*2+1];
             }
             double y=p.Y-floor;
-            if(narrow)
+            if(narrowFloorOnly)
+            {
+                if(y>=-.65-margin&&y<=.75+margin)return true;
+            }
+            else if(narrow)
             {
                 if(y>=-margin&&y<=size.Y+CavePassageProfile.MaximumHeightExpansion+margin)return true;
             }
@@ -76,16 +81,33 @@ internal sealed class CaveAdaptiveRefinement
     }
     internal bool SplitEdge(Vector3 a,Vector3 b)=>SplitAt((a+b)*.5f);
 
+    // At the measured narrow-floor failure the exact scalar was level,
+    // but a first-level tetrahedron still joined the floor to its shelf.
+    // Refine only the small floor band of narrow apertures one more time.
+    // FineSplitAt implies SplitAt: an unsplit coarse boundary can never
+    // gain an independent second-level edge. The same rule is used for
+    // independently generated neighbouring cells and collision frontiers.
+    internal bool FineSplitAt(Vector3 midpoint)
+    {
+        if(fineSplit.TryGetValue(midpoint,out bool result))return result;
+        result=Near(midpoint,1.05,true)&&SplitAt(midpoint);
+        if(fineSplit.Count<65536)fineSplit[midpoint]=result;
+        return result;
+    }
+    internal bool FineSplitEdge(Vector3 a,Vector3 b)=>FineSplitAt((a+b)*.5f);
+
     private static bool After(Vector3 a,Vector3 b)=>a.X>b.X||
         a.X==b.X&&(a.Y>b.Y||a.Y==b.Y&&a.Z>b.Z);
 
     // Returns triangle count, with vertices written in groups of three.
     // The ordering is canonical even if the caller reverses the face.
-    internal int Face(Vector3 a,Vector3 b,Vector3 c,Span<Vector3> triangles)
+    internal int Face(Vector3 a,Vector3 b,Vector3 c,Span<Vector3> triangles,bool fine=false)
     {
         if(After(a,b))(a,b)=(b,a);if(After(b,c))(b,c)=(c,b);if(After(a,b))(a,b)=(b,a);
         var ab=(a+b)*.5f;var bc=(b+c)*.5f;var ca=(c+a)*.5f;
-        int mask=(SplitAt(ab)?1:0)|(SplitAt(bc)?2:0)|(SplitAt(ca)?4:0);
+        int mask=fine?
+            (FineSplitAt(ab)?1:0)|(FineSplitAt(bc)?2:0)|(FineSplitAt(ca)?4:0):
+            (SplitAt(ab)?1:0)|(SplitAt(bc)?2:0)|(SplitAt(ca)?4:0);
         return Subdivide(a,b,c,mask,triangles);
     }
 

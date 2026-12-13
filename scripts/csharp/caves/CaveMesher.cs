@@ -50,6 +50,7 @@ public partial class CaveMesher : RefCounted
     private readonly Dictionary<Vector3,float> fineSamples=new();
     internal bool AdaptivePassages {get;set;}=true;
     internal int AdaptiveTetrahedra {get;private set;}
+    internal int AdaptiveFineTetrahedra {get;private set;}
     internal int AdaptiveSamples {get;private set;}
     internal bool SmoothSurface { get; set; }
     // Expensive zero refinements are identical for a shared tetrahedral edge.
@@ -411,6 +412,31 @@ public partial class CaveMesher : RefCounted
             for(int t=0;t<count;t++)
             {
                 for(int v=0;v<3;v++){tet[v+1]=face[t*3+v];scalar[v+1]=FineSample(tet[v+1]);}
+                if(!RefineFineTetra(refinement,tet))Tetra(tet,scalar,controllers,FineTetra);
+            }
+        }
+        return true;
+    }
+
+    private bool RefineFineTetra(CaveAdaptiveRefinement refinement,ReadOnlySpan<Vector3> corners)
+    {
+        bool split=false;
+        for(int i=0;i<4&&!split;i++)for(int j=i+1;j<4;j++)
+            if(refinement.FineSplitEdge(corners[i],corners[j])){split=true;break;}
+        if(!split)return false;
+        AdaptiveFineTetrahedra++;
+        Span<Vector3> face=stackalloc Vector3[12],tet=stackalloc Vector3[4];
+        Span<float> scalar=stackalloc float[4];
+        Span<int> controllers=stackalloc int[4];controllers.Fill(UnknownController);
+        tet[0]=(corners[0]+corners[1]+corners[2]+corners[3])*.25f;
+        scalar[0]=FineSample(tet[0]);
+        for(int omitted=0;omitted<4;omitted++)
+        {
+            int i=(omitted+1)%4,j=(omitted+2)%4,k=(omitted+3)%4;
+            int count=refinement.Face(corners[i],corners[j],corners[k],face,true);
+            for(int t=0;t<count;t++)
+            {
+                for(int v=0;v<3;v++){tet[v+1]=face[t*3+v];scalar[v+1]=FineSample(tet[v+1]);}
                 Tetra(tet,scalar,controllers,FineTetra);
             }
         }
@@ -445,7 +471,7 @@ public partial class CaveMesher : RefCounted
         ulong sampleStart=tracePortal?Time.GetTicksUsec():0;ulong topologyUsec=0,relaxUsec=0;
         CaveJobCancellation.Checkpoint();
         _vertices.Clear(); _normals.Clear(); _normalCache.Clear();
-        _relaxation.Clear();fineSamples.Clear();AdaptiveTetrahedra=AdaptiveSamples=0;
+        _relaxation.Clear();fineSamples.Clear();AdaptiveTetrahedra=AdaptiveFineTetrahedra=AdaptiveSamples=0;
         RefinedCacheHits = RefinedEvaluations = 0;
         GeologicalRefinedEdges = GeologicalRefinementEvaluations = 0;
         SurfaceColumnEvaluations = SurfaceColumnReuseHits = 0;

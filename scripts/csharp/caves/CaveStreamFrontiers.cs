@@ -80,7 +80,13 @@ public partial class CaveStreamFrontiers : RefCounted
                     {Emit(a,b,c);return;}
                     Span<Vector3> triangles=stackalloc Vector3[12];
                     int count=refinement.Face(p,q,r,triangles);
-                    for(int i=0;i<count;i++)EmitFine(triangles[i*3],triangles[i*3+1],triangles[i*3+2]);
+                    Span<Vector3> fine=stackalloc Vector3[12];
+                    for(int i=0;i<count;i++)
+                    {
+                        var p1=triangles[i*3];var q1=triangles[i*3+1];var r1=triangles[i*3+2];
+                        int sub=refinement.Face(p1,q1,r1,fine,true);
+                        for(int j=0;j<sub;j++)EmitFine(fine[j*3],fine[j*3+1],fine[j*3+2]);
+                    }
                 }
                 void EmitFine(Vector3 a,Vector3 b,Vector3 c)
                 {
