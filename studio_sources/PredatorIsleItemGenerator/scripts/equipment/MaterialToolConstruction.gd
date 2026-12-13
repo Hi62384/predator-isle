@@ -366,15 +366,57 @@ static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,
 			var a:float=lerpf(-angle,end_angle,float(k)/32)
 			path.append(shaft_point(d,t,a)+Vector3(cos(a),0,sin(a))*clearance)
 		path.append(path[0])
-		var rope:=part(root,cfg,metric_tube(G.tube(resample_path(path,[.003,.002,.0015][detail]),rr,[6,8,10][detail]),rr),"HeadLashing%d"%lane,"fittings")
+		# Round the closed sweep before framing it. The raw projection/return
+		# junction can otherwise reverse two triangles at a tight corner.
+		var smooth_path:=smooth_binding_path(path,maxf(rr*2.4,[.003,.002,.0015][detail]))
+		var rope_radius:float=rr
+		var rope_mesh:=G.tube(smooth_path,rope_radius,[6,8,10][detail])
+		for attempt in range(3):
+			if valid_sweep_normals(rope_mesh):break
+			rope_radius*=.70
+			rope_mesh=G.tube(smooth_path,rope_radius,[6,8,10][detail])
+		var rope:=part(root,cfg,metric_tube(rope_mesh,rope_radius),"HeadLashing%d"%lane,"fittings")
+		rope.set_meta("visual_rope_radius_m",rope_radius)
 		rope.set_meta("visual_clearance_m",clearance)
 		rope.set_meta("binding_path", "exterior_contour_and_curved_return")
 		contact(root,"HeadLashingReturn%d"%lane,neg,"Handle",clearance+.0015)
-static func resample_path(path:Array,spacing:float)->Array:
+## A closed curve refinement for decorative cord geometry. Bounded sampling
+## avoids tiny adjacent rings and the resulting inversions at tight junctions.
+static func smooth_binding_path(path:Array,spacing:float)->Array:
+	var points:Array=resample_path(path,spacing,false)
+	if points.size()<5:return points
+	points.pop_back()
+	for iteration in range(3):
+		var refined:Array=[]
+		for i in range(points.size()):
+			var a:Vector3=points[i];var b:Vector3=points[(i+1)%points.size()]
+			refined.append(a.lerp(b,.25))
+			refined.append(a.lerp(b,.75))
+		refined.append(refined[0])
+		# Resample to a physical spacing after each corner-cutting pass.
+		points=resample_path(refined,spacing,false)
+		points.pop_back()
+	points.append(points[0])
+	return points
+
+static func valid_sweep_normals(mesh:Mesh)->bool:
+	if mesh.get_surface_count()==0:return false
+	for si in mesh.get_surface_count():
+		var arrays:=mesh.surface_get_arrays(si)
+		var v:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var n:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+		var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+		for i in range(0,indices.size(),3):
+			var a:int=indices[i];var b:int=indices[i+1];var c:int=indices[i+2]
+			var normal:Vector3=(v[b]-v[a]).cross(v[c]-v[a])
+			if normal.length_squared()<1e-20 or normal.dot(n[a]+n[b]+n[c])>1e-10:return false
+	return true
+
+static func resample_path(path:Array,spacing:float,keep_sample_count:bool=true)->Array:
 	# Uniform arc-length stations prevent frames from leaning toward long return segments.
 	var lengths:Array=[0.0]
 	for i in range(1,path.size()):lengths.append(lengths[-1]+path[i-1].distance_to(path[i]))
-	var count:int=maxi(path.size(),ceili(float(lengths[-1])/spacing));var out:Array=[];var segment:=0
+	var count:int=maxi(path.size() if keep_sample_count else 8,ceili(float(lengths[-1])/maxf(spacing,.0001)));var out:Array=[];var segment:=0
 	for i in range(count+1):
 		var distance:float=float(lengths[-1])*i/count
 		while segment<path.size()-2 and float(lengths[segment+1])<distance:segment+=1

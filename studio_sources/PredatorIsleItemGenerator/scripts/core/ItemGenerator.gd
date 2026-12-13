@@ -215,11 +215,14 @@ static func generate(input:Dictionary)->Dictionary:
  if not missing.is_empty():
   out.status="missing_asset";out.missing_assets=missing;checked.warnings.append("A selected component or attachment requires missing exact assets: "+str(missing));return out
  var cache_start=Time.get_ticks_usec()
- var cache_key=JSON.stringify(cfg).sha256_text()
+ var cache_config:Dictionary=cfg.duplicate(true)
+ if float(cache_config.quality)>=1.0:cache_config.seed=731
+ var cache_key=JSON.stringify(cache_config).sha256_text()
  var cacheable=str(plan.backend_blueprint.get("method",""))!="premade"
  var cached=MeshCache.fetch(cache_key) if cacheable else {}
  if not cached.is_empty():
   for key in ["root","triangles","stats"]:out[key]=cached[key]
+  out.root.set_meta("item_config",cfg.duplicate(true))
   out.status="ready";out.cache_hit=true;out.generation_ms=float(Time.get_ticks_usec()-cache_start)/1000.0
   checked.warnings.append_array(cached.warnings)
   return out

@@ -22,7 +22,7 @@ static func family_for(bp:Dictionary)->String:
 
 static func descriptor(bp:Dictionary,cfg:Dictionary)->Dictionary:
 	var family:=family_for(bp)
-	if family.is_empty():return {"version":PROFILE_VERSION,"supported":false,"reason":"Fixed or separately authored construction."}
+	if family.is_empty():return {"version":PROFILE_VERSION,"supported":false,"reason":"Fixed or separately authored construction.","max_displacement_m":0.0,"minimum_jacobian":1.0,"mesh_nodes":0,"vertices":0}
 	var rng:=RandomNumberGenerator.new()
 	# Stable independent stream. Cosmetic seed consumers never affect construction.
 	rng.seed=int(cfg.get("seed",0))*1664525+1013904223
@@ -44,7 +44,7 @@ static func apply(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
 		root.set_meta("seed_structure",style)
 		return style.duplicate(true)
 	var box:=_bounds(root)
-	if box.size.length()<.00001:return {"version":PROFILE_VERSION,"supported":false,"reason":"Empty geometry."}
+	if box.size.length()<.00001:return {"version":PROFILE_VERSION,"supported":false,"reason":"Empty geometry.","max_displacement_m":0.0,"minimum_jacobian":1.0,"mesh_nodes":0,"vertices":0}
 	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF}
 	_warp_nodes(root,Transform3D.IDENTITY,state,true)
 	for key in ["intended_contacts","sockets"]:
