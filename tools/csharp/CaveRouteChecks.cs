@@ -57,7 +57,7 @@ internal static class CaveRouteChecks
         var dryPoints=dry["points"].AsVector3Array();
         require(dryPoints.Length==coastal.Length&&dryPoints.All(p=>CoastHeight(p.X,p.Z)-p.Y>=10||p.Y>10),
             "Water-aware route selected a wet exposed floor");
-        require(dryPoints.Zip(dryPoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=.14*pair.First.DistanceTo(pair.Second)+.001),
+        require(dryPoints.Zip(dryPoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=.14*new Vector2(pair.First.X-pair.Second.X,pair.First.Z-pair.Second.Z).Length()+.001),
             "Water-aware route exceeded the original slope bound");
         using var flooded=candidate.SolveDryWalking(coastal,coastalSurface,_=>15,4,8,10,-1000,.14,13.95,-7,coastalCover,0,26);
         require(!flooded["valid"].AsBool(),"A submerged mouth passed water-aware route admission");
