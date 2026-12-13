@@ -249,6 +249,9 @@ static func _calibrate_daylight_surface(mat:StandardMaterial3D,id:String)->void:
 		"bronze":tint=Color(.53,.34,.18);mat.roughness=.52
 		"copper":tint=Color(.77,.39,.23);mat.roughness=.37
 		"brass":tint=Color(.72,.53,.25);mat.roughness=.35
+		"carbon_fiber_composite":tint=Color(.43,.47,.52);mat.roughness=.48;mat.metallic_specular=.33;mat.normal_scale=.32
+		"fiberglass_composite":tint=Color(.68,.70,.63);mat.roughness=.69;mat.metallic_specular=.36;mat.normal_scale=.24
+		"natural_rubber","synthetic_rubber":tint=Color(.20,.21,.20);mat.roughness=.85;mat.metallic_specular=.27
 		"obsidian":tint=Color(.075,.068,.090);mat.roughness=.25;mat.metallic=0.0;mat.metallic_specular=.38
 		"flint":tint=Color(.37,.34,.31);mat.roughness=.56
 		"slate":tint=Color(.28,.33,.40);mat.roughness=.88
@@ -483,7 +486,9 @@ static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dic
 	var tile:float=float(material.get_meta("physical_tile_m",1.0))
 	var tile_uv:Vector2=material.get_meta("physical_tile_m_uv",Vector2(tile,tile))
 	var family:String=material_family(str(material.get_meta("material_id","")))
-	var triplanar:bool=metric and str(node.get_meta("uv_mapping",""))=="planar" and family in ["metals","stone"] and not material.get_meta("custom_surface",false)
+	var mid:String=str(material.get_meta("material_id",""))
+	var continuous:bool=family in ["metals","stone"] or mid in ["carbon_fiber_composite","fiberglass_composite","hard_polymer","flexible_polymer","natural_rubber","synthetic_rubber","resin","fired_clay"]
+	var triplanar:bool=metric and str(node.get_meta("uv_mapping",""))=="planar" and continuous and material.albedo_texture!=null and not material.get_meta("custom_surface",false)
 	var wrap:float=float(node.get_meta("uv_wrap_m",0.0))
 	var loop:float=float(node.get_meta("uv_loop_m",0.0))
 	if metric and not triplanar:

@@ -31,14 +31,7 @@ static func detail_surface(node:MeshInstance3D,c:Dictionary,mid:String,prefix:St
  if _detail_templates.size()>=16:_detail_templates.erase(_detail_templates.keys()[0])
  _detail_templates[cache_key]=base;instances[cache_key]=base.duplicate();owner.set_meta("_shelter_surface_refs",instances);node.material_override=instances[cache_key]
 static func metric_mesh(mesh:Mesh)->ArrayMesh:
- var output=ArrayMesh.new()
- for surface in mesh.get_surface_count():
-  var a=mesh.surface_get_arrays(surface);var vertices:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var normals:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var uv=PackedVector2Array()
-  for i in vertices.size():
-   var v=vertices[i];var n=normals[i].abs()
-   uv.append(Vector2(v.z,v.y) if n.x>n.y and n.x>n.z else Vector2(v.x,v.z) if n.y>n.z else Vector2(v.x,v.y))
-  a[Mesh.ARRAY_TEX_UV]=uv;var one=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a);var st=SurfaceTool.new();st.create_from(one,0);st.generate_tangents();st.commit(output)
- output.set_meta("metric_uv",true);return output
+ return G.metric_face_uv(mesh)
 static func endgrain_uv(mesh:Mesh,center:Vector3,radius:float)->ArrayMesh:
  # Isolated cut-disc UV repair: preserve vertices, normals, indices and winding.
  var output=ArrayMesh.new()

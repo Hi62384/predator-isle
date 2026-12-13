@@ -25,18 +25,8 @@ static func fixed(root:Node3D,mesh:Mesh,label:String,c:Dictionary,material:Strin
  var node=G.mesh_node(root,metric_uv(mesh),label,M.make(material,float(c.get("condition",1)),int(c.get("seed",0)),float(c.get("quality",1))),material)
  node.set_meta("component_id",label);node.set_meta("uv_units","metres");return node
 static func metric_uv(mesh:Mesh)->ArrayMesh:
- var out=ArrayMesh.new()
- out.set_meta("uv_mapping","planar");out.set_meta("uv_units","metres")
- for surface in mesh.get_surface_count():
-  var a=mesh.surface_get_arrays(surface);var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var n:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var uv=PackedVector2Array()
-  for i in v.size():
-   var normal=n[i].abs()
-   if normal.x>=normal.y and normal.x>=normal.z:uv.append(Vector2(v[i].z,v[i].y))
-   elif normal.y>=normal.z:uv.append(Vector2(v[i].x,v[i].z))
-   else:uv.append(Vector2(v[i].x,v[i].y))
-  a[Mesh.ARRAY_TEX_UV]=uv;var one=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-  var st=SurfaceTool.new();st.create_from(one,0);st.generate_tangents();st.commit(out)
- return out
+ if mesh is ArrayMesh and mesh.get_meta("metric_uv",false):return mesh
+ return G.metric_face_uv(mesh)
 static func warp_mesh(mesh:Mesh,fn:Callable)->ArrayMesh:
  var a:Array=mesh.surface_get_arrays(0);var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
  for i in v.size():v[i]=fn.call(v[i])

@@ -16,17 +16,7 @@ static func part(r:Node3D,c:Dictionary,mesh:Mesh,name:String,key:String,fallback
  var n=G.mesh_node(r,mesh,name,M.make(material_id,float(c.get("condition",1)),int(c.get("seed",731)),float(c.get("quality",1))),material_id,volume)
  n.set_meta("component_id",key);n.set_meta("uv_units","metres");return n
 static func metric(mesh:ArrayMesh,grain_axis:int=-1)->ArrayMesh:
- var output=ArrayMesh.new()
- for surface in mesh.get_surface_count():
-  var a=mesh.surface_get_arrays(surface);var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var n:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var uv=PackedVector2Array()
-  for i in v.size():
-   var normal=n[i].abs();var mapped=Vector2(v[i].x,v[i].z) if normal.y>maxf(normal.x,normal.z) else Vector2(v[i].z,v[i].y) if normal.x>normal.z else Vector2(v[i].x,v[i].y)
-   if grain_axis>=0 and normal[grain_axis]<.7 and normal.max_axis_index()!=grain_axis:
-    var face_axis=normal.max_axis_index();var across=3-face_axis-grain_axis
-    mapped=Vector2(v[i][across],v[i][grain_axis])
-   uv.append(mapped)
-  a[Mesh.ARRAY_TEX_UV]=uv;var one=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a);var st=SurfaceTool.new();st.create_from(one,0);st.generate_tangents();st.commit(output)
- return output
+ return G.metric_face_uv(mesh,grain_axis)
 static func box(r:Node3D,c:Dictionary,name:String,size:Vector3,position:Vector3,key:String="body",bevel:float=.002)->MeshInstance3D:
  var grain_axis=size.max_axis_index() if M.material_family(mid(c,key,"hardwood"))=="wood_plants" else -1
  var n=part(r,c,metric(G.rounded_box(size,minf(bevel,minf(size.x,minf(size.y,size.z))*.2)),grain_axis),name,key,"hardwood");n.position=position;return n
@@ -40,6 +30,7 @@ static func metric_reused(node:MeshInstance3D)->void:
   node.mesh=out
  else:node.mesh=metric(node.mesh)
  node.set_meta("uv_units","metres")
+ if node.mesh.has_meta("uv_mapping"):node.set_meta("uv_mapping",node.mesh.get_meta("uv_mapping"))
 static func contact(r:Node3D,name:String,point:Vector3,target:String,tolerance:float=.004)->void:
  var list=r.get_meta("intended_contacts",[]);list.append({"id":name,"point":[point.x,point.y,point.z],"target_path":target,"max_gap_m":minf(tolerance,.05)});r.set_meta("intended_contacts",list)
 static func generate(bp:Dictionary,c:Dictionary)->Node3D:
@@ -56,6 +47,18 @@ static func generate(bp:Dictionary,c:Dictionary)->Node3D:
  r.set_meta("sockets",[]);return G.finish(r)
 static func shell(rings:Array,wall:float,sides:int=48,power:float=2)->ArrayMesh:
  var grids=[];var vertices=[];var uvs=[]
+ # One reference perimeter makes the longitudinal seam close at every ring.
+ # Inner rings may skip a bottom row; never index the outer rings by inner row.
+ var reference:float=0.0
+ for ring:Vector3 in rings:
+  var perimeter:float=0.0
+  var previous:=Vector2(ring.y,0)
+  for k in range(1,sides+1):
+   var angle:float=TAU*float(k)/sides
+   var current:=Vector2(signf(cos(angle))*pow(absf(cos(angle)),2.0/power)*ring.y,signf(sin(angle))*pow(absf(sin(angle)),2.0/power)*ring.z)
+   perimeter+=previous.distance_to(current);previous=current
+  reference=maxf(reference,perimeter)
+ reference=maxf(reference,.001)
  for inner in [false,true]:
   var grid=[]
   for ring:Vector3 in rings:
@@ -68,14 +71,19 @@ static func shell(rings:Array,wall:float,sides:int=48,power:float=2)->ArrayMesh:
   for j in range(grid.size()-1):
    for i in range(sides):
     var k=(i+1)%sides;var a:Vector3=grid[j][i];var b:Vector3=grid[j+1][i];var cc:Vector3=grid[j+1][k];var d:Vector3=grid[j][k];var outward=Vector3(a.x,0,a.z).normalized()*( -1 if inner else 1)
-    A.quad(vertices,uvs,a,b,cc,d,outward,Vector2(TAU*rings[j].y*i/sides,a.y),Vector2(TAU*rings[j+1].y*i/sides,b.y),Vector2(TAU*rings[j+1].y*(i+1)/sides,cc.y),Vector2(TAU*rings[j].y*(i+1)/sides,d.y))
+    A.quad(vertices,uvs,a,b,cc,d,outward,Vector2(reference*i/sides,a.y),Vector2(reference*i/sides,b.y),Vector2(reference*(i+1)/sides,cc.y),Vector2(reference*(i+1)/sides,d.y))
   var center=Vector3(0,grid[0][0].y,0)
   for i in range(sides):
    var a:Vector3=grid[0][i];var b:Vector3=grid[0][(i+1)%sides];A.tri(vertices,uvs,center,a,b,Vector3.UP if inner else Vector3.DOWN,Vector2.ZERO,Vector2(a.x,a.z),Vector2(b.x,b.z))
   grids.append(grid)
  for i in range(sides):
-  var k=(i+1)%sides;A.quad(vertices,uvs,grids[0][-1][i],grids[1][-1][i],grids[1][-1][k],grids[0][-1][k],Vector3.UP)
- return G._mesh(vertices,uvs,true)
+  var k=(i+1)%sides
+  var a:Vector3=grids[0][-1][i];var b:Vector3=grids[1][-1][i];var cc:Vector3=grids[1][-1][k];var d:Vector3=grids[0][-1][k]
+  var u0:float=reference*i/sides;var u1:float=reference*(i+1)/sides
+  A.quad(vertices,uvs,a,b,cc,d,Vector3.UP,Vector2(u0,0),Vector2(u0,a.distance_to(b)),Vector2(u1,d.distance_to(cc)),Vector2(u1,0))
+ var mesh:=G._mesh(vertices,uvs,true)
+ mesh.set_meta("uv_units","metres");mesh.set_meta("uv_wrap_m",reference);mesh.set_meta("uv_mapping","cylindrical");mesh.set_meta("metric_uv",true)
+ return mesh
 static func _storage(r:Node3D,c:Dictionary,id:String)->void:
  var w=p(c,"width",.45);var h=p(c,"height",.32);var d=p(c,"depth",.30);var wall=minf(p(c,"wall_thickness",.012),minf(w,d)*.35);var material=mid(c,"body","hardwood");var wood=M.material_family(material)=="wood_plants";var boards=3+posmod(int(c.get("seed",731)),3 if id=="crate" else 2)
  if id=="basket":

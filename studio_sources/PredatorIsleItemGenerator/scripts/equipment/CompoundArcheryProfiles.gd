@@ -15,6 +15,15 @@ static func module(root:Node3D,c:Dictionary,id:String,name:String,key:String,fal
  for child in node.find_children("*","MeshInstance3D",true,false):
   child.material_override=M.make(material_id,float(c.get("condition",1)),int(c.get("seed",731)),float(c.get("quality",1)));child.set_meta("material_id",material_id);child.set_meta("component_id",key)
  if id.begins_with("cam_"):style_exterior_module(node,c,id)
+ for child in node.find_children("*","MeshInstance3D",true,false):
+  # All authored decorative exterior surfaces use the same metre-space
+  # mapping as their generated neighbours, instead of arbitrary module UVs.
+  child.mesh=B.metric_uv(child.mesh)
+  child.set_meta("uv_units","metres");child.set_meta("uv_mapping","planar")
+  if id.begins_with("cam_"):
+   var rim:bool=child.name=="RoundedOuterRim"
+   var hub:bool=child.name=="AxleHub"
+   child.set_meta("surface_finish_settings",[{"zone":"satin_rim" if rim else "hub_finish" if hub else "dark_exterior_panel","albedo_scale":.88 if rim else .78 if hub else .65,"roughness_min":.45 if rim else .58,"roughness_scale":1.1 if rim else 1.25}])
  return node
 
 # Static, nonfunctional exterior artwork only. The existing module, rim and attachment
@@ -47,8 +56,23 @@ static func generate(bp:Dictionary,c:Dictionary)->Node3D:
  var root=Node3D.new();root.name="CompoundBow" if id=="compound_bow" else "CompoundCrossbow";root.set_meta("profile_id",profile);root.set_meta("external_game_prop_only",true);root.set_meta("complete",true);root.set_meta("animation_clips",false)
  if id=="compound_bow":bow(root,c,profile)
  else:crossbow(root,c,profile)
-
+ exterior_finish(root,c)
  return root
+
+# Visual contrast and realistic matte coatings for static in-game artwork.
+# No functional geometry, mechanical dimensions or operating behavior changes.
+static func exterior_finish(root:Node3D,c:Dictionary)->void:
+ for node in root.find_children("*","MeshInstance3D",true,false):
+  var mesh:MeshInstance3D=node
+  var role:String=str(mesh.get_meta("component_id",""))
+  if mesh.has_meta("surface_finish_settings"):continue
+  var mid:String=M.canonical_id(str(mesh.get_meta("material_id","")))
+  if role in ["riser","chassis","cam_guards"] and M.material_family(mid)=="metals":
+   mesh.set_meta("surface_finish_settings",[{"zone":"matte_coated_exterior","albedo_scale":.65,"roughness_min":.56,"roughness_scale":1.25,"normal_scale_multiplier":.55}])
+  elif role in ["riser","chassis","cam_guards"] and mid=="hard_polymer":
+   mesh.set_meta("surface_finish_settings",[{"zone":"molded_matte_exterior","albedo_scale":.65,"roughness_min":.82,"normal_scale_multiplier":.8}])
+  elif role=="limbs" and mid in ["carbon_fiber_composite","fiberglass_composite"]:
+   mesh.set_meta("surface_finish_settings",[{"zone":"resin_composite_exterior","albedo_scale":.88,"roughness_min":.49,"roughness_scale":1.12}])
 static func bow(root:Node3D,c:Dictionary,profile:String)->void:
  var h=p(c,"axle_height",.88);var offset=p(c,"riser_offset",.12);var split=p(c,"limb_spacing",.040);var grip_y=p(c,"grip_position",.48)*h
  var seed_value=int(c.get("seed",731));var shoulder=.015*sin(seed_value*.713)

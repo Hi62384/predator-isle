@@ -32,6 +32,24 @@ func run()->void:
    if not contact.passed:failures.append(profile+" contact "+str(contact.failures))
    root.free();G.clear_cache();cases+=1
    await process_frame
+ # Every public cordage choice must survive private strap dispatch.
+ for material_id in ["braided_natural_rope","synthetic_rope"]:
+  var cfg:=R.default_config("backpack_bag","small_backpack")
+  cfg.components.straps.material_id=material_id
+  cfg.components.closure.material_id="sinew_cord"
+  var generated:=G.generate(cfg)
+  if generated.root==null:failures.append("Cordage bag generation "+material_id);continue
+  var role_count:int=0;var closure_count:int=0
+  for node in generated.root.find_children("*","MeshInstance3D",true,false):
+   var role:String=str(node.get_meta("component_id",""))
+   if role=="straps":
+    role_count+=1
+    if M.canonical_id(str(node.get_meta("material_id","")))!=material_id:failures.append("Strap material was substituted: "+material_id)
+   if role=="closure" and not node.get_meta("fixed_hardware_material",false):
+    closure_count+=1
+    if M.canonical_id(str(node.get_meta("material_id","")))!="sinew_cord":failures.append("Closure material was substituted")
+  if role_count==0 or closure_count==0:failures.append("Missing canonical bag roles")
+  generated.root.free();G.clear_cache()
  # The band UVs must carry physical length, not restart on every segment.
  var band:=F.metric_textile_band([Vector3.ZERO,Vector3(0,.2,0),Vector3(0,.4,.05)],.03,.003)
  var uv:PackedVector2Array=band.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]

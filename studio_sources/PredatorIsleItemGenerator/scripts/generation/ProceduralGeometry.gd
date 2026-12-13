@@ -33,6 +33,59 @@ static func _tri(v: Array, uv: Array, a: Vector3, b: Vector3, c: Vector3, ua: Ve
 static func _quad(v: Array, uv: Array, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2) -> void:
 	_tri(v,uv,a,b,c,ua,ub,uc); _tri(v,uv,a,c,d,ua,uc,ud)
 
+## Metre-space charts for generated static geometry. Choose a projection
+## from the actual triangle, so a smooth normal crossing an axis boundary
+## cannot assign incompatible coordinates to vertices of the same triangle.
+## Existing explicit metric unwraps are retained by the caller.
+static func metric_face_uv(mesh:Mesh,grain_axis:int=-1)->ArrayMesh:
+	var output:=ArrayMesh.new()
+	for surface in mesh.get_surface_count():
+		var arrays:=mesh.surface_get_arrays(surface)
+		if arrays.size()!=Mesh.ARRAY_MAX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:continue
+		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
+		var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+		if indices.is_empty():
+			indices.resize(vertices.size())
+			for i in vertices.size():indices[i]=i
+		var uv2:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV2] if arrays[Mesh.ARRAY_TEX_UV2]!=null else PackedVector2Array()
+		var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR]!=null else PackedColorArray()
+		var st:=SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var added:int=0
+		for i in range(0,indices.size()-2,3):
+			var a:Vector3=vertices[indices[i]]
+			var b:Vector3=vertices[indices[i+1]]
+			var c:Vector3=vertices[indices[i+2]]
+			var cross:Vector3=(b-a).cross(c-a)
+			if cross.length_squared()<1e-20:continue
+			var normal:Vector3=cross.normalized().abs()
+			var axis:int=normal.max_axis_index()
+			var grain:bool=grain_axis>=0 and grain_axis<3 and axis!=grain_axis
+			for j in range(3):
+				var index:int=indices[i+j]
+				var v:Vector3=vertices[index]
+				var uv:=Vector2(v.z,v.y) if axis==0 else Vector2(v.x,v.z) if axis==1 else Vector2(v.x,v.y)
+				if grain:uv=Vector2(v[3-axis-grain_axis],v[grain_axis])
+				st.set_uv(uv)
+				st.set_normal(normals[index] if normals.size()==vertices.size() else -cross.normalized())
+				if uv2.size()==vertices.size():st.set_uv2(uv2[index])
+				if colors.size()==vertices.size():st.set_color(colors[index])
+				st.add_vertex(v);added+=1
+		if added==0:continue
+		st.generate_tangents();st.index()
+		var next_index:int=output.get_surface_count()
+		st.commit(output)
+		if output.get_surface_count()>next_index:
+			output.surface_set_material(next_index,mesh.surface_get_material(surface))
+			if mesh is ArrayMesh:output.surface_set_name(next_index,mesh.surface_get_name(surface))
+	for key in mesh.get_meta_list():output.set_meta(key,mesh.get_meta(key))
+	output.set_meta("uv_units","metres")
+	output.set_meta("metric_uv",true)
+	output.set_meta("uv_mapping","planar")
+	output.set_meta("metric_chart_method","triangle_dominant_axis")
+	return output
+
 ## Rings are Vector3(y, radius_x, radius_z); curve adds x drift. Smooth oval cross-section.
 static func loft(rings: Array, sides: int=16, curve: float=0.0, irregularity: float=0.0, seed_value: int=0, cross_power: float=2.0) -> ArrayMesh:
 	var v: Array=[]; var uv: Array=[]

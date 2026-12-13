@@ -66,7 +66,8 @@ static func rope(c:Dictionary)->Node3D:
 static func bag(c:Dictionary)->Node3D:
  var root=Node3D.new();root.name="TailoredBag";var profile=str(c.profile_id);var w=p(c,"width",.34);var h=p(c,"height",.48);var d=p(c,"depth",.18)
  var cfg=c.duplicate(true);cfg.parameters.length=h;cfg.materials.body=mid(c,"body","canvas");cfg.materials.fabric=cfg.materials.body;cfg.materials.fittings=mid(c,"straps","leather");cfg.materials.handle=cfg.materials.fittings;cfg.materials.hardware="steel"
- if M.material_family(cfg.materials.fittings)=="cordage":cfg.materials.fittings="woven_rope";cfg.materials.handle="woven_rope"
+ # Preserve the actual selected cordage ID; strap() dispatches geometry
+ # by material family, not by a legacy alias.
  H._soft_body(root,cfg,w,h,d)
  flap(root,cfg,w*.95,h,d,"OverlappingLid")
  var shoulder=p(c,"strap_spacing",.25)
@@ -102,7 +103,6 @@ static func bag(c:Dictionary)->Node3D:
   strap(root,hipcfg,[Vector3(-w*.38,h*.13,-d*.42),Vector3(-w*.68,h*.13,-d*.75),Vector3(0,h*.13,-d*1.1),Vector3(w*.68,h*.13,-d*.75),Vector3(w*.38,h*.13,-d*.42)],.065,"HipBelt")
  var closure=str(c.parameters.get("closure_type","buckle"))
  var closecfg=cfg.duplicate(true);closecfg.materials.fittings=mid(c,"closure","leather")
- if M.material_family(closecfg.materials.fittings)=="cordage":closecfg.materials.fittings="woven_rope"
  for side in [-1,1]:
   var x=side*w*.25
   if closure=="buckle":
@@ -111,11 +111,26 @@ static func bag(c:Dictionary)->Node3D:
   else:
    var cord=[Vector3(x,h*.85,d*.32),Vector3(x*.8,h*.75,d*.49),Vector3(-x*.8,h*.70,d*.50),Vector3(-x,h*.78,d*.39)]
    strap(root,closecfg,cord,.008,"LacedClosure%d"%side)
+ # Canonical component roles are public editor roles, not private material
+ # keys such as fittings/fabric. This also keeps component isolation useful.
+ for child in root.get_children():
+  var label:String=str(child.name)
+  if label.begins_with("SewnPocket"):assign_role(child,"extra_pockets")
+  elif label.begins_with("ShoulderStrap") or label.begins_with("CarrySling"):assign_role(child,"straps")
+  elif label.begins_with("Closure") or label.begins_with("LacedClosure"):
+   assign_role(child,"closure",label.begins_with("ClosureBuckle"))
+  elif label.begins_with("HipBelt"):assign_role(child,"hip_belt")
+  elif label.begins_with("BagBody") or label.begins_with("BoundSeam") or label.begins_with("OverlappingLid"):assign_role(child,"body")
  root.set_meta("capacity_litres",w*h*d*720.0);root.set_meta("complete",true);root.set_meta("sockets",[])
  G.assemblies(root,{"body":["bagbody"],"straps":["shoulderstrap","carrysling"],"closure":["overlappinglid","closure"]})
  for node in root.find_children("*","MeshInstance3D",true,false):
   if "Body" in str(node.name):node.set_meta("volume_m3",(node.mesh.get_aabb().size.x*node.mesh.get_aabb().size.y+node.mesh.get_aabb().size.x*node.mesh.get_aabb().size.z+node.mesh.get_aabb().size.y*node.mesh.get_aabb().size.z)*2*.002)
  return root
+
+static func assign_role(node:Node,role:String,fixed_hardware:bool=false)->void:
+ node.set_meta("component_id",role)
+ if fixed_hardware:node.set_meta("fixed_hardware_material",true)
+ for child in node.get_children():assign_role(child,role,fixed_hardware)
 
 static func flap(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: String)->void:
  var vertices: Array=[];var uvs: Array=[];var grid: Array=[];var underside: Array=[];var rows:=24;var cols:=24
@@ -289,4 +304,6 @@ static func tube(path:Array,radius:float,sides:int=8)->ArrayMesh:
   var arrays=source.surface_get_arrays(surface);var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
   for i in uv.size():uv[i].x*=TAU*radius
   arrays[Mesh.ARRAY_TEX_UV]=uv;mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ mesh.set_meta("uv_units","metres");mesh.set_meta("uv_wrap_m",TAU*radius)
+ if source.has_meta("uv_loop_m"):mesh.set_meta("uv_loop_m",source.get_meta("uv_loop_m"))
  return mesh
