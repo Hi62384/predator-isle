@@ -1,6 +1,6 @@
 extends RefCounted
 const NormalExport = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/GLTFNormalExport.gd")
-const Projection = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PortableProjectionBake.gd")
+const ProjectionBake = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PortableProjectionBake.gd")
 static func export_mesh(node: Node3D, path: String) -> Dictionary:
 	if not is_instance_valid(node): return {"error": "Generate or load an asset first"}
 	var pristine = node.duplicate(7)
@@ -23,7 +23,7 @@ static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 	if extension == "glb" or extension == "gltf":
 		# Bake supported local-space projection into bounded portable UV/PBR
 		# atlases. Unsupported features remain explicitly disclosed fallbacks.
-		projection=Projection.prepare(node)
+		projection=ProjectionBake.prepare(node)
 		var document = GLTFDocument.new()
 		var state = GLTFState.new()
 		error = document.append_from_scene(node, state)

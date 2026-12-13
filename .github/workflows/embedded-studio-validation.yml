@@ -70,6 +70,7 @@ jobs:
           done
           exit "$failed"
       - name: Item Studio realism regressions
+        if: ${{ !cancelled() && steps.import.outcome == 'success' }}
         run: |
           set -uo pipefail
           failed=0
