@@ -72,7 +72,7 @@ public partial class SkyWeatherChecks
         string mean=ReplaceOnce(midpoint,
             "return textureLod(cloud_volume_filtered,uvw+vec3(0.5/32.0),lod).rgb;",
             "return vec3(0.68156,0.50454,0.50556);");
-        string dense=ReplaceOnce(source,"int max_steps=cloud_step_budget(quality);","int max_steps=160;");
+        string dense=ReplaceOnce(source,"int max_steps=int(mix(float(cloud_step_budget(quality)),12.0,far_deck));","int max_steps=160;");
         dense=ReplaceOnce(dense,"for(int i=0;i<128;i++)","for(int i=0;i<160;i++)");
         string lightBlock="float optical=0.0;\n"+
             "        if(broad_light<.999)optical=cloud_light_depth(p,light,weather,quality);\n"+
