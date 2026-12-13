@@ -305,6 +305,8 @@ public partial class BlobVisualChecks : Node
         Require(stats["organic_enrichment"].AsInt32()<=BlobOrganismPipeline.EnrichmentLimit&&stats["translucent_sacs"].AsInt32()<=BlobOrganismPipeline.EnrichmentSacLimit,"Fine biological detail exceeded its budget");
         Require(stats["veil_triangles"].AsInt32()<=stats["network_triangles"].AsInt32()&&double.IsFinite(stats["veil_area"].AsDouble()),"Transparent anatomy cost accounting is invalid");
         GD.Print($"BLOB_ENRICHMENT seed={seed} quality={quality} extra={stats["organic_enrichment"]} sacs={stats["translucent_sacs"]} veil_tris={stats["veil_triangles"]} veil_area={stats["veil_area"]}");
+        if(data["dna"].AsGodotDictionary().TryGetValue("enrichment_diagnostics",out var growthDiagnostics))
+            GD.Print($"BLOB_ENRICHMENT_DIAGNOSTICS seed={seed} quality={quality} {growthDiagnostics}");
         Require(stats["module_triangles"].AsInt32()>=0&&stats["body_triangles"].AsInt32()+stats["module_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"Local module triangle accounting is invalid");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
@@ -385,6 +387,7 @@ public partial class BlobVisualChecks : Node
     }
     private void CheckGeneratedMeshes()
     {
+        BlobNetworkChecks.CheckCompactGrowthProfiles(Require);
         using var options=FaceOptions();
         using(var mimic=Generate(22,1,options))CheckFace(mimic);
         using(var draft=Generate(22,0,options))CheckFace(draft);
@@ -400,12 +403,14 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,curtainFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,canopyWebs=0,sideSlings=0,overheadWebs=0,fenestrations=0,veils=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int facialSpecimens=0,mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,curtainFringes=0,structuralBands=0,networks=0,forks=0,networkWebs=0,canopyWebs=0,sideSlings=0,overheadWebs=0,fenestrations=0,veils=0,enriched=0,sacSpecimens=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();networks+=specimen["statistics"].AsGodotDictionary()["network_count"].AsInt32();
             var summary=specimen["statistics"].AsGodotDictionary();veils+=summary["veil_count"].AsInt32();
+            if(summary["organic_enrichment"].AsInt32()>=8)enriched++;
+            if(summary["translucent_sacs"].AsInt32()>0)sacSpecimens++;
             if(specimen["dna"].AsGodotDictionary().TryGetValue("canopy_corridors",out var passages))
                 fenestrations+=passages.AsGodotArray().Count(value=>value.AsGodotDictionary().TryGetValue("kind",out var kind)&&kind.AsString()=="fenestration");
             Require(summary["network_count"].AsInt32()>=12,$"Ordinary seed {seed} lacks minimum connective detail");
@@ -451,6 +456,11 @@ public partial class BlobVisualChecks : Node
         Require(sideSlings>=3&&overheadWebs<=sideSlings,"Ordinary tissue canopies reverted to repeated overhead handles");
         Require(fenestrations>=3,"Ordinary population omits physical openings through the tissue canopy");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
+        // Fail early in headless geometry, rather than rendering every
+        // specimen before discovering that compact organs were all rejected.
+        Require(enriched>=6,"Most ordinary draft specimens lost layered secondary biology");
+        Require(sacSpecimens>0,"Ordinary draft specimens lack any translucent sac");
+        GD.Print($"BLOB_ENRICHED_GEOMETRY_POPULATION extra={enriched}/11 sac={sacSpecimens}/11");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
         using var cancellation=new BlobBuildControls();cancellation.cancel();

@@ -18,6 +18,37 @@ public partial class BlobOrganismPipeline
     internal const int StructuralTriangleLimit=16500,EnrichmentLimit=32,EnrichmentSacLimit=6;
     private const int NetworkSheetRows=4,NetworkSheetColumns=3;
     private readonly record struct NetworkSeat(Vector3 Point,Vector3 Normal,Color Color,int Tissue,int Triangle,int Owner);
+    // Compact organs have a different aspect ratio from hanging vines.
+    // Preserve the strict strand validator for strands; validate a swollen
+    // sweep using its actual varying radius and forward tangent instead.
+    internal static bool ValidCompactGrowthPath(Vector3[] points,float[] widths,Vector3 axis,float size)
+    {
+        if(points.Length<4||points.Length!=widths.Length||!float.IsFinite(size)||size<=0||
+            !axis.IsFinite()||axis.LengthSquared()<.5f)return false;
+        axis=axis.Normalized();
+        float widest=0,length=0,previousLength=0;
+        Vector3 previous=Vector3.Zero;
+        for(int i=0;i<points.Length;i++)
+        {
+            if(!points[i].IsFinite()||!float.IsFinite(widths[i])||widths[i]<=0)return false;
+            widest=Math.Max(widest,widths[i]);
+            if(i==0)continue;
+            var delta=points[i]-points[i-1];float distance=delta.Length();
+            if(distance<Math.Max(.0015f,Math.Min(widths[i],widths[i-1])*.10f)||distance>size*.30f)return false;
+            var tangent=delta/distance;
+            if(tangent.Dot(axis)<.12f)return false;
+            if(i>1)
+            {
+                if(tangent.Dot(previous)<.55f)return false;
+                float curvature=(tangent-previous).Length()/Math.Max(.001f,(distance+previousLength)*.5f);
+                if(curvature*Math.Max(widths[i-1],Math.Max(widths[i-2],widths[i]))>.82f)return false;
+            }
+            length+=distance;previous=tangent;previousLength=distance;
+        }
+        return widest<=size*.10f&&widths[0]<=widest*.55f&&widths[^1]<=widest*.45f&&
+            length>widest*2.05f&&(points[^1]-points[0]).Dot(axis)>widest*1.75f;
+    }
+
     private void BuildSurfaceNetworks(D body,A output,bool materials)
     {
         if(B(dna,"soft_roller")||B(dna,"explicit_roll")||S(dna,"profile")=="smooth_mimic"||
@@ -343,20 +374,27 @@ public partial class BlobOrganismPipeline
             }
             candidates.Sort((a,b)=>b.Score.CompareTo(a.Score));
             var used=new List<Vector3>();var sectorCounts=new int[sectors];var sacSeats=new List<Vector3>();
-            int built=0,sacs=0,knots=0;float translucentArea=0;
+            int built=0,sacs=0,knots=0,attempts=0,compactRejected=0,strandRejected=0,clearanceRejected=0,meshRejected=0;float translucentArea=0;
             // Distribute across sectors before a second pass fills gaps.
             foreach(int quota in new[]{2,4})
             foreach(var candidate in candidates)
             {
-                if(Cancelled()||built>=extra||total>=target||triangles>=activeTriangleLimit)return;
+                if(Cancelled())return;
+                if(built>=extra||total>=target||triangles>=activeTriangleLimit)break;
                 if(sectorCounts[candidate.Sector]>=quota)continue;
                 var seat=candidate.Seat;if(used.Any(q=>q.DistanceSquaredTo(seat.Point)<size*size*.009f))continue;
                 var projection=projections[candidate.Sector];
                 var outward=(seat.Normal*.75f+projection.Frame.Z*.45f).Normalized();
                 if(outward.LengthSquared()<.5f)continue;
                 var tangent=Vector3.Up.Cross(outward).Normalized();if(tangent.LengthSquared()<.1f)tangent=projection.Frame.X;
-                bool sac=N(Controls,"sacs")>.15&&sacs<EnrichmentSacLimit&&built%5==1&&sacSeats.All(q=>q.DistanceSquaredTo(seat.Point)>size*size*.12f);
-                bool knot=!sac&&N(Controls,"sacs")>.15&&knots<6&&built%4==2;
+                // Failed attempts must never lock the schedule onto one
+                // organ family. Prefer the shell for broad bladders;
+                // narrow network hosts receive smaller branching strands.
+                int ordinal=attempts++;
+                bool sac=N(Controls,"sacs")>.15&&candidate.Motion is null&&sacs<EnrichmentSacLimit&&
+                    (sacs==0?ordinal%2==0:ordinal%5==1)&&sacSeats.All(q=>q.DistanceSquaredTo(seat.Point)>size*size*.12f);
+                bool knot=!sac&&N(Controls,"sacs")>.15&&knots<6&&
+                    (knots==0?ordinal%3==1:ordinal%4==2);
                 string kind=sac?"network_sac":knot?"network_tissue_knot":"network_rootlet";
                 bool transparent=sac&&N(Controls,"translucency")>.15;
                 float radius=size*(sac?R(.042f,.083f):knot?R(.025f,.044f):R(.007f,.020f));
@@ -392,9 +430,14 @@ public partial class BlobOrganismPipeline
                     points[j].Y=Math.Max(points[j].Y,ground+widths[j]*1.4f+size*.022f);
                 }
                 points[0]=seat.Point-seat.Normal*widths[0]*.88f;
-                if(!valid||!ValidPath(points,radius))continue;
+                if(!valid){clearanceRejected++;continue;}
+                if(sac||knot)
+                {
+                    if(!ValidCompactGrowthPath(points,widths,outward,size)){compactRejected++;continue;}
+                }
+                else if(!ValidPath(points,radius)){strandRejected++;continue;}
                 var entry=AddNetwork(candidate.Host,seat,null,points,widths,kind,sac||knot?"sac":"root",false,candidate.Motion);
-                if(entry is null)continue;
+                if(entry is null){meshRejected++;continue;}
                 var feature=entry["feature"].AsGodotDictionary();feature["organic_enrichment"]=true;feature["network_near_only"]=true;
                 if(transparent)
                 {
@@ -429,6 +472,9 @@ public partial class BlobOrganismPipeline
                 var twig=AddNetwork(feature,root,null,branchPoints,branchRadii,"network_rootlet","root",false,feature);
                 if(twig is not null){twig["feature"].AsGodotDictionary()["organic_enrichment"]=true;built++;}
             }
+            dna["enrichment_diagnostics"]=new D{["attempts"]=attempts,["published"]=built,["sacs"]=sacs,["knots"]=knots,
+                ["compact_rejected"]=compactRejected,["strand_rejected"]=strandRejected,["clearance_rejected"]=clearanceRejected,
+                ["mesh_rejected"]=meshRejected,["covered_sectors"]=sectorCounts.Count(n=>n>0),["translucent_area"]=translucentArea};
         }
         void GrowLiquidFringe(int extra)
         {

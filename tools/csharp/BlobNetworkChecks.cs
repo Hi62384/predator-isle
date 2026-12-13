@@ -19,6 +19,37 @@ internal static class BlobNetworkChecks
         return new Support(vertices,mesh["indices"].AsInt32Array(),box);
     }
 
+    internal static void CheckCompactGrowthProfiles(Action<bool,string> require)
+    {
+        // These are the same 2.4 and 3.3 radius compact profiles that
+        // cannot pass a five-radius hanging-strand length requirement.
+        foreach(float scale in new[]{1.05f,1.3f,1.55f})
+        foreach(float radius in new[]{scale*.025f,scale*.055f,scale*.083f})
+        foreach(float ratio in new[]{2.4f,3.3f})
+        {
+            int count=ratio<3?8:10;
+            var points=new Vector3[count];var widths=new float[count];
+            for(int i=0;i<count;i++)
+            {
+                float t=(float)i/(count-1);
+                points[i]=Vector3.Right*(radius*(ratio*t-.25f));
+                widths[i]=radius*Math.Max(.13f,.21f*(1-t)+MathF.Pow(Math.Max(0,MathF.Sin(t*MathF.PI)),.75f)*.84f);
+            }
+            points[0]=Vector3.Left*(widths[0]*.88f);
+            require(BlobOrganismPipeline.ValidCompactGrowthPath(points,widths,Vector3.Right,scale),
+                "Compact bladder or nodule was rejected by a slender-strand aspect ratio");
+            var reversed=(Vector3[])points.Clone();reversed[3]=reversed[1];
+            require(!BlobOrganismPipeline.ValidCompactGrowthPath(reversed,widths,Vector3.Right,scale),
+                "Compact sweep accepted a reversed segment");
+            var crushed=points.Select(v=>v*.30f).ToArray();
+            require(!BlobOrganismPipeline.ValidCompactGrowthPath(crushed,widths,Vector3.Right,scale),
+                "Compact sweep accepted an excessively compressed profile");
+            var flat=(float[])widths.Clone();Array.Fill(flat,radius);
+            require(!BlobOrganismPipeline.ValidCompactGrowthPath(points,flat,Vector3.Right,scale),
+                "Compact growth lost its neck and tapered end");
+        }
+    }
+
     internal static void Check(D data,Action<bool,string> require)
     {
         var parts=data["appendages"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToArray();
@@ -189,6 +220,16 @@ internal static class BlobNetworkChecks
                 require(OnPublishedSupport(seat),$"{label} has no actual secondary-growth support");
                 var centerline=mesh["centerline"].AsVector3Array();var expected=point-seat["normal"].AsVector3()*seat["burial"].AsSingle();
                 require(centerline[0].DistanceTo(expected)<=epsilon&&BlobOrganism.IsNearDetail(feature),$"{label} lost its seated root or near-detail LOD");
+                if(feature["feature_type"].AsString() is "network_sac" or "network_tissue_knot")
+                {
+                    int sides=mesh["sides"].AsInt32();var vertices=mesh["vertices"].AsVector3Array();
+                    var radii=new float[centerline.Length];
+                    for(int i=0;i<centerline.Length;i++)for(int j=0;j<sides;j++)
+                        radii[i]=Math.Max(radii[i],vertices[i*sides+j].DistanceTo(centerline[i]));
+                    float widest=radii.Max();
+                    require(widest>size*.012f&&radii[0]<widest*.62f&&radii[^1]<widest*.48f,
+                        $"{label} lost its actual swollen chamber and narrow attachment");
+                }
                 if(Flag(feature,"translucent_sac"))
                     require(Flag(feature,"transparent_veil")&&mesh["uvs"].AsVector2Array().All(q=>q.X==1),$"{label} is not a real fluid bladder");
             }

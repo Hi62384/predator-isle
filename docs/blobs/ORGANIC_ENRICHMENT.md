@@ -60,3 +60,20 @@ mesh, renderer or gameplay verification. A previous rectangular-sheet
 parameter-space sweep passed 5,400 triangle winding checks. Only stale
 validation runs on this dedicated enrichment branch may be superseded by
 its newer checkpoints; other branches retain their CI concurrency policy.
+
+## Compact-growth regression correction
+
+Run 49065367431 compiled and passed interactive/geometry tests, but
+render population validation found exactly one extra rootlet and no
+translucent sacs per ordinary specimen. Compact shapes use a 2.4 or
+3.3-radius centerline; the common vine validator demanded more than five
+radii. A failed compact attempt did not advance the accepted-piece-based
+schedule, so subsequent candidates repeatedly tried the same impossible
+shape. The correction retains the original strand rules, validates compact
+sweeps with their real variable radii, forward direction, curvature and
+neck/end taper, and schedules families by eligible attempt rather than
+successful piece count. It logs rejection categories and occupied sectors.
+The same minimum population requirement now runs in the early geometry
+stage, with independent compact-profile regression checks and real mesh
+bladder cross-section checks. No triangle, transparency or emitter caps
+were raised to fix the failure.
