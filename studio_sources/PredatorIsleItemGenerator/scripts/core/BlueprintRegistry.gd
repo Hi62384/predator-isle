@@ -27,6 +27,9 @@ static func profiles(id:String)->Array:
  for source in _profiles.get(id,[]):
   var p:Dictionary=source.duplicate(true)
   var bp:Dictionary=Backends.get_blueprint(str(p.get("backend_id","")))
+  if "stick" in bp.get("materials",{}).get("handle",[]):
+   for component in p.get("components",[]):
+    if str(component.get("backend_material",component.id))=="handle" and "hardwood" in component.get("materials",[]) and not "stick" in component.materials:component.materials.append("stick")
   if bp.is_empty() or bp.get("availability","")!="available":p.available=false;p.geometry_available=false;p.unavailable_reason="Required exact model or geometry backend is unavailable."
   for dependency in p.get("required_assets",[]):
    if not ResourceLoader.exists(str(dependency)) and not FileAccess.file_exists(str(dependency)):

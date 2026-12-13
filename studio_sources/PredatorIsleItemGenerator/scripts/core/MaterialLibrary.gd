@@ -126,6 +126,12 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 		mat.set_meta("physical_tile_m",.6)
 		mat.set_meta("physical_tile_m_uv",Vector2(.18,.60))
 		mat.set_meta("surface_source","Poly Haven fine_grained_wood CC0")
+	elif key=="stick":
+		var bark:=_bark_maps()
+		mat.albedo_texture=bark[0];mat.normal_texture=bark[1];mat.roughness_texture=bark[2]
+		mat.albedo_color=Color.WHITE;mat.roughness=.94;mat.normal_scale=.75
+		mat.set_meta("physical_tile_m",.20);mat.set_meta("physical_tile_m_uv",Vector2(.12,.28))
+		mat.set_meta("surface_source","Original periodic bark surface")
 	elif key in ["leather","rawhide"]:
 		mat.albedo_texture=_texture("photographic/brown_leather_albedo_1k.png")
 		mat.normal_texture=_texture("photographic/brown_leather_nor_gl_1k.png")
@@ -137,10 +143,11 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 	elif key in ["flint","granite","basalt","limestone","sandstone","slate","quartzite","obsidian"]:
 		mat.set_meta("physical_tile_m",.35)
 		mat.roughness=float(d.get("roughness",.75));mat.normal_scale=minf(float(d.get("normal_scale",.23)),.23)
+		if key=="obsidian":mat.albedo_color=Color(.25,.24,.28,1);mat.roughness=.18;mat.normal_scale=.12
 	elif key=="bamboo":
 		mat.set_meta("physical_tile_m",.25)
 		mat.set_meta("physical_tile_m_uv",Vector2(.09,.35))
-		mat.roughness=.86;mat.normal_scale=.15
+		mat.roughness=.86;mat.normal_scale=.32
 	elif key=="fur":
 		mat.set_meta("physical_tile_m",.06);mat.roughness=.96;mat.normal_scale=.12
 	elif key in ["cloth","canvas","waterproof_fabric","aramid_fabric"]:
@@ -161,9 +168,10 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 
 	elif key=="fired_clay":
 		mat.albedo_texture=_texture("wear/fired_clay_albedo.png");mat.normal_texture=_texture("wear/fired_clay_normal.png");mat.roughness_texture=_texture("wear/fired_clay_roughness.png")
-		mat.normal_scale=.24;mat.roughness=.88;mat.set_meta("physical_tile_m",.12)
+		mat.normal_scale=.40;mat.roughness=.88;mat.set_meta("physical_tile_m",.12)
 	elif mat.metallic>.5:
 		mat.set_meta("physical_tile_m",.20)
+		mat.normal_scale=maxf(mat.normal_scale,.22)
 	elif key in ["hard_polymer","flexible_polymer","natural_rubber","synthetic_rubber","resin"]:
 		mat.set_meta("physical_tile_m",.10)
 	elif key in ["bone","horn","antler","chitin","hardened_alien_tissue"]:
@@ -190,6 +198,32 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 	_materials[cache_key] = mat
 	return mat
 
+
+## Cached, tileable original bark PBR. Detail is shared by all raw branch handles.
+static func _bark_maps()->Array:
+	if _textures.has("_bark_color"):return [_textures["_bark_color"],_textures["_bark_normal"],_textures["_bark_roughness"]]
+	var w:int=128;var h:int=256
+	var color:=Image.create(w,h,false,Image.FORMAT_RGBA8)
+	var height:=Image.create(w,h,false,Image.FORMAT_RGBA8)
+	var rough:=Image.create(w,h,false,Image.FORMAT_RGBA8)
+	for y in range(h):
+		var v:float=TAU*float(y)/h
+		for x in range(w):
+			var u:float=TAU*float(x)/w
+			var grain:float=.5+.5*sin(u*17+.85*sin(v*2+u*3)+.33*sin(v*5-u*2))
+			var fissure:float=pow(grain,.44)
+			var fine:float=.5+.5*sin(u*43+1.3*sin(v*4+u*7)+.45*sin(v*11))
+			var weather:float=.5+.5*sin(u*4+sin(v*3)+.7*sin(u*8-v*2))
+			var level:float=clampf(fissure*.77+fine*.13+weather*.10,0,1)
+			var c:Color=Color(.095,.055,.032).lerp(Color(.39,.29,.19),level)
+			color.set_pixel(x,y,c);height.set_pixel(x,y,Color(level,level,level,1))
+			var r:float=.83+.13*fine;rough.set_pixel(x,y,Color(r,r,r,1))
+	height.bump_map_to_normal_map(2.0)
+	for image:Image in [color,height,rough]:image.generate_mipmaps()
+	_textures["_bark_color"]=ImageTexture.create_from_image(color)
+	_textures["_bark_normal"]=ImageTexture.create_from_image(height)
+	_textures["_bark_roughness"]=ImageTexture.create_from_image(rough)
+	return [_textures["_bark_color"],_textures["_bark_normal"],_textures["_bark_roughness"]]
 static func _texture(filename: String) -> Texture2D:
 	if _textures.has(filename):
 		return _textures[filename]
@@ -262,11 +296,16 @@ static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dic
 	var metric:bool=str(node.get_meta("uv_units",""))=="metres" and material.has_meta("physical_tile_m")
 	var tile:float=float(material.get_meta("physical_tile_m",1.0))
 	var tile_uv:Vector2=material.get_meta("physical_tile_m_uv",Vector2(tile,tile))
-	var key=str(material.get_instance_id())+":"+str(tile_uv) if metric else str(material.get_instance_id())+":raw"
+	var family:String=material_family(str(material.get_meta("material_id","")))
+	var triplanar:bool=metric and str(node.get_meta("uv_mapping",""))=="planar" and family in ["metals","stone"]
+	var key=str(material.get_instance_id())+":"+str(tile_uv)+":"+str(triplanar) if metric else str(material.get_instance_id())+":raw"
 	if instances.has(key):return instances[key]
 	var instance:StandardMaterial3D=material.duplicate()
 	if metric:
 		instance.uv1_scale=Vector3(1.0/tile_uv.x,1.0/tile_uv.y,1)
 		instance.set_meta("uv_units","metres")
+		if triplanar:
+			instance.uv1_triplanar=true;instance.uv1_triplanar_sharpness=3.0
+			instance.uv1_scale=Vector3.ONE/maxf(.001,tile)
 	instances[key]=instance
 	return instance

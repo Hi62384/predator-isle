@@ -31,6 +31,8 @@ static func _resolved(source: Dictionary) -> Dictionary:
 	var bp: Dictionary = source.duplicate(true)
 	if bp.is_empty():
 		return bp
+	if str(bp.id) in ["axe","pickaxe","hammer_weapon","mining_hammer","shovel","hoe","sickle"] and "hardwood" in bp.get("materials",{}).get("handle",[]):
+		bp.materials.handle.append("stick")
 	var path: String = str(bp.get("asset_path",""))
 	if str(bp.get("method","")) == "premade" or str(bp.get("family","")) == "handmade_firearm":
 		bp["availability"] = "available" if not path.is_empty() and (ResourceLoader.exists(path) or FileAccess.file_exists(path)) else "missing_asset"

@@ -1,4 +1,49 @@
 {
+  "stick": {
+    "id": "stick",
+    "name": "Stick (raw branch)",
+    "density": 540,
+    "density_kg_m3": 540,
+    "hardness": 0.38,
+    "strength": 0.46,
+    "toughness": 0.56,
+    "elasticity": 0.3,
+    "flexibility": 0.2,
+    "wear_resistance": 0.43,
+    "heat_resistance": 0.2,
+    "corrosion_resistance": 0.85,
+    "insulation": 0.8,
+    "water_resistance": 0.75,
+    "availability": "gathered",
+    "processing_requirements": [],
+    "surface": "bark",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "roughness": 0.94,
+    "metallic": 0,
+    "normal_scale": 0.66,
+    "gameplay_multiplier": 1,
+    "properties_note": "Indicative bulk density and normalized gameplay properties, not engineering or protective-equipment certification. Alien properties are configurable fictional balancing values.",
+    "pool": "wood_plants",
+    "public": true,
+    "structural_selectable": true,
+    "stiffness": 0.8,
+    "processing_quality_requirement": 0,
+    "appearance": {
+      "surface": "bark",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.94,
+      "metallic": 0
+    },
+    "geometry_class": "rigid"
+  },
   "copper": {
     "id": "copper",
     "name": "Copper",

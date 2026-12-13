@@ -12,9 +12,20 @@ static func is_fiber(id:String)->bool:return M.material_family(id)=="cordage"
 static func is_leather(id:String)->bool:return M.canonical_id(id) in ["leather","rawhide"]
 static func is_wood(id:String)->bool:return M.material_family(id)=="wood_plants" and M.canonical_id(id)!="bamboo"
 static func design(cfg:Dictionary)->Dictionary:
-	var rng:=RandomNumberGenerator.new();rng.seed=int(cfg.get("seed",731))+17319
+	var quality:float=clampf(float(cfg.get("quality",.8)),0,1)
+	var chosen_seed:int=731 if quality>=1.0 else int(cfg.get("seed",731))
+	var rng:=RandomNumberGenerator.new();rng.seed=chosen_seed+17319
 	var p:Dictionary=cfg.get("parameters",{})
-	return {"profile_id":str(cfg.get("profile_id","")),"optional_components":cfg.get("optional_components",{}),"head_height":float(p.get("head_height",0)),"head_thickness":float(p.get("head_thickness",0)),"wedge_shape":float(p.get("wedge_shape",.5)),"rear_head":str(p.get("rear_head","poll")),"utility_profile":str(cfg.get("utility_profile","")),"straight":str(cfg.get("blueprint_id","")) in ["mining_hammer","hammer_weapon","chisel"],"length":float(p.get("length",.72)),"radius":float(p.get("thickness",.031))*.5,"size":float(p.get("head_size",.22)),"curve":float(p.get("curvature",.025)),"style":posmod(int(cfg.get("seed",731))*11+int(cfg.get("seed",731))/7,7),"belly":rng.randf_range(.82,1.22),"poll":rng.randf_range(.82,1.18),"swell":rng.randf_range(.72,1.32),"waist":rng.randf_range(.25,.48),"neck":rng.randf_range(.80,1.25),"drift":rng.randf_range(-.018,.018),"node_phase":rng.randf_range(.10,.22),"nodes":rng.randi_range(3,5),"seed":int(cfg.get("seed",731)),"quality":float(cfg.get("quality",.8)),"condition":float(cfg.get("condition",.92)),"handle":str(cfg.materials.get("handle","hardwood")),"beard_depth":float(p.get("beard_depth",1.0)),"edge_sweep":float(p.get("edge_sweep",1.0)),"poll_length":float(p.get("poll_length",1.0)),"head":str(cfg.materials.get("head","steel")),"fittings":str(cfg.materials.get("fittings","woven_rope"))}
+	var result:Dictionary={"profile_id":str(cfg.get("profile_id","")),"optional_components":cfg.get("optional_components",{}),"head_height":float(p.get("head_height",0)),"head_thickness":float(p.get("head_thickness",0)),"wedge_shape":float(p.get("wedge_shape",.5)),"rear_head":str(p.get("rear_head","poll")),"utility_profile":str(cfg.get("utility_profile","")),"straight":str(cfg.get("blueprint_id","")) in ["mining_hammer","hammer_weapon","chisel"],"length":float(p.get("length",.72)),"radius":float(p.get("thickness",.031))*.5,"size":float(p.get("head_size",.22)),"curve":float(p.get("curvature",.025)),"style":posmod(chosen_seed*11+chosen_seed/7,7),"belly":rng.randf_range(.82,1.22),"poll":rng.randf_range(.82,1.18),"swell":rng.randf_range(.72,1.32),"waist":rng.randf_range(.25,.48),"neck":rng.randf_range(.80,1.25),"drift":rng.randf_range(-.018,.018),"node_phase":rng.randf_range(.10,.22),"nodes":rng.randi_range(3,5),"seed":chosen_seed,"quality":quality,"condition":float(cfg.get("condition",.92)),"handle":str(cfg.materials.get("handle","hardwood")),"beard_depth":float(p.get("beard_depth",1.0)),"edge_sweep":float(p.get("edge_sweep",1.0)),"poll_length":float(p.get("poll_length",1.0)),"head":str(cfg.materials.get("head","steel")),"fittings":str(cfg.materials.get("fittings","woven_rope"))}
+	# Broad low-quality variation converges continuously on the chosen design.
+	var strength:float=clampf((1.0-quality)*3.0,0,1)
+	var canonical:=RandomNumberGenerator.new();canonical.seed=731+17319
+	var defaults:Dictionary={"belly":canonical.randf_range(.82,1.22),"poll":canonical.randf_range(.82,1.18),"swell":canonical.randf_range(.72,1.32),"waist":canonical.randf_range(.25,.48),"neck":canonical.randf_range(.80,1.25),"drift":canonical.randf_range(-.018,.018),"node_phase":canonical.randf_range(.10,.22),"nodes":canonical.randi_range(3,5)}
+	for key in defaults:
+		result[key]=lerpf(float(defaults[key]),float(result[key]),strength)
+	result.nodes=roundi(result.nodes)
+	result.style=roundi(lerpf(float(posmod(731*11+731/7,7)),float(result.style),strength))
+	return result
 static func shaft(d:Dictionary,t:float)->Vector4:
 	# x-centre, y, x-radius, z-radius. Head/neck always shares this exact surface.
 	t=clampf(t,0,1)
@@ -31,21 +42,27 @@ static func shaft(d:Dictionary,t:float)->Vector4:
 	var cx:float=(d.curve+d.drift)*sin(t*PI)*t-.012*sin(t*TAU)*(1-t)
 	var swell:float=.94+.35*d.swell*exp(-pow((t-.045)*17,2))+.16*d.neck*exp(-pow((t-.91)*9,2))-.14*exp(-pow((t-d.waist)*6,2))
 	var oval:float=.78
-	if material=="bamboo":
-		cx=(d.curve*.25+d.drift*.35)*sin(t*PI);swell=1.06-.13*t;oval=.94
+	if material=="stick":
+		# Naturally asymmetric branch, including a taper and local knot swells.
+		var phase:float=float(d.style)*.82
+		cx=d.curve*sin(t*PI)*t+sin(t*PI)*(d.radius*.42*sin(t*TAU*1.5+phase)+d.drift*.75)
+		swell=1.12-.30*t+.10*sin(t*TAU*2.0+phase)*sin(t*PI)+.17*exp(-pow((t-.33)*19,2))+.08*exp(-pow((t-.71)*16,2))
+		oval=.81+.08*sin(t*TAU+phase)
+	elif material=="bamboo":
+		cx=(d.curve+d.drift*.35)*sin(t*PI)*t;swell=1.06-.13*t;oval=.94
 		for i in range(d.nodes):
 			var nt:float=d.node_phase+float(i)*.78/d.nodes
 			swell+=.12*exp(-pow((t-nt)*l/maxf(.003,r*.17),2))
 	elif is_metal(material):
-		cx=d.curve*.3*sin(t*PI)*t;swell=.99-.06*t;oval=.92
+		cx=d.curve*sin(t*PI)*t;swell=.96-.06*t+.14*exp(-pow((t-.07)*12,2))+.07*exp(-pow((t-.92)*9,2));oval=.88
 	elif M.material_family(material)=="manufactured_solids":
-		cx=d.curve*.45*sin(t*PI)*t;swell=.90+.24*d.swell*exp(-pow((t-.075)*13,2))-.08*exp(-pow((t-.30)*8,2))+.12*exp(-pow((t-.93)*10,2));oval=.77
+		cx=d.curve*sin(t*PI)*t;swell=.90+.24*d.swell*exp(-pow((t-.075)*13,2))-.08*exp(-pow((t-.30)*8,2))+.12*exp(-pow((t-.93)*10,2));oval=.77
 		if t<.28:swell+=.025*pow(maxf(0,sin(t*PI*36)),2)
 	elif M.canonical_id(material) in ["bone","antler"]:
-		cx=(d.curve*.55+d.drift)*sin(t*PI);swell=.76+.55*exp(-pow(t*9,2))+.25*exp(-pow((t-.95)*10,2));oval=.72+.10*sin(t*PI)
+		cx=(d.curve+d.drift)*sin(t*PI)*t;swell=.76+.55*exp(-pow(t*9,2))+.25*exp(-pow((t-.95)*10,2));oval=.72+.10*sin(t*PI)
 	elif material=="horn":
 		cx=d.curve*sin(t*PI)*t+d.drift*sin(t*PI);swell=1.27-.40*t+.10*sin(t*PI);oval=.82
-	match (str(d.get("utility_profile","")) if is_wood(material) else ""):
+	match (str(d.get("utility_profile","")) if is_wood(material) and material!="stick" else ""):
 		"long_round":
 			cx=d.curve*.18*sin(t*PI);swell=1.04-.10*t+.05*exp(-pow((t-.04)*18,2));oval=.97
 		"pick_oval":
@@ -56,12 +73,13 @@ static func shaft(d:Dictionary,t:float)->Vector4:
 	cx+=(1.0-d.quality)*r*(.35 if is_wood(material) else .08)*sin(t*PI*3.0)*(1-t)
 	swell*=1.0-(1.0-d.condition)*.045*exp(-pow((t-.12)*8,2))
 	if bool(d.get("short_grip",false)):cx*=clampf(l/.72,.12,.3)
-	if bool(d.get("straight",false)):cx=0
+	if bool(d.get("straight",false)) and material!="stick":cx=0
 	return Vector4(cx,l*t,r*swell,r*swell*oval)
 static func part(root:Node3D,cfg:Dictionary,mesh:Mesh,label:String,key:String,volume:float=0)->MeshInstance3D:
 	var mid:String=cfg.materials.get(key,"steel")
 	var n:=G.mesh_node(root,mesh,label,M.make(mid,float(cfg.get("condition",1)),int(cfg.get("seed",0)),float(cfg.get("quality",1))),mid,volume)
 	if mesh.has_meta("uv_units"):n.set_meta("uv_units",mesh.get_meta("uv_units"))
+	if mesh.has_meta("uv_mapping"):n.set_meta("uv_mapping",mesh.get_meta("uv_mapping"))
 	return n
 static func tri(v:Array,u:Array,a:Vector3,b:Vector3,c:Vector3,outward:Vector3,ua:Vector2,ub:Vector2,uc:Vector2)->void:
 	# Godot front faces use clockwise vertex order; geometric cross is INWARD.
@@ -173,8 +191,11 @@ static func head_point(h:Dictionary,j:int,a:float,d:Dictionary)->Vector3:
 	var s:Vector4=h.sections[j]
 	var zshape:float=sin(a);var yshape:float=cos(a)
 	if not is_stone(d.head):
-		# Octagonal section: broad flat cheek planes, narrow edge chamfers.
-		var scale:float=minf(1.0/maxf(absf(yshape),absf(zshape)),1.90/(absf(yshape)+absf(zshape)))
+		# Related materials share a cross-section family, rather than recolouring a single form.
+		var power:float=5.0 if is_metal(d.head) else 2.4
+		if M.canonical_id(d.head) in ["copper","bronze","brass"]:power=3.5
+		if is_wood(d.head):power=3.0
+		var scale:float=pow(pow(absf(yshape),power)+pow(absf(zshape),power),-1.0/power)
 		zshape*=scale;yshape*=scale
 	var y:float=lerpf(s.z,s.y,(yshape+1)*.5)*h.height+h.cy
 	var x:float=s.x
@@ -195,7 +216,7 @@ static func head_point(h:Dictionary,j:int,a:float,d:Dictionary)->Vector3:
 		y+=(1.0-d.quality)*h.height*.006*sin(a)*float(j)/maxf(1,h.sections.size()-1)
 	return Vector3(x,y,z)
 static func build_head(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)->void:
-	var v:Array=[];var uv:Array=[];var rings:Array=[];var centers:Array=[];var sides:=16 if is_stone(d.head) else 24
+	var v:Array=[];var uv:Array=[];var rings:Array=[];var centers:Array=[];var sides:int=[12,16,24][clampi(int(cfg.get("lod",1)),0,2)] if is_stone(d.head) else [24,32,40][clampi(int(cfg.get("lod",1)),0,2)]
 	for j in range(h.sections.size()):
 		var ring:Array=[];var sec:Vector4=h.sections[j];centers.append(Vector3(sec.x,h.cy+(sec.y+sec.z)*h.height*.5,0))
 		for i in range(sides):ring.append(head_point(h,j,TAU*i/sides,d))
@@ -260,6 +281,9 @@ static func build_fittings(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)
 	var span:float=minf(d.length*.10,maxf(.020,d.radius*1.5))
 	if is_fiber(d.fittings):neck_rope(root,cfg,d,y,span,"NeckBinding")
 	else:collar(root,cfg,d,"SteelFerrule" if is_metal(d.fittings) else "LeatherNeckStrap","fittings",y,span,.0017 if is_metal(d.fittings) else .0025)
+	if is_fiber(d.fittings):
+		visual_lashing(root,cfg,d,h,y)
+		return
 	if is_stone(d.head):
 		# Over-head retainers return around the outside of the actual shaft, not through it.
 		for lane in range(3 if is_fiber(d.fittings) else 2):
@@ -289,6 +313,35 @@ static func build_fittings(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)
 		var s:=shaft(d,1);var box:=BoxMesh.new();box.size=Vector3(minf(.004,d.radius*.22),.004,s.w*1.3)
 		var wedge_cfg:=cfg.duplicate(true);wedge_cfg.materials.fittings="steel"
 		var wedge:=part(root,wedge_cfg,box,"SeatedWedge","fittings",box.size.x*box.size.y*box.size.z);wedge.position=Vector3(s.x,d.length+.001,0)
+
+## Exterior game-art binding. Conservative projected contour with clearance for the visual rope.
+static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,y:float)->void:
+	var detail:int=clampi(int(cfg.get("lod",1)),0,2)
+	var rr:float=minf(.0013,d.radius*.07)
+	for lane in range(3):
+		var x:float=(lane-1.0)*d.radius*.52
+		var return_y:float=y+(lane-1)*.004
+		var samples:=PackedVector2Array()
+		for dx:float in [-rr,0.0,rr]:
+			for k in range(64):
+				var point:=head_at_x(h,x+dx,TAU*k/64,d)
+				samples.append(Vector2(point.y,point.z))
+		for k in range(64):
+			var point:=shaft_point(d,return_y/d.length,TAU*k/64)
+			samples.append(Vector2(point.y,point.z))
+		var hull:=Geometry2D.convex_hull(samples)
+		if hull.size()<4:continue
+		if hull[0].is_equal_approx(hull[-1]):hull.resize(hull.size()-1)
+		# Geometry2D polygon offsets use a polygonal exterior; never interpolate through the host.
+		var outlines:=Geometry2D.offset_polygon(hull,rr+.0006,Geometry2D.JOIN_ROUND)
+		if outlines.is_empty():continue
+		var outline:PackedVector2Array=outlines[0]
+		if outline.size()<3:continue
+		var path:Array=[]
+		for point:Vector2 in outline:path.append(Vector3(x,point.x,point.y))
+		if not path[0].is_equal_approx(path[-1]):path.append(path[0])
+		var rope:=part(root,cfg,metric_tube(G.tube(resample_path(path,[.003,.002,.0015][detail]),rr,[6,8,10][detail]),rr),"HeadLashing%d"%lane,"fittings")
+		rope.set_meta("visual_clearance_m",rr+.0006)
 static func resample_path(path:Array,spacing:float)->Array:
 	# Uniform arc-length stations prevent frames from leaning toward long return segments.
 	var lengths:Array=[0.0]
@@ -368,7 +421,7 @@ static func head_metric(mesh:Mesh)->ArrayMesh:
 	for si in mesh.get_surface_count():
 		var one:=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(si))
 		var metric:=metric_planar(one);result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,metric.surface_get_arrays(0))
-	result.set_meta("uv_units","metres");return result
+	result.set_meta("uv_units","metres");result.set_meta("uv_mapping","planar");return result
 static func head_mesh(v:Array,uv:Array,sides:int,side_vertices:int,stone:bool,double_bit:bool=false)->ArrayMesh:
 	var tools:Array=[]
 	for surface in range(1 if stone else 2):
@@ -381,7 +434,7 @@ static func head_mesh(v:Array,uv:Array,sides:int,side_vertices:int,stone:bool,do
 			elif i>=side_vertices+sides*3:zone=1
 			elif double_bit:zone=1
 		var st:SurfaceTool=tools[zone]
-		var group:int=-1 if stone or i>=side_vertices else int(i/(sides*6))*8+int((i/6)%sides)/(sides/8)
+		var group:int=-1 if stone or i>=side_vertices else 0
 		st.set_smooth_group(group);st.set_uv(uv[i]);st.add_vertex(v[i])
 	var mesh:=ArrayMesh.new()
 	for st:SurfaceTool in tools:st.generate_normals();st.generate_tangents();st.index();st.commit(mesh)
@@ -416,7 +469,7 @@ static func metric_planar(mesh:Mesh)->ArrayMesh:
 			for j in range(3):
 				var index:int=indices[i+j];var point:Vector3=vertices[index]
 				st.set_normal(normals[index]);st.set_uv(Vector2(point.z,point.y) if axis==0 else Vector2(point.x,point.z) if axis==1 else Vector2(point.x,point.y));st.add_vertex(point)
-	st.generate_tangents();st.index();var result:=st.commit();result.set_meta("uv_units","metres");return result
+	st.generate_tangents();st.index();var result:=st.commit();result.set_meta("uv_units","metres");result.set_meta("uv_mapping","planar");return result
 static func metric_shaft(mesh:Mesh,d:Dictionary)->ArrayMesh:
 	var result:=ArrayMesh.new()
 	for si in mesh.get_surface_count():
@@ -436,7 +489,10 @@ static func metric_tube(mesh:Mesh,radius:float)->ArrayMesh:
 
 static func shaft_point(d:Dictionary,t:float,a:float)->Vector3:
 	var s:=shaft(d,t);var x:float=cos(a);var z:float=sin(a);var shape:=1.0
-	if is_wood(d.handle):
+	if d.handle=="stick":
+		var phase:float=float(d.style)*.82
+		shape+=.095*sin(a*3+t*8+phase)+.043*sin(a*7-t*13)+.034*sin(a*11+t*21+phase)
+	elif is_wood(d.handle):
 		# Low workmanship retains broad hewn facets and shallow tool-shaped hollows.
 		var octant:float=fposmod(a+.11*float(d.style),TAU/8)-PI/8
 		shape*=lerpf(1.0,cos(PI/8)/cos(octant),(1.0-d.quality)*.92)

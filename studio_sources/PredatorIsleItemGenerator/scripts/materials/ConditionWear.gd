@@ -6,7 +6,7 @@ static func family(id:String)->String:
 	if id in ["stainless_steel","titanium_alloy","nickel_alloy","nickel_superalloy","tungsten","tungsten_carbide","gold","lead"]:return "stainless"
 	if id in ["aluminum","aluminum_alloy"]:return "aluminum"
 	if id in ["copper","bronze","brass"]:return "copper"
-	if id in ["hardwood","softwood","dense_hardwood","flexible_wood"]:return "wood"
+	if id in ["hardwood","softwood","dense_hardwood","flexible_wood","stick"]:return "wood"
 	if id=="bamboo":return "bamboo"
 	if id in ["leather","hide","rawhide"]:return "leather"
 	if id in ["plant_fiber","woven_rope","cotton","heavy_fabric","wool","fungal_fiber","composite","cloth","canvas","wool_felt","fur","waterproof_fabric","aramid_fabric","primitive_plant_cord","braided_natural_rope","sinew_cord","insect_silk_rope","synthetic_rope","alien_fiber_cord","alien_fibers","fiberglass_composite","carbon_fiber_composite"]:return "fiber"
@@ -22,9 +22,26 @@ static func _image(name:String)->Image:
 		if image==null or image.is_empty():return null
 		if image.is_compressed():image.decompress()
 		image.convert(Image.FORMAT_RGBA8)
+		if not name.contains("_normal_"): _blend_periodic_edges(image)
 		if _images.size()>=48:_images.erase(_images.keys()[0])
 		_images[name]=image
 	return _images[name]
+
+# Finish masks must repeat with matching edges; do not mutate source assets.
+static func _blend_periodic_edges(image:Image)->void:
+	var w:int=image.get_width();var h:int=image.get_height()
+	var band:int=mini(12,mini(w,h)/4)
+	if band<1:return
+	for y in range(h):
+		for i in range(band):
+			var a:Color=image.get_pixel(i,y);var b:Color=image.get_pixel(w-1-i,y)
+			var mix:float=.5*(1.0-smoothstep(0.0,float(band),float(i)))
+			image.set_pixel(i,y,a.lerp(b,mix));image.set_pixel(w-1-i,y,b.lerp(a,mix))
+	for x in range(w):
+		for i in range(band):
+			var a:Color=image.get_pixel(x,i);var b:Color=image.get_pixel(x,h-1-i)
+			var mix:float=.5*(1.0-smoothstep(0.0,float(band),float(i)))
+			image.set_pixel(x,i,a.lerp(b,mix));image.set_pixel(x,h-1-i,b.lerp(a,mix))
 static func _overlay(base:Image,name:String,variant:int)->void:
 	var original=_image(name)
 	if original==null:return
