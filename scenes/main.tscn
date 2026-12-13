@@ -7,21 +7,8 @@
 [ext_resource type="Script" path="res://scripts/csharp/rendering/WorldWeather.cs" id="5_weather"]
 [ext_resource type="Script" path="res://scripts/csharp/rendering/GraphicsSettingsMenu.cs" id="6_settings"]
 
-[sub_resource type="Environment" id="Environment_main"]
-background_mode = 2
-resource_local_to_scene = true
-ambient_light_source = 3
-ambient_light_color = Color(0.72, 0.8, 0.9, 1)
-ambient_light_energy = 0.45
-tonemap_mode = 2
-glow_hdr_threshold = 0.95
-glow_intensity = 0.24
-ssao_radius = 1.2
-ssao_intensity = 0.9
-fog_enabled = true
-fog_light_color = Color(0.66, 0.74, 0.81, 1)
-fog_density = 3.5e-05
-fog_sky_affect = 0.0
+[ext_resource type="Environment" path="res://config/world/world_environment.tres" id="7_world_environment"]
+[ext_resource type="PackedScene" path="res://config/world/world_sun.tscn" id="8_world_sun"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
 content_margin_left = 14.0
@@ -42,17 +29,12 @@ corner_radius_bottom_left = 5
 [node name="PredatorIsle" type="Node3D" unique_id=1794594476]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=677519735]
-environment = SubResource("Environment_main")
+environment = ExtResource("7_world_environment")
 
 [node name="BlobWorkshop" type="Node3D" parent="."]
 script = ExtResource("3_blob")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1410638502]
-transform = Transform3D(0.88294756, 0.36994863, -0.2890356, 0, 0.6156615, 0.7880107, 0.46947157, -0.6957722, 0.5435968, 0, 0, 0)
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 1.15
-shadow_enabled = true
-directional_shadow_max_distance = 500.0
+[node name="Sun" parent="." unique_id=1410638502 instance=ExtResource("8_world_sun")]
 
 [node name="Weather" type="Node" parent="."]
 script = ExtResource("5_weather")

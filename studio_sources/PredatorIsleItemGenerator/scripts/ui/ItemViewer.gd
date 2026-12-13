@@ -3,7 +3,7 @@ extends SubViewportContainer
 signal view_changed
 var viewport: SubViewport
 var world: Node3D
-var light_rig: Node3D
+var preview_weather: Node
 var key_light: DirectionalLight3D
 var anchor: Node3D
 var current: Node3D
@@ -39,46 +39,13 @@ func _ready() -> void:
 	add_child(viewport)
 	world = Node3D.new()
 	viewport.add_child(world)
+	# Share the exact game resources, but keep mutable state in this viewport.
 	var env_node := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("20282e")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c7d0da")
-	env.ambient_light_energy = 0.26
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	# A restrained neutral studio reflection field keeps conductive materials
-	# readable without changing their exported metalness or adding fake gloss.
-	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("616d78")
-	sky_mat.sky_horizon_color = Color("b8b4aa")
-	sky_mat.ground_bottom_color = Color("20272d")
-	sky_mat.ground_horizon_color = Color("8c9398")
-	sky_mat.sky_energy_multiplier = 0.45
-	sky_mat.ground_energy_multiplier = 0.3
-	sky.sky_material = sky_mat
-	env.sky = sky
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env_node.environment = env
+	env_node.name = "WorldEnvironment"
+	env_node.environment = preload("res://config/world/world_environment.tres").duplicate(true)
 	world.add_child(env_node)
-	light_rig = Node3D.new()
-	light_rig.name = "StudioLighting"
-	world.add_child(light_rig)
-	key_light = DirectionalLight3D.new()
-	var key := key_light
-	key.rotation_degrees = Vector3(-42,-32,0)
-	key.light_energy = 1.0
-	key.light_color = Color("fff5e6")
-	key.shadow_enabled = true
-	key.shadow_bias = 0.1
-	key.shadow_normal_bias = 1.0
-	light_rig.add_child(key)
-	var fill := DirectionalLight3D.new()
-	fill.rotation_degrees = Vector3(-20,130,0)
-	fill.light_energy = 0.26
-	fill.light_color = Color("d5e4ef")
-	light_rig.add_child(fill)
+	key_light = preload("res://config/world/world_sun.tscn").instantiate() as DirectionalLight3D
+	world.add_child(key_light)
 	ground = MeshInstance3D.new()
 	ground.name = "StudioGround"
 	var plane := PlaneMesh.new()
@@ -116,12 +83,26 @@ func _ready() -> void:
 	clay.roughness = 0.8
 	gui_input.connect(_view_input)
 	_update_camera()
+	# WorldWeather owns the real sky, radiance and atmospheric light calculation.
+	# The item studio is a standalone scene, not a second weather owner in gameplay.
+	if ClassDB.class_exists("CSharpScript"):
+		var weather_script := load("res://scripts/csharp/rendering/WorldWeather.cs") as Script
+		if weather_script and weather_script.can_instantiate():
+			preview_weather = weather_script.new()
+			preview_weather.name = "Weather"
+			preview_weather.set("automatic_weather",false)
+			preview_weather.set("automatic_day_night",false)
+			preview_weather.set("start_hour",14.0)
+			world.add_child(preview_weather)
+			preview_weather.call("SetStudioPreviewHour",14.0)
+
+func set_preview_hour(hour:float)->void:
+	if is_instance_valid(preview_weather): preview_weather.call("SetStudioPreviewHour",hour)
 
 func display(node: Node3D, keep_camera: bool=false) -> void:
 	clear()
 	current = node
 	front_yaw = PI if str(node.get_meta("blueprint_id","")).begins_with("armor_") else 0.0
-	light_rig.rotation.y = front_yaw
 	anchor.add_child(node)
 	bounds = compute_bounds(node)
 	var epsilon := clampf(bounds.size.length()*0.00002,0.000005,0.0005)
@@ -318,6 +299,7 @@ func _update_camera() -> void:
 	camera.look_at(target,Vector3.UP)
 	# Concentrate shadow texels on the framed item rather than the default 100m range.
 	if key_light: key_light.directional_shadow_max_distance = maxf(0.3,distance+bounds.size.length()*1.5)
+	if is_instance_valid(preview_weather): preview_weather.call("RefreshStudioPreviewCamera")
 	view_changed.emit()
 
 static func compute_bounds(root: Node3D) -> AABB:
