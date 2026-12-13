@@ -24,6 +24,7 @@ public partial class InventoryVisualChecks : Node
             Require(DirAccess.MakeDirRecursiveAbsolute(dir) == Error.Ok, "Cannot create screenshot directory.");
             await CaptureLayout(new Vector2I(1280, 720), dir);
             await CaptureLayout(new Vector2I(1536, 1024), dir);
+            await CaptureWorldResources(dir);
             GD.Print($"Inventory visual checks passed: {checks}");
             GetTree().Quit();
         }
@@ -174,6 +175,44 @@ public partial class InventoryVisualChecks : Node
         Require(!first.ButtonPressed && hud.SelectedQuickSlot == 0, "Closing inventory lost quick slot selection.");
         viewport.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task CaptureWorldResources(string directory)
+    {
+        var viewport=new SubViewport{Size=new Vector2I(960,720),OwnWorld3D=true,
+            RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
+        AddChild(viewport);
+        using var env=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Color,
+            BackgroundColor=new Color(.22f,.29f,.35f),AmbientLightSource=Godot.Environment.AmbientSource.Color,
+            AmbientLightColor=new Color(.88f,.94f,1),AmbientLightEnergy=.65f};
+        viewport.AddChild(new WorldEnvironment{Environment=env});
+        viewport.AddChild(new DirectionalLight3D{RotationDegrees=new Vector3(-48,-28,0),
+            LightColor=new Color(1,.95f,.88f),LightEnergy=1.35f,ShadowEnabled=true});
+        using var groundMaterial=new StandardMaterial3D{AlbedoColor=new Color(.28f,.25f,.19f),Roughness=.94f};
+        using var groundMesh=new PlaneMesh{Size=new Vector2(14,14)};
+        viewport.AddChild(new MeshInstance3D{Mesh=groundMesh,MaterialOverride=groundMaterial});
+        var piles=new WorldResourcePiles();
+        viewport.AddChild(piles);
+        var inventory=SpaceInventory.WithTestResources();
+        int i=0;
+        foreach(var definition in InventoryResources.All)
+        {
+            var address=InventoryAddress.Backpack(i);
+            Require(inventory.At(address).Kind==definition.Kind,"Resource fixture no longer matches starting slots.");
+            Require(piles.TryDrop(inventory,new InventoryDropRequest(address,definition.Kind,1,inventory.Revision),
+                new Vector3((i%3-1)*.9f,0,(i/3-1)*.9f)),"Could not render real dropped "+definition.Kind);
+            i++;
+        }
+        Require(piles.PileCount==7,"Resource model fixture lost a resource.");
+        var camera=new Camera3D{Current=true,Position=new Vector3(2.4f,3.2f,3.4f),
+            Projection=Camera3D.ProjectionType.Orthogonal,Size=3.6f};
+        viewport.AddChild(camera);camera.LookAt(Vector3.Zero,Vector3.Up);
+        try
+        {
+            for(int i=0;i<6;i++)await WaitDraw();
+            Save(viewport,directory+"/DroppedResources.png");
+        }
+        finally{viewport.QueueFree();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);}
     }
 
     private async Task Drag(SubViewport viewport, Vector2 from, Vector2 to)

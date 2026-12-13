@@ -69,7 +69,7 @@ void fragment(){
     vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
-    if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0)),vec3(.416666667))-.055,vec3(0));
+    if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));
     ALBEDO=color;
     ALPHA=clamp(clouds.a,0.0,1.0);
 }

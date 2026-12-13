@@ -161,7 +161,7 @@ public partial class WorldWeather : Node
         // Activate before entering the cloud deck, with hysteresis so a
         // hovering aircraft does not rebuild/toggle the pass every frame.
         float altitude=CloudOpticalField.AltitudeKm(viewPosition);
-        SetDepthCloudsVisible(camera is not null && altitude>(depthCloudsVisible?.78f:.90f));
+        SetDepthCloudsVisible(camera is not null && altitude > (depthCloudsVisible ? .78f : .90f));
     }
 
     internal void SetDepthCloudsVisible(bool visible)
@@ -181,7 +181,7 @@ public partial class WorldWeather : Node
             depthCloudQuad=new MeshInstance3D {
                 Name="DepthAwareClouds",Mesh=mesh,MaterialOverride=cloudMaterial,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
-                GiMode=GeometryInstance3D.GIMode.Disabled,
+                GIMode=GeometryInstance3D.GIModeEnum.Disabled,
                 ExtraCullMargin=100000f,IgnoreOcclusionCulling=true
             };
             AddChild(depthCloudQuad);

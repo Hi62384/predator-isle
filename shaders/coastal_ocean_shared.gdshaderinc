@@ -87,7 +87,6 @@ void fragment(){
     // have a large span, naturally suppressing unresolved contour foam.
     float depth_dx=dFdx(bottom.x),depth_dy=dFdy(bottom.x);
     float depth_span=max(abs(depth_dx),abs(depth_dy));
-    vec2 depth_gradient=ocean_world_gradient(dx,dy,depth_dx,depth_dy);
     vec4 shore_field=ocean_shore_sample(p);
     vec2 signed_gradient=ocean_world_gradient(dx,dy,dFdx(-shore_field.g),dFdy(-shore_field.g));
     // Water above the mean coast is a thin beach film, rendered on the beach
