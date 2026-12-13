@@ -46,10 +46,10 @@ float ocean_surf(vec2 p,float depth,float offshore,float t,vec4 detail,vec2 grad
     // its parent wave, then stretches, spreads and thins in the bore.
     float age=fract(ocean_shore_phase(p,t)+offshore*.10-1.20/6.2831853+1.0);
     float crest_age=min(age,1.0-age);
-    float group=smoothstep(.12,.86,.32*detail.w+.68*ocean_shore_group(p,t));
+    float group=smoothstep(.10,.77,.22*detail.w+.78*ocean_shore_group(p,t));
     float secondary_age=fract(ocean_secondary_shore_phase(p,t,offshore)/6.2831853+1.0);
     float local_break=smoothstep(.10,.72,ocean_shore_group(p+vec2(7.0,-12.0),t*.94));
-    float fresh=(1.0-smoothstep(.024,.12,crest_age))*group*mix(.34,1.0,local_break);
+    float fresh=(1.0-smoothstep(.028,.135,crest_age))*group*mix(.50,1.0,local_break);
     fresh=max(fresh,(1.0-smoothstep(.025,.105,min(secondary_age,1.0-secondary_age)))*local_break*.38);
     float trail=smoothstep(.035,.14,age)*(1.0-smoothstep(.30,.82,age))*group;
     trail=max(trail,smoothstep(.05,.18,secondary_age)*(1.0-smoothstep(.32,.76,secondary_age))*local_break*.48);
@@ -67,7 +67,7 @@ float ocean_surf(vec2 p,float depth,float offshore,float t,vec4 detail,vec2 grad
     if(trail>.003)lace=ocean_foam_web(q*1.30,t,footprint*1.30,.35);
     float fine=1.0-smoothstep(.6,2.4,footprint);
     float froth=mix(.84,1.0,smoothstep(.18,.78,detail.z));
-    float foam=fresh*mix(.91,froth,fine)+trail*mix(.30,lace*.86,fine);
+    float foam=fresh*mix(.96,froth,fine)+trail*mix(.25,lace*.86,fine);
     return clamp(foam*depth_fade*stability*resolution*coast_foam_strength,0.0,1.0);
 }
 

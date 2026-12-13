@@ -70,7 +70,10 @@ float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float fo
     vec3 noise=volume_noise(uvw,footprint*0.5);
     // A lifted condensation level with irregular billows, NOT a hard
     // planar bottom and a hard cutout from the 2D weather texture.
-    float base_lift=0.20*(1.0-mask)+0.31*(1.0-noise.g)+0.08*field.g;
+    // Coarser ray intervals integrate the same volume at lower frequency;
+    // don't allow unresolved condensation-boundary perturbations to alias.
+    float morphology=1.0-smoothstep(.055,.23,footprint);
+    float base_lift=0.20*(1.0-mask)+mix(.24,.31,morphology)*(1.0-noise.g)+0.08*field.g;
     float thickness=max(cloud_top(field,weather,mask)-CLOUD_BASE-base_lift,0.18);
     float hm=(midpoint_altitude-CLOUD_BASE-base_lift)/thickness;
     float h0=(start_altitude-CLOUD_BASE-base_lift)/thickness;
@@ -83,21 +86,21 @@ float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float fo
     if(profile<0.004)return 0.0;
     // Contrast the actual 3D Perlin-Worley field; do not let a saturated
     // horizontal coverage mask turn the whole volume into an opaque plate.
-    float shape=(noise.r-0.5)*1.72+0.5+(mask-0.5)*0.30-(1.0-profile)*0.25;
+    float shape=(noise.r-0.5)*mix(1.60,1.72,morphology)+0.5+(mask-0.5)*mix(.32,.30,morphology)-(1.0-profile)*0.25;
     if(detail>0.0) {
         vec3 erosion=volume_noise(uvw*3.0+vec3(0.31,0.17,0.57),footprint*1.5);
-        float edge=1.0-smoothstep(0.55,0.91,shape);
+        float edge=1.0-smoothstep(mix(.62,.55,morphology),mix(.94,.91,morphology),shape);
         // Erode the actual 3D silhouette into billows. Higher frequency
         // detail disappears with the ray footprint, not with camera altitude.
-        shape-=(1.0-erosion.g)*0.17*detail*edge;
-        shape+=(erosion.r-0.5)*0.10*detail;
-        shape+=(erosion.b-0.5)*0.065*detail*edge;
+        shape-=(1.0-erosion.g)*mix(.10,.17,morphology)*detail*edge;
+        shape+=(erosion.r-0.5)*0.10*detail*morphology;
+        shape+=(erosion.b-0.5)*mix(.035,.065*edge,morphology)*detail;
         if(detail>.32&&footprint<.12){
             vec3 small=volume_noise(uvw*6.5+vec3(.71,.24,.13),footprint*3.25);
             shape-=(1.0-small.g)*.085*edge*detail*(1.0-smoothstep(.055,.12,footprint));
         }
     }
-    return smoothstep(0.31,0.74,shape)*profile*mask*weather.z;
+    return smoothstep(mix(.29,.31,morphology),mix(.78,.74,morphology),shape)*profile*mask*weather.z;
 }
 
 float cloud_density(vec3 p,vec4 weather,float lod,float detail,float footprint) {
@@ -213,13 +216,13 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float t=mix(start,finish,offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
-        float footprint=max(ds*mix(.65,.87,flight),pixel_span);
+        float footprint=max(ds*mix(.65,1.18,flight),pixel_span*mix(1.0,1.25,flight));
         // The weather map lies on a curved horizontal shell. Near the
         // horizon a pixel covers much more of that map than its transverse
         // ray cone: account for the grazing projection as well. A fixed
         // angular constant underfiltered wide-FOV and reduced-res views.
         float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),0.06);
-        float weather_footprint=max(ds*length(dir.xz)*mix(.65,.85,flight),pixel_span/shell_slope);
+        float weather_footprint=max(ds*length(dir.xz)*mix(.65,1.02,flight),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
         float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.075,0.25,footprint));
         float end_altitude=cloud_altitude(origin+dir*finish);
@@ -227,7 +230,12 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         // Integrate the nonlinear weather/height density, not just its
         // vertical envelope. Two Gauss nodes remove the coherent radial
         // comb left by one point per interval, without another shadow ray.
-        float node=0.2113248654+sample_jitter*mix(0.055,mix(.24,.34,flight),smoothstep(0.15,1.0,ds));
+        // Interpolate from two-node Gaussian quadrature to the actual
+        // three-node rule, preserving symmetric sample positions and weights.
+        float three=flight*smoothstep(.12,.36,ds);
+        float mid_weight=three*(4.0/9.0);
+        float node=mix(.2113248654,.1127016654,three)+
+            sample_jitter*mix(.055,mix(.22,.30,flight),smoothstep(.15,1.0,ds));
         vec3 near_point=origin+dir*(start+ds*node);
         vec3 far_point=origin+dir*(start+ds*(1.0-node));
         float near_density=cloud_density_interval(near_point,weather,lod,detail,footprint,
@@ -241,9 +249,8 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         // Broad strata in grazing flight views get a third quadrature node.
         // A symmetric blend of the two-point and three-point integrals avoids
         // popping at altitude/footprint boundaries; lighting still runs once.
-        float mid_weight=flight*smoothstep(.24,.68,ds)*.36;
         if(mid_weight>.001){
-            float mid_t=mix(start,finish,.5+sample_jitter*.16);
+            float mid_t=mix(start,finish,.5);
             float mid_density=cloud_density_interval(origin+dir*mid_t,weather,lod,detail,footprint,
                 start_altitude,midpoint_altitude,end_altitude);
             float mixed=mix(density,mid_density,mid_weight);
@@ -256,7 +263,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         start=finish;
         start_altitude=end_altitude;
         if(density<0.0002)continue;
-        float broad_light=max(smoothstep(0.24,0.58,footprint),smoothstep(10.0,20.0,t));
+        float broad_light=max(smoothstep(mix(.24,.18,flight),mix(.58,.42,flight),footprint),smoothstep(10.0,20.0,t));
         float optical=0.0;
         if(broad_light<0.999)optical=cloud_light_depth(p,light,weather,quality);
         if(broad_light>0.001)optical=mix(optical,

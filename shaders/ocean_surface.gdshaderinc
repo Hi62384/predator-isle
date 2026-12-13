@@ -74,6 +74,14 @@ void vertex(){
             // when the aerial grid spans hundreds of metres.
             float mesh_footprint=mix(.0,max(1.0,altitude*.02125),aerial);
             vec4 swell=ocean_swell_low(p,t,mesh_footprint);
+            // For unknown near-shore columns the existing attenuation still
+            // suppresses displacement. The depth-aware aerial path can use
+            // broad swell in the open water outside the local atlas.
+            float swell_depth=shore.r;
+#ifdef OCEAN_DEPTH_AWARE
+            swell_depth=mix(shore.r,80.0,aerial*(1.0-shore.a));
+#endif
+            swell+=ocean_deep_swell(p,t,mesh_footprint,swell_depth,amp);
             float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
             ocean_chop_weight=chop*fade;
             if(chop>.001){vec4 wavelet=ocean_chop(p,t,.25);wavelet.w*=.10;swell+=wavelet*chop;}
@@ -164,6 +172,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         // Shade the actual world spectrum, never a rectangular region of
         // interpolated zero normals caused by missing near-geometry samples.
         vec4 swell=ocean_swell_low(p,t,footprint);
+        swell+=ocean_deep_swell(p,t,footprint,safe_depth,amp);
         float blend=ocean_coast_blend(offshore,depth,offshore_gradient)*(1.0-smoothstep(2.5,6.0,footprint));
         if(blend>.001){
             vec4 coast=ocean_coast_wave(p,t,offshore,depth,offshore_gradient);
@@ -196,10 +205,13 @@ float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footp
         float resolved=1.0-smoothstep(.85,4.8,footprint);
         // Compression from the actual directional spectrum, concentrated
         // at elevated crests. Do not whiten broad low-amplitude patches.
-        float crest=smoothstep(.06,.30,surface.x/amp);
-        float young=smoothstep(.17,.49,raw);
-        float wake=raw*smoothstep(.05,.27,raw)*(.30+.40*crest);
-        energy=mix(raw*.46,clamp(young*crest*.88+wake*.32,0.0,1.0),resolved);
+        float crest=smoothstep(.14,.48,surface.x/amp);
+        float young=smoothstep(.23,.58,raw);
+        float wake=raw*smoothstep(.13,.36,raw)*(.16+.20*crest);
+        // Mip-integrated wake coverage remains visible at flight altitude,
+        // but low-energy texels cannot turn into a pervasive pale sheen.
+        float distant=raw*smoothstep(.065,.24,raw)*.38;
+        energy=mix(distant,clamp(young*crest*.92+wake*.26,0.0,1.0),resolved);
     }else{
         energy=smoothstep(.032,.094,surface.w/amp)*smoothstep(.16,.34,surface.x/amp)*
             smoothstep(.28,.69,detail.w);
@@ -230,6 +242,6 @@ float ocean_surface_roughness(float foam,float footprint,float distance_to_eye){
     // Gradually broaden highlights as the unresolved normal distribution
     // becomes subpixel; avoid a hard shiny/matte ring around the player.
     float unresolved=max(smoothstep(.08,1.8,footprint),smoothstep(240.0,1800.0,distance_to_eye));
-    float base=clamp(water_roughness*.78+unresolved*.18,.105,.85);
+    float base=clamp(water_roughness*.82+unresolved*.22,.115,.85);
     return mix(base,.77,foam);
 }

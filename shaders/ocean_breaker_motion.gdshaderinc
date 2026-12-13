@@ -32,7 +32,7 @@ float breaker_taper(float u){
     return smoothstep(0.0,.15,u)*(1.0-smoothstep(.85,1.0,u));
 }
 vec2 breaker_profile(float v,float phase,float strength,float speed){
-    float rise=clamp(wave_height,0.0,1.65)*mix(.63,1.0,strength)*
+    float rise=clamp(wave_height,0.0,1.65)*mix(.73,1.05,strength)*
         smoothstep(.22,.43,phase)*(1.0-smoothstep(.67,.89,phase));
     float curl=breaker_curl(phase);
     float travel=clamp((phase-.511)*speed*BREAKER_PERIOD,-2.6,2.6);
@@ -56,16 +56,22 @@ vec3 breaker_local_vertex(float u,float v,float phase,float strength,float speed
     float crest=1.0-smoothstep(.07,.34,abs(v-.63));
     float irregular=.115*sin(dot(along,vec2(2.1,-1.9))-t*1.3)+.060*sin(dot(along,vec2(-5.7,3.9))+t*2.7)+.034*sin(dot(along,vec2(10.2,5.3))-t*4.1);
     irregular*=mix(.35,1.0,breaker_curl(phase));
-    float bend=.18*sin(dot(along,vec2(.63,.49))+.3*sin(t*.72));
+    // Rounded, independently phased lobes disturb the geometry of the
+    // aerated lip itself. The rear and submerged skirt remain connected.
+    float turbulent=crest*breaker_curl(phase)*breaker_activity(phase);
+    float lobe=sin(dot(along,vec2(3.7,4.1))-t*2.2+sin(v*8.0+t*.7));
+    float lobes=.055*lobe+.027*sin(dot(along,vec2(-8.9,5.3))+v*12.0-t*3.6);
+    irregular+=lobes*turbulent;
+    float bend=.18*sin(dot(along,vec2(.63,.49))+.3*sin(t*.72))+.060*lobe*turbulent;
     return vec3(u-.5,mix(-.28,profile.y+irregular*crest*breaker_activity(phase),taper),profile.x+bend*taper);
 }
 vec4 breaker_surface(vec2 p,float t){
     float amp=clamp(wave_height,0.0,5.0);
     vec4 shore=ocean_shore_sample(p);
-    if(!ocean_shore_enabled)return ocean_swell(p,t)*amp;
+    if(!ocean_shore_enabled)return (ocean_swell(p,t)+ocean_deep_swell(p,t,0.0,80.0,amp))*amp;
     float attenuation=ocean_shore_vertex_fade(shore,amp);
     if(attenuation<=.001)return vec4(0.0);
-    vec4 swell=ocean_swell(p,t);
+    vec4 swell=ocean_swell(p,t)+ocean_deep_swell(p,t,0.0,shore.r,amp);
     if(shore.r>.03&&shore.r<8.0&&shore.g<0.0&&shore.g>-52.0){
         vec4 sx=ocean_shore_sample(p+vec2(2.0,0.0)),sz=ocean_shore_sample(p+vec2(0.0,2.0));
         if(sx.a>.99&&sz.a>.99&&sx.g<=6.0&&sz.g<=6.0){

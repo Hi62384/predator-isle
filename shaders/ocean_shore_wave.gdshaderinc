@@ -19,14 +19,14 @@ vec4 ocean_coast_wave(vec2 p,float t,float offshore,float depth,vec2 gradient){
     float skew=mix(.045,.10,shoal);
     // More asymmetric shoaling crests within the existing displacement
     // envelope; the trough is broad instead of a repeated sinusoid.
-    float envelope=mix(.48,.70,shoal)*mix(.36,1.0,group);
+    float envelope=mix(.53,.74,shoal)*mix(.48,1.0,group);
     vec2 k=6.2831853*(.10*n+ocean_shore_phase_gradient(p));
     float shape=c+harmonic*(c*c-.5)+skew*sin(2.0*phase)+.055*cos(3.0*phase);
     float first=-s*(1.0+2.0*harmonic*c)+2.0*skew*cos(2.0*phase)-.165*sin(3.0*phase);
     float compression=c*(1.0+2.0*harmonic*c)-2.0*harmonic*s*s+4.0*skew*sin(2.0*phase)+.495*cos(3.0*phase);
     float q=ocean_secondary_shore_phase(p,t,offshore);
     vec2 k2=6.2831853*(.071*n+.58*ocean_shore_phase_gradient(p));
-    float second=.19*mix(.30,1.0,ocean_shore_group(p+vec2(24.0,-18.0),t*.83));
+    float second=.19*mix(.40,1.0,ocean_shore_group(p+vec2(24.0,-18.0),t*.83));
     return envelope*vec4(shape,first*k,compression*dot(k,k))+
         second*vec4(cos(q),-sin(q)*k2,cos(q)*dot(k2,k2));
 }

@@ -153,13 +153,13 @@ internal static class OceanAppearanceChecks
                 try
                 {
                     weather.PreviewTime(14);
-                    var groundEye=new Vector3(7,ReferenceHeight(new Vector2(7,-12))+1.68f,-12);
-                    var groundTarget=new Vector3(-35,.35f,9);
+                    var groundEye=new Vector3(-1.5f,ReferenceHeight(new Vector2(-1.5f,-12))+1.68f,-12);
+                    var groundTarget=new Vector3(-32,.1f,20);
                     await Frame("reference-shore-player",groundEye,groundTarget,2.1f,256);
                     await Frame("reference-shore-advancing",groundEye,groundTarget,3.5f,256);
                     await Frame("reference-shore-backwash",groundEye,groundTarget,5.1f,256);
-                    await Frame("reference-shore-135m",new Vector3(38,135,-40),new Vector3(-365,0,55),3.5f,128);
-                    await Frame("reference-ocean-338m",new Vector3(-45,338,-25),new Vector3(-1240,0,150),3.5f,128);
+                    await Frame("reference-shore-135m",new Vector3(5,135,101),new Vector3(-155,0,270),3.5f,128);
+                    await Frame("reference-ocean-338m",new Vector3(-51,338,35),new Vector3(-490,0,500),3.5f,128);
                     return new D{["captures"]=images,["resolution"]="1280x720",["render_scale"]=viewport.Scaling3DScale,
                         ["scope"]="Production ocean, terrain beach textures, atmosphere, direct light, sky reflection and GPU surf. Synthetic continuous curved coast at reference viewing heights; no claim of full island capture or hardware FPS."};
                 }

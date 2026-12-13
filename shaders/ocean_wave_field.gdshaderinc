@@ -79,17 +79,35 @@ vec4 ocean_spectral_band(sampler2D map,vec2 p,float t,float footprint,float peri
 }
 vec4 ocean_swell_low(vec2 p,float t,float footprint){
     if(!ocean_spectrum_enabled)return ocean_swell_legacy(p,t,footprint);
-    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.56);
-    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.78);
-    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.26);
+    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.78);
+    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.52);
+    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.065);
     // Independent dispersive gravity packets deform the advected spectrum
     // instead of transporting an entirely frozen wave pattern. Reserve
     // amplitude from the baked bands so the existing ground bound holds.
     vec4 evolving=ocean_filtered_band(p,t,vec2(.42,.17),.084,2.109,1.73,.051,footprint)
         +ocean_filtered_band(p,t,vec2(-.29,.64),.055,2.624,4.19,.078,footprint);
-    return vec4(swell.xyz*.86+evolving.xyz,swell.w*.92+max(evolving.w,0.0)*.10);
+    return vec4(swell.xyz*.86+evolving.xyz,swell.w*.92);
 }
 vec4 ocean_swell(vec2 p,float t){return ocean_swell_low(p,t,0.0);}
+
+// A second, non-repeating dispersive spectrum carries the long gravity
+// waves rather than boosting high-frequency normal-map slopes. The four
+// packets have a total maximum displacement below 1.4m before depth gating.
+vec4 ocean_deep_swell(vec2 p,float t,float footprint,float depth,float amplitude){
+    if(!ocean_spectrum_enabled)return vec4(0.0);
+    // Reserve the existing 1.2m coastal envelope plus the near wavelets.
+    // The additional troughs and crests never exceed the local depth budget.
+    float gain=smoothstep(5.0,12.0,depth)*
+        clamp((max(depth,0.0)*.68/max(amplitude,.001)-1.26)/1.4,0.0,1.0);
+    if(gain<=.001)return vec4(0.0);
+    vec4 broad=ocean_filtered_band(p,t,vec2(.118,.057),.48,1.134,2.61,.013,footprint)
+        +ocean_filtered_band(p,t,vec2(.196,-.074),.31,1.434,4.18,.022,footprint)
+        +ocean_filtered_band(p,t,vec2(-.088,.258),.25,1.635,.73,.029,footprint)
+        +ocean_filtered_band(p,t,vec2(.341,.125),.20,1.888,5.49,.038,footprint);
+    // Long unbroken swells contribute geometry and slope, not white patches.
+    return vec4(broad.xyz*gain,0.0);
+}
 
 // Smaller gravity/capillary-transition wavelets are physically displaced
 // only where the quarter-metre mesh resolves them. At other distances they

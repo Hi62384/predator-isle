@@ -72,11 +72,11 @@ void vertex(){
     float admissible=ocean_shore_enabled?shore.a*(1.0-smoothstep(.0,.18,shore.g))*smoothstep(.03,.30,shore.r):1.0;
     float packet=breaker_packet(along,t);
     breaker_alpha=breaker_activity(phase)*taper*breaker_eye_fade(anchor,CAMERA_POSITION_WORLD)*
-        smoothstep(.015,.20,local.y)*smoothstep(.04,.20,wave_height)*packet*admissible;
+        smoothstep(.015,.18,local.y)*smoothstep(.04,.20,wave_height)*smoothstep(.05,.60,packet)*admissible;
     breaker_lip=(1.0-smoothstep(.075,.30,abs(UV.y-.64)))*breaker_curl(phase);
     float aeration=smoothstep(.34,.50,phase)*(1.0-smoothstep(.72,.90,phase));
-    float spill=smoothstep(.51,.66,UV.y)*(1.0-smoothstep(.84,.99,UV.y));
-    breaker_foam=clamp(breaker_lip*smoothstep(.31,.48,phase)+spill*aeration*.56,0.0,1.0);
+    float spill=smoothstep(.47,.60,UV.y)*(1.0-smoothstep(.84,.99,UV.y));
+    breaker_foam=clamp(breaker_lip*smoothstep(.31,.48,phase)+spill*aeration*.80,0.0,1.0);
 }
 void fragment(){
     vec3 dx=dFdx(breaker_world),dy=dFdy(breaker_world);
@@ -85,16 +85,16 @@ void fragment(){
     vec3 gradient;
     vec4 detail=breaker_surface_detail(breaker_world,world_normal,dx,dy,gradient);
     if(breaker_alpha<.004)discard;
-    vec3 n=normalize(NORMAL-mat3(VIEW_MATRIX)*gradient*.38);
+    vec3 n=normalize(NORMAL-mat3(VIEW_MATRIX)*gradient*mix(.36,.76,breaker_foam));
     if(dot(n,VIEW)<0.0)n=-n;
     NORMAL=n;
     float grazing=pow(1.0-clamp(dot(n,VIEW),0.0,1.0),5.0);
     // No horizontal Voronoi field on the folded lip. It was producing
     // bright vertical cell streaks through the transparent wave face.
     // Use the sheet's triplanar fine structure only INSIDE aerated water.
-    float grain=mix(.83,1.0,smoothstep(.18,.74,detail.b));
+    float grain=mix(.72,1.0,smoothstep(.22,.77,detail.b));
     float froth=mix(.94,grain,1.0-smoothstep(.06,.34,footprint));
-    float foam=clamp(breaker_foam*froth+breaker_lip*.11,0.0,1.0);
+    float foam=clamp(breaker_foam*froth+breaker_lip*.22,0.0,1.0);
     vec3 water=mix(deep_color,shallow_color,.48+breaker_lip*.30);
     ALBEDO=mix(water,vec3(.89,.93,.92),foam);
     ROUGHNESS=mix(clamp(water_roughness,.09,.7),.76,foam);

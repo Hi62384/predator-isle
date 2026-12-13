@@ -473,10 +473,10 @@ internal static class OceanSurfaceChecks
                 if(bright>.012f)capPixels++;
                 capSamples++;
             }
-            require(capPixels>0&&capPixels<capSamples*.28,
-                $"Offshore whitewater is absent or spreads over too much of the surface: {capPixels}/{capSamples}.");
             GD.Print($"OCEAN_WHITECAP_COVERAGE {capPixels}/{capSamples}");
             SaveCapture(noWhitecaps,"high-altitude-without-whitecaps");
+            require(capPixels>0&&capPixels<capSamples*.28,
+                $"Offshore whitewater is absent or spreads over too much of the surface: {capPixels}/{capSamples}.");
             coast.SetShaderParameter("ocean_detail_enabled",false);
             using var aerialFlat=await Capture();
             coast.SetShaderParameter("ocean_detail_enabled",true);
