@@ -268,6 +268,7 @@ internal sealed class BlobLivingEffects
             var source=anchor.Position(actor.solver)-normal*.003f;
             float grow=(float)Math.Clamp(cycle/.86,0,1);grow=grow*grow*(3-2*grow);
             bool hanging=cycle<.88;
+            float neck=(float)SmoothStep(.60,.88,cycle);
             float length=state.Length*(1-index*.17f);
             var localSource=actor.ToLocal(actor.body.ToGlobal(source));
             float clearance=localSource.Y-(float)actor.solver.ground_at(localSource.X,localSource.Z)-.018f;
@@ -288,16 +289,22 @@ internal sealed class BlobLivingEffects
             for(int i=0;i<Segments;i++)
             {
                 var a=Point((float)i/Segments);var b=Point((float)(i+1)/Segments);var axis=b-a;
-                float thickness=(1-.56f*grow)*(1-.52f*i/Segments)*(1-index*.18f);
+                float along=(i+.5f)/Segments;
+                // Viscous loading stretches a narrow neck before detachment;
+                // the wet root stays thick and the terminal bead retains fluid.
+                float pinch=1-neck*.78f*MathF.Exp(-MathF.Pow((along-.76f)*5,2));
+                float thickness=(1-.43f*grow)*(1-.43f*i/Segments)*(1-index*.18f)*pinch;
                 strandsMesh.SetInstanceTransform(segments++,new Transform3D(BlobEffectMeshes.VelocityBasis(axis,thickness,Math.Max(.001f,axis.Length())+.002f),(a+b)*.5f));
             }
             if(grow>.20f)
             {
                 var tip=actor.ToLocal(actor.body.ToGlobal(end));
-                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.022f+.013f*grow,.033f+.043f*grow),tip));
+                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.020f+.017f*grow,.031f+.043f*grow+.024f*neck),tip));
             }
         }
     }
+    private static double SmoothStep(double a,double b,double value)
+    {double t=Math.Clamp((value-a)/(b-a),0,1);return t*t*(3-2*t);}
     private void AdvanceDrops(float dt,MultiMesh mesh,int tips)
     {
         int visible=tips;

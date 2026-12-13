@@ -15,6 +15,7 @@ internal sealed partial class BlobAnatomicalGrowth
     private D controls=>dna["controls"].AsGodotDictionary();
     private D weights=>dna["weights"].AsGodotDictionary();
     private double size=>N(dna,"size");
+    private double Trait(string name)=>dna.TryGetValue("growth_traits",out var traits)?N(traits.AsGodotDictionary(),name):.5;
     private RandomNumberGenerator rng=>g.rng;
     private double R(double a,double b)=>rng.RandfRange((float)a,(float)b);
     private static double N(D d,string key)=>d[key].AsDouble();
@@ -46,7 +47,7 @@ internal sealed partial class BlobAnatomicalGrowth
         var coreCenter=canopy?Vector3.Up*r.Y*(architecture==3?.44f:architecture==1?.36f:.31f):amorphous?Vector3.Down*r.Y*.12f:Vector3.Zero;
         int core=Feature("core",-1,1,coreCenter,r*central,"flesh");
         dna["canopy_raised"]=canopy;dna["canopy_axis"]=Vec(Math.Cos(azimuth),0,Math.Sin(azimuth));
-        if(amorphous)F(core)["fold_strength"]=.72;
+        if(amorphous)F(core)["fold_strength"]=.38+.22*Trait("collapse");
         for(int i=1;i<count;i++)
         {
             double t=(double)i/Math.Max(count-1,1),angle=rng.Randf()*Math.Tau;var p=Vector3.Zero;var proportions=Vector3.One*(float)R(.48,.78);
@@ -79,10 +80,14 @@ internal sealed partial class BlobAnatomicalGrowth
                     // Broad tangential curtains share thick upper shoulders.
                     // Their thinner radial dimension and leaning vertical axis
                     // produce dependent tissue instead of round pedestal legs.
-                    angle=azimuth+(i-1)*Math.Tau/3+form.RandfRange(-.11f,.11f);
+                    angle=azimuth+(i-1)*Math.Tau/3+form.RandfRange(-.24f,.24f);
                     x=MathF.Cos((float)angle);z=MathF.Sin((float)angle);
                     p=new Vector3(x*(i==2?.53f:.49f),i==2?-.20f:-.13f,z*(i==3?.56f:.51f))*r;
-                    proportions=architecture==2?new Vector3(.56f,.76f,.20f):new Vector3(.52f,i==2?.74f:.68f,.18f);
+                    proportions=architecture==2?new Vector3(.56f,.76f,.24f):new Vector3(.52f,i==2?.74f:.68f,.22f);
+                    // Unequal load paths interrupt the regular three-legged
+                    // scaffold while preserving overlap at the common shoulder.
+                    proportions.X*=form.RandfRange(.86f,1.17f);
+                    p.Y+=r.Y*form.RandfRange(-.07f,.06f);
                 }
                 else if(canopy)
                 {
@@ -115,7 +120,7 @@ internal sealed partial class BlobAnatomicalGrowth
                 double facing=angle+(curtain?0:azimuth*.25);
                 var outward=Vec(Math.Cos(facing),form.RandfRange(curtain?.14f:amorphous?-.16f:-.36f,curtain?.30f:amorphous?.16f:.36f),Math.Sin(facing)).Normalized();
                 var feature=F(mass);feature["direction"]=outward;feature["face_roll"]=form.RandfRange(curtain?-.18f:amorphous?-.26f:-.58f,curtain?.18f:amorphous?.26f:.58f);
-                if(amorphous){feature["fold_strength"]=form.RandfRange(curtain?.92f:.72f,curtain?1.25f:1.15f);feature["load_bearing"]=p.Y<0;}
+                if(amorphous){feature["fold_strength"]=form.RandfRange(curtain?.46f:.31f,curtain?.83f:.67f);feature["load_bearing"]=p.Y<0;}
                 if(curtain)feature["canopy_curtain"]=true;
                 g._orient(mass,outward);
             }
@@ -189,8 +194,11 @@ internal sealed partial class BlobAnatomicalGrowth
             {
                 // Sacs grow as partially swallowed, gravity-loaded tissue. The
                 // first sac can remain taut, while its neighbours become folds.
-                shape*=i==0?new Vector3(1.08f,.90f,.82f):new Vector3(1.15f,.73f,.70f);
-                center=site-normal*(float)radius*.30f+Vector3.Down*(float)radius*.12f;
+                double cystic=Trait("cystic"),collapse=Trait("collapse");
+                bool swollen=i==0||i==2&&cystic>.60;
+                shape*=swollen?new Vector3(1.04f,(float)(.91+.16*cystic),(float)(.95+.14*cystic)):
+                    new Vector3((float)(1.08+.12*collapse),(float)(.72+.17*cystic),(float)(.69+.18*cystic));
+                center=site-normal*(float)radius*(swollen?.18f:.36f)+Vector3.Down*(float)(radius*(.10+.14*collapse));
             }
             sacSites.Add((normal,center,shape,R(.4,.95)));
             if(!territories.Active){int id=Feature("inflated_sac",0,3,center,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=sacSites[^1].Exposure;g._orient(id,normal);}
@@ -198,7 +206,7 @@ internal sealed partial class BlobAnatomicalGrowth
         if(territories.Active)foreach(var site in sacSites)
         {
             int id=Feature("inflated_sac",0,3,site.Center,site.Radii,"sac");
-            F(id)["direction"]=site.Normal;F(id)["exposure"]=site.Exposure;F(id)["regional_island"]=1;if(assimilated)F(id)["fold_strength"]=id%3==0?.24:.65;g._orient(id,site.Normal);
+            F(id)["direction"]=site.Normal;F(id)["exposure"]=site.Exposure;F(id)["regional_island"]=1;if(assimilated)F(id)["fold_strength"]=id%3==0?.10:.26;g._orient(id,site.Normal);
         }
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=territories.Direction(Normal(-.3,.8),0,i,n);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         int mantles=Math.Min(4,Count("lattice",4));
@@ -498,11 +506,11 @@ internal sealed partial class BlobAnatomicalGrowth
             double angle=azimuth+i*2.399963+Q(-.4,.4);var n=Vec(Math.Cos(angle),Q(canopy?.24:-.52,canopy?.66:.38),Math.Sin(angle)).Normalized();
             var site=g._surface(n);double r=size*Q(assimilated?.23:.17,.37);string tissue=random.Randf()<.36f&&N(controls,"sacs")>.05?"sac":"flesh";
             var shape=Vec(r*Q(.72,1.35),r*Q(.85,1.75),r*Q(.70,1.1));
-            if(assimilated)shape*=canopy?new Vector3(.72f,1.68f,.48f):new Vector3(.94f,1.44f,.58f);
+            if(assimilated)shape*=canopy?new Vector3(.78f,1.42f,.62f):new Vector3(.98f,1.30f,.72f);
             var center=site-n*(float)(r*(assimilated?.42:.34))+Vector3.Down*(float)(r*(assimilated?.56:.24));
             if(assimilated)center.Y=Math.Max(center.Y,-V(dna,"core_radii").Y+shape.Y*.72f);
             int id=Feature("hanging_lobe",0,3,center,shape,tissue);
-            F(id)["direction"]=n;if(assimilated)F(id)["fold_strength"]=1.0;g._orient(id,n);
+            F(id)["direction"]=n;if(assimilated)F(id)["fold_strength"]=tissue=="sac"?.25:.55+.20*Trait("collapse");g._orient(id,n);
         }
         if(soft||N(controls,"limbs")<.05)return;
         int arms=Math.Clamp((int)Math.Round(N(controls,"limbs")*Q(.8,2.25)),0,3);

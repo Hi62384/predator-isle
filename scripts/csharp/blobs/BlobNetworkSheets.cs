@@ -9,7 +9,14 @@ namespace PredatorIsle.Blobs;
 
 public partial class BlobOrganismPipeline
 {
-    private readonly record struct NetworkSheetPoint(Vector3 Position,Vector3 Normal,Color Color,float Thickness,float Along);
+    private readonly record struct NetworkSheetPoint(Vector3 Position,Vector3 Normal,Color Color,float Thickness,float Along,float Rim=0);
+
+    private float NetworkGrowthTrait(string name)
+    {
+        if(!dna.TryGetValue("growth_traits",out var value))return .5f;
+        using var traits=value.AsGodotDictionary();
+        return traits.TryGetValue(name,out var trait)?Math.Clamp(trait.AsSingle(),0,1):.5f;
+    }
 
     private D? BuildSurfaceVeil(Vector3[] positions,NetworkSeat[] seats,float[] thickness,D feature,bool materials,float size)
     {
@@ -20,7 +27,12 @@ public partial class BlobOrganismPipeline
             surface.Add(new NetworkSheetPoint(positions[i],seats[i].Normal,color,
                 Math.Clamp(thickness[i],.18f,.94f),(float)(i/(NetworkSheetColumns+1))/NetworkSheetRows));
         }
-        return BuildPerforatedNetworkSheet(surface,feature,materials,size,4);
+        // Dense lace alternates with fewer, larger and more rounded windows.
+        // Both use the same fixed piece budget; specimens do not repeat one
+        // punched sheet over every region of their body.
+        uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64());
+        bool lace=NetworkSheetNoise(seed,411)<.34f+.48f*NetworkGrowthTrait("webbed");
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,lace?4:3);
     }
 
     private D? BuildNetworkWeb(Vector3[] a,Vector3[] b,D feature,bool materials,float size,float ground)
@@ -77,20 +89,22 @@ public partial class BlobOrganismPipeline
                 return null;
             }
         }
-        return BuildPerforatedNetworkSheet(surface,feature,materials,size,sling?4:3);
+        return BuildPerforatedNetworkSheet(surface,feature,materials,size,sling&&NetworkSheetNoise(seed,412)<.58f?4:3);
     }
 
     /// <summary>
     /// Adds irregular rounded aperture rings inside a warped tension lattice.
     /// Every boundary receives a side wall between two thin layers. This is
     /// closed geometry, including the holes, rather than alpha-cut squares.
-    /// Four apertures cost 220 triangles; three cost 184. The fixed allocation
+    /// Four eight-sided apertures cost 220 triangles; three twelve-sided
+    /// apertures cost 232. The fixed allocation
     /// is independent of creature size, extraction quality and render rate.
     /// </summary>
     private D? BuildPerforatedNetworkSheet(List<NetworkSheetPoint> surface,D feature,bool materials,float size,int holeCount)
     {
         const int rows=NetworkSheetRows,cols=NetworkSheetColumns,stride=cols+1;
         if(surface.Count!=(rows+1)*stride)return null;
+        int apertureSides=holeCount==3?12:8,sideSteps=apertureSides/4;
         uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64()*2891336453U);
         // A range of staggered positions distributes apertures without a
         // repeated rectangular hole pattern, while retaining intact rails.
@@ -108,42 +122,66 @@ public partial class BlobOrganismPipeline
         {
             int a=row*stride+col,b=a+1,c=a+stride,d=c+1;
             if(!holes.Contains(a)){Face(a,b,c);Face(b,d,c);continue;}
-            int hole=apertureCenters.Count;float u0=.45f+.10f*NetworkSheetNoise(seed,30+hole*7);
-            float v0=.44f+.12f*NetworkSheetNoise(seed,31+hole*7);
-            float radiusU=.38f+.08f*NetworkSheetNoise(seed,32+hole*7);
-            float radiusV=.36f+.10f*NetworkSheetNoise(seed,33+hole*7);
-            float rotation=(NetworkSheetNoise(seed,34+hole*7)-.5f)*.42f;
+            int hole=apertureCenters.Count;float u0=.44f+.12f*NetworkSheetNoise(seed,30+hole*7);
+            float v0=.43f+.14f*NetworkSheetNoise(seed,31+hole*7);
+            bool small=hole>0&&NetworkSheetNoise(seed,36+hole*7)<.27f;
+            float radiusU=(small?.29f:.40f)+.075f*NetworkSheetNoise(seed,32+hole*7);
+            float radiusV=(small?.27f:.39f)+.080f*NetworkSheetNoise(seed,33+hole*7);
+            float rotation=(NetworkSheetNoise(seed,34+hole*7)-.5f)*.34f;
             int first=surface.Count;
             var pa=surface[a];var pb=surface[b];var pc=surface[c];var pd=surface[d];
+            Vector3 SamplePosition(float u,float v)
+            {
+                // Bend the aperture along the surrounding tension surface.
+                // Bilinear-only rings gave every opening four planar wedges.
+                // Bounded cubic interpolation preserves the supporting grid
+                // and cannot overshoot into an unrelated adjacent mass.
+                static Vector3 Curve(Vector3 p0,Vector3 p1,Vector3 p2,Vector3 p3,float t)
+                    =>(p1*2+(p2-p0)*t+(p0*2-p1*5+p2*4-p3)*t*t+(-p0+p1*3-p2*3+p3)*t*t*t)*.5f;
+                Vector3 Grid(int x,int y)=>surface[Math.Clamp(y,0,rows)*stride+Math.Clamp(x,0,cols)].Position;
+                var q0=Curve(Grid(col-1,row-1),Grid(col,row-1),Grid(col+1,row-1),Grid(col+2,row-1),u);
+                var q1=Curve(Grid(col-1,row),Grid(col,row),Grid(col+1,row),Grid(col+2,row),u);
+                var q2=Curve(Grid(col-1,row+1),Grid(col,row+1),Grid(col+1,row+1),Grid(col+2,row+1),u);
+                var q3=Curve(Grid(col-1,row+2),Grid(col,row+2),Grid(col+1,row+2),Grid(col+2,row+2),u);
+                var curved=Curve(q0,q1,q2,q3,v);
+                var ruled=pa.Position.Lerp(pb.Position,u).Lerp(pc.Position.Lerp(pd.Position,u),v);
+                var offset=curved-ruled;
+                float limit=size*.026f;
+                return ruled+(offset.Length()>limit?offset.Normalized()*limit:offset);
+            }
             NetworkSheetPoint At(float u,float v)
             {
                 float wa=(1-u)*(1-v),wb=u*(1-v),wc=(1-u)*v,wd=u*v;
                 var normal=(pa.Normal*wa+pb.Normal*wb+pc.Normal*wc+pd.Normal*wd).Normalized();
-                return new NetworkSheetPoint(pa.Position*wa+pb.Position*wb+pc.Position*wc+pd.Position*wd,
+                return new NetworkSheetPoint(SamplePosition(u,v),
                     normal,pa.Color*wa+pb.Color*wb+pc.Color*wc+pd.Color*wd,
                     pa.Thickness*wa+pb.Thickness*wb+pc.Thickness*wc+pd.Thickness*wd,
                     pa.Along*wa+pb.Along*wb+pc.Along*wc+pd.Along*wd);
             }
-            var center=At(u0,v0).Position;var ring=new Vector3[8];
-            for(int k=0;k<8;k++)
+            var center=At(u0,v0).Position;var ring=new Vector3[apertureSides];
+            float rim=Math.Clamp(Math.Min(pa.Position.DistanceTo(pb.Position),pa.Position.DistanceTo(pc.Position))*.058f/size,.0022f,.0105f);
+            for(int k=0;k<apertureSides;k++)
             {
-                float angle=-MathF.PI*.75f+k*MathF.PI*.25f+rotation;
-                float lobe=.88f+.14f*NetworkSheetNoise(seed,70+hole*11+k);
-                float u=Math.Clamp(u0+MathF.Cos(angle)*radiusU*lobe,.065f,.935f);
-                float v=Math.Clamp(v0+MathF.Sin(angle)*radiusV*lobe,.065f,.935f);
+                float angle=-MathF.PI*.75f+k*MathF.Tau/apertureSides+rotation;
+                float lobe=.91f+.11f*NetworkSheetNoise(seed,70+hole*17+k);
+                float u=Math.Clamp(u0+MathF.Cos(angle)*radiusU*lobe,.055f,.945f);
+                float v=Math.Clamp(v0+MathF.Sin(angle)*radiusV*lobe,.055f,.945f);
                 var point=At(u,v);
                 // A thicker physical and optical rim makes the opening read
                 // as stretched tissue without an opaque punched-black disc.
                 point=point with {Position=point.Position+point.Normal*size*.0015f,
-                    Thickness=Math.Clamp(point.Thickness+.22f,.48f,.96f)};
+                    Thickness=Math.Clamp(point.Thickness+.27f,.58f,.96f),
+                    Rim=rim*(.78f+.22f*MathF.Sin(angle*2+hole)*MathF.Sin(angle*2+hole))};
                 surface.Add(point);ring[k]=point.Position;
             }
             int[] corners={a,b,d,c};
             for(int side=0;side<4;side++)
             {
                 int outer=corners[side],next=corners[(side+1)%4];
-                int inner=first+side*2,middle=inner+1,after=first+(side*2+2)%8;
-                Face(outer,next,middle);Face(outer,middle,inner);Face(next,after,middle);
+                int start=side*sideSteps,join=start+sideSteps/2;
+                Face(outer,next,first+join);
+                for(int k=start;k<join;k++)Face(outer,first+k+1,first+k);
+                for(int k=join;k<start+sideSteps;k++)Face(next,first+(k+1)%apertureSides,first+k);
             }
             apertureCenters.Add(center);apertureRadii.Add(ring.Max(p=>p.DistanceTo(center)));
             apertureRings.Add(ring);
@@ -151,7 +189,10 @@ public partial class BlobOrganismPipeline
         var mesh=new MeshBuffer();int layerSize=surface.Count;
         for(int layer=0;layer<2;layer++)foreach(var point in surface)
         {
-            float halfThickness=size*(.0017f+.0020f*point.Thickness);
+            // The membrane remains thin between swollen rim ligaments. The
+            // border rails retain their original thickness and containment
+            // inside their actual support tubes.
+            float halfThickness=size*(.0017f+.0020f*point.Thickness+point.Rim);
             var p=point.Position+point.Normal*(halfThickness*(layer==0?1:-1));
             AppendVertex(mesh,p,point.Normal*(layer==0?1:-1),feature,point.Along,materials);
             mesh.Colors[^1]=materials?point.Color:new Color(.36f,.32f,.26f);
@@ -181,8 +222,8 @@ public partial class BlobOrganismPipeline
             var vertices=data["vertices"].AsVector3Array();bool exposed=false;
             for(int aperture=0;aperture<holeCount&&!exposed;aperture++)
             {
-                int first=(rows+1)*stride+aperture*8;bool open=true;
-                for(int k=0;k<8;k++)
+                int first=(rows+1)*stride+aperture*apertureSides;bool open=true;
+                for(int k=0;k<apertureSides;k++)
                 {
                     float distance=(Math.Min(vertices[first+k].Dot(direction),vertices[first+k+layerSize].Dot(direction))-plane.W)/size;
                     if(distance<=.030f)open=false;
@@ -191,9 +232,9 @@ public partial class BlobOrganismPipeline
             }
             if(!exposed){data.Dispose();return null;}
         }
-        feature["network_topology"]="rounded_openwork_v2";
+        feature["network_topology"]="rounded_openwork_v3";
         feature["network_sheet_rows"]=rows;feature["network_sheet_columns"]=cols;
-        feature["network_aperture_count"]=holeCount;feature["network_aperture_sides"]=8;
+        feature["network_aperture_count"]=holeCount;feature["network_aperture_sides"]=apertureSides;
         feature["network_aperture_centers"]=apertureCenters.ToArray();feature["network_aperture_radii"]=apertureRadii.ToArray();
         feature["network_aperture_rings"]=apertureRings;
         feature[S(feature,"feature_type")=="surface_veil"?"veil_openings":"network_web_openings"]=holeCount;

@@ -57,6 +57,47 @@ public partial class BlobOrganismPipeline
         }
     }
     private static Vector2 Disk(float u,float v)=>new(u*MathF.Sqrt(Math.Max(0,1-v*v*.5f)),v*MathF.Sqrt(Math.Max(0,1-u*u*.5f)));
+    private static Vector2[] RoundApertureBoundaries(Vector2[] xy,int[] triangles,List<(int[] Loop,int Aperture)> loops,List<Aperture> openings)
+    {
+        // The cut-cell topology is already closed. Move its existing boundary
+        // onto a rounded organic contour without changing connectivity or
+        // accepting a reversed/sliver triangle in the surrounding septa.
+        for(int pass=0;pass<3;pass++)
+        {
+            var target=(Vector2[])xy.Clone();
+            foreach(var boundary in loops)
+            {
+                if(boundary.Aperture<0)continue;
+                var ring=boundary.Loop;var opening=openings[boundary.Aperture];
+                for(int j=0;j<ring.Length;j++)
+                {
+                    int at=ring[j];var q=opening.Coordinates(xy[at]);
+                    if(q.LengthSquared()<.001f)continue;
+                    var rounded=opening.Point(q.Normalized());
+                    var average=(xy[ring[(j+ring.Length-1)%ring.Length]]+xy[ring[(j+1)%ring.Length]])*.5f;
+                    target[at]=rounded.Lerp(average,.18f);
+                }
+            }
+            bool accepted=false;
+            foreach(float amount in new[]{.55f,.28f,.14f})
+            {
+                var candidate=new Vector2[xy.Length];
+                for(int i=0;i<xy.Length;i++)candidate[i]=xy[i].Lerp(target[i],amount);
+                bool valid=true;
+                for(int i=0;i<triangles.Length;i+=3)
+                {
+                    int a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+                    float before=(xy[b]-xy[a]).Cross(xy[c]-xy[a]);
+                    float after=(candidate[b]-candidate[a]).Cross(candidate[c]-candidate[a]);
+                    if(before*after<=0||Math.Abs(after)<Math.Abs(before)*.18f){valid=false;break;}
+                }
+                if(!valid)continue;
+                xy=candidate;accepted=true;break;
+            }
+            if(!accepted)break;
+        }
+        return xy;
+    }
     // Build a front patch with actual cutouts. Every boundary is traced and
     // subsequently joined to explicit concentric rim/wall/floor triangles.
     // The outside loop is closed on a buried backside.
@@ -132,28 +173,7 @@ public partial class BlobOrganismPipeline
             if(FaceTopology(n,apertures,1,out xy,out front,out loops)){fitted=true;break;}
         }
         if(!fitted)return null;
-        // Remove the staircase at cut-cell boundaries, but preserve the actual
-        // front topology and fall back if a planar triangle would invert.
-        var smoothed=(Vector2[])xy.Clone();
-        foreach(var boundary in loops.Where(l=>l.Aperture>=0))
-        {
-            var ring=boundary.Loop;
-            for(int i=0;i<ring.Length;i++)
-            {
-                var a=xy[ring[(i+ring.Length-1)%ring.Length]];
-                var b=xy[ring[(i+1)%ring.Length]];
-                smoothed[ring[i]]=xy[ring[i]].Lerp((a+b)*.5f,.22f);
-            }
-        }
-        bool planar=true;
-        for(int i=0;i<front.Length;i+=3)
-        {
-            int a=front[i],b=front[i+1],c=front[i+2];
-            float old=(xy[b]-xy[a]).Cross(xy[c]-xy[a]);
-            float now=(smoothed[b]-smoothed[a]).Cross(smoothed[c]-smoothed[a]);
-            if(old*now<=0||Math.Abs(now)<Math.Abs(old)*.12f){planar=false;break;}
-        }
-        if(planar)xy=smoothed;
+        xy=RoundApertureBoundaries(xy,front,loops,apertures);
         var mesh=new MeshBuffer();var local=new List<Vector3>();var faceColor=TissueColor("face");
         int missing=0;float lowest=float.PositiveInfinity;
         int Put(Vector3 q,int tissue,Color color,float collar,BlobModuleProjection.Seat seat)
@@ -462,6 +482,7 @@ public partial class BlobOrganismPipeline
             if(!fitted)candidates.RemoveAt(candidates.Count-1);
         }
         if(!fitted)return null;
+        xyGrid=RoundApertureBoundaries(xyGrid,front,loops,apertures);
         var mesh=new MeshBuffer();var local=new List<Vector3>();var floors=new float[apertures.Count];var depth=new float[apertures.Count];var rimHeights=new float[apertures.Count];
         var tissue=TissueColor("sponge");float minimum=float.PositiveInfinity;
         foreach(var loop in loops.Where(x=>x.Aperture>=0))

@@ -22,6 +22,7 @@ public partial class BlobOrganismPipeline
         if(B(dna,"soft_roller")||B(dna,"explicit_roll")||S(dna,"profile")=="smooth_mimic"||
             N(Controls,"fibers")<.15||N(Controls,"detail")<.15||N(Controls,"combinations")<.15)return;
         float size=(float)Size;int quality=dna["quality"].AsInt32();
+        float webbed=NetworkGrowthTrait("webbed"),fibrous=NetworkGrowthTrait("fibrous"),collapse=NetworkGrowthTrait("collapse");
         int target=Math.Clamp((int)Math.Round((quality==0?66:92)*Math.Min(1,N(Controls,"fibers"))*
             Math.Min(1,N(Controls,"detail"))*Math.Min(1,N(Controls,"combinations"))),0,NetworkLimit);
         if(target<4)return;
@@ -110,14 +111,18 @@ public partial class BlobOrganismPipeline
             for(int i=0;i<roots.Count&&total<target&&triangles<activeTriangleLimit;i++)
             {
                 if(Cancelled())return;var root=roots[i];
-                bool drape=i%5==0;bool crown=!drape&&i%6==2&&N(Controls,"branches")>.15&&N(Controls,"tentacles")>.15;
+                bool drape=i%5==0||webbed>.72f&&i%5==3;
+                bool crown=!drape&&i%6==2&&fibrous>.28f&&N(Controls,"branches")>.15&&N(Controls,"tentacles")>.15;
                 float radius=size*(drape?R(.025f,.046f):crown?R(.017f,.029f):R(.0065f,.020f));
                 float height=root.Point.Y-ground-radius*2.8f;
                 if(height<size*.10f)continue;
                 float drop=Math.Min(height,R(size*.40f,size*1.16f));
                 if(drape)drop=Math.Min(height,drop*1.16f);
                 float lean=R(-.44f,.44f)*drop,phase=R(0,MathF.Tau);
-                int rows=drape?14:19;
+                // Fine strands need fewer longitudinal rings than a broad
+                // load-bearing curtain. Spend the released budget on actual
+                // connected branches and webs, not invisible tessellation.
+                int rows=drape?14:crown?17:13;
                 var points=new Vector3[rows+1];var widths=new float[rows+1];
                 Vector3 outward=(root.Normal+frame.Z*.55f).Normalized();
                 for(int j=0;j<=rows;j++)
@@ -133,8 +138,8 @@ public partial class BlobOrganismPipeline
                     {
                         // Curved outgrowths turn back down like wet branching
                         // roots, never a repeated row of straight antennae.
-                        float reach=size*(.29f+.12f*MathF.Sin(phase));
-                        p=root.Point+outward*(reach*t+radius)+Vector3.Up*(reach*(.52f*MathF.Sin(t*MathF.PI)-.48f*t))+
+                        float reach=size*(.24f+.11f*MathF.Sin(phase))*(.80f+.35f*fibrous);
+                        p=root.Point+outward*(reach*t+radius)+Vector3.Up*(reach*(.40f*MathF.Sin(t*MathF.PI)-(.53f+.20f*collapse)*t))+
                             sideways*(lean*t+reach*.22f*MathF.Sin(t*4.6f+phase)*t);
                     }
                     var local=shellProjection.Local(p);var xy=new Vector2(local.X,local.Y);
@@ -159,7 +164,7 @@ public partial class BlobOrganismPipeline
                 if(trunk is null||N(Controls,"branches")<.15||N(Controls,"tentacles")<.15||total>=target-1)continue;
                 // Some long hanging cords and protruding crowns fork into
                 // two or three smaller branches at different heights.
-                if(!crown&&i%3!=2)continue;
+                if(!crown&&i%3!=2&&!(drape&&webbed>.58f))continue;
                 var trunkFeature=trunk["feature"].AsGodotDictionary();var trunkMesh=trunk["mesh"].AsGodotDictionary();
                 var positions=trunkMesh["vertices"].AsVector3Array();var normals=trunkMesh["normals"].AsVector3Array();
                 var colors=trunkMesh["colors"].AsColorArray();var uv=trunkMesh["uvs"].AsVector2Array();
@@ -175,7 +180,7 @@ public partial class BlobOrganismPipeline
                     var site=new NetworkSeat(positions[vertex],normals[vertex],colors[vertex],(int)uv[vertex].X,-1,trunkFeature["id"].AsInt32());
                     float branchRadius=Math.Max(size*.005f,widths[ring]*R(.42f,.66f));
                     float span=Math.Min(size*R(.19f,.46f),Math.Max(size*.10f,site.Point.Y-ground)*1.22f);
-                    var fork=new Vector3[17];var profile=new float[17];
+                    var fork=new Vector3[13];var profile=new float[13];
                     fork[0]=site.Point-site.Normal*branchRadius*.88f;
                     for(int j=0;j<fork.Length;j++)
                     {
@@ -192,7 +197,7 @@ public partial class BlobOrganismPipeline
                     var child=AddNetwork(trunkFeature,site,null,fork,profile,"network_fork","root",true,trunkFeature);
                     if(child is null)continue;
                     var childFeature=child["feature"].AsGodotDictionary();
-                    if((crown||i%6==5)&&branch==0&&N(Controls,"membranes")>.2&&total<target)
+                    if((crown||i%6==5||drape&&webbed>.58f)&&branch==0&&N(Controls,"membranes")>.2&&total<target)
                     {
                         // The local web spans the actual parent and fork
                         // centerlines. Both rails inherit the same motion field.
@@ -209,13 +214,13 @@ public partial class BlobOrganismPipeline
                     // the same moving family. They make a connected scaffold,
                     // rather than a collection of isolated protruding sticks.
                     var childMesh=child["mesh"].AsGodotDictionary();
-                    int forkRing=10,trunkRing=Math.Min(rows-2,ring+(rows-ring)*2/3);
+                    int forkRing=(fork.Length-1)*3/5,trunkRing=Math.Min(rows-2,ring+(rows-ring)*2/3);
                     var across=points[trunkRing]-fork[forkRing];
                     if(across.Length()<size*.07f||across.Length()>size*.82f)continue;
                     var from=TubeSeat(childMesh,childFeature,forkRing,across.Normalized());
                     var to=TubeSeat(trunkMesh,trunkFeature,trunkRing,-across.Normalized());
                     float linkRadius=size*R(.0045f,.008f),linkSpan=from.Point.DistanceTo(to.Point);
-                    var link=new Vector3[18];var linkWidths=new float[18];
+                    var link=new Vector3[12];var linkWidths=new float[12];
                     for(int j=0;j<link.Length;j++)
                     {
                         float t=(float)j/(link.Length-1),arch=MathF.Sin(t*MathF.PI);
@@ -248,7 +253,7 @@ public partial class BlobOrganismPipeline
                 if(best<0)continue;
                 var b=roots[best];bool mucus=N(dna,"wetness")>.25&&i%4==0;
                 float radius=size*(mucus?R(.0034f,.0065f):R(.0085f,.0145f));
-                var points=new Vector3[18];var widths=new float[points.Length];
+                var points=new Vector3[14];var widths=new float[points.Length];
                 var outward=(a.Normal+b.Normal+frame.Z).Normalized();
                 for(int j=0;j<points.Length;j++)
                 {
@@ -320,8 +325,8 @@ public partial class BlobOrganismPipeline
                 var frame=Frame(outward);var extent=bounds.Size*.5f;
                 var radii=new Vector3(Math.Max(size*.25f,extent.Dot(frame.X.Abs())),Math.Max(size*.25f,extent.Dot(frame.Y.Abs())),Math.Max(size*.25f,extent.Dot(frame.Z.Abs())));
                 var projection=new BlobModuleProjection(shell,bounds.GetCenter(),radii,frame);
-                float radius=size*R(.0042f,.0083f);
-                float length=Math.Min(seat.Point.Y-ground-size*.045f,size*R(.29f,.87f));
+                float radius=size*R(.0033f,.0083f);
+                float length=Math.Min(seat.Point.Y-ground-size*.045f,size*R(.23f,1.04f));
                 if(length<size*.14f)continue;
                 var points=new Vector3[12];var widths=new float[12];bool valid=true;
                 float drift=R(-.055f,.055f)*size;
@@ -350,8 +355,33 @@ public partial class BlobOrganismPipeline
                 if(!valid||!ValidPath(points,radius))continue;
                 var piece=AddNetwork(candidate.Feature,seat,null,points,widths,"mucus_tether","root",true,candidate.Feature);
                 if(piece is null)continue;
-                piece["feature"].AsGodotDictionary()["surface_liquid_fringe"]=true;
+                var liquidFeature=piece["feature"].AsGodotDictionary();
+                liquidFeature["surface_liquid_fringe"]=true;
                 used.Add(seat.Point);built++;
+                if(built>=extra||built%3!=1||N(Controls,"branches")<=.15||length<size*.29f)continue;
+                // A few pendant strings divide into a much finer secondary
+                // drip. Both inherit their actual parent's complete motion,
+                // so this hierarchy remains connected as the creature moves.
+                var liquidMesh=piece["mesh"].AsGodotDictionary();
+                int ring=4;var branchDirection=(outward*.60f+frame.X*(drift<0?-.70f:.70f)+Vector3.Down*.55f).Normalized();
+                var branchSeat=TubeSeat(liquidMesh,liquidFeature,ring,branchDirection);
+                float branchRadius=radius*R(.40f,.58f),branchDrop=Math.Min(branchSeat.Point.Y-ground-size*.04f,length*R(.35f,.67f));
+                if(branchDrop<size*.11f)continue;
+                var fork=new Vector3[10];var forkWidths=new float[fork.Length];
+                for(int i=0;i<fork.Length;i++)
+                {
+                    float t=(float)i/(fork.Length-1),sine=MathF.Sin(t*MathF.PI*.5f);
+                    fork[i]=branchSeat.Point+branchDirection*(branchDrop*.34f*sine)+Vector3.Down*(branchDrop*t);
+                    fork[i].Y=Math.Max(fork[i].Y,ground+size*.025f);
+                    float tip=MathF.Exp(-MathF.Pow((t-.85f)/.13f,2));
+                    forkWidths[i]=Math.Max(size*.0012f,branchRadius*(1-.78f*t+.45f*tip));
+                }
+                fork[0]=branchSeat.Point-branchSeat.Normal*forkWidths[0]*.88f;
+                if(!ValidPath(fork,branchRadius))continue;
+                var dependent=AddNetwork(liquidFeature,branchSeat,null,fork,forkWidths,"mucus_tether","root",true,liquidFeature);
+                if(dependent is null)continue;
+                dependent["feature"].AsGodotDictionary()["surface_liquid_fringe"]=true;
+                built++;
             }
         }
         void GrowCanopies(BlobModuleProjection.Source source)
@@ -361,7 +391,7 @@ public partial class BlobOrganismPipeline
             float population=NetworkSheetNoise(seed,307);
             int families=raised?(population<.14f?0:population<.78f?1:2):population<.40f?1:0;
             families=Math.Min(families,Math.Max(0,(target-total)/4));if(families==0)return;
-            bool overhead=raised&&NetworkSheetNoise(seed,311)<.22f;
+            bool overhead=raised&&webbed>.58f&&NetworkSheetNoise(seed,311)<.12f;
             var bounds=new Aabb(source.Vertices[0],Vector3.Zero);foreach(var p in source.Vertices)bounds=bounds.Expand(p);
             var center=bounds.GetCenter();var extent=bounds.Size*.5f;
             var axis=dna.TryGetValue("canopy_axis",out var direction)?direction.AsVector3():Vector3.Right;
@@ -427,8 +457,8 @@ public partial class BlobOrganismPipeline
                 float shellLimit=source.Vertices.Max(p=>p.Dot(exposure));
                 float upperMid=(topLeft.Point.Dot(exposure)+topRight.Point.Dot(exposure))*.5f;
                 float lowerMid=(lowerLeft.Point.Dot(exposure)+lowerRight.Point.Dot(exposure))*.5f;
-                float upperLift=shellLimit+size*(high?R(.46f,.54f):R(.31f,.39f))-upperMid;
-                float lowerLift=shellLimit+size*(high?R(.25f,.30f):R(.36f,.45f))-lowerMid;
+                float upperLift=shellLimit+size*(high?R(.40f,.49f):R(.28f,.37f))-upperMid;
+                float lowerLift=shellLimit+size*(high?R(.23f,.28f):R(.34f,.43f))-lowerMid;
                 if(upperLift>size*1.34f||lowerLift>size*1.48f||upperLift<size*.10f||lowerLift<size*.10f)
                 continue;
                 float upperRadius=size*R(.041f,.061f),lowerRadius=upperRadius*R(.72f,.94f),phase=R(0,MathF.Tau);
@@ -548,7 +578,7 @@ public partial class BlobOrganismPipeline
         }
         void GrowCoverage(BlobModuleProjection.Source source)
         {
-            // Eight deterministic sectors surround the actual visible
+            // Ten deterministic sectors surround the actual visible
             // geometry. Additional high points sample the crown of the
             // mass; no camera-dependent or seed-specific placement.
             var bounds=new Aabb(shell.Vertices[0],Vector3.Zero);foreach(var p in shell.Vertices)bounds=bounds.Expand(p);
@@ -578,7 +608,9 @@ public partial class BlobOrganismPipeline
                 {
                     for(int attempt=0;attempt<6&&veils<count;attempt++)
                     {
-                        float x=R(-.25f,.25f),y=R(.23f,.62f),span=R(.73f,1.18f)*(1-attempt*.075f),length=R(.78f,1.30f)*(1-attempt*.075f);
+                        bool fine=sector%3==1;
+                        float scale=fine?.68f:1;
+                        float x=R(-.25f,.25f),y=R(.23f,.62f),span=R(.73f,1.18f)*scale*(1-attempt*.075f),length=R(.78f,1.30f)*(fine?.80f:1)*(1-attempt*.075f);
                         // If a wide sheet cannot be seated on a concave or
                         // very small mass, retain a supported smaller flap.
                         if(attempt>=4){x=attempt==4?0:.10f;y=attempt==4?.32f:.23f;span=attempt==4?.54f:.43f;length=attempt==4?.64f:.50f;}
@@ -609,8 +641,8 @@ public partial class BlobOrganismPipeline
                                     new NetworkSeat(ruled,left.Normal.Lerp(right.Normal,u).Normalized(),left.Color.Lerp(right.Color,u),left.Tissue,-1,left.Owner);
                                 int index=row*stride+col;seats[index]=seat;
                                 float sideFade=MathF.Sin(u*MathF.PI);
-                                float peel=sideFade*(.15f*wave+.26f*t*t)*size;
-                                float lift=peel+sideFade*wave*size*.034f*MathF.Sin(u*17+t*5.2f+angle);
+                                float peel=sideFade*(.15f*wave+(.16f+.14f*collapse)*t*t)*size;
+                                float lift=peel+sideFade*wave*size*.019f*MathF.Sin(u*8+t*4.2f+angle);
                                 if(col==0||col==cols)positions[index]=seat.Point-seat.Normal*size*.008f;
                                 else
                                 {
@@ -623,7 +655,7 @@ public partial class BlobOrganismPipeline
                                     seats[index]=seat with {Normal=sheetNormal};
                                 }
                                 positions[index].Y=Math.Max(positions[index].Y,ground+size*.025f);
-                                thickness[index]=.32f+.52f*(1-sideFade)+.12f*MathF.Sin(u*9+t*8+angle);
+                                thickness[index]=.26f+.59f*(1-sideFade)+.13f*MathF.Sin(u*7+t*5+angle);
                             }
                         }
                         if(valid)
@@ -671,7 +703,7 @@ public partial class BlobOrganismPipeline
                                 int index=row*stride+ribColumn;
                                 controlPoints[row]=vertices[index]+veilNormals[index]*ribRadius*.50f;
                             }
-                            var rib=new Vector3[18];var ribWidths=new float[rib.Length];
+                            var rib=new Vector3[14];var ribWidths=new float[rib.Length];
                             for(int row=0;row<rib.Length;row++)
                             {
                                 float t=(float)row/(rib.Length-1);
@@ -698,7 +730,7 @@ public partial class BlobOrganismPipeline
                             anchor=new NetworkSeat(p,veilNormals[index],veilColors[index],5,-1,id);
                             float r=size*R(.0035f,.0085f),drop=Math.Min(p.Y-ground-size*.028f,size*R(.29f,.82f));
                             if(drop<size*.07f)continue;
-                            var cord=new Vector3[18];var profile=new float[18];
+                            var cord=new Vector3[12];var profile=new float[12];
                             cord[0]=anchor.Point-anchor.Normal*r*.88f;
                             for(int j=0;j<cord.Length;j++)
                             {

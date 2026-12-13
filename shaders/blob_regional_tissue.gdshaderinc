@@ -12,7 +12,7 @@ vec3 tissue_substrate_color(vec3 pigment){
 	// Preserve the seed palette and collar blending, while reducing the
 	// saturated purple cast shared by otherwise unrelated tissues.
 	float luminance=dot(pigment,vec3(.2126,.7152,.0722));
-	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.48)*.78;
+	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.38)*.84;
 }
 vec3 tissue_output_color(vec3 linear_color,bool srgb){
 	vec3 c=max(linear_color,vec3(0.0));
@@ -73,12 +73,14 @@ TissueCoat tissue_coat(TissueSample film,float local_wet,float sheltered,float i
 	float basin=smoothstep(.29,.78,film.pigment);
 	// Continuous thin film with much thicker irregular rivulets and menisci.
 	// At zero hydration, no exterior coating is authored.
-	c.pooling=wetness*clamp(.16+.55*river+.23*basin+.25*sheltered+.24*local_wet,0.0,1.0);
-	c.coverage=max(interior*.78,wetness*clamp(.76+.15*river+.10*basin+.13*sheltered,0.0,.99));
-	// A mostly continuous, clear dielectric skin over the irregular
-	// substrate. The menisci have a tighter lobe than the dry tissue.
-	c.roughness=clamp(.235-.14*c.pooling-.07*c.coverage+length(film.slope)*.042,.075,.30);
-	c.tint=1.0-.13*c.coverage-.20*c.pooling;
+	c.pooling=wetness*clamp(.08+.62*river+.22*basin+.27*sheltered+.27*local_wet,0.0,1.0);
+	c.coverage=max(interior*.78,wetness*clamp(.46+.30*river+.15*basin+.13*sheltered,0.0,.99));
+	// The thin film and its deeper menisci have distinct reflection widths.
+	// Preserve the quieter substrate between wet channels instead of giving
+	// every fold the same bright plastic reflection. Both responses remain
+	// monotonic with hydration, including the last third of the slider.
+	c.roughness=clamp(.255-.15*c.pooling-.045*c.coverage+length(film.slope)*.025,.085,.30);
+	c.tint=1.0-.085*c.coverage-.22*c.pooling;
 	return c;
 }
 TissueSample micro_tissue_sample(vec3 p,vec3 w,vec3 px,vec3 py,float scale,float quality){

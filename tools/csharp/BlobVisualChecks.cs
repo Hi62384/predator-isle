@@ -582,50 +582,8 @@ public partial class BlobVisualChecks : Node
             Require(microChange>=25,"The native-resolution microstructure is not visible on the rendered body");
             GD.Print($"BLOB_SURFACE_RENDER {prefix}{label} wetness_changed={coatChange} micro_changed={microChange}");
             for(int i=0;i<actor.materials.Count;i++)actor.materials[i].SetShaderParameter("micro_tissue_ready",micro[i]);
-            // Separate reference-style presentation; neutral-light captures
-            // above remain comparable to the previous revision.
-            var world=lab.GetNode<WorldEnvironment>("Environment");
-            var key=lab.GetNode<DirectionalLight3D>("Key");var fill=lab.GetNode<DirectionalLight3D>("Fill");
-            var floor=lab.GetNode<MeshInstance3D>("Floor");
-            var original=world.Environment??throw new InvalidOperationException("Blob studio has no environment");
-            var oldFloor=floor.MaterialOverride;float oldKey=key.LightEnergy,oldFill=fill.LightEnergy;
-            using var studio=(Godot.Environment)original.Duplicate();
-            using var floorMaterial=BlobReferenceStudio.CreateFloor();
-            using var sky=BlobReferenceStudio.CreateSky();
-            var rim=BlobReferenceStudio.CreateRim();
-            try
-            {
-                BlobReferenceStudio.Apply(studio,sky,key,fill);
-                world.Environment=studio;floor.MaterialOverride=floorMaterial;lab.AddChild(rim);
-                camera.Size=oldCameraSize;
-                await Capture(viewport,label+"-studio-body");
-                camera.Size=oldCameraSize*.58f;
-                await Capture(viewport,label+"-studio-macro");
-                // Inspect a substantial attachment insertion on the real
-                // mesh under the same lights. No new geometry or retouching.
-                var parts=actor.anatomy["appendages"].AsGodotArray();
-                var attachment=parts.Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary())
-                    .Where(v=>v.ContainsKey("surface_finish_vertices")&&v.ContainsKey("surface_attachment"))
-                    .OrderByDescending(v=>v["radii"].AsVector3().X).FirstOrDefault();
-                if(attachment is not null)
-                {
-                    var seat=attachment["surface_attachment"].AsGodotDictionary();
-                    var focus=actor.body.GlobalPosition+seat["point"].AsVector3();
-                    var outward=(seat["normal"].AsVector3()+Vector3.Up*.14f).Normalized();
-                    if(outward.LengthSquared()>.5f&&Math.Abs(outward.Y)<.95f)
-                    {
-                        float scale=actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle();
-                        camera.Size=Math.Max(scale*.52f,attachment["radii"].AsVector3().X*7f);
-                        camera.GlobalPosition=focus+outward*Math.Max(scale*3,3);
-                        camera.LookAt(focus);
-                        await Capture(viewport,label+"-studio-attachment");
-                    }
-                }
-            }
-            finally
-            {
-                rim.Free();world.Environment=original;floor.MaterialOverride=oldFloor;key.LightEnergy=oldKey;fill.LightEnergy=oldFill;
-            }
+            camera.Size=oldCameraSize;
+            await CaptureReferenceStudio(viewport,lab,actor,camera,label);
         }
         finally
         {
@@ -634,6 +592,73 @@ public partial class BlobVisualChecks : Node
                 actor.materials[i].SetShaderParameter("hydration_level",hydration[i]);
                 actor.materials[i].SetShaderParameter("micro_tissue_ready",micro[i]);
             }
+            viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
+        }
+    }
+    // Shared camera/material evidence for the full gate and quick art-review
+    // loop. This uses actual generated meshes and the same studio as the lab.
+    private async Task CaptureReferenceStudio(SubViewport viewport,Node3D lab,BlobOrganism actor,BlobLabCamera camera,string label,Image? sheet=null,int slot=-1)
+    {
+        var oldSize=viewport.Size;float oldCameraSize=camera.Size;var oldTransform=camera.GlobalTransform;
+        var world=lab.GetNode<WorldEnvironment>("Environment");
+        var key=lab.GetNode<DirectionalLight3D>("Key");var fill=lab.GetNode<DirectionalLight3D>("Fill");
+        var floor=lab.GetNode<MeshInstance3D>("Floor");
+        var original=world.Environment??throw new InvalidOperationException("Blob studio has no environment");
+        var oldFloor=floor.MaterialOverride;float oldKey=key.LightEnergy,oldFill=fill.LightEnergy;
+        using var studio=(Godot.Environment)original.Duplicate();
+        using var floorMaterial=BlobReferenceStudio.CreateFloor();
+        using var sky=BlobReferenceStudio.CreateSky();
+        var rim=BlobReferenceStudio.CreateRim();
+        try
+        {
+            viewport.Size=new Vector2I(1200,900);
+            BlobReferenceStudio.Apply(studio,sky,key,fill);
+            world.Environment=studio;floor.MaterialOverride=floorMaterial;lab.AddChild(rim);
+            await Capture(viewport,label+"-studio-body",sheet,slot);
+            camera.Size=oldCameraSize*.58f;
+            await Capture(viewport,label+"-studio-macro");
+            var parts=actor.anatomy["appendages"].AsGodotArray();
+            var attachment=parts.Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary())
+                .Where(v=>v.ContainsKey("surface_finish_vertices")&&v.ContainsKey("surface_attachment"))
+                .OrderByDescending(v=>v["radii"].AsVector3().X).FirstOrDefault();
+            float scale=actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle();
+            if(attachment is not null)
+            {
+                var seat=attachment["surface_attachment"].AsGodotDictionary();
+                var focus=actor.body.GlobalPosition+seat["point"].AsVector3();
+                var outward=(seat["normal"].AsVector3()+Vector3.Up*.14f).Normalized();
+                if(outward.LengthSquared()>.5f&&Math.Abs(outward.Y)<.95f)
+                {
+                    camera.Size=Math.Max(scale*.52f,attachment["radii"].AsVector3().X*7f);
+                    camera.GlobalPosition=focus+outward*Math.Max(scale*3,3);camera.LookAt(focus);
+                    await Capture(viewport,label+"-studio-attachment");
+                }
+            }
+            if(OS.GetCmdlineUserArgs().Contains("review-render"))
+            {
+                // Compare membrane thickness and attachment transitions at the
+                // real surface, not an artificially isolated material swatch.
+                var membrane=parts.Select(v=>v.AsGodotDictionary())
+                    .Where(v=>v["feature"].AsGodotDictionary().ContainsKey("network_aperture_rings"))
+                    .OrderByDescending(v=>v["mesh"].AsGodotDictionary()["vertices"].AsVector3Array()
+                        .Aggregate(new Aabb(v["mesh"].AsGodotDictionary()["vertices"].AsVector3Array()[0],Vector3.Zero),(box,p)=>box.Expand(p)).Size.LengthSquared())
+                    .FirstOrDefault();
+                if(membrane is not null)
+                {
+                    var vertices=membrane["mesh"].AsGodotDictionary()["vertices"].AsVector3Array();
+                    var box=new Aabb(vertices[0],Vector3.Zero);foreach(var p in vertices)box=box.Expand(p);
+                    var focus=actor.body.GlobalPosition+box.GetCenter();
+                    var direction=(oldTransform.Origin-focus).Normalized();
+                    camera.Size=Math.Max(scale*.55f,box.Size.Length()*1.15f);
+                    camera.GlobalPosition=focus+direction*Math.Max(scale*3,3);camera.LookAt(focus);
+                    await Capture(viewport,label+"-studio-membrane");
+                }
+            }
+        }
+        finally
+        {
+            rim.Free();world.Environment=original;floor.MaterialOverride=oldFloor;
+            key.LightEnergy=oldKey;fill.LightEnergy=oldFill;
             viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
         }
     }
@@ -749,13 +774,14 @@ public partial class BlobVisualChecks : Node
         viewport.AddChild(lab);
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
-        using var sheet=Image.CreateEmpty(wide?2560:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
+        bool review=OS.GetCmdlineUserArgs().Contains("review-render");
+        using var sheet=Image.CreateEmpty(wide?2560:review?1280:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         var textureLease=BlobTissueLibrary.Acquire();var microLease=BlobTissueLibrary.AcquireMicro();
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
             int fringeSpecimens=0,ordinarySpecimens=0;
-            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
+            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):review?new long[]{22,23,28,31}.Select(s=>(s,"seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
             foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
@@ -806,9 +832,10 @@ public partial class BlobVisualChecks : Node
                     actor.Visible=false;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
-                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
-                    if(!wide&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
-                    if(!wide&&item.Item3<0&&item.Item1 is 23 or 28 or 31)
+                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||review||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:review?ordinarySpecimens-1:(int)item.Item1-23,background);
+                    if(review)await CaptureReferenceStudio(viewport,lab,actor,camera,item.Item2,sheet,ordinarySpecimens+3);
+                    if(!wide&&!review&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
+                    if(!wide&&item.Item3<0&&(review||item.Item1 is 23 or 28 or 31))
                     {
                         // A second view documents the back and sides, not
                         // just a single favorable angle of the creature.
@@ -899,7 +926,7 @@ public partial class BlobVisualChecks : Node
             }
             Require(ordinarySpecimens==0||fringeSpecimens>0,"The wet population omitted all permanent liquid fringes");
             GD.Print($"BLOB_LIQUID_POPULATION {fringeSpecimens}/{ordinarySpecimens}");
-            if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
+            if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":review?"res://data/blob-visual-validation/review-neutral-and-studio.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.
             using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");

@@ -336,6 +336,22 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Folds(D host)
     {
-        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Frame(V(host,"direction")).Transposed()).Transposed();var r=V(host,"radii");int count=Math.Max(2,(int)(N(weights,"fold")*5));for(int j=0;j<count;j++){double y=((double)j/Math.Max(count-1,1)-.5)*r.Y*1.5;var points=new A();for(int i=0;i<5;i++){double t=i/4.0*Math.PI;var local=Vec(Math.Cos(t)*r.X*.92,y+Math.Sin(t*2)*r.Y*.07,Math.Sin(t)*r.Z*.95);points.Add(V(host,"center")+frame*local);}int id=Path("anatomical_fold",host["id"].AsInt32(),points,r.X*.045,"flesh","coupled",5);F(id)["radii_profile"]=new A{r.X*.025,r.X*.05,r.X*.06,r.X*.05,r.X*.025};}
+        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Frame(V(host,"direction")).Transposed()).Transposed();
+        var r=V(host,"radii");bool taut=B(dna,"reference_growth")&&S(host,"tissue")=="sac";
+        int count=taut?2:Math.Max(2,(int)(N(weights,"fold")*5));
+        for(int j=0;j<count;j++)
+        {
+            double y=taut?(-.74+j*.22)*r.Y:((double)j/Math.Max(count-1,1)-.5)*r.Y*1.5;
+            var points=new A();
+            for(int i=0;i<5;i++)
+            {
+                double t=i/4.0*Math.PI,side=taut?.68:.92;
+                var local=Vec(Math.Cos(t)*r.X*side,y+Math.Sin(t*2+j*.7)*r.Y*.07,Math.Sin(t)*r.Z*(taut?.68:.95));
+                points.Add(V(host,"center")+frame*local);
+            }
+            double thickness=r.X*(taut?.025:.045);
+            int id=Path("anatomical_fold",host["id"].AsInt32(),points,thickness,"flesh","coupled",5);
+            F(id)["radii_profile"]=new A{thickness*.55,thickness,thickness*1.20,thickness,thickness*.55};
+        }
     }
 }

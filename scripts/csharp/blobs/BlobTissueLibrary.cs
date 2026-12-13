@@ -208,10 +208,10 @@ internal static class BlobTissueLibrary
                     // only interrupt a few junctions, rather than making a
                     // large polygonal crack network resemble broken stone.
                     float bundle=Noise(u+dy*2.1f,v+dx*.75f,variant==0?10:14,3,seed+43);
-                    float fold=Fold(bundle,.11f+.10f*region);
+                    float fold=Fold(bundle,.17f+.13f*region);
                     float furrow=(1-S(.02f,.08f,MathF.Abs(bundle-.26f)))*(.40f+.60f*region);
-                    h=.20f*broad+.09f*medium+.035f*fine+.46f*fold*(.30f+.70f*region)-.15f*furrow-.055f*creases;
-                    shade=.28f+.23f*broad+.32f*fold*(.50f+.50f*region)+.07f*medium-.24f*furrow-.07f*creases;
+                    h=.22f*broad+.08f*medium+.024f*fine+.32f*fold*(.30f+.70f*region)-.12f*furrow-.038f*creases;
+                    shade=.34f+.24f*broad+.23f*fold*(.50f+.50f*region)+.07f*medium-.18f*furrow-.045f*creases;
                     mask=Sat(furrow*.86f+creases*.14f);
                 }
                 else if(family==1) // longitudinal bundled muscles and tendons
@@ -230,8 +230,10 @@ internal static class BlobTissueLibrary
                 {
                     float veins=vascular[y*n+x];
                     float puckers=Fold(Noise(u+dx,v+dy,6,19,seed+37),.19f)*(1-S(.45f,.77f,broad));
-                    h=.23f*broad+.075f*medium+.065f*veins+.055f*puckers+.008f*fine;
-                    shade=.39f+broad*.33f-veins*.25f+puckers*.09f;mask=veins;
+                    // Subdermal vessels retain their pigment while their
+                    // relief is subdued beneath the taut outer membrane.
+                    h=.17f*broad+.048f*medium+.030f*veins+.032f*puckers+.005f*fine;
+                    shade=.40f+broad*.31f-veins*.19f+puckers*.065f;mask=veins;
                 }
                 else if(family==3) // raised pustule islands with collars
                 {
@@ -277,8 +279,8 @@ internal static class BlobTissueLibrary
                     float longitudinal=Fold(Noise(u+dx*2,v+dy,16,4,seed+13),.20f);
                     float cross=Fold(Noise(u+dx,v+dy*2,5,21,seed+19),.18f);
                     float islands=S(.19f,.72f,broad);
-                    h=.28f*broad+.13f*medium+(.30f*longitudinal+.15f*cross)*islands-.23f*crease+.035f*fine;
-                    shade=.26f+.32f*broad+.22f*longitudinal+.09f*cross-.25f*crease;mask=crease;
+                    h=.28f*broad+.10f*medium+(.24f*longitudinal+.095f*cross)*islands-.12f*crease+.022f*fine;
+                    shade=.33f+.29f*broad+.18f*longitudinal+.07f*cross-.16f*crease;mask=crease;
                 }
                 else if(family==8) // fine spongy pores, concentrated in patches
                 {

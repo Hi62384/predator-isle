@@ -67,6 +67,24 @@ public partial class BlobOrganismPipeline
         if(!left.ContainsKey("binding_curve")||!right.ContainsKey("binding_curve"))return mesh.Finish();
         var aCurve=left["binding_curve"].AsVector3Array();var bCurve=right["binding_curve"].AsVector3Array();
         int rows=18,columns=14,stride=columns+1;double tMin=.075,tMax=.88,thickness=Size*.0055,sag=Size*.065;
+        bool fenestrated=B(f,"web_holes");
+        // Round the existing ten cut cells in parameter space. The same
+        // coordinates drive geometry and its paired-rail deformation, so the
+        // membrane cannot tear away when either supporting tendon moves.
+        Vector2 SheetCoordinate(int row,int column)
+        {
+            var q=new Vector2(column,row);
+            if(fenestrated)foreach(var opening in new[]{new Vector4(3,5,6,9),new Vector4(9,11,11,13)})
+            {
+                bool edge=(column==opening.X||column==opening.Y)&&row>=opening.Z&&row<=opening.W||
+                    (row==opening.Z||row==opening.W)&&column>=opening.X&&column<=opening.Y;
+                if(!edge)continue;
+                var center=new Vector2((opening.X+opening.Y)*.5f,(opening.Z+opening.W)*.5f);
+                var radius=new Vector2((opening.Y-opening.X)*.5f,(opening.W-opening.Z)*.5f);
+                q=center+((q-center)/radius).Normalized()*radius;
+            }
+            return q/new Vector2(columns,rows);
+        }
         double notch=f.TryGetValue("web_notch",out var authored)?authored.AsDouble():.29;
         f["sheet_rows"]=rows;f["sheet_columns"]=columns;f["t_min"]=tMin;f["t_max"]=tMax;f["thickness"]=thickness;f["sag"]=sag;
         var reference=Vector3.Zero;
@@ -80,17 +98,26 @@ public partial class BlobOrganismPipeline
         }
         for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++)
         {
-            double v=(double)row/rows;
             for(int column=0;column<=columns;column++)
             {
-                double u=(double)column/columns,span=4*u*(1-u);
+                var parameter=SheetCoordinate(row,column);
+                double u=parameter.X,v=parameter.Y,span=4*u*(1-u);
                 // Scalloped edge with an organic asymmetric notch; the roots
                 // and the side rails keep identical support parameters.
                 double t=tMin+(tMax-tMin)*v-notch*v*span-.035*v*span*Math.Sin(u*3*Math.PI);
                 var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);
                 var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();
                 float bend=(float)(sag*Math.Sin(v*Math.PI)*(1+.19*Math.Sin(u*8+v*5)));
-                float half=(float)(thickness*(layer==0?1:-1));
+                double ligament=.70+.52*Math.Pow(Math.Abs(2*u-1),3)+.36*Math.Pow(Math.Abs(2*v-1),3);
+                if(fenestrated)
+                {
+                    foreach(var opening in new[]{new Vector4(4f/14,7.5f/18,1f/14,1.5f/18),new Vector4(10f/14,12f/18,1f/14,1f/18)})
+                    {
+                        var local=(parameter-new Vector2(opening.X,opening.Y))/new Vector2(opening.Z,opening.W);
+                        ligament+=.85*Math.Exp(-Math.Pow((local.Length()-1)*4.5,2));
+                    }
+                }
+                float half=(float)(thickness*ligament*(layer==0?1:-1));
                 mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2(half,bend));
                 var p=a.Lerp(b,(float)u)+normal*(half-bend*(float)span);
                 AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);
@@ -100,7 +127,7 @@ public partial class BlobOrganismPipeline
         var edges=new Dictionary<long,(int A,int B,int Count)>();
         void Edge(int a,int b){long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);if(edges.TryGetValue(key,out var e))edges[key]=(e.A,e.B,e.Count+1);else edges[key]=(a,b,1);}
         void Front(int a,int b,int c){mesh.Tri(a,b,c,a+offset,c+offset,b+offset);Edge(a,b);Edge(b,c);Edge(c,a);}
-        bool fenestrated=B(f,"web_holes");int removed=0;
+        int removed=0;
         for(int row=0;row<rows;row++)for(int column=0;column<columns;column++)
         {
             // Two well-separated, non-boundary holes. Each cut edge is
@@ -150,11 +177,28 @@ public partial class BlobOrganismPipeline
         }
         var startPlane=SeatPlane("surface_attachment",points[0]);
         var endPlane=SeatPlane("end_attachment",points[^1]);
+        float branchCollar=float.PositiveInfinity;
+        if(f.TryGetValue("parent_along",out var parentAlong))
+        {
+            var parent=features[f["parent"].AsInt32()].AsGodotDictionary();
+            if(parent.TryGetValue("radii_profile",out var parentProfile))
+            {
+                var profile=parentProfile.AsGodotArray();
+                double u=Math.Clamp(parentAlong.AsDouble(),0,1)*(profile.Count-1);
+                int at=Math.Min((int)u,profile.Count-2);
+                float parentRadius=Mathf.Lerp(profile[at].AsSingle(),profile[at+1].AsSingle(),(float)(u-at));
+                // Secondary branches are seated on a parent's centerline.
+                // A root wider than the tapering parent exposes its flat cap.
+                branchCollar=Math.Max(.0005f,parentRadius*.60f);
+            }
+        }
         static Vector3 HideCap(Vector3 radial,(Vector3 Normal,float Depth) plane,float weight)
         {
             if(plane.Depth<=0||weight<=0)return radial;
             float outward=radial.Dot(plane.Normal),limit=plane.Depth*.62f;
-            return outward>limit?radial*Mathf.Lerp(1,limit/outward,weight):radial;
+            // Flatten the exposed sector into its support. Scaling the whole
+            // vector pinched the tangential collar into a separate-looking plug.
+            return outward>limit?radial-plane.Normal*(outward-limit)*weight:radial;
         }
         var previousAxis=Vector3.Zero;var bound=f.TryGetValue("binding_curve",out var binding)?binding.AsVector3Array():Array.Empty<Vector3>();var axes=bound.Length>0?Frames.normals(bound):Array.Empty<Vector3>();
         for(int i=0;i<points.Length;i++)
@@ -166,6 +210,8 @@ public partial class BlobOrganismPipeline
                 // authored shape. Ease back to the full ring over the root.
                 radial=HideCap(radial,startPlane,(float)(1-Smooth(0,.12,t)));
                 radial=HideCap(radial,endPlane,(float)Smooth(.88,1,t));
+                if(float.IsFinite(branchCollar)&&t<.20)
+                    radial=radial.LimitLength(Mathf.Lerp(branchCollar,Math.Max(branchCollar,radial.Length()),(float)Smooth(0,.20,t)));
                 AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
         }
         for(int end=0;end<2;end++){int ring=end==0?0:points.Length-1,center=mesh.Vertices.Count;var tangent=end==0?(points[1]-points[0]).Normalized():(points[^1]-points[^2]).Normalized();AppendVertex(mesh,points[ring],end==0?-tangent:tangent,f,end,materials);for(int j=0;j<sides;j++){int a=ring*sides+j,b=ring*sides+(j+1)%sides;if(end==0)mesh.Tri(center,b,a);else mesh.Tri(center,a,b);}}

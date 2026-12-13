@@ -100,7 +100,7 @@ internal static class BlobNetworkChecks
                         $"{label} exposes a flat tube cap beyond its supporting tangent plane");
                 }
             }
-            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString()=="rounded_openwork_v2")
+            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString() is "rounded_openwork_v2" or "rounded_openwork_v3")
             {
                 var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
                 int holes=feature["network_aperture_count"].AsInt32();
@@ -112,6 +112,10 @@ internal static class BlobNetworkChecks
                 require(used.Count-edges.Count+indices.Length/3==2-2*holes,$"{label} does not contain its reported through-openings");
                 var centers=feature["network_aperture_centers"].AsVector3Array();var radii=feature["network_aperture_radii"].AsFloat32Array();
                 var rings=feature["network_aperture_rings"].AsGodotArray();
+                int apertureSides=feature.TryGetValue("network_aperture_sides",out var sidesValue)?sidesValue.AsInt32():8;
+                require(apertureSides is 8 or 12,$"{label} has an unsupported physical aperture resolution");
+                require(topology.AsString()!="rounded_openwork_v3"||feature.ContainsKey("network_aperture_sides"),
+                    $"{label} omitted the resolution of its rounded aperture geometry");
                 require(holes is 3 or 4&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
                 int half=vertices.Length/2;
                 require(vertices.Length%2==0,$"{label} lost its paired thin layers");
@@ -119,7 +123,7 @@ internal static class BlobNetworkChecks
                 for(int aperture=0;aperture<rings.Count;aperture++)
                 {
                     var ring=rings[aperture].AsVector3Array();
-                    require(ring.Length==8&&ring.All(p=>p.IsFinite()&&middle.Any(q=>p.DistanceSquaredTo(q)<=epsilon*epsilon)),
+                    require(ring.Length==apertureSides&&ring.All(p=>p.IsFinite()&&middle.Any(q=>p.DistanceSquaredTo(q)<=epsilon*epsilon)),
                         $"{label} aperture rim is not present in the published mesh");
                     require(radii[aperture]>epsilon&&Math.Abs(ring.Max(p=>p.DistanceTo(centers[aperture]))-radii[aperture])<=epsilon,
                         $"{label} aperture radius disagrees with the actual ring");
