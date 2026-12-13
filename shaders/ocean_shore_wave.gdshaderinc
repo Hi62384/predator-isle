@@ -15,9 +15,11 @@ vec4 ocean_coast_wave(vec2 p,float t,float offshore,float depth,vec2 gradient){
     float group=ocean_shore_group(p,t);
     // A locally skewed shoaling face, with different crest/trough
     // geometry and an independent longer wave family behind it.
-    float harmonic=mix(.18,.42,shoal);
-    float skew=mix(.035,.12,shoal);
-    float envelope=mix(.44,.73,shoal)*mix(.26,1.0,group);
+    float harmonic=mix(.20,.48,shoal);
+    float skew=mix(.045,.10,shoal);
+    // More asymmetric shoaling crests within the existing displacement
+    // envelope; the trough is broad instead of a repeated sinusoid.
+    float envelope=mix(.48,.70,shoal)*mix(.36,1.0,group);
     vec2 k=6.2831853*(.10*n+ocean_shore_phase_gradient(p));
     float shape=c+harmonic*(c*c-.5)+skew*sin(2.0*phase)+.055*cos(3.0*phase);
     float first=-s*(1.0+2.0*harmonic*c)+2.0*skew*cos(2.0*phase)-.165*sin(3.0*phase);

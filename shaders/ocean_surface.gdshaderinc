@@ -37,7 +37,7 @@ float ocean_grid_axis(float value,float altitude){
         else if(u<=.96875)mapped=mix(middle,outer,(u-.875)/.09375);
         else mapped=mix(outer,half_span,(u-.96875)/.03125);
     }else{
-        float core=min(max(32.0,altitude*.95),half_span*.35);
+        float core=min(max(32.0,altitude*.68),half_span*.35);
         float middle=min(max(64.0,altitude*2.35),half_span*.75);
         if(u<=.5)mapped=u*core*2.0;
         else if(u<=.75)mapped=mix(core,middle,(u-.5)*4.0);
@@ -72,7 +72,7 @@ void vertex(){
             vec4 shore=ocean_shore_sample(p);
             // Filter displaced geometry to its actual vertex spacing, especially
             // when the aerial grid spans hundreds of metres.
-            float mesh_footprint=mix(.0,max(1.0,altitude*.0297),aerial);
+            float mesh_footprint=mix(.0,max(1.0,altitude*.02125),aerial);
             vec4 swell=ocean_swell_low(p,t,mesh_footprint);
             float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
             ocean_chop_weight=chop*fade;
@@ -155,7 +155,8 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
 vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offshore,float depth,vec2 offshore_gradient){
     float amp=clamp(wave_height,0.0,5.0);
     float safe_depth=mix(depth,shore_field.r,shore_field.a);
-    float attenuation=mix(1.0,smoothstep(.025,2.8,safe_depth),1.0-smoothstep(8.0,20.0,safe_depth));
+    float attenuation=min(smoothstep(.08,1.65,safe_depth),max(safe_depth,0.0)*.68/max(amp*1.2,.001));
+    attenuation=clamp(attenuation,0.0,1.0);
     vec2 p=world_position.xz;
     float t=ocean_time();
     vec4 surface=vec4(0.0);
@@ -166,7 +167,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         float blend=ocean_coast_blend(offshore,depth,offshore_gradient)*(1.0-smoothstep(2.5,6.0,footprint));
         if(blend>.001){
             vec4 coast=ocean_coast_wave(p,t,offshore,depth,offshore_gradient);
-            float safe=min(attenuation,max(depth,0.0)*.45/max(amp*1.2,.001));
+            float safe=min(attenuation,max(depth,0.0)*.68/max(amp*1.2,.001));
             swell=mix(swell*attenuation,coast*safe,blend*.83);
         }else swell*=attenuation;
         surface=swell*amp;
@@ -180,7 +181,9 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
             surface.yz+=wavelet.yz*chop_filter*attenuation*min(amp,2.0);
         }
     }
-    surface.yz+=detail.xy*min(amp,2.0)*mix(.28,1.0,attenuation);
+    // Resolved sub-metre ripples are slope, not a white noise overlay.
+    surface.yz+=(detail.xy+ocean_capillary_slope(p,t,footprint)*smoothstep(.015,.30,amp))
+        *min(amp,2.0)*mix(.28,1.0,attenuation);
     return surface;
 }
 float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footprint){
@@ -190,11 +193,13 @@ float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footp
         // Alpha is area-weighted crest/wake coverage, not signed curvature.
         // Preserve distant whitecap coverage through the filtered spectrum.
         float raw=max(surface.w/amp,0.0);
-        float resolved=1.0-smoothstep(1.3,6.0,footprint);
-        float crest=smoothstep(-.04,.22,surface.x/amp);
-        float young=smoothstep(.12,.55,raw);
-        float sparse=raw*(.54+.46*smoothstep(.16,.83,detail.w));
-        energy=mix(sparse*.74,mix(sparse*.72,young,crest*.62),resolved);
+        float resolved=1.0-smoothstep(.85,4.8,footprint);
+        // Compression from the actual directional spectrum, concentrated
+        // at elevated crests. Do not whiten broad low-amplitude patches.
+        float crest=smoothstep(.06,.30,surface.x/amp);
+        float young=smoothstep(.17,.49,raw);
+        float wake=raw*smoothstep(.05,.27,raw)*(.30+.40*crest);
+        energy=mix(raw*.46,clamp(young*crest*.88+wake*.32,0.0,1.0),resolved);
     }else{
         energy=smoothstep(.032,.094,surface.w/amp)*smoothstep(.16,.34,surface.x/amp)*
             smoothstep(.28,.69,detail.w);
@@ -202,13 +207,12 @@ float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footp
     float fade=(1.0-smoothstep(4200.0,11000.0,distance_to_eye))*(1.0-smoothstep(30.0,95.0,footprint));
     energy*=fade;
     if(energy<.002)return 0.0;
-    float lace=ocean_foam_web(world_position.xz,ocean_time(),footprint,.63);
-    float fresh=smoothstep(.20,.67,energy);
-    float resolved=1.0-smoothstep(.32,1.7,footprint);
-    // Thin visible bubble networks close up, integrated narrow white
-    // crest coverage in flight, and a naturally fading distant sea state.
-    float fine=mix(lace*.85,.80+.20*lace,fresh);
-    return clamp(energy*mix(.80,fine,resolved),0.0,1.0);
+    // The crest/wake texture contains positive coverage. Do not multiply
+    // offshore whitecaps by Voronoi cell walls (isolated white blobs).
+    // Only resolved bubble-scale turbulence modulates already-aerated water.
+    float resolved=1.0-smoothstep(.15,.65,footprint);
+    float froth=mix(.82,1.0,smoothstep(.20,.77,detail.z));
+    return clamp(energy*mix(.92,froth,resolved),0.0,1.0);
 }
 float ocean_fresnel(vec3 normal,vec3 view){
     float f=1.0-clamp(dot(normal,view),0.0,1.0);
@@ -218,14 +222,14 @@ vec3 ocean_body_color(vec3 color,vec4 detail,float fresnel,float height){
     // Water's dark body absorbs light; the PBR specular lobe (including
     // the environment's sky radiance) supplies the grazing reflection.
     // No bright turquoise albedo boost at the horizon.
-    float variation=mix(.76,1.15,detail.w);
-    float crest_tint=smoothstep(.14,.58,height/max(wave_height,.001))*.15;
+    float variation=mix(.88,1.08,detail.w);
+    float crest_tint=smoothstep(.21,.67,height/max(wave_height,.001))*.12;
     return mix(color*variation,shallow_color,crest_tint)*(1.0-.28*fresnel);
 }
 float ocean_surface_roughness(float foam,float footprint,float distance_to_eye){
     // Gradually broaden highlights as the unresolved normal distribution
     // becomes subpixel; avoid a hard shiny/matte ring around the player.
     float unresolved=max(smoothstep(.08,1.8,footprint),smoothstep(240.0,1800.0,distance_to_eye));
-    float base=clamp(water_roughness*.84+unresolved*.13,.115,.85);
+    float base=clamp(water_roughness*.78+unresolved*.18,.105,.85);
     return mix(base,.77,foam);
 }

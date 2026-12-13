@@ -57,6 +57,11 @@ float forearm_hair(vec3 p) {
     return stroke * longitudinal * density * arm;
 }
 
+// Blend the tangent-space slopes of independent physical relief scales,
+// rather than adding encoded RGB normals and reusing one layer's Z.
+vec2 skin_slope(vec2 xy) {
+    return xy/sqrt(max(.16,1.0-dot(xy,xy)));
+}
 void fragment() {
     vec2 dx=dFdx(UV),dy=dFdy(UV);
     vec3 skin=textureGrad(skin_albedo,UV,dx,dy).rgb;
@@ -73,11 +78,12 @@ void fragment() {
     }
     vec3 anatomy=texture(skin_detail,UV).rgb;
     float vein=anatomy.r,flush=anatomy.g,nail_area=anatomy.b;
-    skin*=vec3(.91,.88,.85);
+    skin*=vec3(.91,.90,.90);
+    skin=mix(skin,vec3(luminance(skin)),.045);
     skin=mix(skin,skin*vec3(.73,.88,.92),vein*.48);
     skin=mix(skin,skin*vec3(1.06,.79,.77),flush*.62);
     float hair=forearm_hair(skin_local);
-    vec2 relief_tex=texture(skin_anatomical_normal,UV).rg*2.0-1.0;
+    vec2 relief_tex=textureGrad(skin_anatomical_normal,UV,dx,dy).rg*2.0-1.0;
     // Separate microstructure at a readable scale and a weaker fine layer.
     vec2 pores=texture(skin_micro_normal,UV*vec2(5.0,18.0)).rg*2.0-1.0;
     vec2 micro2=texture(skin_micro_normal,UV*vec2(13.0,39.0)+vec2(.37,.61)).rg*2.0-1.0;
@@ -86,8 +92,9 @@ void fragment() {
     vec2 ep_uv=UV*vec2(3.1,10.7);
     vec2 epi=texture(skin_epidermis_normal,ep_uv).rg*2.0-1.0;
     vec3 epidermis=texture(skin_epidermis_channels,ep_uv).rgb;
-    vec2 gradient=relief_tex*1.32+(pores*.24+micro2*.10+epi*.56)*(1.0-.96*nail_area);
-    vec3 relief=normalize(vec3(gradient,max(.40,sqrt(max(1.0-dot(relief_tex,relief_tex),.0)))));
+    vec2 gradient=skin_slope(relief_tex)*1.38+
+        (skin_slope(pores)*.29+skin_slope(micro2)*.12+skin_slope(epi)*.62)*(1.0-.96*nail_area);
+    vec3 relief=normalize(vec3(gradient,1.0));
     NORMAL_MAP=relief*.5+.5;
     NORMAL_MAP_DEPTH=1.0;
     float microTone=clamp(length(pores)*1.8,0.0,1.0);
@@ -96,15 +103,15 @@ void fragment() {
     float pigment=(epidermis.g-.5)*skin_mask;
     skin*=mix(1.025,.91,microTone*skin_mask);
     skin*=vec3(1.0+pigment*.12,1.0+pigment*.075,1.0+pigment*.045);
-    skin*=1.0-.22*cavity;
+    skin*=1.0-.27*cavity;
     skin=mix(skin,skin*vec3(.99,.84,.81),flush*.20);
     ALBEDO=mix(skin,skin*vec3(.43,.36,.30),hair*.70*(1.0-nail_area));
     float pale=smoothstep(.20,.46,luminance(skin));
     float rough=clamp(mix(.66,.49,pale)+.10*microTone+.11*flush-.05*vein+(epidermis.b-.5)*.30*skin_mask,.36,.79);
     ROUGHNESS=mix(rough,.28+.09*microTone,nail_area*.92);
     SPECULAR=mix(.34+.06*vein,.50,nail_area);
-    AO=1.0-.22*cavity;
-    RIM=.035*(1.0-nail_area);
+    AO=1.0-.27*cavity;
+    RIM=.018*(1.0-nail_area);
     RIM_TINT=.68;
     METALLIC=0.0;
 }

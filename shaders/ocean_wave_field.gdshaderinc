@@ -82,7 +82,12 @@ vec4 ocean_swell_low(vec2 p,float t,float footprint){
     vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.56);
     swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.78);
     swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.26);
-    return swell;
+    // Independent dispersive gravity packets deform the advected spectrum
+    // instead of transporting an entirely frozen wave pattern. Reserve
+    // amplitude from the baked bands so the existing ground bound holds.
+    vec4 evolving=ocean_filtered_band(p,t,vec2(.42,.17),.084,2.109,1.73,.051,footprint)
+        +ocean_filtered_band(p,t,vec2(-.29,.64),.055,2.624,4.19,.078,footprint);
+    return vec4(swell.xyz*.86+evolving.xyz,swell.w*.92+max(evolving.w,0.0)*.10);
 }
 vec4 ocean_swell(vec2 p,float t){return ocean_swell_low(p,t,0.0);}
 
@@ -93,4 +98,22 @@ vec4 ocean_chop(vec2 p,float t,float footprint){
     return ocean_filtered_band(p,t,vec2(1.58,.69),.018,4.11,2.4,.19,footprint)
          + ocean_filtered_band(p,t,vec2(-1.15,2.08),.019,4.82,5.3,.21,footprint)
          + ocean_filtered_band(p,t,vec2(3.09,-.87),.013,5.61,.4,.29,footprint);
+}
+// Sub-metre gravity/capillary ripples. Each slope is the derivative of
+// a traveling wave with the gravity-capillary dispersion relation.
+// Footprint filtering removes a wave before its crests alias into dots.
+vec2 ocean_capillary_term(vec2 p,float t,vec2 k,float steepness,float phase,float footprint){
+    float magnitude=length(k);
+    float fade=1.0-smoothstep(.55,2.1,footprint*magnitude);
+    if(fade<.001)return vec2(0.0);
+    float omega=sqrt(9.81*magnitude+.000074*magnitude*magnitude*magnitude);
+    return k/magnitude*(steepness*cos(dot(p,k)-omega*t+phase)*fade);
+}
+vec2 ocean_capillary_slope(vec2 p,float t,float footprint){
+    if(footprint>.17)return vec2(0.0);
+    float group=.62+.38*sin(dot(p,vec2(.67,.39))-t*.51);
+    return group*(ocean_capillary_term(p,t,vec2(12.8,4.1),.057,1.8,footprint)
+        +ocean_capillary_term(p,t,vec2(25.3,-9.7),.041,3.6,footprint)
+        +ocean_capillary_term(p,t,vec2(-14.2,29.1),.034,5.1,footprint)
+        +ocean_capillary_term(p,t,vec2(57.8,25.3),.022,.7,footprint));
 }

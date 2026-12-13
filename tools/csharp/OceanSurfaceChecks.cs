@@ -460,6 +460,23 @@ internal static class OceanSurfaceChecks
             camera.LookAt(Vector3.Zero,Vector3.Forward);
             using var aerialDetail=await Capture();
             string farFile=SaveCapture(aerialDetail,"high-altitude-open");
+            // Isolate the actual rendered contribution of offshore foam,
+            // not an albedo guess based on the total bright sky reflection.
+            coast.SetShaderParameter("ocean_whitecaps_enabled",false);
+            using var noWhitecaps=await Capture();
+            coast.SetShaderParameter("ocean_whitecaps_enabled",true);
+            int capPixels=0,capSamples=0;
+            for(int y=8;y<aerialDetail.GetHeight()-8;y+=2)for(int x=8;x<aerialDetail.GetWidth()-8;x+=2)
+            {
+                var cap=aerialDetail.GetPixel(x,y);var clear=noWhitecaps.GetPixel(x,y);
+                float bright=(cap.R+cap.G+cap.B-clear.R-clear.G-clear.B)/3f;
+                if(bright>.012f)capPixels++;
+                capSamples++;
+            }
+            require(capPixels>0&&capPixels<capSamples*.28,
+                $"Offshore whitewater is absent or spreads over too much of the surface: {capPixels}/{capSamples}.");
+            GD.Print($"OCEAN_WHITECAP_COVERAGE {capPixels}/{capSamples}");
+            SaveCapture(noWhitecaps,"high-altitude-without-whitecaps");
             coast.SetShaderParameter("ocean_detail_enabled",false);
             using var aerialFlat=await Capture();
             coast.SetShaderParameter("ocean_detail_enabled",true);

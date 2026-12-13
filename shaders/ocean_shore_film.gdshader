@@ -15,7 +15,7 @@ void vertex(){
     vec3 state=ocean_beach_film(base.xz,t,shore,above);
     // Real thin water volume follows the sampled beach, with a thicker
     // advancing bore and a shallow draining film behind it.
-    float thickness=.024+.052*state.x+.025*state.y;
+    float thickness=.018+.044*state.x+.067*state.y;
     float ripples=.007*sin(dot(base.xz,vec2(5.3,2.7))-t*3.1)+
         .004*sin(dot(base.xz,vec2(-8.1,5.7))+t*4.2);
     VERTEX.y+=above+thickness+ripples*state.x;
@@ -62,8 +62,8 @@ void fragment(){
     float foam=clamp(swash.y,0.0,1.0);
     // The transparent layer has its own normals, reflected light and depth,
     // instead of whitening the underlying sand material.
-    ALBEDO=mix(vec3(.045,.14,.12),vec3(.91,.94,.92),foam);
+    ALBEDO=mix(vec3(.035,.095,.085),vec3(.91,.94,.92),foam);
     ROUGHNESS=mix(.095,.74,foam);
     SPECULAR=mix(.52,.17,foam);
-    ALPHA=admission*mix(clamp(.05+fresnel*.84+gap*.42,.04,.84),.96,foam);
+    ALPHA=admission*mix(clamp(.026+fresnel*.90+gap*.31,.025,.84),.98,foam);
 }

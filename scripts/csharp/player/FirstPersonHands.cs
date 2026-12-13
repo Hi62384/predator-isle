@@ -219,9 +219,9 @@ public partial class FirstPersonHands : Node3D
             // modest flexion, with the ring and little fingers naturally
             // curling more than the index. The thumb remains opposed/open.
             float baseCurl = finger.Digit == 1
-                ? (finger.Segment == 1 ? 11f : 8f)
-                : finger.Segment == 1 ? 17f + (finger.Digit - 2) * 3f
-                : finger.Segment == 2 ? 21f + (finger.Digit - 2) * 2f : 10f;
+                ? (finger.Segment == 1 ? 8f : 6f)
+                : finger.Segment == 1 ? 11f + (finger.Digit - 2) * 3f
+                : finger.Segment == 2 ? 14f + (finger.Digit - 2) * 2f : 7f;
             float pulse = Mathf.Sin(time * Mathf.Tau / (4.3f + finger.Digit * .27f)
                 + finger.Digit * .73f + side * .95f + finger.Segment * .34f);
             float movingCurl = gaitBlend * (finger.Digit == 1 ? 1.5f : 3f)

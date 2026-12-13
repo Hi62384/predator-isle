@@ -114,15 +114,15 @@ vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
     trans=mix(vec3(transmission_luma),trans,0.12);
     // Visible surface contrast rather than an HDR clipped white disc.
     // Deliberate slight angular enlargement for recognition at gameplay FOV.
-    const float radius=0.013;
+    const float radius=0.0155;
     vec3 east=normalize(cross(vec3(0.0,1.0,0.0),moon_dir));
     vec3 north=cross(moon_dir,east);
     vec2 uv=vec2(dot(dir,east),dot(dir,north))/radius;
     float r2=dot(uv,uv);
     float disk=1.0-smoothstep(0.91,1.04,r2);
     float angle_squared=max(2.0*(1.0-md),0.0);
-    float aureole=0.075/pow(1.0+angle_squared*1800.0,1.45)+
-        0.0045*exp(-angle_squared*38.0);
+    float aureole=0.091/pow(1.0+angle_squared*1550.0,1.45)+
+        0.0055*exp(-angle_squared*38.0);
     vec3 result=vec3(0.84,0.91,1.0)*aureole*phase_fraction;
     if(disk>0.0) {
         float sphere=sqrt(max(0.0,1.0-r2));
@@ -250,7 +250,7 @@ void sky() {
         if (darkness > 0.001 && EYEDIR.y > 0.0) {
             float fade = smoothstep(0.0, 0.18, EYEDIR.y);
             float moon_glare = 1.0 - 0.82 * moon_fraction * pow(max(dot(EYEDIR, moon_dir), 0.0), 48.0);
-            float moon_occlusion=1.0-smoothstep(0.99988,0.99992,dot(EYEDIR,moon_dir));
+            float moon_occlusion=1.0-smoothstep(0.99984,0.99989,dot(EYEDIR,moon_dir));
             air += (stars(EYEDIR, sun_dir)*moon_glare*moon_occlusion+meteor_color(EYEDIR))*darkness*fade;
         }
         // Cloud transmittance in the final composite determines visibility,

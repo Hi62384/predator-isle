@@ -32,7 +32,7 @@ float breaker_taper(float u){
     return smoothstep(0.0,.15,u)*(1.0-smoothstep(.85,1.0,u));
 }
 vec2 breaker_profile(float v,float phase,float strength,float speed){
-    float rise=clamp(wave_height,0.0,1.65)*mix(.43,.88,strength)*
+    float rise=clamp(wave_height,0.0,1.65)*mix(.63,1.0,strength)*
         smoothstep(.22,.43,phase)*(1.0-smoothstep(.67,.89,phase));
     float curl=breaker_curl(phase);
     float travel=clamp((phase-.511)*speed*BREAKER_PERIOD,-2.6,2.6);
@@ -43,8 +43,10 @@ vec2 breaker_profile(float v,float phase,float strength,float speed){
     float u=(v-.55)/.45;
     float angle=u*3.14159265;
     float radius=(rise+.23)*.5;
-    vec2 spilling=vec2(travel+u*1.05,mix(rise,-.23,smoothstep(0.0,1.0,u)));
-    vec2 rolling=vec2(travel+radius*sin(angle)+.14*u,rise-radius*(1.0-cos(angle)));
+    // A wider overturning lip and rounded spill face create a real
+    // volume silhouette; both end in the submerged skirt.
+    vec2 spilling=vec2(travel+u*1.28,mix(rise,-.23,smoothstep(0.0,1.0,u)));
+    vec2 rolling=vec2(travel+radius*1.30*sin(angle)+.24*u,rise-radius*(1.0-cos(angle)));
     return mix(spilling,rolling,curl);
 }
 vec3 breaker_local_vertex(float u,float v,float phase,float strength,float speed,vec2 along,float t){
@@ -52,7 +54,8 @@ vec3 breaker_local_vertex(float u,float v,float phase,float strength,float speed
     float local_strength=clamp(strength*.76+.22*ocean_shore_group(along,t)+.15*sin(dot(along,vec2(.82,.37))-t*.24),0.0,1.0);
     vec2 profile=breaker_profile(v,phase,local_strength,speed);
     float crest=1.0-smoothstep(.07,.34,abs(v-.63));
-    float irregular=.09*sin(dot(along,vec2(2.1,-1.9))-t*1.3)+.047*sin(dot(along,vec2(-5.7,3.9))+t*2.7)+.028*sin(dot(along,vec2(10.2,5.3))-t*4.1);
+    float irregular=.115*sin(dot(along,vec2(2.1,-1.9))-t*1.3)+.060*sin(dot(along,vec2(-5.7,3.9))+t*2.7)+.034*sin(dot(along,vec2(10.2,5.3))-t*4.1);
+    irregular*=mix(.35,1.0,breaker_curl(phase));
     float bend=.18*sin(dot(along,vec2(.63,.49))+.3*sin(t*.72));
     return vec3(u-.5,mix(-.28,profile.y+irregular*crest*breaker_activity(phase),taper),profile.x+bend*taper);
 }

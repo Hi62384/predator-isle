@@ -73,8 +73,10 @@ void vertex(){
     float packet=breaker_packet(along,t);
     breaker_alpha=breaker_activity(phase)*taper*breaker_eye_fade(anchor,CAMERA_POSITION_WORLD)*
         smoothstep(.015,.20,local.y)*smoothstep(.04,.20,wave_height)*packet*admissible;
-    breaker_lip=(1.0-smoothstep(.08,.32,abs(UV.y-.67)))*breaker_curl(phase);
-    breaker_foam=breaker_lip*smoothstep(.36,.58,phase);
+    breaker_lip=(1.0-smoothstep(.075,.30,abs(UV.y-.64)))*breaker_curl(phase);
+    float aeration=smoothstep(.34,.50,phase)*(1.0-smoothstep(.72,.90,phase));
+    float spill=smoothstep(.51,.66,UV.y)*(1.0-smoothstep(.84,.99,UV.y));
+    breaker_foam=clamp(breaker_lip*smoothstep(.31,.48,phase)+spill*aeration*.56,0.0,1.0);
 }
 void fragment(){
     vec3 dx=dFdx(breaker_world),dy=dFdy(breaker_world);
@@ -83,18 +85,21 @@ void fragment(){
     vec3 gradient;
     vec4 detail=breaker_surface_detail(breaker_world,world_normal,dx,dy,gradient);
     if(breaker_alpha<.004)discard;
-    vec3 n=normalize(NORMAL-mat3(VIEW_MATRIX)*gradient*.29);
+    vec3 n=normalize(NORMAL-mat3(VIEW_MATRIX)*gradient*.38);
     if(dot(n,VIEW)<0.0)n=-n;
     NORMAL=n;
     float grazing=pow(1.0-clamp(dot(n,VIEW),0.0,1.0),5.0);
-    // Aerated rolling lip, fine bubbles and thin translucent rear.
-    // B from the original detail tile is deliberately not foam coverage.
-    vec2 p=breaker_world.xz+breaker_world.y*vec2(.45,-.37);
-    float lace=ocean_foam_web(p*1.6,ocean_time(),footprint*1.6,.85);
-    float foam=clamp(breaker_foam*(.45+.55*lace)+breaker_lip*lace*.24,0.0,1.0);
-    vec3 water=mix(deep_color,shallow_color,.62+breaker_lip*.32);
-    ALBEDO=mix(water,vec3(.87,.92,.90),foam);
-    ROUGHNESS=mix(clamp(water_roughness,.09,.7),.74,foam);
+    // No horizontal Voronoi field on the folded lip. It was producing
+    // bright vertical cell streaks through the transparent wave face.
+    // Use the sheet's triplanar fine structure only INSIDE aerated water.
+    float grain=mix(.83,1.0,smoothstep(.18,.74,detail.b));
+    float froth=mix(.94,grain,1.0-smoothstep(.06,.34,footprint));
+    float foam=clamp(breaker_foam*froth+breaker_lip*.11,0.0,1.0);
+    vec3 water=mix(deep_color,shallow_color,.48+breaker_lip*.30);
+    ALBEDO=mix(water,vec3(.89,.93,.92),foam);
+    ROUGHNESS=mix(clamp(water_roughness,.09,.7),.76,foam);
     SPECULAR=mix(.50,.16,foam);
-    ALPHA=breaker_alpha*mix(.35+.46*grazing,.98,foam);
+    // The lip approaches opaque white water without turning the clear
+    // back into a solid turquoise panel.
+    ALPHA=breaker_alpha*mix(.30+.56*grazing,1.0,smoothstep(.07,.78,foam));
 }

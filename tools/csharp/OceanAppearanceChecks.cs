@@ -55,12 +55,15 @@ internal static class OceanAppearanceChecks
         var camera=new Camera3D{Current=true,Fov=72,Near=.08f,Far=14000,
             Position=new Vector3(0,2.2f,0)};
         world.AddChild(camera);
-        var viewport=new SubViewport{Size=new Vector2I(960,540),OwnWorld3D=true,
+        // Keep performance fixtures at their original game scale. The
+        // reference review needs actual native detail, not upscaled pixels.
+        var viewport=new SubViewport{Size=reference?new Vector2I(1280,720):new Vector2I(960,540),OwnWorld3D=true,
             UseDebanding=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
         host.AddChild(viewport);
         try
         {
             GraphicsOptions.Default.ApplyGraphics(viewport,environment,sun,renderer);
+            if(reference)viewport.Scaling3DScale=1f;
             viewport.AddChild(world);
             camera.LookAt(new Vector3(100,-1,0),Vector3.Up);
             weather.SetProcess(false);
@@ -91,7 +94,7 @@ internal static class OceanAppearanceChecks
                     await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 }
                 using var image=viewport.GetTexture().GetImage();
-                require(image is not null&&!image.IsEmpty()&&image.GetWidth()==960,
+                require(image is not null&&!image.IsEmpty()&&image.GetWidth()==viewport.Size.X&&image.GetHeight()==viewport.Size.Y,
                     "Ocean appearance frame was not rendered.");
                 string path=directory+"/"+renderer+"-"+label+".png";
                 require(image!.SavePng(path)==Error.Ok,"Could not save ocean appearance evidence: "+label);
@@ -157,7 +160,7 @@ internal static class OceanAppearanceChecks
                     await Frame("reference-shore-backwash",groundEye,groundTarget,5.1f,256);
                     await Frame("reference-shore-135m",new Vector3(38,135,-40),new Vector3(-365,0,55),3.5f,128);
                     await Frame("reference-ocean-338m",new Vector3(-45,338,-25),new Vector3(-1240,0,150),3.5f,128);
-                    return new D{["captures"]=images,["resolution"]="960x540",["render_scale"]=viewport.Scaling3DScale,
+                    return new D{["captures"]=images,["resolution"]="1280x720",["render_scale"]=viewport.Scaling3DScale,
                         ["scope"]="Production ocean, terrain beach textures, atmosphere, direct light, sky reflection and GPU surf. Synthetic continuous curved coast at reference viewing heights; no claim of full island capture or hardware FPS."};
                 }
                 finally{film.Root.Free();effects.Root.Free();ground.Free();shoreMesh.SurfaceSetMaterial(0,null);plane.Material=oceanMaterial;}

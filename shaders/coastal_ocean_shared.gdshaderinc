@@ -60,11 +60,14 @@ float ocean_surf(vec2 p,float depth,float offshore,float t,vec4 detail,vec2 grad
     if(energy<.003)return 0.0;
     vec2 flow=length(gradient)>.05?-normalize(gradient):vec2(0.0);
     vec2 q=p-flow*age*2.9;
-    float lace=ocean_foam_web(q,t,footprint,.28+.52*fresh);
-    // The rolling white crest contains densely packed bubbles; the wake
-    // is translucent water crossed by broken, expanding bubble walls.
+    q-=flow*dot(q,flow)*.30;
+    // Only the drained trailing film has a bubble network. A fresh
+    // breaking crest is dense aerated water, not a cellular texture.
+    float lace=0.0;
+    if(trail>.003)lace=ocean_foam_web(q*1.30,t,footprint*1.30,.35);
     float fine=1.0-smoothstep(.6,2.4,footprint);
-    float foam=fresh*mix(.76,.52+.48*lace,fine)+trail*mix(.38,lace*.96,fine);
+    float froth=mix(.84,1.0,smoothstep(.18,.78,detail.z));
+    float foam=fresh*mix(.91,froth,fine)+trail*mix(.30,lace*.86,fine);
     return clamp(foam*depth_fade*stability*resolution*coast_foam_strength,0.0,1.0);
 }
 
@@ -131,8 +134,10 @@ void fragment(){
     SPECULAR=.5*(1.0-.62*foam);
     // Beer-Lambert-style optical-path opacity. A thin sheet is transparent
     // enough to see the wet sand, a grazing or deep ray remains reflective.
-    float extinction=1.0-exp(-bottom.y*.26);
-    float opacity=mix(1.0,mix(.06,.98,extinction),coast_detail);
+    // Clear intertidal water: retain the actual bed until the optical
+    // path is long enough to absorb it. Turbulent foam remains opaque.
+    float extinction=1.0-exp(-bottom.y*.18);
+    float opacity=mix(1.0,mix(.035,.98,extinction),coast_detail);
     opacity=mix(opacity,1.0,fresnel);
     ALPHA=mix(opacity,1.0,smoothstep(.0,.85,foam));
     ALPHA*=edge_coverage;

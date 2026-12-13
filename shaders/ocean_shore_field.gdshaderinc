@@ -84,8 +84,8 @@ float ocean_shore_vertex_fade(vec4 shore,float amplitude){
     // until there is ground evidence, rather than lifting through dry land.
     // Bound crests and troughs to a fraction of local depth even when an
     // inspector raises wave_height. The shared spectrum/shore-wave envelope is <1.2 metres.
-    float depth_limit=max(shore.r,0.0)*.45/max(amplitude*1.2,.001);
-    return min(smoothstep(.08,2.8,shore.r),depth_limit)*shore.a*
+    float depth_limit=max(shore.r,0.0)*.68/max(amplitude*1.2,.001);
+    return min(smoothstep(.08,1.65,shore.r),depth_limit)*shore.a*
         (1.0-smoothstep(1.5,6.0,shore.g));
 }
 float ocean_runup_reach(vec2 p,float t){
@@ -125,10 +125,12 @@ vec3 ocean_beach_swash(vec2 p,float t,vec4 shore,float above_sea,float footprint
     vec2 q=p-flow*travel;
     q+=lateral*.18*sin(dot(q,vec2(1.43,.93))-t*.63);
     // Stretch bubble clusters along the actual swash/backwash direction.
-    q-=flow*dot(q-p,flow)*.22;
-    float lace=ocean_foam_web(q,t,footprint,.32+.50*advancing);
-    float froth=ocean_foam_web(q*2.1,t*.73,footprint*2.1,.92);
-    float foam=state.y*advancing*(.48+.52*froth)+state.x*lace*(.76*advancing+.74*returning);
+    q-=flow*dot(q,flow)*.34;
+    float lace=ocean_foam_web(q*1.35,t,footprint*1.35,.24+.44*advancing);
+    float froth=ocean_foam_web(q*3.4,t*.73,footprint*3.4,.92);
+    // Advancing bore has a dense rounded white edge; the old film opens
+    // into longer broken lace as the same water drains seaward.
+    float foam=state.y*advancing*(.70+.30*froth)+state.x*lace*(.54*advancing+.76*returning);
     return vec3(state.x,clamp(foam,0.0,1.0),state.z);
 }
 #endif

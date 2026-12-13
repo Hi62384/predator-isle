@@ -70,7 +70,7 @@ float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float fo
     vec3 noise=volume_noise(uvw,footprint*0.5);
     // A lifted condensation level with irregular billows, NOT a hard
     // planar bottom and a hard cutout from the 2D weather texture.
-    float base_lift=0.20*(1.0-mask)+0.24*(1.0-noise.g)+0.08*field.g;
+    float base_lift=0.20*(1.0-mask)+0.31*(1.0-noise.g)+0.08*field.g;
     float thickness=max(cloud_top(field,weather,mask)-CLOUD_BASE-base_lift,0.18);
     float hm=(midpoint_altitude-CLOUD_BASE-base_lift)/thickness;
     float h0=(start_altitude-CLOUD_BASE-base_lift)/thickness;
@@ -83,13 +83,21 @@ float cloud_density_interval(vec3 p,vec4 weather,float lod,float detail,float fo
     if(profile<0.004)return 0.0;
     // Contrast the actual 3D Perlin-Worley field; do not let a saturated
     // horizontal coverage mask turn the whole volume into an opaque plate.
-    float shape=(noise.r-0.5)*1.6+0.5+(mask-0.5)*0.32-(1.0-profile)*0.25;
+    float shape=(noise.r-0.5)*1.72+0.5+(mask-0.5)*0.30-(1.0-profile)*0.25;
     if(detail>0.0) {
         vec3 erosion=volume_noise(uvw*3.0+vec3(0.31,0.17,0.57),footprint*1.5);
-        shape-=(1.0-erosion.g)*0.10*detail*(1.0-smoothstep(0.62,0.94,shape));
-        shape+=(erosion.b-0.5)*0.035*detail;
+        float edge=1.0-smoothstep(0.55,0.91,shape);
+        // Erode the actual 3D silhouette into billows. Higher frequency
+        // detail disappears with the ray footprint, not with camera altitude.
+        shape-=(1.0-erosion.g)*0.17*detail*edge;
+        shape+=(erosion.r-0.5)*0.10*detail;
+        shape+=(erosion.b-0.5)*0.065*detail*edge;
+        if(detail>.32&&footprint<.12){
+            vec3 small=volume_noise(uvw*6.5+vec3(.71,.24,.13),footprint*3.25);
+            shape-=(1.0-small.g)*.085*edge*detail*(1.0-smoothstep(.055,.12,footprint));
+        }
     }
-    return smoothstep(0.29,0.78,shape)*profile*mask*weather.z;
+    return smoothstep(0.31,0.74,shape)*profile*mask*weather.z;
 }
 
 float cloud_density(vec3 p,vec4 weather,float lod,float detail,float footprint) {
@@ -103,13 +111,13 @@ float cloud_light_depth(vec3 p,vec3 sun_dir,vec4 weather,float quality) {
     // Near taps resolve the lit edges; longer taps account for shadowing
     // deep inside the billow without an unbounded second ray march.
     float distance_along=0.0;
-    float ds=quality>=1.5?0.20:0.27;
+    float ds=quality>=1.5?0.15:0.21;
     for(int i=0;i<5;i++) {
         if(i>=taps)break;
         vec3 q=p+sun_dir*(distance_along+0.5*ds);
-        optical+=cloud_density(q,weather,0.65+float(i)*0.35,0.0,ds*0.45)*ds*4.6;
+        optical+=cloud_density(q,weather,0.48+float(i)*0.39,0.0,ds*0.43)*ds*4.6;
         distance_along+=ds;
-        ds*=1.75;
+        ds*=1.93;
     }
     return optical;
 }
@@ -122,7 +130,7 @@ vec3 solar_disk(vec3 dir,vec3 sun_dir,vec4 weather,float km) {
     float mu=dot(dir,sun_dir);
     // Keep a defined core; surrounding angular glare supplies the apparent
     // brightness instead of turning the sun into an oversized opaque ball.
-    float disk=smoothstep(0.999910,0.999956,mu);
+    float disk=smoothstep(0.999880,0.999948,mu);
     vec3 trans=atmosphere_transmission(km,sun_dir.y);
     return vec3(16.0)*trans*disk*solar_visibility(sun_dir,weather);
 }
@@ -133,8 +141,8 @@ vec3 solar_glow(vec3 dir,vec3 sun_dir,vec4 weather,float km,float core,float tra
     // A tight HDR aureole, a broad aerosol halo and a soft intermediate
     // shoulder. This analytic glare remains present in GLES3 without bloom.
     float haze=0.72+weather.y*1.4;
-    return trans*(pow(mu,13000.0)*2.7*core+(pow(mu,1350.0)*0.68
-        +pow(mu,180.0)*0.22*haze+pow(mu,28.0)*0.040*haze)*transmission)*solar_visibility(sun_dir,weather);
+    return trans*(pow(mu,11000.0)*2.9*core+(pow(mu,1200.0)*0.74
+        +pow(mu,170.0)*0.25*haze+pow(mu,28.0)*0.045*haze)*transmission)*solar_visibility(sun_dir,weather);
 }
 
 vec3 diffuse_sky_shoulder(vec3 c) {
@@ -146,13 +154,13 @@ vec3 diffuse_sky_shoulder(vec3 c) {
 vec3 cloud_source(float optical,float density,float height,float alignment,vec4 weather,
                   vec3 solar_t,float day,float moon) {
     float direct=exp(-optical);
-    float ms=exp(-optical*0.40);
+    float ms=exp(-optical*0.47);
     float storm=smoothstep(0.65,0.99,weather.x);
     float h=clamp((height-CLOUD_BASE)/2.5,0.0,1.0);
     // Blue skylight and ground bounce are weaker at the thick shaded base.
     // Do not light opaque, thick and thin clouds with the same gray value.
-    vec3 ambient=mix(vec3(0.035,0.060,0.095),vec3(0.15,0.19,0.25),h);
-    ambient*=mix(0.52,1.0,ms)*mix(1.0,0.72,storm);
+    vec3 ambient=mix(vec3(0.027,0.047,0.074),vec3(0.14,0.18,0.24),h);
+    ambient*=mix(0.45,1.0,ms)*mix(1.0,0.72,storm);
     float powder=1.0-exp(-density*2.0);
     float g=0.63;
     float phase=(1.0-g*g)/pow(max(1.0+g*g-2.0*g*alignment,0.10),1.5);
@@ -213,7 +221,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),0.06);
         float weather_footprint=max(ds*length(dir.xz)*mix(.65,.85,flight),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
-        float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.06,0.19,footprint));
+        float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.075,0.25,footprint));
         float end_altitude=cloud_altitude(origin+dir*finish);
         float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*0.5));
         // Integrate the nonlinear weather/height density, not just its
@@ -248,7 +256,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         start=finish;
         start_altitude=end_altitude;
         if(density<0.0002)continue;
-        float broad_light=max(smoothstep(0.18,0.40,footprint),smoothstep(10.0,20.0,t));
+        float broad_light=max(smoothstep(0.24,0.58,footprint),smoothstep(10.0,20.0,t));
         float optical=0.0;
         if(broad_light<0.999)optical=cloud_light_depth(p,light,weather,quality);
         if(broad_light>0.001)optical=mix(optical,

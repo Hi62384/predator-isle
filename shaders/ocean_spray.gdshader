@@ -12,8 +12,8 @@ void vertex(){
     float phase=breaker_local_phase(anchor.xz,along_world,INSTANCE_CUSTOM.x,t);
     // Stable per-sprite seeds are authored in UV2. No CPU particle updates,
     // allocations, collision queries, or per-drop scene nodes.
-    float birth=mix(.42,.65,UV2.y);
-    float life=mix(.43,.94,UV2.x);
+    float birth=mix(.38,.70,UV2.y);
+    float life=mix(.38,1.02,UV2.x);
     float age=clamp((phase-birth)*BREAKER_PERIOD,0.0,life);
     float live_drop=step(birth,phase)*(1.0-step(life,(phase-birth)*BREAKER_PERIOD));
     float q=age/life;
@@ -29,15 +29,18 @@ void vertex(){
         +tangent*((UV2.y-.5)*1.1*age)
         +vec3(0.0,(2.0+1.7*UV2.x)*age*scale-4.9*age*age,0.0);
     droplet_mist=step(.82,UV2.y);
-    float radius=mix(.018,.066,UV2.x)*scale;
-    radius=mix(radius,.085+.09*q,droplet_mist);
+    float radius=mix(.012,.048,UV2.x)*scale;
+    radius=mix(radius,.070+.085*q,droplet_mist);
     float fade=breaker_eye_fade(anchor,CAMERA_POSITION_WORLD)*
         (1.0-smoothstep(18.0,30.0,length(anchor.xz-CAMERA_POSITION_WORLD.xz)));
     droplet_alpha=live_drop*fade*smoothstep(.015,.16,q)*(1.0-smoothstep(.48,1.0,q))*
         smoothstep(.04,.2,wave_height)*mix(.83,.18,droplet_mist)*breaker_packet(anchor.xz,t);
     // The same two triangles form a view-facing drop at every instance.
     vec3 view_center=(VIEW_MATRIX*vec4(center,1.0)).xyz;
-    VERTEX=view_center+vec3(VERTEX.xy*radius*live_drop,0.0);
+    // Ballistic drops stretch with their downward velocity, while mist
+    // expands. No additional particles or CPU update are required.
+    float stretch=mix(1.0+clamp(abs((2.0+1.7*UV2.x)*scale-9.8*age)*.14,0.0,.85),1.0,droplet_mist);
+    VERTEX=view_center+vec3(VERTEX.xy*vec2(1.0,stretch)*radius*live_drop,0.0);
     NORMAL=vec3(0.0,0.0,1.0);
 }
 void fragment(){
