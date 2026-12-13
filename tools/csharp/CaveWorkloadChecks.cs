@@ -116,8 +116,9 @@ internal static class CaveWorkloadChecks
         using var unannotated=region.Duplicate();unannotated.Remove("cave_thermal_sources");
         var annotated=nativeHeat.annotate_region(unannotated);
         require(annotated.ContainsKey("cave_thermal_sources"),"Natural cave heat recovery found no independently witnessed source");
+        require(region.TryGetValue("cave_thermal_sources",out var publishedHeat),"Configured worker did not publish recovered cave thermal sources");
         require(GD.VarToBytes(annotated["cave_thermal_sources"]).SequenceEqual(
-            GD.VarToBytes(region.GetValueOrDefault("cave_thermal_sources"))),"Configured worker disagrees with independent native heat reconstruction");
+            GD.VarToBytes(publishedHeat)),"Configured worker disagrees with independent native heat reconstruction");
         foreach(var raw in annotated["cave_thermal_sources"].AsGodotArray())
         {
             var source=raw.AsGodotDictionary();
