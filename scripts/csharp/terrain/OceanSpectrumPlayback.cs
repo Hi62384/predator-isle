@@ -110,15 +110,19 @@ internal sealed class OceanSpectrumPlayback : IDisposable
             // If the numerical worker misses its deadline, hold the final
             // available sample rather than jumping to an uncomputed time.
             // No backlog and no abrupt catch-up of foam or displacements.
-            playbackTime=Math.Min(playbackTime+Math.Min(delta,.25),toTime);
-            if(playbackTime>=toTime&&pending is {IsCompleted:true})
+            double desiredTime=playbackTime+Math.Min(delta,.25);
+            if(desiredTime>=toTime&&pending is {IsCompleted:true})
             {
                 LastSolveMilliseconds=pending.GetAwaiter().GetResult();pending=null;
                 int old=currentSlot;currentSlot=1-currentSlot;
                 Upload(old);
                 fromTime=toTime;toTime=requested;
+                // Retain the fractional frame remainder instead of losing
+                // up to one render tick at every 125ms boundary.
+                playbackTime=Math.Min(desiredTime,toTime);
                 BindAll();Request(toTime+StepSeconds);
             }
+            else playbackTime=Math.Min(desiredTime,toTime);
             float fraction=Fraction();
             foreach(var material in consumers)
                 if(GodotObject.IsInstanceValid(material))material.SetShaderParameter("ocean_spectrum_mix",fraction);

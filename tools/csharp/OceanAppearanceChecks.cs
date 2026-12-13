@@ -35,7 +35,7 @@ internal static class OceanAppearanceChecks
         ChunkTerrain.ApplyOceanAppearance(oceanMaterial,settings,false);
         ChunkTerrain.BindOceanDetail(oceanMaterial);
         using var evolution=new OceanSpectrumPlayback();
-        evolution.Seek(1.4);
+        evolution.Seek(1.4*oceanMaterial.GetShaderParameter("wave_speed").AsDouble());
         evolution.Attach(oceanMaterial);
         oceanMaterial.SetShaderParameter("ocean_span",32768f);
         oceanMaterial.SetShaderParameter("ocean_time_override",1.4f);

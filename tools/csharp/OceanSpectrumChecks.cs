@@ -21,7 +21,7 @@ internal static class OceanSpectrumChecks
         {
             var spec=OceanSpectrumSolver.Spec(band);
             require(a[band].AsSpan().SequenceEqual(b[band]),"Ocean spectrum is not deterministic.");
-            var f=new float[a[band].Length/sizeof(float)],g=new float[c[band].Length/sizeof(float)];
+            float[] f=new float[a[band].Length/sizeof(float)],g=new float[c[band].Length/sizeof(float)];
             Buffer.BlockCopy(a[band],0,f,0,a[band].Length);Buffer.BlockCopy(c[band],0,g,0,c[band].Length);
             int count=spec.Size*spec.Size;
             double mean=0,changed=0,variance=0,clipped=0,foam=0;
