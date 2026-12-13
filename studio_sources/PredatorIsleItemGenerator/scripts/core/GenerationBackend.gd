@@ -119,7 +119,10 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 		checked.valid = false
 		checked.errors.append("This blueprint is registered but its required authored asset or generator is not available. No placeholder has been substituted.")
 	else:
-		SeedStructure.apply(node,bp,render_config)
+		var seed_result:=SeedStructure.apply(node,bp,render_config)
+		if seed_result.has("errors"):
+			node.free();output.status="invalid_geometry";checked.valid=false
+			checked.errors.append(str(seed_result.reason)+": "+str(seed_result.errors));return output
 		Materials.apply_workmanship(node,render_config)
 		node.set_meta("item_config", config.duplicate(true))
 		node.set_meta("blueprint_id", str(bp.id))
@@ -146,7 +149,9 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 			return output
 		output.stats = Stats.calculate(bp, config, node)
 		var decoration:=SeedStructure.apply_decorative(node,bp,render_config)
-		if not bool(decoration.get("applied",false)) and decoration.has("reason"):checked.warnings.append(str(decoration.reason))
+		if not bool(decoration.get("applied",false)) and str(render_config.get("visual_form","classic"))!="classic":
+			node.free();output.root=null;output.triangles=0;output.stats={};output.status="invalid_geometry";checked.valid=false
+			checked.errors.append(str(decoration.get("reason","Requested decorative form was not applied."))+": "+str(decoration.get("errors",[])));return output
 		output.status = "ready" if bool(node.get_meta("complete", true)) else "incomplete"
 		checked.warnings.append_array(node.get_meta("warnings", []))
 		if output.status == "incomplete": checked.warnings.append("Required assemblies are incomplete; do not treat this preview as a completed item.")

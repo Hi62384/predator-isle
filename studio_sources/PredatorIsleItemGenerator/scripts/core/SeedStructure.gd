@@ -3,7 +3,7 @@ extends RefCounted
 ## design envelopes; this post-pass changes coherent section shapes inside them.
 ## One smooth map is used by every surface, fitting and root-space contact/socket.
 ## Fixed authored equipment, armor, firearms and bespoke axe construction bypass it.
-const PROFILE_VERSION := 2
+const PROFILE_VERSION := 3
 const BLADES := ["knife","dagger","machete","sword"]
 const SHAFTS := ["mace","hammer_weapon","spear","staff","pickaxe","mining_hammer","shovel","hoe","sickle","scythe","excavation_brush","throwing_spear","fishing_spear","harpoon","oar","paddle"]
 const STORAGE := ["small_pouch","satchel","small_backpack","expedition_backpack","heavy_cargo_pack","medical_bag","medical_pouch","first_aid_kit","bait_container","waterskin","quiver","weapon_sheath","holster"]
@@ -36,8 +36,10 @@ static func apply_decorative(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictiona
 	var box:=_bounds(root)
 	if box.size.length()<.0001:return {"applied":false,"reason":"Empty geometry.","form":form}
 	var style:Dictionary={"family":"decorative_form","public_family":family,"form":form,"style":0,"strength":1.0}
-	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF,"preserve_volume":true}
+	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF,"preserve_volume":true,"pending":[],"errors":[]}
 	_warp_nodes(root,Transform3D.IDENTITY,state,true)
+	if not state.errors.is_empty() or state.nodes==0:return {"applied":false,"form":form,"errors":state.errors,"reason":"Decorative geometry could not be applied to every eligible mesh."}
+	_commit_warp(state)
 	_warp_annotations(root,state)
 	var meta:Dictionary={"applied":true,"form":form,"max_displacement_m":state.max_displacement_m,"minimum_jacobian":state.minimum_jacobian,"mesh_nodes":state.nodes,"stats_basis":"Nominal gameplay design before exterior decoration."}
 	root.set_meta("decorative_form",meta)
@@ -79,14 +81,17 @@ static func apply(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
 		return style.duplicate(true)
 	var box:=_bounds(root)
 	if box.size.length()<.00001:return {"version":PROFILE_VERSION,"supported":false,"reason":"Empty geometry.","max_displacement_m":0.0,"minimum_jacobian":1.0,"mesh_nodes":0,"vertices":0}
-	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF}
+	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF,"pending":[],"errors":[]}
 	_warp_nodes(root,Transform3D.IDENTITY,state,true)
+	if not state.errors.is_empty() or state.nodes==0:return {"supported":true,"applied":false,"errors":state.errors,"reason":"Seed geometry could not be applied to every eligible mesh."}
+	_commit_warp(state)
 	_warp_annotations(root,state)
 	style["max_displacement_m"]=state.max_displacement_m
 	style["mesh_nodes"]=state.nodes
 	style["vertices"]=state.vertices
 	style["minimum_jacobian"]=state.minimum_jacobian
 	style["scope"]="Coherent bounded section profiles; fixed authored designs are excluded."
+	style["applied"]=true
 	root.set_meta("seed_structure",style)
 	return style.duplicate(true)
 
@@ -177,10 +182,15 @@ static func _jacobian(p:Vector3,s:Dictionary)->Basis:
 	return Basis((_point(p+Vector3.RIGHT*e,s)-_point(p-Vector3.RIGHT*e,s))/(2*e),(_point(p+Vector3.UP*e,s)-_point(p-Vector3.UP*e,s))/(2*e),(_point(p+Vector3.BACK*e,s)-_point(p-Vector3.BACK*e,s))/(2*e))
 
 static func _warp_nodes(node:Node,transform:Transform3D,s:Dictionary,is_root:bool=false)->void:
-	if bool(node.get_meta("preview_only",false)):return
+	if not s.errors.is_empty() or bool(node.get_meta("preview_only",false)):return
 	if node is Node3D and not is_root:transform=transform*node.transform
 	if node is MeshInstance3D and node.mesh:
 		var source:Mesh=node.mesh
+		if not (source is ArrayMesh or source is PrimitiveMesh):
+			s.errors.append(str(node.name)+": unsupported deformation mesh "+source.get_class());return
+		if absf(transform.basis.determinant())<1e-10:
+			s.errors.append(str(node.name)+": singular mesh transform");return
+		if source.get_surface_count()==0:return
 		var fresh:=ArrayMesh.new()
 		fresh.resource_name=source.resource_name
 		for key in source.get_meta_list():fresh.set_meta(key,source.get_meta(key))
@@ -191,8 +201,10 @@ static func _warp_nodes(node:Node,transform:Transform3D,s:Dictionary,is_root:boo
 		var count:=0
 		for index in source.get_surface_count():
 			var arrays:=source.surface_get_arrays(index).duplicate(true)
+			if arrays.size()!=Mesh.ARRAY_MAX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				s.errors.append(str(node.name)+": missing vertex arrays");return
 			var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
-			var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+			var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
 			var tangents:PackedFloat32Array=arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT]!=null else PackedFloat32Array()
 			for i in vertices.size():
 				var p:=transform*vertices[i]
@@ -200,6 +212,8 @@ static func _warp_nodes(node:Node,transform:Transform3D,s:Dictionary,is_root:boo
 				var j:=_jacobian(p,s)
 				var local_j:=inv.basis*j*transform.basis
 				var det:=j.determinant()
+				if not q.is_finite() or not is_finite(det) or det<=.05:
+					s.errors.append(str(node.name)+": invalid local deformation");return
 				s.minimum_jacobian=minf(float(s.minimum_jacobian),det)
 				vertices[i]=inv*q
 				if normals.size()>i:normals[i]=(local_j.inverse().transposed()*normals[i]).normalized()
@@ -210,16 +224,31 @@ static func _warp_nodes(node:Node,transform:Transform3D,s:Dictionary,is_root:boo
 					tangents[i*4]=tangent.x;tangents[i*4+1]=tangent.y;tangents[i*4+2]=tangent.z
 				volume_factor+=det;count+=1
 				s.max_displacement_m=maxf(float(s.max_displacement_m),p.distance_to(q))
-			arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
+			arrays[Mesh.ARRAY_VERTEX]=vertices
+			if not normals.is_empty():arrays[Mesh.ARRAY_NORMAL]=normals
 			if not tangents.is_empty():arrays[Mesh.ARRAY_TANGENT]=tangents
-			fresh.add_surface_from_arrays(source.surface_get_primitive_type(index),arrays)
+			# PrimitiveMesh exposes triangle arrays but not the ArrayMesh topology API.
+			var topology:=Mesh.PRIMITIVE_TRIANGLES
+			if source is ArrayMesh:topology=source.surface_get_primitive_type(index)
+			fresh.add_surface_from_arrays(topology,arrays)
+			if fresh.get_surface_count()!=index+1:
+				s.errors.append(str(node.name)+": surface reconstruction failed");return
 			fresh.surface_set_material(index,source.surface_get_material(index))
+			if source is ArrayMesh:fresh.surface_set_name(index,source.surface_get_name(index))
 			s.vertices+=vertices.size()
-		node.mesh=fresh
-		for index in overrides.size():node.set_surface_override_material(index,overrides[index])
-		if count>0 and node.has_meta("volume_m3") and not bool(s.get("preserve_volume",false)):node.set_meta("volume_m3",float(node.get_meta("volume_m3"))*volume_factor/count)
+		# Commit only once every eligible mesh can be reconstructed successfully.
+		s.pending.append({"node":node,"mesh":fresh,"overrides":overrides,"volume_factor":volume_factor/maxi(count,1)})
 		s.nodes+=1
 	for child in node.get_children():_warp_nodes(child,transform,s)
+
+static func _commit_warp(state:Dictionary)->void:
+	for entry in state.pending:
+		var node:MeshInstance3D=entry.node
+		node.mesh=entry.mesh
+		for index in entry.overrides.size():node.set_surface_override_material(index,entry.overrides[index])
+		if node.has_meta("volume_m3") and not bool(state.get("preserve_volume",false)):
+			node.set_meta("volume_m3",float(node.get_meta("volume_m3"))*float(entry.volume_factor))
+	state.pending.clear()
 
 static func _bounds(root:Node3D)->AABB:
 	var s:Dictionary={"found":false,"box":AABB()}
