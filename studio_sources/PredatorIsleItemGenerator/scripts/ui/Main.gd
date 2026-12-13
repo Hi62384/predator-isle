@@ -469,7 +469,7 @@ func _rebuild_customizer() -> void:
 		style_choice.item_selected.connect(func(index):
 			var form:String=str(style_choice.get_item_metadata(index))
 			if form=="classic":config.appearance.erase("form")
-			else:config.appearance.form=form
+			else:config.appearance["form"]=form
 			_queue_generate()
 		)
 		custom_fields.add_child(style_choice)

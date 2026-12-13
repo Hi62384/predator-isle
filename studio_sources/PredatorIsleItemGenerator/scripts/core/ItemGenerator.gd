@@ -74,7 +74,7 @@ static func normalize(input:Dictionary)->Dictionary:
   if (cfg[key] is int or cfg[key] is float) and is_finite(float(cfg[key])) and float(cfg[key])==floor(float(cfg[key])):cfg[key]=int(cfg[key])
  for key in ["components","parameters","attachments","body","appearance"]:
   if source.get(key) is Dictionary:
-   for name in source[key]:cfg[key][name]=source[key][name].duplicate(true) if source[key][name] is Dictionary or source[key][name] is Array else source[key][name]
+   for name in source[key]:cfg[key][str(name)]=source[key][name].duplicate(true) if source[key][name] is Dictionary or source[key][name] is Array else source[key][name]
  var profile=Registry.get_profile(str(cfg.blueprint_id),str(cfg.profile_id))
  for component in profile.get("components",[]):
   if component.has("material_source") and cfg.components.has(component.material_source):cfg.components[component.id].material_id=cfg.components[component.material_source].material_id

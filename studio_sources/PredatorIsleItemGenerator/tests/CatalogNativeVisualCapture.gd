@@ -23,6 +23,7 @@ func capture(config:Dictionary,label:String,angles:Array)->void:
 		failed+=1
 		if generated.root:generated.root.free()
 		report.append({"item":label,"family":config.blueprint_id,"profile":config.profile_id,"status":"generation_failed","validation":generated.validation})
+		print("CATALOG_CAPTURE_FAILURE ",label," status=",generated.status," validation=",generated.validation)
 		checkpoint();return
 	viewer.display(generated.root)
 	viewer.reset_camera()
@@ -44,7 +45,9 @@ func capture(config:Dictionary,label:String,angles:Array)->void:
 					minimum=minf(minimum,lum);maximum=maxf(maximum,lum)
 			contrast=maximum-minimum
 			if contrast>.005:err=image.save_png(output+"/"+filename)
-		if err!=OK:failed+=1
+		if err!=OK:
+			failed+=1
+			print("CATALOG_CAPTURE_FAILURE ",label," angle=",angle," error=",err," contrast=",contrast)
 		report.append({"item":label,"family":config.blueprint_id,"profile":config.profile_id,"quality":config.quality,"seed":config.seed,"appearance":config.appearance,"components":config.components,"angle":angle,"capture":filename,"error":err,"image_contrast":contrast,"triangles":generated.triangles,"generation_ms":generated.generation_ms,"memory_bytes":OS.get_static_memory_usage(),"visual_approval":false})
 	viewer.clear();G.clear_cache()
 	await process_frame
@@ -99,7 +102,7 @@ func run()->void:
 				await capture(refined,label+"_q100",["perspective"])
 				var crude:Dictionary=cfg.duplicate(true);crude.quality=.15;crude.seed=19
 				var forms:Array=profile.get("decorative_forms",[])
-				if forms.size()>1:crude.appearance.form=forms[1]
+				if forms.size()>1:crude.appearance["form"]=str(forms[1])
 				await capture(crude,label+"_q15",["perspective"])
 			if material_review and str(profile.get("generation_method",family.get("method","")))!="premade":
 				for row in material_variants(cfg,profile):

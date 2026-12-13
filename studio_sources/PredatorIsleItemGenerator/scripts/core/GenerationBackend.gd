@@ -179,7 +179,7 @@ static func _finite(value: Variant, depth: int=0) -> bool:
 	if value is Dictionary:
 		if value.size()>256: return false
 		for key in value:
-			if not key is String or not _finite(value[key], depth+1): return false
+			if not (key is String or key is StringName) or not _finite(value[key], depth+1): return false
 		return true
 	if value is Array:
 		if value.size()>256: return false
