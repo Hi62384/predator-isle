@@ -29,6 +29,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     private PanelContainer pickupPanel = null!;
     private LineEdit search = null!;
     private SpinBox amount = null!;
+    private HSlider amountSlider = null!;
     private InventoryAddress? selectedAddress = InventoryAddress.Hotbar(0);
     private ResourceKind selectedResource;
     private int selectedEquipment = -1;
@@ -365,9 +366,23 @@ public partial class PlayerInventoryHud : CanvasLayer
         amount = new SpinBox { Name = "ActionAmount", MinValue = 1, MaxValue = 1, Value = 1, Step = 1,
             CustomMinimumSize = new Vector2(62, 32), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         amount.GetLineEdit().AddThemeStyleboxOverride("normal", Surface(new("111e24"), Border, 5, 4));
-        amount.ValueChanged += _ => UpdateActions(); amountRow.AddChild(amount);
+        amountRow.AddChild(amount);
         maxButton = ButtonFor("ActionMax", "MAX", new Vector2(43, 32));
         maxButton.Pressed += () => amount.Value = amount.MaxValue; amountRow.AddChild(maxButton);
+        amountSlider = new HSlider { Name = "ActionAmountSlider", MinValue = 1, MaxValue = 1,
+            Step = 1, Value = 1, CustomMinimumSize = new Vector2(0, 20),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            TooltipText = "Choose how many items to split or drop." };
+        amountSlider.AddThemeStyleboxOverride("slider", Surface(new("17282f"), Border, 5, 2));
+        amountSlider.AddThemeStyleboxOverride("grabber_area", Surface(Teal, Teal, 5, 2, 0));
+        amountSlider.AddThemeStyleboxOverride("grabber_area_highlight", Surface(Accent, Accent, 5, 2, 0));
+        amountSlider.ValueChanged += value => amount.Value = value;
+        amount.ValueChanged += value =>
+        {
+            amountSlider.SetValueNoSignal(value);
+            UpdateActions();
+        };
+        content.AddChild(amountSlider);
         var actions = Row(5); content.AddChild(actions);
         splitButton = ButtonFor("ActionSplit", "Split", new Vector2(64, 34));
         splitButton.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -591,9 +606,11 @@ public partial class PlayerInventoryHud : CanvasLayer
             description.Text = definition.Description; preview.Texture = Art(stack.Kind); previewText.Text = "CRAFTING MATERIAL";
             quantityText.Text = stack.Quantity.ToString("N0"); unitText.Text = definition.Space.ToString("N0"); totalText.Text = stack.Space.ToString("N0");
         }
-        amount.MaxValue = Math.Max(1, stack.Quantity);
+        amountSlider.MaxValue = Math.Max(1, stack.Quantity);
+        amount.MaxValue = amountSlider.MaxValue;
         if (resetAmount) amount.Value = 1;
         else amount.Value = Math.Min(amount.Value, amount.MaxValue);
+        amountSlider.SetValueNoSignal(amount.Value);
         UpdateActions();
     }
 
@@ -602,6 +619,7 @@ public partial class PlayerInventoryHud : CanvasLayer
         if (dropButton is null || splitButton is null || pinButton is null) return;
         var stack = SelectedStack(); bool empty = stack.IsEmpty;
         dropButton.Disabled = empty || dropPending; amount.Editable = !empty && !dropPending; maxButton.Disabled = empty || dropPending;
+        amountSlider.Editable = !empty && !dropPending && stack.Quantity > 1;
         splitButton.Disabled = empty || dropPending || !selectedAddress.HasValue || amount.Value >= stack.Quantity;
         bool hasEmptyQuick = false;
         for (int i = 0; i < QuickSlotCount; i++) if (Inventory.At(InventoryAddress.Hotbar(i)).IsEmpty) { hasEmptyQuick = true; break; }

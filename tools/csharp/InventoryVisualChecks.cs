@@ -95,7 +95,34 @@ public partial class InventoryVisualChecks : Node
         await WaitDraw();
         Require(first.ButtonPressed && ((Label)root.FindChild("SelectionTitle", true, false)!).Text == "Wood",
             "Selected storage slot does not update the inspector.");
+        var slider=(HSlider)root.FindChild("ActionAmountSlider",true,false)!;
+        var number=(SpinBox)root.FindChild("ActionAmount",true,false)!;
+        var split=(Button)root.FindChild("ActionSplit",true,false)!;
+        var drop=(Button)root.FindChild("ActionDrop",true,false)!;
+        var max=(Button)root.FindChild("ActionMax",true,false)!;
+        Require(slider.Editable&&slider.MinValue==1&&slider.MaxValue==120&&
+            panel.GetGlobalRect().Encloses(slider.GetGlobalRect()),"Quantity slider is missing or clipped.");
+        slider.Value=27;
+        Require(number.Value==27&&!split.Disabled,"Slider did not synchronize the split quantity.");
+        number.Value=42;
+        Require(slider.Value==42,"Manual entry did not synchronize the slider.");
+        max.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(slider.Value==120&&number.Value==120&&split.Disabled&&!drop.Disabled,
+            "MAX must permit a full drop but not a full-stack split.");
+        slider.Value=17;
+        split.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitDraw();
+        Require(hud.Inventory.At(InventoryAddress.Backpack(0)).Quantity==103&&hud.Inventory.Count(ResourceKind.Wood)==120,
+            "Slider split lost or duplicated resources.");
+        Require(slider.MaxValue==103&&number.MaxValue==103&&slider.Value==number.Value,
+            "Quantity controls did not clamp after a split.");
+        // Restore the test cohort for the existing drag/drop checks.
+        Require(hud.Inventory.Move(InventoryAddress.Backpack(7),InventoryAddress.Backpack(0),17),
+            "Could not merge the test split back into the original stack.");
+        await WaitDraw();
+        slider.Value=47;
         Save(viewport, $"{directory}/Selected-{suffix}.png");
+        slider.Value=1;
         var resourceMode = (Button)root.FindChild("ResourceViewMode", true, false)!;
         resourceMode.EmitSignal(BaseButton.SignalName.Pressed);
         await WaitDraw();

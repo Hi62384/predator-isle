@@ -236,7 +236,7 @@ public partial class PlayerMovementCheck : Node3D
         Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory)) == Error.Ok,
             "Could not create visual evidence directory.");
 
-        async Task<Vector2I> Capture(string file)
+        async Task<Vector2I> Capture(string file, bool expectHands = true)
         {
             for (int i = 0; i < 4; i++)
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -255,6 +255,14 @@ public partial class PlayerMovementCheck : Node3D
                 else { right++; rightTop = Math.Min(rightTop, y); }
                 if (x > width * 46 / 100 && x < width * 54 / 100) centralPixels++;
                 if (hotbarBounds.HasPoint(new Vector2(x * viewportSize.X / width, y * viewportSize.Y / height))) hotbarPixels++;
+            }
+            if(!expectHands)
+            {
+                Require(hands.Stowed && !hands.GetNode<Node3D>("LeftHand").Visible &&
+                    !hands.GetNode<Node3D>("RightHand").Visible,
+                    "Locomotion did not stow both hand meshes in "+file);
+                Require(left+right==0,$"Skin remains in the rendered moving view {file}: {left}/{right}.");
+                return Vector2I.Zero;
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
@@ -288,9 +296,13 @@ public partial class PlayerMovementCheck : Node3D
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, 0);
         await Capture("idle-breath");
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.WalkSpeed);
-        await Capture("walking");
+        await Capture("walking", false);
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.RunSpeed);
-        await Capture("sprinting");
+        await Capture("sprinting", false);
+        for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, .35f);
+        await Capture("slow-walking", false);
+        for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, 0);
+        await Capture("idle-restored");
         hud.Show();
         for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using (var hudImage = GetViewport().GetTexture().GetImage())
@@ -298,7 +310,8 @@ public partial class PlayerMovementCheck : Node3D
         return new D
         {
             ["open_skin_pixels"] = open, ["near_wall_skin_pixels"] = blocked,
-            ["rendered_both_hands"] = true, ["near_wall_occlusion_checked"] = true
+            ["rendered_both_hands"] = true, ["near_wall_occlusion_checked"] = true,
+            ["walking_sprinting_and_slow_walking_hidden"] = true, ["idle_restored"] = true
         };
     }
 
@@ -431,6 +444,28 @@ public partial class PlayerMovementCheck : Node3D
             left.Position.DistanceTo(beforeLeft.Origin) < .04f &&
             meshes[1].Mesh == meshRight && meshes[0].Mesh == meshLeft,
             "Idle animation jumps or recreates the imported assets.");
+        hands.SetProcess(false);
+        try
+        {
+            float initialY=left.Position.Y, initialX=left.Position.X;
+            hands.AdvancePose(Tick, GroundPlayer.WalkSpeed);
+            Require(left.Visible && left.Position.Y<initialY && left.Position.Y>initialY-.15f,
+                "Movement hand transition teleported or failed to start.");
+            for(int i=0;i<30;i++)hands.AdvancePose(Tick,GroundPlayer.WalkSpeed);
+            Require(hands.Stowed && !left.Visible && !right.Visible && left.Position.Y<initialY-.65f,
+                "Walking did not move the hands below view.");
+            for(int i=0;i<30;i++)hands.AdvancePose(Tick,GroundPlayer.RunSpeed);
+            Require(hands.Stowed && !left.Visible && !right.Visible,"Sprint raised the hands.");
+            for(int i=0;i<60;i++)hands.AdvancePose(Tick,.12f);
+            Require(hands.Stowed,"Speed hysteresis did not prevent a flickering return.");
+            hands.AdvancePose(Tick,0);
+            Require(!hands.Stowed && left.Visible && left.Position.Y<initialY-.65f,
+                "Idle return jumped to the raised pose.");
+            for(int i=0;i<60;i++)hands.AdvancePose(Tick,0);
+            Require(left.Visible && right.Visible && Math.Abs(left.Position.Y-initialY)<.025f &&
+                Math.Abs(left.Position.X-initialX)<.02f,"Original wide idle framing was not restored.");
+        }
+        finally{hands.SetProcess(true);}
         camera._Input(KeyPress(Key.Tab));
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
