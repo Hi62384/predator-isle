@@ -457,6 +457,22 @@ func _rebuild_customizer() -> void:
 		_note(custom_fields,"Construction: "+str(active_profile.generation_method).capitalize()+". "+str(active_profile.get("provenance_note","")))
 	if not bool(active_profile.get("available",false)):
 		_note(custom_fields,str(active_profile.get("reason",active_profile.get("unavailable_reason","This profile is registered but its geometry is unavailable. No substitute is generated."))))
+	var forms:Array=active_profile.get("decorative_forms",[])
+	if forms.size()>1:
+		custom_fields.add_child(_label("Decorative silhouette",12))
+		var style_choice:=OptionButton.new()
+		for form in forms:
+			style_choice.add_item(str(form).capitalize())
+			style_choice.set_item_metadata(style_choice.item_count-1,form)
+			if config.get("appearance",{}).get("form","classic")==form:style_choice.select(style_choice.item_count-1)
+		style_choice.tooltip_text="Changes the visual geometry independently of construction quality and the nominal gameplay statistics."
+		style_choice.item_selected.connect(func(index):
+			var form:String=str(style_choice.get_item_metadata(index))
+			if form=="classic":config.appearance.erase("form")
+			else:config.appearance.form=form
+			_queue_generate()
+		)
+		custom_fields.add_child(style_choice)
 	for parameter in _visible_design_parameters():
 		var key := str(parameter.id)
 		var label := str(parameter.get("label",key))
@@ -593,7 +609,7 @@ func _visible_design_parameters()->Array:
 	if output.is_empty():
 		for spec in specs:
 			if _parameter_enabled(spec):output.append(spec)
-	return output.slice(0,5)
+	return output.slice(0,4 if active_profile.get("decorative_forms",[]).size()>1 else 5)
 
 func _parameter_enabled(spec: Dictionary) -> bool:
 	if not bool(spec.get("enabled",true)): return false

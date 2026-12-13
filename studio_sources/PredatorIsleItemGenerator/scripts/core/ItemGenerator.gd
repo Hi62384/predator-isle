@@ -168,7 +168,9 @@ static func validate(input:Dictionary)->Dictionary:
   if enabled and state is Dictionary and state.get("socket_id",a.socket_id)!=a.socket_id:errors.append("Incompatible attachment socket: "+str(a.id))
  for key in cfg.attachments:
   if not str(key) in ids:errors.append("Unknown attachment: "+str(key))
- if not cfg.appearance.is_empty():errors.append("This profile has no additional validated appearance controls.")
+ for key in cfg.appearance:
+  if key!="form":errors.append("Unsupported appearance control: "+str(key))
+  elif not cfg.appearance[key] is String or not cfg.appearance[key] in p.get("decorative_forms",[]):errors.append("Unsupported decorative form for this profile.")
  if not cfg.body.is_empty():errors.append("Use this profile's validated body-size design parameters; separate body fields are not implemented.")
  return {"valid":errors.is_empty(),"errors":errors,"warnings":warnings}
 static func design_plan(cfg:Dictionary)->Dictionary:
@@ -180,7 +182,7 @@ static func design_plan(cfg:Dictionary)->Dictionary:
     if not assembly in bp.get("required_components",[]):bp.required_components.append(assembly)
  var backend=Backends.default_config(str(p.get("backend_id","")))
  if backend.is_empty():return {"profile":p,"backend":{},"backend_blueprint":{},"components":cfg.components,"attachments":cfg.attachments}
- backend.parameters=cfg.parameters.duplicate(true);backend.seed=cfg.seed;backend.condition=cfg.condition;backend.quality=cfg.quality;backend.lod=cfg.lod;backend.profile_id=cfg.profile_id;backend.optional_components={};backend.materials={};backend.active_component_materials=[];backend.public_family_id=cfg.blueprint_id;backend.attachment_settings={}
+ backend.parameters=cfg.parameters.duplicate(true);backend.seed=cfg.seed;backend.condition=cfg.condition;backend.quality=cfg.quality;backend.lod=cfg.lod;backend.profile_id=cfg.profile_id;backend.optional_components={};backend.materials={};backend.active_component_materials=[];backend.public_family_id=cfg.blueprint_id;backend.attachment_settings={};backend.visual_form=str(cfg.appearance.get("form","classic"))
  for c in p.get("components",[]):
   var state:Dictionary=cfg.components[c.id];backend.materials[str(c.get("backend_material",c.id))]=str(cfg.components[c.material_source].material_id) if c.has("material_source") and cfg.components.has(c.material_source) else str(state.material_id)
   if state.enabled and component_active(c,cfg.components):backend.active_component_materials.append({"id":str(c.id),"role":str(c.get("stat_role",c.id)),"material_id":backend.materials[str(c.get("backend_material",c.id))]})

@@ -9,7 +9,7 @@ static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Mater
 	node.set_meta("component_id", label.to_snake_case())
 	node.set_meta("material_id", material_id)
 	node.set_meta("volume_m3", volume)
-	for key in ["uv_units","uv_mapping"]:
+	for key in ["uv_units","uv_mapping","uv_wrap_m","uv_loop_m"]:
 		if mesh.has_meta(key):node.set_meta(key,mesh.get_meta(key))
 	parent.add_child(node)
 	return node
@@ -162,7 +162,9 @@ static func tube(path: Array, radius: float, sides: int=8) -> ArrayMesh:
 			for i in range(sides):
 				if cap==0:_tri(v,uv,pts[cap],rings[cap][i],rings[cap][i+1],Vector2(.5,.5),Vector2(0,0),Vector2(1,0))
 				else:_tri(v,uv,pts[cap],rings[cap][i+1],rings[cap][i],Vector2(.5,.5),Vector2(1,0),Vector2(0,0))
-	return _mesh(v,uv,true)
+	var mesh:=_mesh(v,uv,true)
+	if sweep.closed:mesh.set_meta("uv_loop_m",float(lengths[-1]))
+	return mesh
 
 ## Lathed cross-section in radius/Y, may include interior wall and rim.
 static func lathe(section: Array, sides: int=40) -> ArrayMesh:

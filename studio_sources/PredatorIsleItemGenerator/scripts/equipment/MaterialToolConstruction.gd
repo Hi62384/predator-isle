@@ -104,6 +104,15 @@ static func build(root:Node3D,cfg:Dictionary)->void:
 static func build_handle(root:Node3D,cfg:Dictionary,d:Dictionary)->void:
 	var detail:int=int(cfg.get("lod",1));var rows:int=[28,40,52][clampi(detail,0,2)];var sides:int=[12,20,24][clampi(detail,0,2)];var rings:Array=[];var centers:Array=[];var samples:Array=[]
 	for j in range(rows+1):samples.append(float(j)/rows)
+	if d.handle=="stick":
+		for center:float in [.46,.64]:
+			var span:float=clampf(float(d.radius)/float(d.length),.012,.06)
+			for j in range(-4,5):samples.append(clampf(center+j*span*.45,0,1))
+		samples.sort()
+		var unique:Array=[]
+		for t:float in samples:
+			if unique.is_empty() or absf(t-float(unique[-1]))>.00001:unique.append(t)
+		samples=unique;rows=samples.size()-1
 	if d.handle=="bamboo":
 		for i in range(d.nodes):
 			var nt:float=d.node_phase+float(i)*.78/d.nodes
@@ -124,9 +133,15 @@ static func build_handle(root:Node3D,cfg:Dictionary,d:Dictionary)->void:
 		for i in range(sides):
 			var k:=(i+1)%sides;var outward:Vector3=(rings[j][i]+rings[j][k])*.5-centers[j]
 			quad(v,uv,rings[j][i],rings[j+1][i],rings[j+1][k],rings[j][k],outward,Vector2(float(i)/sides,float(samples[j])),Vector2(float(i)/sides,float(samples[j+1])),Vector2(float(i+1)/sides,float(samples[j+1])),Vector2(float(i+1)/sides,float(samples[j])))
+	var cap_vertices:Array=[];var cap_uv:Array=[]
 	for end in [0,rows]:
 		if end==0 and d.handle=="bamboo":continue
-		for i in range(sides):tri(v,uv,centers[end],rings[end][i],rings[end][(i+1)%sides],Vector3.DOWN if end==0 else Vector3.UP,Vector2(.5,.5),Vector2.ZERO,Vector2.ONE)
+		for i in range(sides):
+			if d.handle=="stick":
+				var a:Vector3=rings[end][i]-centers[end];var b:Vector3=rings[end][(i+1)%sides]-centers[end]
+				var scale:float=maxf(float(d.radius)*2.8,.0001)
+				tri(cap_vertices,cap_uv,centers[end],rings[end][i],rings[end][(i+1)%sides],Vector3.DOWN if end==0 else Vector3.UP,Vector2(.5,.5),Vector2(.5,.5)+Vector2(a.x,a.z)/scale,Vector2(.5,.5)+Vector2(b.x,b.z)/scale)
+			else:tri(v,uv,centers[end],rings[end][i],rings[end][(i+1)%sides],Vector3.DOWN if end==0 else Vector3.UP,Vector2(.5,.5),Vector2.ZERO,Vector2.ONE)
 	if d.handle=="bamboo":
 		var center:Vector3=centers[0];var inner:Array=[];var floor_ring:Array=[]
 		for i in range(sides):
@@ -136,7 +151,16 @@ static func build_handle(root:Node3D,cfg:Dictionary,d:Dictionary)->void:
 			quad(v,uv,rings[0][i],rings[0][k],inner[k],inner[i],Vector3.DOWN)
 			quad(v,uv,inner[i],inner[k],floor_ring[k],floor_ring[i],center-inner[i])
 			tri(v,uv,center+Vector3.UP*minf(.022,d.radius*1.2),floor_ring[i],floor_ring[k],Vector3.DOWN,Vector2(.5,.5),Vector2.ZERO,Vector2.ONE)
-	var handle:=part(root,cfg,metric_shaft(G._mesh(v,uv,true),d),"Handle","handle",PI*d.radius*d.radius*d.length*.8*(.30 if d.handle=="bamboo" else .24 if is_metal(d.handle) else 1.0))
+	var shaft_mesh:=metric_shaft(G._mesh(v,uv,true),d)
+	if not cap_vertices.is_empty():
+		var caps:=G._mesh(cap_vertices,cap_uv,false)
+		shaft_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,caps.surface_get_arrays(0))
+	var handle:=part(root,cfg,shaft_mesh,"Handle","handle",PI*d.radius*d.radius*d.length*.8*(.30 if d.handle=="bamboo" else .24 if is_metal(d.handle) else 1.0))
+	if d.handle=="stick" and shaft_mesh.get_surface_count()>1:
+		var bark:Material=handle.material_override;handle.material_override=null
+		handle.set_surface_override_material(0,bark)
+		handle.set_surface_override_material(1,M.branch_end(float(cfg.get("condition",1)),int(cfg.get("seed",731)),float(cfg.get("quality",1))))
+		root.set_meta("handle_construction","Raw tapered branch with integrated knots, branch scars and separate exposed end grain")
 	handle.set_meta("shaft_profile",d)
 	if d.handle=="bamboo":
 		for i in range(d.nodes):
@@ -545,23 +569,28 @@ static func metric_shaft(mesh:Mesh,d:Dictionary)->ArrayMesh:
 	for si in mesh.get_surface_count():
 		var a:=mesh.surface_get_arrays(si);var vertices:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV]
 		for i in uv.size():
-			var profile:=shaft(d,clampf(vertices[i].y/d.length,0,1));var circumference:float=PI*(3*(profile.z+profile.w)-sqrt((3*profile.z+profile.w)*(profile.z+3*profile.w)))
-			uv[i]=Vector2(uv[i].x*circumference,vertices[i].y)
+			uv[i]=Vector2(uv[i].x*TAU*float(d.radius),vertices[i].y)
 		a[Mesh.ARRAY_TEX_UV]=uv;result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-	result.set_meta("uv_units","metres");return result
+	result.set_meta("uv_units","metres");result.set_meta("uv_wrap_m",TAU*float(d.radius));return result
 static func metric_tube(mesh:Mesh,radius:float)->ArrayMesh:
 	var result:=ArrayMesh.new()
 	for si in mesh.get_surface_count():
 		var a:=mesh.surface_get_arrays(si);var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV]
 		for i in uv.size():uv[i].x*=TAU*radius
 		a[Mesh.ARRAY_TEX_UV]=uv;result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-	result.set_meta("uv_units","metres");return result
+	result.set_meta("uv_units","metres");result.set_meta("uv_wrap_m",TAU*radius)
+	if mesh.has_meta("uv_loop_m"):result.set_meta("uv_loop_m",mesh.get_meta("uv_loop_m"))
+	return result
 
 static func shaft_point(d:Dictionary,t:float,a:float)->Vector3:
 	var s:=shaft(d,t);var x:float=cos(a);var z:float=sin(a);var shape:=1.0
 	if d.handle=="stick":
 		var phase:float=float(d.style)*.82
 		shape+=.095*sin(a*3+t*8+phase)+.043*sin(a*7-t*13)+.034*sin(a*11+t*21+phase)
+		# Continuous localized natural branch scars, not floating cylinders.
+		var width:float=clampf(float(d.radius)/float(d.length),.012,.06)
+		shape+=.76*exp(-pow((t-.46)/width,2))*pow(maxf(0.0,cos(a-phase-.5)),12)
+		shape+=.48*exp(-pow((t-.64)/width,2))*pow(maxf(0.0,cos(a-phase-3.0)),10)
 	elif is_wood(d.handle):
 		# Low workmanship retains broad hewn facets and shallow tool-shaped hollows.
 		var octant:float=fposmod(a+.11*float(d.style),TAU/8)-PI/8
@@ -570,4 +599,6 @@ static func shaft_point(d:Dictionary,t:float,a:float)->Vector3:
 		shape-=.12*(1.0-d.condition)*exp(-pow((t-.16)*9,2))*pow(maxf(0,cos(a-.5)),4)
 	elif d.handle=="horn":shape+=.023*sin(a*5+t*4)
 	elif M.canonical_id(d.handle) in ["bone","antler"]:shape+=.035*cos(a*3)
-	return Vector3(s.x+x*s.z*shape,s.y,z*s.w*shape)
+	var y:float=s.y
+	if d.handle=="stick":y+=minf(.003,float(d.radius)*.16)*pow(maxf(0.0,1.0-t/.035),2)*sin(a*5+float(d.style))
+	return Vector3(s.x+x*s.z*shape,y,z*s.w*shape)

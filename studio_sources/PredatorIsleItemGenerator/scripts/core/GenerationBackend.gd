@@ -145,6 +145,8 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 			checked.errors.append("The generator did not produce a valid visible mesh.")
 			return output
 		output.stats = Stats.calculate(bp, config, node)
+		var decoration:=SeedStructure.apply_decorative(node,bp,render_config)
+		if not bool(decoration.get("applied",false)) and decoration.has("reason"):checked.warnings.append(str(decoration.reason))
 		output.status = "ready" if bool(node.get_meta("complete", true)) else "incomplete"
 		checked.warnings.append_array(node.get_meta("warnings", []))
 		if output.status == "incomplete": checked.warnings.append("Required assemblies are incomplete; do not treat this preview as a completed item.")

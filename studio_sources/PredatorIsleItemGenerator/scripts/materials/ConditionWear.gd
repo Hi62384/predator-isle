@@ -50,6 +50,43 @@ static func _overlay(base:Image,name:String,variant:int)->void:
 	if variant%3==1:overlay.flip_y()
 	overlay.resize(base.get_width(),base.get_height(),Image.INTERPOLATE_BILINEAR)
 	base.blend_rect(overlay,Rect2i(Vector2i.ZERO,overlay.get_size()),Vector2i.ZERO)
+# Bound generated finish maps to a small cached PBR working size. Reconstruct
+# normal Z from XY so imported two-channel maps blend correctly.
+static func _normal_vector(c:Color)->Vector3:
+	var xy:=Vector2(c.r*2.0-1.0,c.g*2.0-1.0)
+	if xy.length_squared()>.999:xy=xy.normalized()*.999
+	return Vector3(xy.x,xy.y,sqrt(maxf(0.0,1.0-xy.length_squared())))
+
+static func _prepared(texture:Texture2D,width:int,height:int,fallback:Color)->Image:
+	var img:Image=texture.get_image() if texture else null
+	if img==null or img.is_empty():
+		img=Image.create(width,height,false,Image.FORMAT_RGBA8);img.fill(fallback);return img
+	if img.is_compressed():img.decompress()
+	img=img.duplicate();img.clear_mipmaps();img.convert(Image.FORMAT_RGBA8)
+	img.resize(width,height,Image.INTERPOLATE_BILINEAR)
+	return img
+
+static func _combined_normal(base:Texture2D,detail:Image,amount:float)->Image:
+	var w:int=256;var h:int=256
+	var a:=_prepared(base,w,h,Color(.5,.5,1))
+	var b:Image=detail.duplicate();b.clear_mipmaps();b.resize(w,h,Image.INTERPOLATE_BILINEAR)
+	for y in range(h):
+		for x in range(w):
+			var n:=_normal_vector(a.get_pixel(x,y));var m:=_normal_vector(b.get_pixel(x,y))
+			var combined:=Vector3(n.x+m.x*amount,n.y+m.y*amount,n.z*lerpf(1.0,m.z,amount)).normalized()
+			a.set_pixel(x,y,Color(combined.x*.5+.5,combined.y*.5+.5,combined.z*.5+.5,1))
+	a.generate_mipmaps();return a
+
+static func _combined_roughness(base:Texture2D,detail:Image,amount:float)->Image:
+	var w:int=256;var h:int=256
+	var a:=_prepared(base,w,h,Color.WHITE)
+	var b:Image=detail.duplicate();b.clear_mipmaps();b.resize(w,h,Image.INTERPOLATE_BILINEAR)
+	for y in range(h):
+		for x in range(w):
+			var r:float=lerpf(a.get_pixel(x,y).r,b.get_pixel(x,y).r,amount*.65)
+			a.set_pixel(x,y,Color(r,r,r,1))
+	a.generate_mipmaps();return a
+
 static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float,seed_value:int)->void:
 	var wear:=clampi(roundi((1.0-condition)*20),0,20)
 	var craft:=clampi(roundi((1.0-quality)*20),0,20)
@@ -74,9 +111,10 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 		var craft_normal:Image=_image("metal_craft_normal_%02d"%craft)
 		var craft_rough:Image=_image("metal_craft_roughness_%02d"%craft)
 		if craft_normal!=null:
-			craft_normal=craft_normal.duplicate();craft_normal.generate_mipmaps();mat.normal_texture=ImageTexture.create_from_image(craft_normal);mat.normal_enabled=true;mat.normal_scale=maxf(mat.normal_scale,.45)
+			var blended:=_combined_normal(mat.normal_texture,craft_normal,float(craft)/20.0)
+			mat.normal_texture=ImageTexture.create_from_image(blended);mat.normal_enabled=true;mat.normal_scale=maxf(mat.normal_scale,.33)
 		if craft_rough!=null:
-			craft_rough=craft_rough.duplicate();craft_rough.generate_mipmaps();mat.roughness_texture=ImageTexture.create_from_image(craft_rough)
+			mat.roughness_texture=ImageTexture.create_from_image(_combined_roughness(mat.roughness_texture,craft_rough,float(craft)/20.0))
 	base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
 	if wear>0 and surface in ["ferrous","copper"]:
 		var source_metal:Image=_image("%s_metal_%02d"%[surface,wear])

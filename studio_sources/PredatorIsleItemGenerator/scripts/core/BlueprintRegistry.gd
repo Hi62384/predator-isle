@@ -1,6 +1,7 @@
 extends RefCounted
 ## Single public schema3 catalog. Repaired legacy builders are private profile backends.
 const Backends=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ProfileBackendRegistry.gd")
+const Forms=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/SeedStructure.gd")
 static var _definitions:Dictionary={}
 static var _profiles:Dictionary={}
 static var _migration:Dictionary={}
@@ -30,6 +31,7 @@ static func profiles(id:String)->Array:
   if "stick" in bp.get("materials",{}).get("handle",[]):
    for component in p.get("components",[]):
     if str(component.get("backend_material",component.id))=="handle" and "hardwood" in component.get("materials",[]) and not "stick" in component.materials:component.materials.append("stick")
+  if str(bp.get("method",""))!="premade":p.decorative_forms=Forms.decorative_options(id,str(p.id))
   if bp.is_empty() or bp.get("availability","")!="available":p.available=false;p.geometry_available=false;p.unavailable_reason="Required exact model or geometry backend is unavailable."
   for dependency in p.get("required_assets",[]):
    if not ResourceLoader.exists(str(dependency)) and not FileAccess.file_exists(str(dependency)):

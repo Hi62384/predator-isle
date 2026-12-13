@@ -145,7 +145,14 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 	elif key in ["flint","granite","basalt","limestone","sandstone","slate","quartzite","obsidian"]:
 		mat.set_meta("physical_tile_m",.35)
 		mat.roughness=float(d.get("roughness",.75));mat.normal_scale=minf(float(d.get("normal_scale",.23)),.23)
-		if key=="obsidian":mat.albedo_color=Color(.25,.24,.28,1);mat.roughness=.18;mat.normal_scale=.12
+		var geological:Dictionary=_geological_maps(key)
+		if not geological.is_empty():
+			mat.albedo_texture=geological.maps[0];mat.normal_texture=geological.maps[1];mat.roughness_texture=geological.maps[2]
+			mat.albedo_color=geological.tint
+			mat.normal_scale=float(geological.normal_scale)
+			mat.set_meta("physical_tile_m",float(geological.tile))
+			mat.set_meta("surface_source",str(geological.source))
+		if key=="obsidian":mat.roughness=.19;mat.normal_scale=.16
 	elif key=="bamboo":
 		mat.set_meta("physical_tile_m",.25)
 		mat.set_meta("physical_tile_m_uv",Vector2(.09,.35))
@@ -202,6 +209,62 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 
 
 ## Cached, tileable original bark PBR. Detail is shared by all raw branch handles.
+const ENV_ART="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/"
+static func _load_external_texture(path:String)->Texture2D:
+	if _textures.has(path):return _textures[path]
+	var tex:Texture2D=null
+	if ResourceLoader.exists(path):tex=load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img:=Image.load_from_file(path)
+		if img and not img.is_empty():img.generate_mipmaps();tex=ImageTexture.create_from_image(img)
+	if tex:_textures[path]=tex
+	return tex
+
+static func _external_triplet(paths:Array)->Array:
+	var maps:Array=[]
+	for path in paths:
+		var tex:=_load_external_texture(ENV_ART+str(path))
+		if not tex:return []
+		maps.append(tex)
+	return maps
+
+static func _surface_triplet(prefix:String)->Array:
+	return _external_triplet([prefix+"_albedo.png",prefix+"_normal.png",prefix+"_roughness.png"])
+
+static func _geological_maps(id:String)->Dictionary:
+	var maps:Array=[];var tint:=Color.WHITE;var tile:float=.22;var normal:float=.34
+	var source:String="Environment Studio original PBR material artwork"
+	match id:
+		"granite":maps=_surface_triplet("material_surfaces/granite");tile=.16
+		"obsidian":maps=_surface_triplet("material_surfaces/obsidian");tint=Color(.72,.71,.76);tile=.15;normal=.16
+		"flint":maps=_surface_triplet("material_surfaces/obsidian");tint=Color(.80,.76,.69);tile=.18;normal=.20
+		"quartzite":maps=_surface_triplet("mineral_surfaces/quartz");tile=.16;normal=.29
+		"limestone":maps=_surface_triplet("material_surfaces/calcite");tile=.22;normal=.24
+		"slate":
+			maps=_external_triplet(["geology_surfaces/source/cliff_side_diff_1k.jpg","geology_surfaces/source/cliff_side_nor_gl_1k.jpg","geology_surfaces/source/cliff_side_rough_1k.jpg"])
+			tint=Color(.66,.73,.82);tile=.34;source="Poly Haven Cliff Side CC0; embedded Environment Studio"
+		"sandstone":
+			maps=_external_triplet(["geology_surfaces/bedded_sandstone_albedo.png","geology_surfaces/rock_boulder_cracked_normal.png","geology_surfaces/source/rock_boulder_cracked_rough_1k.jpg"])
+			tile=.30;source="Poly Haven Rock Boulder Cracked CC0; calibrated embedded sandstone"
+		"basalt":
+			maps=_external_triplet(["geology_surfaces/weathered_stone_albedo.png","geology_surfaces/rock_boulder_cracked_normal.png","geology_surfaces/source/rock_boulder_cracked_rough_1k.jpg"])
+			tint=Color(.60,.64,.68);tile=.27;source="Poly Haven Rock Boulder Cracked CC0; calibrated embedded stone"
+	if maps.size()!=3:return {}
+	return {"maps":maps,"tint":tint,"tile":tile,"normal_scale":normal,"source":source}
+
+static func branch_end(condition:float,seed_value:int,quality:float)->StandardMaterial3D:
+	var material:StandardMaterial3D=make("hardwood",condition,seed_value,quality).duplicate()
+	var maps:=_surface_triplet("material_surfaces/rings")
+	if maps.size()==3:
+		material.albedo_texture=maps[0];material.normal_texture=maps[1];material.roughness_texture=maps[2]
+		material.albedo_color=Color(.88,.79,.65)
+	material.resource_name="Raw branch end grain";material.set_meta("material_id","stick")
+	material.set_meta("custom_surface",true);material.set_meta("surface_source","Environment Studio end-grain artwork")
+	for key in ["physical_tile_m","physical_tile_m_uv","uv_units"]:
+		if material.has_meta(key):material.remove_meta(key)
+	material.uv1_scale=Vector3.ONE
+	return material
+
 static func _shared_bark_maps()->Array:
 	var path:String="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/textures/oak_bark_"
 	var maps:Array=[]
@@ -311,6 +374,11 @@ static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dic
 	var tile_uv:Vector2=material.get_meta("physical_tile_m_uv",Vector2(tile,tile))
 	var family:String=material_family(str(material.get_meta("material_id","")))
 	var triplanar:bool=metric and str(node.get_meta("uv_mapping",""))=="planar" and family in ["metals","stone"] and not material.get_meta("custom_surface",false)
+	var wrap:float=float(node.get_meta("uv_wrap_m",0.0))
+	var loop:float=float(node.get_meta("uv_loop_m",0.0))
+	if metric and not triplanar:
+		if wrap>.0001:tile_uv.x=wrap/maxf(1.0,roundf(wrap/maxf(.0001,tile_uv.x)))
+		if loop>.0001:tile_uv.y=loop/maxf(1.0,roundf(loop/maxf(.0001,tile_uv.y)))
 	var key=str(material.get_instance_id())+":"+str(tile_uv)+":"+str(triplanar) if metric else str(material.get_instance_id())+":raw"
 	if instances.has(key):return instances[key]
 	var instance:StandardMaterial3D=material.duplicate()

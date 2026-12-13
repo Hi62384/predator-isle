@@ -31,7 +31,7 @@ static func _resolved(source: Dictionary) -> Dictionary:
 	var bp: Dictionary = source.duplicate(true)
 	if bp.is_empty():
 		return bp
-	if str(bp.id) in ["axe","pickaxe","hammer_weapon","mining_hammer","shovel","hoe","sickle"] and "hardwood" in bp.get("materials",{}).get("handle",[]):
+	if str(bp.id) in ["axe","hatchet","pickaxe","hammer_weapon","mining_hammer","shovel","hoe","sickle","chisel","knife"] and "hardwood" in bp.get("materials",{}).get("handle",[]):
 		bp.materials.handle.append("stick")
 	var path: String = str(bp.get("asset_path",""))
 	if str(bp.get("method","")) == "premade" or str(bp.get("family","")) == "handmade_firearm":

@@ -9,6 +9,40 @@ const SHAFTS := ["mace","hammer_weapon","spear","staff","pickaxe","mining_hammer
 const STORAGE := ["small_pouch","satchel","small_backpack","expedition_backpack","heavy_cargo_pack","medical_bag","medical_pouch","first_aid_kit","bait_container","waterskin","quiver","weapon_sheath","holster"]
 const CLOTH := ["bedroll","hammock"]
 
+# Only static exterior shapes with coherent attachment transforms are eligible.
+# Exact authored assets and articulated equipment retain their authored profiles.
+static func decorative_options(public_family:String,profile_id:String)->Array:
+	match public_family:
+		"axe","pickaxe","hammer_club","digging_tool":
+			return ["classic","flared","slender","sculpted"]
+		"backpack_bag":
+			return ["classic","rounded","tapered","sculpted"]
+		"water_container","cooking_vessel":
+			return ["classic","rounded","waisted","tapered"]
+		"storage_container":
+			if profile_id in ["basket","barrel"]:return ["classic","rounded","waisted","tapered"]
+		"bedroll":
+			return ["classic","rounded","tapered"]
+	return []
+
+static func apply_decorative(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
+	var form:String=str(cfg.get("visual_form","classic"))
+	var family:String=str(cfg.get("public_family_id",""))
+	var options:=decorative_options(family,str(cfg.get("profile_id","")))
+	if form=="classic" or not form in options:return {"applied":false,"form":form}
+	if root.has_meta("decorative_form"):return root.get_meta("decorative_form")
+	if str(bp.get("method",""))=="premade" or not root.find_children("*","Skeleton3D",true,false).is_empty():
+		return {"applied":false,"reason":"Exact authored or skeletal geometry retains its design.","form":form}
+	var box:=_bounds(root)
+	if box.size.length()<.0001:return {"applied":false,"reason":"Empty geometry.","form":form}
+	var style:Dictionary={"family":"decorative_form","public_family":family,"form":form,"style":0,"strength":1.0}
+	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF,"preserve_volume":true}
+	_warp_nodes(root,Transform3D.IDENTITY,state,true)
+	_warp_annotations(root,state)
+	var meta:Dictionary={"applied":true,"form":form,"max_displacement_m":state.max_displacement_m,"minimum_jacobian":state.minimum_jacobian,"mesh_nodes":state.nodes,"stats_basis":"Nominal gameplay design before exterior decoration."}
+	root.set_meta("decorative_form",meta)
+	return meta
+
 static func family_for(bp:Dictionary)->String:
 	if str(bp.get("method",""))=="premade":return ""
 	var id:=str(bp.get("id",""))
@@ -47,6 +81,16 @@ static func apply(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
 	if box.size.length()<.00001:return {"version":PROFILE_VERSION,"supported":false,"reason":"Empty geometry.","max_displacement_m":0.0,"minimum_jacobian":1.0,"mesh_nodes":0,"vertices":0}
 	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF}
 	_warp_nodes(root,Transform3D.IDENTITY,state,true)
+	_warp_annotations(root,state)
+	style["max_displacement_m"]=state.max_displacement_m
+	style["mesh_nodes"]=state.nodes
+	style["vertices"]=state.vertices
+	style["minimum_jacobian"]=state.minimum_jacobian
+	style["scope"]="Coherent bounded section profiles; fixed authored designs are excluded."
+	root.set_meta("seed_structure",style)
+	return style.duplicate(true)
+
+static func _warp_annotations(root:Node3D,state:Dictionary)->void:
 	for key in ["intended_contacts","sockets"]:
 		if not root.has_meta(key):continue
 		var entries:Variant=root.get_meta(key).duplicate(true)
@@ -59,13 +103,6 @@ static func apply(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
 				var p:=_point(Vector3(float(value[0]),float(value[1]),float(value[2])),state)
 				entry[position_key]=[p.x,p.y,p.z]
 		root.set_meta(key,entries)
-	style["max_displacement_m"]=state.max_displacement_m
-	style["mesh_nodes"]=state.nodes
-	style["vertices"]=state.vertices
-	style["minimum_jacobian"]=state.minimum_jacobian
-	style["scope"]="Coherent bounded section profiles; fixed authored designs are excluded."
-	root.set_meta("seed_structure",style)
-	return style.duplicate(true)
 
 static func _point(p:Vector3,s:Dictionary)->Vector3:
 	var box:AABB=s.bounds
@@ -76,7 +113,37 @@ static func _point(p:Vector3,s:Dictionary)->Vector3:
 	var style:=int(d.style)
 	var center:=box.get_center()
 	var out:=p
-	if d.family=="blade_profile":
+	if d.family=="decorative_form":
+		var form:String=d.form
+		var family:String=d.public_family
+		var envelope:float=pow(sin(t*PI),2)
+		if family in ["axe","pickaxe","hammer_club","digging_tool"]:
+			# Only the lower visual grip is contoured; the existing head and upper
+			# attachment geometry keep their positions and dimensions.
+			var q:float=clampf(t/.68,0.0,1.0)
+			var band:float=pow(sin(q*PI),2)
+			var scale:float=1.0
+			match form:
+				"flared":scale+=.28*band*(1.0-q)
+				"slender":scale-=.24*band
+				"sculpted":scale+=.23*band*cos(q*TAU)
+			out.x=p.x*scale;out.z=p.z*scale
+		elif family=="backpack_bag":
+			var k:float=.22 if form=="rounded" else -.20 if form=="tapered" else .18*cos(t*TAU)
+			out.x=center.x+(p.x-center.x)*(1.0+k*envelope)
+			out.z=center.z+(p.z-center.z)*(1.0+k*.65*envelope)
+		elif family=="bedroll":
+			var along:float=u if box.size.x>=box.size.z else v
+			var k:float=(.20 if form=="rounded" else -.23)*pow(sin(along*PI),2)
+			if box.size.x>=box.size.z:out.z=center.z+(p.z-center.z)*(1.0+k)
+			else:out.x=center.x+(p.x-center.x)*(1.0+k)
+			out.y=box.position.y+(p.y-box.position.y)*(1.0+k*.45)
+		else:
+			# Vessel silhouettes remain continuous through rims, seams and fittings.
+			var k:float=.24 if form=="rounded" else -.22 if form=="waisted" else .23*(1.0-2.0*t)
+			out.x=center.x+(p.x-center.x)*(1.0+k*envelope)
+			out.z=center.z+(p.z-center.z)*(1.0+k*envelope)
+	elif d.family=="blade_profile":
 		# Keep the hilt and tang fixed. Shoulder/belly bands change independently.
 		var blade_t:=clampf((t-.22)/.78,0.0,1.0)
 		var envelope:=sin(blade_t*PI)
@@ -115,6 +182,10 @@ static func _warp_nodes(node:Node,transform:Transform3D,s:Dictionary,is_root:boo
 	if node is MeshInstance3D and node.mesh:
 		var source:Mesh=node.mesh
 		var fresh:=ArrayMesh.new()
+		fresh.resource_name=source.resource_name
+		for key in source.get_meta_list():fresh.set_meta(key,source.get_meta(key))
+		var overrides:Array=[]
+		for index in source.get_surface_count():overrides.append(node.get_surface_override_material(index))
 		var inv:=transform.affine_inverse()
 		var volume_factor:=0.0
 		var count:=0
@@ -145,7 +216,8 @@ static func _warp_nodes(node:Node,transform:Transform3D,s:Dictionary,is_root:boo
 			fresh.surface_set_material(index,source.surface_get_material(index))
 			s.vertices+=vertices.size()
 		node.mesh=fresh
-		if count>0 and node.has_meta("volume_m3"):node.set_meta("volume_m3",float(node.get_meta("volume_m3"))*volume_factor/count)
+		for index in overrides.size():node.set_surface_override_material(index,overrides[index])
+		if count>0 and node.has_meta("volume_m3") and not bool(s.get("preserve_volume",false)):node.set_meta("volume_m3",float(node.get_meta("volume_m3"))*volume_factor/count)
 		s.nodes+=1
 	for child in node.get_children():_warp_nodes(child,transform,s)
 
