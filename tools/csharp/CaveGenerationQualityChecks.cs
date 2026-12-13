@@ -17,7 +17,7 @@ internal static class CaveGenerationQualityChecks
     internal static D Measurements { get; private set; } = new();
     // These are immutable indexes in the original 32+8 schedule, not newly
     // searched seeds. The focused diagnostic cannot certify the full cohort.
-    private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7;
+    private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7,WeatheredWorldFacetCase=3;
     internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
     {
         // Pin the production script bindings before GC-heavy standalone tests.
@@ -121,7 +121,7 @@ internal static class CaveGenerationQualityChecks
         if(focused)
         {
             require(cases.Count==1&&admitted==1&&routes>0,"Focused synthetic case no longer provides an admitted walking route");
-            require(collisionCases.Count==2,"Focused diagnostic did not preserve both scheduled cases");
+            require(collisionCases.Count==3,"Focused diagnostic did not preserve all three scheduled cases");
         }
         else
         {
@@ -271,7 +271,7 @@ internal static class CaveGenerationQualityChecks
         // search for successful networks or omit awkward entrances.
         for(int i=0;i<8;i++)
         {
-            if(focused&&i!=KnownWorldFacetCase)continue;
+            if(focused&&i!=KnownWorldFacetCase&&i!=WeatheredWorldFacetCase)continue;
             long seed=(long)(CaveGeometryMetrics.Rank(i,19,-7,0x51a7c0de)&0x7fffffff);
             ulong rank=CaveGeometryMetrics.Rank(i,-11,31,0x51a7c0de);
             var cell=new Vector2I((int)(rank%17)-8,(int)((rank>>16)%17)-8);
@@ -280,7 +280,9 @@ internal static class CaveGenerationQualityChecks
             Verify(work.configure(terrain,settings,seed,0),"Collision world configuration rejected");
             var region=work.network.region(cell);
             var record=new D{["family"]="actual-world",["seed"]=seed,["region"]=new A{cell.X,cell.Y},["valid"]=region["valid"],["schedule_index"]=i};
-            if(focused)Verify(seed==39636828&&cell==new Vector2I(-4,8),"Focused actual-world fixture identity changed");
+            if(focused)Verify(i==WeatheredWorldFacetCase?
+                seed==1747082241&&cell==new Vector2I(-5,6):
+                seed==39636828&&cell==new Vector2I(-4,8),"Focused actual-world fixture identity changed");
             cases.Add(record);
             if(!region["valid"].AsBool())
             {
@@ -296,13 +298,14 @@ internal static class CaveGenerationQualityChecks
             var cover=CheckGeneratedCover(field,seed,Verify);cover["family"]="actual-world";cover["seed"]=seed;cover["region"]=new A{cell.X,cell.Y};coverCases.Add(cover);
             using var traversal=new CaveTraversalSurface(field,edges,Verify);
             foreach(var edge in edges)CheckRoute(traversal.Field,edge,work.network.maximum_grade,Verify);
-            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify,diagnoseFacets:focused);record["collision"]=measured;
+            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify,
+                diagnoseFacets:focused||i==WeatheredWorldFacetCase);record["collision"]=measured;
             measured["canonical_route_surface_columns"]=traversal.SurfaceColumns;
             if(measured["routes"].AsInt32()>0)networks++;
             rays+=measured["floor_rays"].AsInt32()+measured["head_and_shoulder_rays"].AsInt32();
             GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} routes={measured["routes"]} samples={measured["sample_positions"]}");
         }
-        require(networks>=(focused?1:2),focused?"Focused actual-world case no longer provides an admitted walking route":"Fixed actual-world cohort did not verify complete collision routes in multiple networks");
+        require(networks>=2,focused?"Focused actual-world cases no longer provide admitted walking routes":"Fixed actual-world cohort did not verify complete collision routes in multiple networks");
         return rays;
     }
 }

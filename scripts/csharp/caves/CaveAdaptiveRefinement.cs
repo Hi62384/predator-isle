@@ -22,8 +22,12 @@ internal sealed class CaveAdaptiveRefinement
             if(NeedsFineFeature(field,i)){Enabled=true;break;}
     }
     private static bool NeedsFineFeature(CaveField f,int i)=>
-        CavePassageProfile.Applies(f.Kinds[i],f.Styles[i])&&
-        (f.Dimensions[i].X<2.55f||f.Dimensions[i].Y<3.5f);
+        CavePassageProfile.Applies(f.Kinds[i],f.Styles[i]);
+
+    // Narrow apertures need subcell resolution throughout. Wide passages
+    // also need it around the protected walking floor: a coarse tetra can
+    // otherwise borrow a vertex from a sloping room margin and tilt a
+    // collision facet across an otherwise grade-safe support.
 
     private bool Near(Vector3 p,double margin)
     {
@@ -36,7 +40,10 @@ internal sealed class CaveAdaptiveRefinement
             var q=new Vector2(p.X-a.X,p.Z-a.Z);
             double along=q.Dot(direction)/field.SpanSquared[i];
             double radius=(q-direction*(float)Math.Clamp(along,0,1)).Length();
-            if(radius>size.X+CavePassageProfile.MaximumWidthExpansion+margin)continue;
+            bool narrow=size.X<2.55f||size.Y<3.5f;
+            double horizontal=narrow?size.X+CavePassageProfile.MaximumWidthExpansion:
+                Math.Min(size.X+.15f,2.65f);
+            if(radius>horizontal+margin)continue;
             double floor=a.Y+((double)b.Y-a.Y)*along;
             if(field.continuous_route_floors)
             {
@@ -46,7 +53,11 @@ internal sealed class CaveAdaptiveRefinement
                     floor=b.Y+(along-1)*field.SpanLength[i]*field.EndpointGrades[i*2+1];
             }
             double y=p.Y-floor;
-            if(y>=-margin&&y<=size.Y+CavePassageProfile.MaximumHeightExpansion+margin)return true;
+            if(narrow)
+            {
+                if(y>=-margin&&y<=size.Y+CavePassageProfile.MaximumHeightExpansion+margin)return true;
+            }
+            else if(y>=-.65-margin&&y<=.75+margin)return true;
         }
         return false;
     }

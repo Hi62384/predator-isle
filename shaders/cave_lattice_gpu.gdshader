@@ -39,18 +39,18 @@ vec4 local_rock_noise(vec3 world,uint seed){
  return clamp(.5+.5*vec4(
      rock_noise(world/vec3(13.0,3.8,19.0),seed^91831u),
      rock_noise(world/vec3(15.0,6.0,11.0),seed^71029u),
-     rock_noise(world/3.1,seed^43177u),
-     rock_noise(world/vec3(5.4,2.6,8.3),seed^52973u)),vec4(0.0),vec4(1.0));
+     rock_noise(world/2.8,seed^43177u),
+     rock_noise(world/vec3(4.7,2.4,7.2),seed^52973u)),vec4(0.0),vec4(1.0));
 }
 float local_aperture(float radius,float y,float width,float height,vec4 n,bool room){
  float v=clamp(y/height,0.0,1.6);
  float taper=.86+.14*smoothstep(0.0,.35,v)-.30*smoothstep(.48,1.15,v);
  float width_scale=clamp(width/3.15,.35,room?1.5:1.0);
  float height_scale=clamp(height/3.8,.50,room?1.5:1.0);
- float extent=width*taper+(.10+2.15*n.x*n.x+.55*n.z)*width_scale;
+ float extent=width*taper+(.10+1.65*n.x*n.x+.60*n.z+.45*n.w*n.w)*width_scale;
  float radial=min(1.0,radius/max(.1,extent));
  float side=radius-extent;
- float roof=y-height-(.20+1.65*n.y*n.y+.45*n.z)*height_scale+height*(.26+.40*n.w)*radial*radial;
+ float roof=y-height-(.20+1.25*n.y*n.y+.45*n.z+.40*n.w*n.w)*height_scale+height*(.26+.40*n.w)*radial*radial;
  float bevel=.18+.50*n.w,blend=max(bevel-abs(side-roof),0.0);
  float floor_limit=room?clamp(height*.12,.55,2.6):.55;
  float core=room?max(1.2,width*.22):max(.95,width*.86);

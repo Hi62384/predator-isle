@@ -69,6 +69,29 @@ internal static class AdaptivePassageChecks
         result["additional_field_samples"]=mesher.AdaptiveSamples+neighbour.AdaptiveSamples;
         result["matching_seam_vertices"]=av.Count;
         result["all_transition_masks"]=8;
+        // Broad descending routes that intersect sculpted galleries must
+        // use the same conforming floor refinement as narrow connectors.
+        using var broad=new CaveField{maximum_depth=-1000,minimum_roof=10,
+            height=Callable.From<double,double,double>((x,z)=>120),
+            GeologicalSeed=CaveGeologicalSurface.FoldSeed(1747082241)};
+        var firstPoint=new Vector3(-6641,-179.125f,9790);
+        var lastPoint=firstPoint+new Vector3(60,-10,48);
+        var route=Enumerable.Range(0,15).Select(i=>firstPoint.Lerp(lastPoint,i/14f)).ToArray();
+        var broadSize=new Vector2(3.4f,4.2f);
+        for(int i=1;i<route.Length;i++)
+            require(broad.append_feature(route[i-1],route[i],broadSize,6,CavePassageProfile.Style),
+                "Graded broad passage rejected");
+        var middle=route[7];
+        require(broad.append_feature(middle+Vector3.Up*8,middle+Vector3.Up*8,
+            new Vector2(13,8),4,CavePassageProfile.RockStyle),"Intersecting gallery rejected");
+        using var broadMesher=new CaveMesher{SmoothSurface=true};
+        var key=new Vector3I(Mathf.FloorToInt(middle.X/64),Mathf.FloorToInt(middle.Y/64),Mathf.FloorToInt(middle.Z/64));
+        using var broadMesh=broadMesher.build(broad,key,2);
+        require(broadMesh.Count>0&&broadMesher.AdaptiveTetrahedra>0,
+            "Broad graded support did not activate local floor refinement");
+        using var broadEdge=new D{["from"]="graded-broad-a",["to"]="graded-broad-b",["points"]=route,
+            ["half_width"]=broadSize.X,["headroom"]=broadSize.Y,["entrance"]=false};
+        result["broad_gallery_collision"]=CaveTraversalMeshChecks.Run(broad,new[]{broadEdge},.2,require,diagnoseFacets:true);
         return result;
     }
 }

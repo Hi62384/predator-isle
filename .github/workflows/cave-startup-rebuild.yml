@@ -71,6 +71,8 @@ jobs:
       - name: Run extended native cave graph and actual scalar-volume survey
         if: ${{ !cancelled() }}
         run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn -- known-facets
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-quality-only extended-cave-quality
       - name: Verify actual entrance and deep collision during terrain LOD movement
         if: ${{ !cancelled() }}

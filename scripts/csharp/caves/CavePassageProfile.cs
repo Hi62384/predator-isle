@@ -30,7 +30,7 @@ internal static class CavePassageProfile
         // The geology does not restart at every graph station.
         return new(N(p/new Vector3(13,3.8f,19),91831u),
             N(p/new Vector3(15,6,11),71029u),
-            N(p/3.1f,43177u),N(p/new Vector3(5.4f,2.6f,8.3f),52973u));
+            N(p/2.8f,43177u),N(p/new Vector3(4.7f,2.4f,7.2f),52973u));
     }
     private static double Smooth(double t)
     {t=Math.Clamp(t,0,1);return t*t*(3-2*t);}
@@ -53,14 +53,16 @@ internal static class CavePassageProfile
     internal static double Distance(double radius,double y,Vector2 size,Noise n,bool room=false)
     {
         double baseWidth=size.X*Taper(y,size.Y);
-        double width=baseWidth+(.10+2.15*n.Wall*n.Wall+.55*n.Detail)*WidthScale(size,room);
+        // Independently oriented joints break up the broad wall relief
+        // within the same conservative 2.8m displacement envelope.
+        double width=baseWidth+(.10+1.65*n.Wall*n.Wall+.60*n.Detail+.45*n.Joint*n.Joint)*WidthScale(size,room);
         double side=radius-width;
         double radial=Math.Min(1,radius/Math.Max(.1,width));
         // Real roof slope, not a flat cap with a tiny corner bevel.
         // Low roof edges and irregular peaked/scalloped centers change the
         // cross section along and around the entire passage.
         double drop=size.Y*(.26+.40*n.Joint)*radial*radial;
-        double roof=y-size.Y-(.20+1.65*n.Roof*n.Roof+.45*n.Detail)*HeightScale(size,room)+drop;
+        double roof=y-size.Y-(.20+1.25*n.Roof*n.Roof+.45*n.Detail+.40*n.Joint*n.Joint)*HeightScale(size,room)+drop;
         double bevel=.18+.50*n.Joint;
         double blend=Math.Max(bevel-Math.Abs(side-roof),0);
         double surface=Math.Max(side,roof)+blend*blend/(4*bevel);

@@ -141,7 +141,24 @@ public partial class CaveMesher : RefCounted
         // A single smooth primitive keeps the old crossing. Refine only a
         // change of CSG controller (or the nonlinear daylight fillet), so
         // ordinary wall extraction does not acquire extra field probes.
-        bool finiteSupport=controllerA>=0 && ((CaveField)Field!).Kinds[controllerA/2]==6;
+        var native=(CaveField)Field!;
+        bool NaturalController(int controller)
+        {
+            if(controller<0||controller/2>=native.Kinds.Count)return false;
+            int feature=controller/2,kind=native.Kinds[feature],style=native.Styles[feature];
+            return CavePassageProfile.Aperture(kind,style)||CavePassageProfile.RockVolume(kind,style);
+        }
+        // A weathered aperture has nonlinear floor, wall and roof terms
+        // even if both edge endpoints share its owner. Use a safeguarded
+        // canonical bracket for natural/support intersections, rather
+        // than a six-step secant that can stall near a CSG crease.
+        if(NaturalController(controllerA)||NaturalController(controllerB))
+        {
+            var refined=RefineStratifiedCrossing(a,b,va,vb,original);
+            if(_refinedEdges.Count<RefinedEdgeCapacity)_refinedEdges[(a,b)]=refined;
+            return refined;
+        }
+        bool finiteSupport=controllerA>=0 && native.Kinds[controllerA/2]==6;
         if (controllerA == controllerB && controllerA is not (-5 or -8) && !finiteSupport)
         {
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = original;

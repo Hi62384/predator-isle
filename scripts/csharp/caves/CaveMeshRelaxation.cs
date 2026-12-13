@@ -647,7 +647,11 @@ internal sealed class CaveMeshRelaxation
                 else if(along>1&&double.IsFinite(field.EndpointGrades[feature*2+1]))
                     floor=b.Y+(along-1)*field.SpanLength[feature]*field.EndpointGrades[feature*2+1];
             }
-            if(Math.Abs(point.Y-floor)>tolerance)continue;
+            // Keep support-adjacent vertices at their extracted roots
+            // rather than relaxing them into steep collision facets.
+            double floorTolerance=CavePassageProfile.Applies(6,field.Styles[feature])?
+                Math.Max(tolerance,.14):tolerance;
+            if(Math.Abs(point.Y-floor)>floorTolerance)continue;
             double radiusSquared=(q-direction*(float)Math.Clamp(along,0,1)).LengthSquared();
             double width=field.Dimensions[feature].X;
             if(radiusSquared<=width*width+.002)return true;

@@ -1,7 +1,7 @@
 name: Weathered cave exterior and clear interior evidence
 on:
   push:
-    branches: [dev/cave-weathered-visual-evidence]
+    branches: [dev/cave-weathered-visual-evidence, dev/cave-natural-shape-regression]
     paths:
       - '.github/workflows/cave-exterior-inspection.yml'
       - 'scripts/csharp/caves/**'
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Build evidence tools and unchanged generator
+      - name: Build evidence tools and actual checked-out generator
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/godot"
