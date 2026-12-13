@@ -3,7 +3,7 @@ extends RefCounted
 ## design envelopes; this post-pass changes coherent section shapes inside them.
 ## One smooth map is used by every surface, fitting and root-space contact/socket.
 ## Fixed authored equipment, armor, firearms and bespoke axe construction bypass it.
-const PROFILE_VERSION := 1
+const PROFILE_VERSION := 2
 const BLADES := ["knife","dagger","machete","sword"]
 const SHAFTS := ["mace","hammer_weapon","spear","staff","pickaxe","mining_hammer","shovel","hoe","sickle","scythe","excavation_brush","throwing_spear","fishing_spear","harpoon","oar","paddle"]
 const STORAGE := ["small_pouch","satchel","small_backpack","expedition_backpack","heavy_cargo_pack","medical_bag","medical_pouch","first_aid_kit","bait_container","waterskin","quiver","weapon_sheath","holster"]
@@ -27,10 +27,11 @@ static func descriptor(bp:Dictionary,cfg:Dictionary)->Dictionary:
 	# Stable independent stream. Cosmetic seed consumers never affect construction.
 	rng.seed=int(cfg.get("seed",0))*1664525+1013904223
 	var style:=posmod(int(cfg.get("seed",0)),4)
+	var strength:=clampf((1.0-float(cfg.get("quality",.8)))*2.5,0.0,1.0)
 	var handle:=str(cfg.get("materials",{}).get("handle","hardwood"))
 	var bend:=rng.randf_range(-1.0,1.0)
 	if handle in ["bamboo","steel","stainless_steel","iron","aluminum","titanium"]:bend*=.12
-	return {"version":PROFILE_VERSION,"supported":true,"family":family,"style":style,"bend":bend,"variation":rng.randf_range(-1.0,1.0),"style_label":["full_belly","tapered","high_shoulder","low_shoulder"][style]}
+	return {"version":PROFILE_VERSION,"supported":true,"family":family,"style":style,"strength":strength,"bend":bend,"variation":rng.randf_range(-1.0,1.0),"style_label":["full_belly","tapered","high_shoulder","low_shoulder"][style]}
 
 static func apply(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
 	var style:=descriptor(bp,cfg)
@@ -38,6 +39,10 @@ static func apply(root:Node3D,bp:Dictionary,cfg:Dictionary)->Dictionary:
 	# Reapplying the pass must not accumulate geometry distortion.
 	if root.has_meta("seed_structure"):
 		return root.get_meta("seed_structure").duplicate(true)
+	if float(style.strength)<=0.0:
+		style.merge({"style":0,"style_label":"canonical","bend":0.0,"variation":0.0,"max_displacement_m":0.0,"mesh_nodes":0,"vertices":0,"minimum_jacobian":1.0},true)
+		root.set_meta("seed_structure",style)
+		return style.duplicate(true)
 	var box:=_bounds(root)
 	if box.size.length()<.00001:return {"version":PROFILE_VERSION,"supported":false,"reason":"Empty geometry."}
 	var state:Dictionary={"style":style,"bounds":box,"nodes":0,"vertices":0,"max_displacement_m":0.0,"minimum_jacobian":INF}
@@ -98,7 +103,7 @@ static func _point(p:Vector3,s:Dictionary)->Vector3:
 		# Gentle broad cloth loft; edge anchor coordinates remain fixed.
 		var envelope:=pow(sin(u*PI)*sin(v*PI),2)
 		out.y+=minf(box.size.x,box.size.z)*(.018+.020*float(style)/3.0)*envelope*(1.0+.25*float(d.variation)*cos(u*TAU))
-	return out
+	return p.lerp(out,float(d.get("strength",1.0)))
 
 static func _jacobian(p:Vector3,s:Dictionary)->Basis:
 	var e:=maxf((s.bounds as AABB).size.length()*.00005,.000001)

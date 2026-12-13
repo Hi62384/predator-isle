@@ -95,6 +95,10 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 	# Construction quality controls finish refinement independently of saved wear.
 	# Gameplay condition remains the original value in statistics and persistence.
 	var render_config: Dictionary = config.duplicate(true)
+	# At perfect construction the selected seed must not alter any visual backend,
+	# including fixed authored assets, condition maps, or generated components.
+	# Keep the user seed in output.config and saved metadata for later edits.
+	if float(render_config.get("quality",1.0)) >= 1.0: render_config.seed = 731
 	# Wear and workmanship remain independent inputs; do not multiply them.
 	var node: Node3D = null
 	var family: String = str(bp.get("family", ""))

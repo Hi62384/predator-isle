@@ -72,6 +72,8 @@ static func get_definition(id: String) -> Dictionary:
 static func make(id: String, condition: float = 1.0, seed_value: int = 0, quality:float=1.0) -> StandardMaterial3D:
 	var key: String = canonical_id(id)
 	var wear_bucket: int = clampi(int(round(condition * 20.0)),0,20)
+	# A perfect item has a canonical appearance independent of seed.
+	if quality >= 1.0: seed_value = 731
 	var variant: int = posmod(seed_value,5)
 	var quality_bucket:=clampi(roundi(quality*20),0,20)
 	var cache_key: String = "%s_%d_%d_%d" % [key,wear_bucket,variant,quality_bucket]

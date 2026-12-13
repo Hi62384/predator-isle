@@ -48,7 +48,7 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 	if surface in ["wood","bamboo"] and wear>0:
 		var amount:=float(wear)/20.0
 		base.adjust_bcs(1.0+amount*.28,1.0-amount*.08,1.0-amount*.68)
-	var variant:=posmod(seed_value,5)
+	var variant:=posmod(731 if quality>=1.0 else seed_value,5)
 	if wear>0:_overlay(base,"%s_wear_%02d"%[surface,wear],variant)
 	if craft>0:
 		var kind:="metal" if mat.metallic>.5 else "organic" if surface in ["wood","bamboo","leather","bone"] else "cloth" if surface=="fiber" else "hard"
@@ -62,11 +62,13 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 			craft_rough=craft_rough.duplicate();craft_rough.generate_mipmaps();mat.roughness_texture=ImageTexture.create_from_image(craft_rough)
 	base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
 	if wear>0 and surface in ["ferrous","copper"]:
-		var metal:Image=_image("%s_metal_%02d"%[surface,wear]).duplicate()
-		if variant%2==1:metal.flip_x()
-		if variant%3==1:metal.flip_y()
-		metal.generate_mipmaps();mat.metallic_texture=ImageTexture.create_from_image(metal)
-		mat.metallic_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
+		var source_metal:Image=_image("%s_metal_%02d"%[surface,wear])
+		if source_metal!=null:
+			var metal:Image=source_metal.duplicate()
+			if variant%2==1:metal.flip_x()
+			if variant%3==1:metal.flip_y()
+			metal.generate_mipmaps();mat.metallic_texture=ImageTexture.create_from_image(metal)
+			mat.metallic_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
 	mat.roughness=clampf(mat.roughness+(1-condition)*.14+(1-quality)*.12,.08,.98)
 	mat.normal_scale*=1.0+(1-quality)*.65
 	mat.set_meta("wear_family",surface)
