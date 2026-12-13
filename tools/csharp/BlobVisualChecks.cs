@@ -296,6 +296,9 @@ public partial class BlobVisualChecks : Node
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
         Require(stats["visible_far_triangles"].AsInt32()>0&&stats["visible_far_triangles"].AsInt32()<=stats["lod_far_triangles"].AsInt32(),"Distant visible triangle budget is invalid");
         Require(stats["network_count"].AsInt32()<=BlobOrganismPipeline.NetworkLimit&&stats["network_triangles"].AsInt32()<=BlobOrganismPipeline.NetworkTriangleLimit,"Connective anatomy exceeded its bounded allocation");
+        Require(stats["organic_enrichment"].AsInt32()<=BlobOrganismPipeline.EnrichmentLimit&&stats["translucent_sacs"].AsInt32()<=BlobOrganismPipeline.EnrichmentSacLimit,"Fine biological detail exceeded its budget");
+        Require(stats["veil_triangles"].AsInt32()<=stats["network_triangles"].AsInt32()&&double.IsFinite(stats["veil_area"].AsDouble()),"Transparent anatomy cost accounting is invalid");
+        GD.Print($"BLOB_ENRICHMENT seed={seed} quality={quality} extra={stats["organic_enrichment"]} sacs={stats["translucent_sacs"]} veil_tris={stats["veil_triangles"]} veil_area={stats["veil_area"]}");
         Require(stats["module_triangles"].AsInt32()>=0&&stats["body_triangles"].AsInt32()+stats["module_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"Local module triangle accounting is invalid");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
@@ -880,7 +883,7 @@ public partial class BlobVisualChecks : Node
                         actor.UpdateUniforms();camera.Size=wholeBodySize;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                         for(int frame=0;frame<18;frame++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,item.Item2+"-live-wetness");
-                        Require(actor.DetachedSalivaCount<=16&&actor.SalivaFilamentSegments<=90,"Live mucus exceeded its allocation");
+                        Require(actor.DetachedSalivaCount<=BlobLivingEffects.DropLimit&&actor.SalivaFilamentSegments<=BlobLivingEffects.PerBlobLimit*BlobLivingEffects.MaxFilaments*BlobLivingEffects.Segments,"Live mucus exceeded its allocation");
                     }
                     if(item.Item3<0&&item.Item1==26)
                     {
@@ -889,9 +892,9 @@ public partial class BlobVisualChecks : Node
                         for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,"seed-26-animated");
                         var anchors=BlobLivingEffects.SelectAnchors(data);
-                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=6,"Biological effects were not created within the per-blob budget");
+                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=BlobLivingEffects.PerBlobLimit,"Biological effects were not created within the per-blob budget");
                         foreach(var node in actor.body.GetChildren().OfType<MeshInstance3D>())Require(node.Mesh is not SphereMesh,"A legacy spherical biological particle survived");
-                        Require(actor.DetachedSalivaCount<=16&&actor.SalivaFilamentSegments<=90,"Fluid drops or strand segments exceeded the per-blob budget");
+                        Require(actor.DetachedSalivaCount<=BlobLivingEffects.DropLimit&&actor.SalivaFilamentSegments<=BlobLivingEffects.PerBlobLimit*BlobLivingEffects.MaxFilaments*BlobLivingEffects.Segments,"Fluid drops or strand segments exceeded the per-blob budget");
                         // A controlled displacement on the real actor exercises the
                         // contact observer, pooled particles, marks and audio. It is
                         // a flat-lab fixture, not a terrain locomotion benchmark.

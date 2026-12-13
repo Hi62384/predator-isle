@@ -10,7 +10,7 @@ namespace PredatorIsle.Blobs;
 /// renderer; only the atmospheric particles use native particle simulation.</summary>
 internal sealed class BlobLivingEffects
 {
-    private const int GlobalEmitterLimit=42,PerBlobLimit=6,DropLimit=16,Segments=5,MaxFilaments=3;
+    internal const int GlobalEmitterLimit=42,PerBlobLimit=10,DropLimit=24,Segments=5,MaxFilaments=3;
     private static int liveEmitters;
     internal readonly record struct Anchor(Vector3 Rest,bool Vapor,int Owner,Vector3 Normal,Vector4 Bind=default,Vector4 MotionAnchor=default,bool SurfaceDrip=false)
     {
@@ -139,11 +139,12 @@ internal sealed class BlobLivingEffects
             {
                 var item=raw.AsGodotDictionary();var feature=item["feature"].AsGodotDictionary();
                 if(feature.TryGetValue("module_kind",out var k))Add(item["mesh"].AsGodotDictionary(),k.AsString()=="face",true,k.AsString() is "nest" or "cavity");
-                if(feature["feature_type"].AsString() is "slime_cord" or "mucus_tether" or "network_fork" or "network_drape" or "surface_veil" or "network_web")
+                if(feature["feature_type"].AsString() is "slime_cord" or "mucus_tether" or "network_fork" or "network_drape" or "surface_veil" or "network_web" or "network_sac" or "network_rootlet" or "network_tissue_knot")
                 {
                     var mesh=item["mesh"].AsGodotDictionary();var positions=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();var attached=mesh["anchors"].AsFloat32Array();var mechanics=mesh["mechanics"].AsFloat32Array();
                     Anchor? tip=null;float best=float.NegativeInfinity;
-                    bool veil=feature["feature_type"].AsString() is "surface_veil" or "network_web";
+                    bool veil=feature["feature_type"].AsString() is "surface_veil" or "network_web" or "network_sac" or "network_rootlet" or "network_tissue_knot"||
+                        feature.TryGetValue("surface_liquid_fringe",out var fringe)&&fringe.AsBool();
                     bool tether=feature.TryGetValue("persistent_tether",out var persistent)&&persistent.AsBool();
                     for(int i=0;i<positions.Length;i++)
                     {
@@ -156,7 +157,7 @@ internal sealed class BlobLivingEffects
                             if(mechanics[at+3]<.18f||mechanics[at+3]>.82f)continue;
                         }
                         else if(mechanics[at+3]<.88f||!veil&&binds[at+2]<.7f)continue;
-                        float score=(tether?1:mechanics[at+3])-normals[i].Y*.12f-positions[i].Y*.24f;
+                        float score=(tether?1:mechanics[at+3])-normals[i].Y*.18f-positions[i].Y*.17f;
                         if(veil)score+=.24f;
                         if(score>best){best=score;tip=new Anchor(positions[i],false,feature["id"].AsInt32(),normals[i],new Vector4(binds[at],binds[at+1],binds[at+2],binds[at+3]),new Vector4(attached[at],attached[at+1],attached[at+2],attached[at+3]),true);}
                     }
@@ -198,7 +199,7 @@ internal sealed class BlobLivingEffects
         if(active&&ActiveCount==0)foreach(var anchor in anchors)
         {
             if(ActiveCount>=PerBlobLimit||liveEmitters>=GlobalEmitterLimit)break;
-            if(anchor.Vapor)AddMist(anchor);else AddDrip(anchor);
+            if(anchor.Vapor){if(mist.Count>=1)continue;AddMist(anchor);}else AddDrip(anchor);
             liveEmitters++;
         }
         double phase=actor.solver.phase,dt=lastPhase<0||phase<lastPhase?0:Math.Clamp(phase-lastPhase,0,.05);
@@ -243,13 +244,13 @@ internal sealed class BlobLivingEffects
             using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*MaxFilaments,VisibleInstanceCount=0};
             dropCloud=new MultiMeshInstance3D{Name="BiologicalSaliva",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
             using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
-            using var thread=new CylinderMesh{BottomRadius=.0065f,TopRadius=.0037f,Height=1,RadialSegments=7,Rings=1,Material=material};
+            using var thread=new CylinderMesh{BottomRadius=.0092f,TopRadius=.0051f,Height=1,RadialSegments=7,Rings=1,Material=material};
             using var strands=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=thread,InstanceCount=PerBlobLimit*MaxFilaments*Segments,VisibleInstanceCount=0};
             filamentCloud=new MultiMeshInstance3D{Name="BiologicalFilaments",Multimesh=strands,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(filamentCloud);
         }
         var sites=lipSites.TryGetValue(anchor.Owner,out var points)?points:new[]{anchor};
-        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=1.55+anchor.Owner%5*.34,
-            Length=(.46f+(anchor.Owner%7)*.12f)*(anchor.SurfaceDrip?1.20f:1)*Math.Clamp(actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle(),.75f,1.8f)};
+        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=1.30+anchor.Owner%5*.31,
+            Length=(.60f+(anchor.Owner%7)*.15f)*(anchor.SurfaceDrip?1.20f:1)*Math.Clamp(actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle(),.75f,1.8f)};
         Array.Fill(state.LastCycle,-1);drips.Add(state);
     }
     private void AnimateDrip(DripSource state,double phase,MultiMesh dropsMesh,MultiMesh strandsMesh,ref int tips,ref int segments)
@@ -274,7 +275,7 @@ internal sealed class BlobLivingEffects
             {
                 for(int i=0;i<drops.Length;i++)if(drops[i].Life<=0)
                 {
-                    drops[i]=new Drop{Position=actor.body.ToGlobal(end),Velocity=Vector3.Down*.20f,Life=2.1f,Size=.024f+(anchor.Owner%3)*.004f};break;
+                    drops[i]=new Drop{Position=actor.body.ToGlobal(end),Velocity=Vector3.Down*.20f,Life=2.1f,Size=.033f+(anchor.Owner%3)*.006f};break;
                 }
             }
             state.LastCycle[index]=cycle;
@@ -288,7 +289,7 @@ internal sealed class BlobLivingEffects
             if(grow>.20f)
             {
                 var tip=actor.ToLocal(actor.body.ToGlobal(end));
-                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.017f+.010f*grow,.025f+.035f*grow),tip));
+                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.025f+.014f*grow,.034f+.048f*grow),tip));
             }
         }
     }

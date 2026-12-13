@@ -15,9 +15,10 @@ internal sealed class BlobRegionalSurface
     private readonly List<Zone> zones=new();
     private readonly Vector3 phase;
     private readonly float size,veins,detail,boils,holes,folds;
+    private readonly bool enriched;
     internal BlobRegionalSurface(D dna,A features)
     {
-        size=Math.Max(.15f,dna["size"].AsSingle());phase=dna["surface_phase"].AsVector3();
+        size=Math.Max(.15f,dna["size"].AsSingle());phase=dna["surface_phase"].AsVector3();enriched=dna.TryGetValue("reference_growth",out var growth)&&growth.AsBool();
         var controls=dna["controls"].AsGodotDictionary();
         veins=Math.Clamp(controls["veins"].AsSingle(),0,1.6f);
         detail=Math.Clamp(controls["detail"].AsSingle(),0,1.5f);
@@ -31,7 +32,9 @@ internal sealed class BlobRegionalSurface
             Vector4 weight=kind switch
             {
                 "inflated_sac" or "satellite_sac"=>new(1,.10f,0,0),
-                "growth_nodule" or "boil_nodule"=>new(.22f,1,0,.08f),
+                "growth_nodule" or "boil_nodule" or "network_tissue_knot"=>new(.35f,1,0,.16f),
+                "network_sac"=>new(1,.48f,0,.18f),
+                "network_rootlet"=>new(.66f,0,0,.84f),
                 "hanging_lobe"=>new(.12f,.48f,0,.42f),
                 "vascular_island"=>new(1,0,0,.18f),
                 "porous_mantle"=>new(.08f,0,1,.20f),
@@ -68,6 +71,13 @@ internal sealed class BlobRegionalSurface
         // are never painted uniformly on an otherwise smooth creature.
         float patches=MathF.Sin(q.X*2.7f+MathF.Sin(q.Z*1.8f))*MathF.Cos(q.Y*2.3f+q.Z);
         var result=new Vector4(S(.28f,.85f,patches)*.18f,0,0,0);
+        if(enriched)
+        {
+            float islands=MathF.Sin(q.X*3.4f+MathF.Cos(q.Y*2.1f))*MathF.Cos(q.Z*3.1f+q.Y*.82f);
+            float mottles=MathF.Cos(q.X*6.1f-q.Z*3.7f+MathF.Sin(q.Y*4.9f));
+            result.X=Math.Max(result.X,S(-.15f,.72f,patches)*.78f);
+            result.Y=S(.27f,.76f,islands*.72f+mottles*.28f)*.92f;
+        }
         foreach(var zone in zones)
         {
             float t=((zone.Inverse*(p-zone.Center))*zone.InverseRadius).LengthSquared();

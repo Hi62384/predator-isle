@@ -92,20 +92,20 @@ public partial class BlobOrganism : CharacterBody3D
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
         for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
         solver.configure(Dna,Rig,bodyMesh);tissueTexture=BlobTissueLibrary.Acquire();microTissueTexture=BlobTissueLibrary.AcquireMicro();AddChild(body);body.Name="DeformableShell";
-        var coupledMeshes=new List<D>();var membraneMeshes=new List<D>();var detailMeshes=new List<D>();var veilMeshes=new List<D>();
+        var coupledMeshes=new List<D>();var detailMeshes=new List<D>();var veilMeshes=new List<D>();
         foreach(var value in appendages)
         {
             var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();
-            (f.TryGetValue("transparent_veil",out var veil)&&veil.AsBool()?veilMeshes:f["tissue"].AsString()=="membrane"?membraneMeshes:IsNearDetail(f)?detailMeshes:coupledMeshes).Add(item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});
+            (f.TryGetValue("transparent_veil",out var veil)&&veil.AsBool()?veilMeshes:IsNearDetail(f)?detailMeshes:coupledMeshes).Add(item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});
         }
-        using var coupled=MergeGroups(coupledMeshes);using var membranes=MergeGroups(membraneMeshes);using var micro=MergeGroups(detailMeshes);using var veils=MergeGroups(veilMeshes);
-        var groups=new[]{bodyMesh,coupled,membranes,micro,veils};
+        using var coupled=MergeGroups(coupledMeshes);using var micro=MergeGroups(detailMeshes);using var veils=MergeGroups(veilMeshes);
+        var groups=new[]{bodyMesh,coupled,micro,veils};
         for(int index=0;index<groups.Length;index++)
         {
             var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;
-            var instance=MakeInstance(group,MakeMaterial(index==4,index==4));
-            if(index==4){instance.Name="TranslucentBiologicalVeils";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;}
-            if(index==3){instance.Name="NearAnatomicalDetail";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;}
+            var instance=MakeInstance(group,MakeMaterial(index==3,index==3));
+            if(index==3){instance.Name="TranslucentBiologicalVeils";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;}
+            if(index==2){instance.Name="NearAnatomicalDetail";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;}
             body.AddChild(instance);render_instances.Add(instance);
         }
         skeleton.Name="AnatomicalCage";body.AddChild(skeleton);var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<bones.Count;i++){skeleton.AddBone($"mass_{i}");if(i>0)skeleton.SetBoneParent(i,0);var parent=i>0?bones[0].AsVector3():Vector3.Zero;skeleton.SetBoneRest(i,new Transform3D(Basis.Identity,bones[i].AsVector3()-parent));}skeleton.ResetBonePoses();

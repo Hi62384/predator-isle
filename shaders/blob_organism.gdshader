@@ -81,7 +81,7 @@ void fragment() {
 	float sac_w=smoothstep(.12,.82,sac)*outer*(1.0-boil_island*.76);
 	float membrane_w=smoothstep(.14,.82,membrane)*outer*(1.0-sac_w);
 	float pit_w=smoothstep(.14,.82,max(porous,regional_fields.z*.92))*outer*(1.0-sac_w)*(1.0-membrane_w);
-	float boil_w=boil_island*(1.0-pit_w*.96)*(1.0-sac_w*.45);
+	float boil_w=boil_island*(1.0-pit_w*.76)*(1.0-sac_w*.26);
 	float cord_w=smoothstep(.12,.84,max(max(root,muscle*.87),connective*.48))*outer*(1.0-sac_w*.80)*(1.0-pit_w);
 	float hard_w=smoothstep(.12,.86,armor)*outer*(1.0-sac_w);
 	float scar_w=connective*outer*(1.0-sac_w*.68)*(1.0-pit_w*.82)*(1.0-membrane_w*.70)*.70;
@@ -90,7 +90,7 @@ void fragment() {
 	skin_w/=sum;sac_w/=sum;membrane_w/=sum;pit_w/=sum;boil_w/=sum;cord_w/=sum;hard_w/=sum;scar_w/=sum;inner/=sum;eye/=sum;
 	float rich=smoothstep(.025,.40,detail_quality);
 	float structural_folds=clamp(fold_visibility,0.0,1.0);
-	float vascular=clamp(max(regional_fields.x,sac*.90)*vein_visibility,0.0,1.0)*outer;
+	float vascular=clamp(max(regional_fields.x,sac*.90)*vein_visibility*1.16,0.0,1.0)*outer;
 	// At most the locally relevant families are sampled. Different pattern
 	// densities, filtered gradients, and per-family seed variants.
 	// Structural folds must survive a whole-body view; the existing 3.2x
@@ -138,20 +138,23 @@ void fragment() {
 	// The authored vertex color still gives collars a continuous shared tint.
 	vec3 pigment=tissue_substrate_color(COLOR.rgb);
 	vec3 leather=pigment*(.36+1.05*skin_ridges)*(.69+.59*mottle);
-	vec3 swollen=mix(pigment,vec3(.047,.035,.044),.49)*(.56+.87*smooth_sac.pigment)*(.65+.58*bruise_map.pigment);
+	vec3 swollen=mix(pigment,vec3(.078,.024,.051),.49)*(.56+.87*smooth_sac.pigment)*(.65+.58*bruise_map.pigment);
 	swollen*=mix(1.0,.46+.86*skin_ridges,slack*.52);
-	vec3 thin=mix(pigment,vec3(.046,.027,.035),.40)*(.58+.76*smooth_sac.pigment);
-	vec3 fibrous=mix(pigment,vec3(.068,.059,.062),.48)*(.34+1.27*smoothstep(.20,.78,fibers.pigment))*(.70+.49*streak);
+	vec3 thin=mix(pigment,vec3(.079,.023,.043),.40)*(.58+.76*smooth_sac.pigment);
+	vec3 fibrous=mix(pigment,vec3(.066,.029,.037),.48)*(.34+1.27*smoothstep(.20,.78,fibers.pigment))*(.70+.49*streak);
 	vec3 spongy=mix(pigment,vec3(.042,.037,.041),.44)*(.37+1.01*mix(micro_pores.pigment,pores.pigment,pore_scale))*(1.0-clamp(large_pits*.90+fine_pits*.68,0.0,.93));
 	spongy=mix(spongy,leather*(1.0+skin_ridges*.12),septa_fraction*.68);
-	vec3 nodule=mix(pigment,vec3(.061,.043,.052),.53)*(.45+1.05*boils.pigment);
+	vec3 nodule=mix(pigment,vec3(.115,.040,.064),.53)*(.45+1.05*boils.pigment);
 	vec3 cartilage=mix(pigment,vec3(.056,.055,.059),.37)*(.59+.70*hard.pigment);
 	vec3 scar_color=mix(pigment,vec3(.063,.054,.057),.43)*(.34+1.20*smoothstep(.20,.77,scar.pigment));
 	vec3 lining=mix(pigment*.56,vec3(.010,.004,.008),.64)*(.54+.80*mucosa.pigment);
 	vec3 color=skin_w*leather+sac_w*swollen+membrane_w*thin+pit_w*spongy+boil_w*nodule+cord_w*fibrous+hard_w*cartilage+scar_w*scar_color+inner*lining+eye*vec3(.006,.004,.010);
-	color=mix(color,vec3(.010,.005,.012),veins*.82);
-	color=mix(color,vec3(.073,.055,.064),pustules*.47);
-	color=mix(color,color*vec3(.56,.48,.59),bruise_map.pattern*.43*outer*(1.0-pit_w*.55)*wet_detail);
+	color=mix(color,vec3(.019,.004,.030),veins*.91);
+	color=mix(color,vec3(.108,.038,.061),pustules*.66);
+	float bruise=smoothstep(.26,.76,bruise_map.pattern)*outer*wet_detail;
+	color=mix(color,color*vec3(.87,.47,.76),bruise*.64*(1.0-pit_w*.42));
+	float pigmented=smoothstep(.38,.73,bruise_map.pigment)*outer*wet_detail;
+	color=mix(color,color*vec3(1.26,.78,1.12),pigmented*.38);
 	color*=1.0-skin.pattern*(skin_w+slack*.55+porous_septa*.70)*.23-scar.pattern*scar_w*.26;
 	// A liquid film darkens the underlying material without erasing it.
 	float hydration=clamp(UV.y,0.0,1.0);
@@ -192,10 +195,10 @@ void fragment() {
 	// Base GGX remains wet in Compatibility, while Forward+ also gets
 	// the secondary transparent dielectric reflection lobe.
 	float substrate=rough*roughness_scale+length(slope)*.045;
-	float wet_rough=clamp(.33-.13*coat.pooling+length(micro.slope)*.12+.045*grain.pattern,.18,.43);
+	float wet_rough=clamp(.35-.17*coat.pooling+length(micro.slope)*.12+.045*grain.pattern+.09*bruise*(1.0-sac_w),.16,.49);
 	ROUGHNESS=clamp(mix(substrate,wet_rough,coat.coverage*.88)-wet*.022,.16,.96);
 	METALLIC=0.0;
-	CLEARCOAT=clamp(coat.coverage*.95+inner*.12+eye*.20,0.0,1.0);
+	CLEARCOAT=clamp(coat.coverage*(.69+.28*coat.pooling+.18*sac_w)+inner*.12+eye*.20,0.0,1.0);
 	CLEARCOAT_ROUGHNESS=coat.roughness;
 	SPECULAR=clamp(.27+.23*coat.coverage+.07*coat.pooling-pit_w*.04,.18,.60);
 	RIM=(sac_w+membrane_w)*.08;RIM_TINT=.28;

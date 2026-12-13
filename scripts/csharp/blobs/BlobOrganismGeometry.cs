@@ -182,7 +182,7 @@ public partial class BlobOrganismPipeline
             for(int i=0;i<points.Length;i++){var original=points[i];double shift=0;for(int iteration=0;iteration<5;iteration++){var point=original+outward*(float)shift;double distance=_positive_field(point),gradient=(_positive_field(point+outward*(float)epsilon)-_positive_field(point-outward*(float)epsilon))/(epsilon*2);if(Math.Abs(gradient)<.15)break;shift=Math.Clamp(shift-distance/gradient,-Size*.25,Size*.45);}points[i]=original+outward*(float)(shift+(double)radii[i]*.35+.008);}
         }
         int quality=dna["quality"].AsInt32();
-        int sides=B(f,"surface_network")?(kind=="network_drape"?8:6):Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")?(quality==0?10:quality==1?14:18):quality==0?8:10;
+        int sides=B(f,"surface_network")?(kind=="network_sac"?10:kind=="network_tissue_knot"||kind=="network_drape"?8:6):Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")?(quality==0?10:quality==1?14:18):quality==0?8:10;
         // Spend extra radial segments only on substantial close-range anatomy.
         // The 240-triangle network pieces and draft body are unchanged.
         if(quality>0&&!B(f,"surface_network")&&!B(f,"ribbon"))

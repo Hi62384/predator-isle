@@ -14,7 +14,8 @@ namespace PredatorIsle.Blobs;
 /// None of these details enlarge the global extraction grid.</summary>
 public partial class BlobOrganismPipeline
 {
-    internal const int NetworkLimit=104,NetworkTriangleLimit=16500,VeilLimit=10;
+    internal const int NetworkLimit=144,NetworkTriangleLimit=21000,VeilLimit=10;
+    internal const int StructuralTriangleLimit=16500,EnrichmentLimit=32,EnrichmentSacLimit=6;
     private const int NetworkSheetRows=4,NetworkSheetColumns=3;
     private readonly record struct NetworkSeat(Vector3 Point,Vector3 Normal,Color Color,int Tissue,int Triangle,int Owner);
     private void BuildSurfaceNetworks(D body,A output,bool materials)
@@ -30,7 +31,7 @@ public partial class BlobOrganismPipeline
         // Lower detail/fiber controls retain proportionately fewer strands.
         int reservedFringe=materials&&N(dna,"wetness")>.18&&N(Controls,"detail")>.15
             ?Math.Min(quality==0?8:12,target/5):0;
-        int activeTriangleLimit=NetworkTriangleLimit-reservedFringe*144;
+        int activeTriangleLimit=StructuralTriangleLimit-reservedFringe*144;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*982451653UL+10909UL)};
         float R(float a,float b)=>random.RandfRange(a,b);
         var shell=new BlobModuleProjection.Source(body);
@@ -267,12 +268,155 @@ public partial class BlobOrganismPipeline
         // A separate, small close-detail allocation adds permanent strings of
         // viscous material to the already generated tissue. It does not alter
         // the seeded body plan or displace the main network's geometry.
-        activeTriangleLimit=NetworkTriangleLimit;
+        activeTriangleLimit=StructuralTriangleLimit;
         if(reservedFringe>0)
         {
             int extra=Math.Min(reservedFringe,NetworkLimit-total);
             target=Math.Min(NetworkLimit,Math.Max(target,total+extra));
             GrowLiquidFringe(extra);
+        }
+        // A separate allocation leaves the approved macro anatomy alone.
+        // Compact rootlets, branching nodules and wet blisters add biological
+        // detail on top of the already published tissue, with one shared
+        // motion field and the existing closed-mesh gate.
+        if(B(dna,"reference_growth")&&N(Controls,"combinations")>.35&&N(Controls,"detail")>.35)
+        {
+            activeTriangleLimit=NetworkTriangleLimit;
+            int extras=Math.Min(EnrichmentLimit,(int)Math.Round((quality==0?24:32)*Math.Min(1,N(Controls,"detail"))*Math.Min(1,N(Controls,"fibers"))));
+            target=Math.Min(NetworkLimit,total+extras);
+            GrowSecondaryGrowths(extras);
+        }
+        void GrowSecondaryGrowths(int extra)
+        {
+            if(extra<3)return;
+            var candidates=new List<(D Host,NetworkSeat Seat,D? Motion,float Score,int Sector)>();
+            var bounds=new Aabb(shell.Vertices[0],Vector3.Zero);foreach(var v in shell.Vertices)bounds=bounds.Expand(v);
+            var center=bounds.GetCenter();var extent=bounds.Size*.5f;
+            int sectors=12;
+            // Shell and already-published network candidates use real mesh
+            // seats. Every angular sector can receive detail, preventing
+            // all of the added clutter from collecting on the front.
+            var source=new BlobModuleProjection.Source(new[]{shell}.Concat(modules.Values));
+            float phase=R(0,MathF.Tau);
+            var projections=new BlobModuleProjection[sectors];
+            int Sector(Vector3 point)
+            {
+                var q=point-center;float angle=MathF.Atan2(q.Z,q.X)-phase;
+                angle-=MathF.Floor(angle/MathF.Tau)*MathF.Tau;
+                return Math.Clamp((int)MathF.Round(angle/MathF.Tau*sectors)%sectors,0,sectors-1);
+            }
+            for(int sector=0;sector<sectors;sector++)
+            {
+                if(Cancelled())return;
+                float angle=phase+sector*MathF.Tau/sectors;
+                var outward=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle));
+                var frame=Frame(outward);
+                var radii=new Vector3(Math.Max(size*.25f,extent.Dot(frame.X.Abs())),Math.Max(size*.25f,extent.Dot(frame.Y.Abs())),Math.Max(size*.25f,extent.Dot(frame.Z.Abs())));
+                var projection=projections[sector]=new BlobModuleProjection(source,center,radii,frame);
+                for(int attempt=0;attempt<8;attempt++)
+                {
+                    var q=new Vector2(R(-.63f,.63f),R(-.56f,.73f));
+                    if(!projection.Sample(q,out var seat)||seat.Tissue is 8 or 11 or 12||seat.Normal.Dot(outward)<.23f)continue;
+                    var point=projection.World(new Vector3(q.X,q.Y,seat.Z));
+                    if(point.Y<ground+size*.14f)continue;
+                    var host=features[Math.Clamp(seat.Owner,0,features.Count-1)].AsGodotDictionary();
+                    candidates.Add((host,new NetworkSeat(point,seat.Normal,seat.Color,seat.Tissue,seat.Triangle,seat.Owner),null,R(.1f,.75f),sector));
+                }
+            }
+            foreach(var raw in output)
+            {
+                var part=raw.AsGodotDictionary();var host=part["feature"].AsGodotDictionary();
+                if(!B(host,"surface_network")||!Is(S(host,"feature_type"),"network_drape","network_crown","network_fork","tissue_bridge"))continue;
+                var mesh=part["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();
+                var colors=mesh["colors"].AsColorArray();var uv=mesh["uvs"].AsVector2Array();var mech=mesh["mechanics"].AsFloat32Array();
+                int selected=-1;float best=float.NegativeInfinity;
+                for(int i=0;i<v.Length;i++)
+                {
+                    if(mech[i*4+3]<.24f||mech[i*4+3]>.82f||v[i].Y<ground+size*.20f)continue;
+                    var direction=new Vector3(v[i].X-center.X,0,v[i].Z-center.Z).Normalized();
+                    float exterior=normals[i].Dot(direction);if(exterior<.30f)continue;
+                    float rank=exterior*.7f+R(0,.35f);
+                    if(rank>best){best=rank;selected=i;}
+                }
+                if(selected>=0)candidates.Add((host,new NetworkSeat(v[selected],normals[selected],colors[selected],(int)uv[selected].X,-1,host["id"].AsInt32()),host,.65f+best*.22f,Sector(v[selected])));
+            }
+            candidates.Sort((a,b)=>b.Score.CompareTo(a.Score));
+            var used=new List<Vector3>();var sectorCounts=new int[sectors];var sacSeats=new List<Vector3>();
+            int built=0,sacs=0,knots=0;
+            // Distribute across sectors before a second pass fills gaps.
+            foreach(int quota in new[]{2,4})
+            foreach(var candidate in candidates)
+            {
+                if(Cancelled()||built>=extra||total>=target||triangles>=activeTriangleLimit)return;
+                if(sectorCounts[candidate.Sector]>=quota)continue;
+                var seat=candidate.Seat;if(used.Any(q=>q.DistanceSquaredTo(seat.Point)<size*size*.009f))continue;
+                var projection=projections[candidate.Sector];
+                var outward=(seat.Normal*.75f+projection.Frame.Z*.45f).Normalized();
+                if(outward.LengthSquared()<.5f)continue;
+                var tangent=Vector3.Up.Cross(outward).Normalized();if(tangent.LengthSquared()<.1f)tangent=projection.Frame.X;
+                bool sac=N(Controls,"sacs")>.15&&sacs<EnrichmentSacLimit&&built%5==1&&sacSeats.All(q=>q.DistanceSquaredTo(seat.Point)>size*size*.12f);
+                bool knot=!sac&&N(Controls,"sacs")>.15&&knots<6&&built%4==2;
+                string kind=sac?"network_sac":knot?"network_tissue_knot":"network_rootlet";
+                bool transparent=sac&&N(Controls,"translucency")>.15;
+                float radius=size*(sac?R(.042f,.083f):knot?R(.025f,.044f):R(.007f,.020f));
+                float length=sac?radius*3.3f:knot?radius*2.4f:size*R(.19f,.55f);
+                if(!sac&&!knot)length=Math.Min(length,Math.Max(size*.10f,(seat.Point.Y-ground)*1.4f));
+                int rings=sac?10:knot?8:9;var points=new Vector3[rings];var widths=new float[rings];
+                float bend=R(-.50f,.50f),curl=R(-1.7f,1.7f);
+                bool valid=true;
+                for(int j=0;j<rings;j++)
+                {
+                    float t=(float)j/(rings-1),wave=MathF.Sin(t*MathF.PI);
+                    if(sac||knot)
+                    {
+                        points[j]=seat.Point+outward*(length*t-radius*.25f)+tangent*(length*.13f*bend*t*t)-Vector3.Up*(length*.20f*t*t);
+                        float swelling=MathF.Pow(Math.Max(.0f,MathF.Sin(t*MathF.PI)),.75f);
+                        widths[j]=radius*Math.Max(.13f,.21f*(1-t)+swelling*.84f);
+                    }
+                    else
+                    {
+                        points[j]=seat.Point+outward*(radius+length*(.22f*t+.20f*wave))+tangent*(length*(bend*t+.21f*MathF.Sin(t*3.6f+curl)*wave))-Vector3.Up*(length*.72f*t);
+                        widths[j]=Math.Max(size*.0018f,radius*(1-.90f*t)*(.90f+.19f*MathF.Sin(t*9+curl)));
+                    }
+                    if(j>0)
+                    {
+                        var local=projection.Local(points[j]);
+                        if(projection.Sample(new Vector2(local.X,local.Y),out var surface)&&surface.Z>local.Z)
+                        {
+                            float lift=(surface.Z-local.Z)*projection.Radii.Z+widths[j]*.4f;
+                            if(lift>size*.13f){valid=false;break;}
+                            points[j]+=projection.Frame.Z*lift;
+                        }
+                    }
+                    points[j].Y=Math.Max(points[j].Y,ground+widths[j]*1.4f+size*.022f);
+                }
+                points[0]=seat.Point-seat.Normal*widths[0]*.88f;
+                if(!valid||!ValidPath(points,radius))continue;
+                var entry=AddNetwork(candidate.Host,seat,null,points,widths,kind,sac||knot?"sac":"root",false,candidate.Motion);
+                if(entry is null)continue;
+                var feature=entry["feature"].AsGodotDictionary();feature["organic_enrichment"]=true;feature["network_near_only"]=true;
+                if(transparent){feature["transparent_veil"]=true;feature["translucent_sac"]=true;}
+                if(sac)sacSeats.Add(seat.Point);if(sac)sacs++;if(knot)knots++;
+                used.Add(seat.Point);sectorCounts[candidate.Sector]++;built++;
+                // A small secondary twig actually grows from the existing
+                // rootlet rather than starting on a nominal ellipsoid.
+                if(sac||knot||N(Controls,"branches")<.15||built%3!=0||built>=extra||total>=target)continue;
+                var parentMesh=entry["mesh"].AsGodotDictionary();var parentPath=parentMesh["centerline"].AsVector3Array();
+                int ringIndex=4;var root=TubeSeat(parentMesh,feature,ringIndex,(tangent+outward*.6f).Normalized());
+                float twigRadius=Math.Max(size*.003f,radius*.40f),twigLength=size*R(.10f,.24f);
+                var branchPoints=new Vector3[8];var branchRadii=new float[8];
+                for(int j=0;j<8;j++)
+                {
+                    float t=j/7f;
+                    branchPoints[j]=root.Point+tangent*(twigLength*t)+outward*(twigRadius+twigLength*.25f*t)-Vector3.Up*(twigLength*.5f*t*t);
+                    branchPoints[j].Y=Math.Max(branchPoints[j].Y,ground+size*.023f);
+                    branchRadii[j]=Math.Max(size*.0015f,twigRadius*(1-.86f*t));
+                }
+                branchPoints[0]=root.Point-root.Normal*branchRadii[0]*.88f;
+                if(!ValidPath(branchPoints,twigRadius))continue;
+                var twig=AddNetwork(feature,root,null,branchPoints,branchRadii,"network_rootlet","root",false,feature);
+                if(twig is not null){twig["feature"].AsGodotDictionary()["organic_enrichment"]=true;built++;}
+            }
         }
         void GrowLiquidFringe(int extra)
         {
@@ -319,8 +463,8 @@ public partial class BlobOrganismPipeline
                 var frame=Frame(outward);var extent=bounds.Size*.5f;
                 var radii=new Vector3(Math.Max(size*.25f,extent.Dot(frame.X.Abs())),Math.Max(size*.25f,extent.Dot(frame.Y.Abs())),Math.Max(size*.25f,extent.Dot(frame.Z.Abs())));
                 var projection=new BlobModuleProjection(shell,bounds.GetCenter(),radii,frame);
-                float radius=size*R(.0038f,.0068f);
-                float length=Math.Min(seat.Point.Y-ground-size*.045f,size*R(.25f,.70f));
+                float radius=size*R(.0058f,.0098f);
+                float length=Math.Min(seat.Point.Y-ground-size*.045f,size*R(.35f,.82f));
                 if(length<size*.14f)continue;
                 var points=new Vector3[12];var widths=new float[12];bool valid=true;
                 float drift=R(-.055f,.055f)*size;
@@ -832,7 +976,7 @@ public partial class BlobOrganismPipeline
             var feature=features[id].AsGodotDictionary();
             feature["surface_network"]=true;feature["module_root"]=true;feature["module_seated"]=true;
             if(openingPlane is Vector4 plane){feature["network_canopy_web"]=true;feature["network_canopy_plane"]=plane;}
-            feature["network_near_only"]=otherRail is not null||kind is "slime_cord" or "tissue_bridge" or "network_fork" or "mucus_tether";feature["network_bridge"]=end.HasValue;
+            feature["network_near_only"]=otherRail is not null||kind is "slime_cord" or "tissue_bridge" or "network_fork" or "mucus_tether" or "network_sac" or "network_tissue_knot" or "network_rootlet";feature["network_bridge"]=end.HasValue;
             if(kind=="mucus_tether")feature["transparent_veil"]=true;
             if(end is NetworkSeat support)
             {

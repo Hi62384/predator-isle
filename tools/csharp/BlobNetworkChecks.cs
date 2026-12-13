@@ -183,6 +183,15 @@ internal static class BlobNetworkChecks
                         $"{label} slides off its real support during deformation");
                 }
             }
+            if(Flag(feature,"organic_enrichment"))
+            {
+                var seat=feature["surface_attachment"].AsGodotDictionary();var point=seat["point"].AsVector3();
+                require(OnPublishedSupport(seat),$"{label} has no actual secondary-growth support");
+                var centerline=mesh["centerline"].AsVector3Array();var expected=point-seat["normal"].AsVector3()*seat["burial"].AsSingle();
+                require(centerline[0].DistanceTo(expected)<=epsilon&&BlobOrganism.IsNearDetail(feature),$"{label} lost its seated root or near-detail LOD");
+                if(Flag(feature,"translucent_sac"))
+                    require(Flag(feature,"transparent_veil")&&mesh["uvs"].AsVector2Array().All(q=>q.X==1),$"{label} is not a real fluid bladder");
+            }
             bool canopyArch=Flag(feature,"network_canopy_arch");
             bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch")||Flag(feature,"network_canopy_drop")||canopyArch,
                 mucus=Flag(feature,"persistent_tether"),crosslink=Flag(feature,"network_crosslink");

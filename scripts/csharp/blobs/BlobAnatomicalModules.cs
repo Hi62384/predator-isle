@@ -387,7 +387,7 @@ public partial class BlobOrganismPipeline
                 float reach=inward.Length();if(reach<.012f){f["omitted"]=true;continue;}
                 inward=inward.Normalized();
                 var right=inward.Cross(projection.Frame.Z).Normalized();
-                var orientation=new Basis(right,inward,right.Cross(inward).Normalized());
+                var toothBasis=new Basis(right,inward,right.Cross(inward).Normalized());
                 r.Y=Math.Min(r.Y,reach*.30f);r.X=Math.Min(r.X,r.Y*.44f);r.Z=Math.Min(r.Z,r.Y*.48f);
                 float maxZ=socket.Rim-.018f;
                 // Move the tooth into the hollow rather than tilting it
@@ -398,23 +398,23 @@ public partial class BlobOrganismPipeline
                 {
                     if(r.Y<.005f||r.X<.002f)break;
                     var center=root+inward*r.Y*.42f+projection.Frame.Z*r.Z*.28f;
-                    var localCenter=projection.Local(center);
                     float front=projection.Local(center+projection.Frame.Z*r.Z*1.10f).Z;
                     if(front>maxZ)center-=projection.Frame.Z*((front-maxZ)*projection.Radii.Z);
                     bool contained=true,exposed=false;
-                    for(int row=0;row<=8&&contained;row++)for(int col=0;col<16;col++)
+                    int rings=6+dna["quality"].AsInt32(),sides=10+dna["quality"].AsInt32()*2;
+                    for(int row=0;row<=rings&&contained;row++)for(int col=0;col<sides;col++)
                     {
-                        float theta=MathF.PI*row/8,phi=MathF.Tau*col/16;
+                        float theta=MathF.PI*row/rings,phi=MathF.Tau*col/sides;
                         var unit=new Vector3(MathF.Sin(theta)*MathF.Cos(phi),MathF.Cos(theta),MathF.Sin(theta)*MathF.Sin(phi));
-                        var vertex=center+orientation*(ToothLocalVertex(unit,1)*r);
+                        var vertex=center+toothBasis*(ToothLocalVertex(unit,1)*r);
                         var v=projection.Local(vertex);var uv=new Vector2(v.X,v.Y);
                         if(socket.Shape.Coordinates(uv).Length()>opening*1.005f||v.Z>maxZ+.0001f||v.Z<socket.Floor-.04f){contained=false;break;}
                         if(unit.Y>.15f&&projection.Sample(uv,out var interior)&&v.Z>interior.Z+.008f)exposed=true;
                     }
                     if(contained&&exposed)
                     {
-                        f["radii"]=r;f["radii_profile"]=new A{r.X,r.X*.6f};f["surface_basis"]=orientation;f["organ_direction"]=1;
-                        f["center"]=center;var toothPoints=f["points"].AsGodotArray();toothPoints[0]=center;toothPoints[1]=center+orientation.Z*r.Z;
+                        f["radii"]=r;f["radii_profile"]=new A{r.X,r.X*.6f};f["surface_basis"]=toothBasis;f["organ_direction"]=1;
+                        f["center"]=center;var toothPoints=f["points"].AsGodotArray();toothPoints[0]=center;toothPoints[1]=center+toothBasis.Z*r.Z;
                         f["module_seated"]=true;f["root_color"]=TissueColor("mouth");f["root_tissue"]=12;
                         f["surface_attachment"]=new D{["point"]=root,["normal"]=lip.Normal,["triangle"]=lip.Triangle,["burial"]=r.Z*.35f,["module"]=host["id"]};
                         f["tooth_contained"]=true;
