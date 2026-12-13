@@ -329,8 +329,6 @@ public partial class CaveNetwork
         }
         D Empty()=>new(){["id"]=cell,["nodes"]=new A(),["edges"]=new A(),["entrances"]=new A(),
             ["valid"]=false,["reason"]="no_admitted_dry_return_route",["tunnel_first"]=true};
-        if(landing.Count==0){complete(Empty());yield break;}
-
         D Extend(D parent,double direction,int index,double descent,bool branch,bool deep=false)
         {
             var a=parent["point"].AsVector3();var p=Xz(a);
@@ -374,9 +372,81 @@ public partial class CaveNetwork
             return new D();
         }
 
+        // Recovery is deliberately last: established successful graphs retain
+        // their original entrances. Search additional dry, gentle sites and
+        // independent headings when the original inward annulus/grid cannot
+        // admit a connected return route. Every candidate still uses the
+        // original lip, roof, grade, support and daylight-water checks.
+        D recoveredNext=new();
+        IEnumerable<string> RecoverLanding()
+        {
+            nodes.Clear();edges.Clear();entrances.Clear();landing=new();recoveredNext=new();
+            var sites=new List<(Vector2 Point,double Relief,int Index)>();
+            const int gridSize=12;
+            for(int z=0;z<gridSize;z++)for(int x=0;x<gridSize;x++)
+            {
+                yield return "walkable-recovery-site";
+                var p=origin+new Vector2((float)((x+.5)*REGION_METRES/gridSize),
+                    (float)((z+.5)*REGION_METRES/gridSize));
+                if(!Inside(p,100)||!Dry(p,10))continue;
+                double h=H(p),relief=0;
+                foreach(var offset in new[]{new Vector2(4,0),new Vector2(-4,0),new Vector2(0,4),new Vector2(0,-4)})
+                    relief=Math.Max(relief,Math.Abs(H(p+offset)-h));
+                if(double.IsFinite(relief))sites.Add((p,relief,z*gridSize+x));
+            }
+            foreach(var site in sites.OrderBy(s=>s.Relief).ThenBy(s=>s.Index).Take(40))
+            {
+                var p=site.Point;
+                double inward=Math.Atan2(center.Y-p.Y,center.X-p.X);
+                var directions=Enumerable.Range(0,12).Select(i=>inward+i*Math.Tau/12)
+                    .OrderByDescending(angle=>H(p+Dir(angle)*40)-H(p-Dir(angle)*8)).ToArray();
+                foreach(double angle in directions)
+                {
+                    yield return "walkable-recovery-direction";
+                    var axis=Dir(angle);
+                    if(!MouthLip(p,axis,out double ground,out double lip))continue;
+                    double depth=Math.Max(minimum_roof+18,25+R(85300+site.Index)*8);
+                    var runs=new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
+                        AccessRun(depth,96)};
+                    foreach(float run in runs.Distinct())
+                    {
+                        yield return "walkable-recovery-route";
+                        var q=p+axis*run;
+                        if(!Inside(q,60))continue;
+                        double desiredFloor=Math.Min(lip-2,Math.Max(lip-depth,H(q)-depth));
+                        var target=Room(q,desiredFloor,1);
+                        if(target.Count==0)continue;
+                        var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
+                            ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
+                            ["entrance_type"]="walkable_tunnel"};
+                        var access=Solve(entry,target,new[]{p,q},true);
+                        if(access.Count==0)continue;
+                        access["entrance_type"]="walkable_tunnel";
+                        nodes.Add(entry);Add(target,access);entrances.Add(entry["id"]);
+                        // Do not stop at an isolated landing. Admit the first
+                        // returnable interior reach before accepting this site.
+                        var next=Extend(target,angle,nodes.Count,8,false);
+                        if(next.Count==0)next=Extend(target,angle+Math.PI*.5,nodes.Count,8,false);
+                        if(next.Count==0)
+                        {
+                            nodes.Clear();edges.Clear();entrances.Clear();
+                            continue;
+                        }
+                        landing=target;recoveredNext=next;
+                        var delta=next["point"].AsVector3()-target["point"].AsVector3();
+                        heading=Math.Atan2(delta.Z,delta.X);
+                        yield break;
+                    }
+                }
+            }
+        }
+        if(landing.Count==0)
+            foreach(var stage in RecoverLanding())yield return stage;
+        if(landing.Count==0){complete(Empty());yield break;}
         var spine=new List<D>{landing};var previous=landing;
+        if(recoveredNext.Count>0){spine.Add(recoveredNext);previous=recoveredNext;}
         int count=(layout==1?4:5)+(int)(R(84000)*4+Math.Clamp(BranchDensity,0,2)*2);
-        for(int i=0;i<count;i++)
+        for(int i=spine.Count-1;i<count;i++)
         {
             yield return "walkable-backbone";
             var at=Xz(previous["point"].AsVector3());var toward=center-at;
@@ -398,7 +468,12 @@ public partial class CaveNetwork
         {
             yield return "walkable-backbone-retry";
             var next=Extend(landing,heading+Math.PI*.5,nodes.Count,8,false);
-            if(next.Count==0){complete(Empty());yield break;}
+            if(next.Count==0)
+            {
+                foreach(var stage in RecoverLanding())yield return stage;
+                if(landing.Count==0||recoveredNext.Count==0){complete(Empty());yield break;}
+                spine.Clear();spine.Add(landing);next=recoveredNext;
+            }
             spine.Add(next);previous=next;
         }
         // The winding planner deliberately admits some level reaches.

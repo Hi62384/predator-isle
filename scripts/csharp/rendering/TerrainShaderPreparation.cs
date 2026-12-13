@@ -13,7 +13,10 @@ public static class TerrainShaderPreparation
     {
         cancellation.ThrowIfCancellationRequested();
         using var variants = new TerrainShaderVariants();
-        var shader = CaveSurfaceShader.SharedTerrain(variants.select(GD.Load<Shader>("res://shaders/terrain_biomes.gdshader"), settings)!);
+        var barrier=tree.Root.GetNodeOrNull<RuntimeShutdownBarrier>("RuntimeShutdownBarrier");
+        var authoredShader=barrier is not null&&!Engine.IsEditorHint()?barrier.GetTerrainSourceShader():
+            GD.Load<Shader>("res://shaders/terrain_biomes.gdshader");
+        var shader = CaveSurfaceShader.SharedTerrain(variants.select(authoredShader, settings)!);
         if (DisplayServer.GetName() == "headless") return shader;
         ulong start = Time.GetTicksUsec();
         using var material = new ShaderMaterial { Shader = shader };

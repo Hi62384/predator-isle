@@ -49,6 +49,7 @@ public partial class CaveMesher : RefCounted
     private static readonly int[] FineTetra={0,1,2,3};
     private readonly Dictionary<Vector3,float> fineSamples=new();
     internal bool AdaptivePassages {get;set;}=true;
+    internal bool ReuseAdaptiveLattice {get;set;}=true;
     internal int AdaptiveTetrahedra {get;private set;}
     internal int AdaptiveFineTetrahedra {get;private set;}
     internal int AdaptiveSamples {get;private set;}
@@ -642,6 +643,8 @@ public partial class CaveMesher : RefCounted
                 }
                 boundary_values.Add(faceValues);
             }
+        bool reuseAdaptiveLattice=ReuseAdaptiveLattice&&!screened&&Field!.GetType()==typeof(CaveField)&&
+            CaveField.SafePoint(origin)&&CaveField.SafePoint(origin+Vector3.One*64);
         ReadOnlySpan<int> offsets = stackalloc int[] { 0, 1, 1 + row, row, plane, 1 + plane, 1 + row + plane, row + plane };
         Span<Vector3> cubePoints = stackalloc Vector3[8]; Span<float> cubeValues = stackalloc float[8];
         Span<int> cubeControllers = stackalloc int[8];
@@ -672,7 +675,12 @@ public partial class CaveMesher : RefCounted
                 var corner=CubeCorners[i];
                 cubePoints[i]=new Vector3(xs[x+corner.X],ys[y+corner.Y],zs[z+corner.Z]);
                 // GPU uniform cubes need not have exact corner scalars.
-                cubeValues[i]=adapt?FineSample(cubePoints[i]):values[start+offsets[i]];
+                // The CPU base-field lattice already used the exact same
+                // scalar evaluator. Reuse those samples in adaptive children;
+                // GPU screening and portal composition retain exact resampling.
+                cubeValues[i]=adapt&&!reuseAdaptiveLattice?FineSample(cubePoints[i]):values[start+offsets[i]];
+                if(adapt&&reuseAdaptiveLattice&&fineSamples.Count<65536)
+                    fineSamples.TryAdd(cubePoints[i],cubeValues[i]);
                 cubeControllers[i]=adapt||controllers is null ? UnknownController : controllers[start+offsets[i]];
             }
             for(int t=0;t<Tets.Length;t++)

@@ -54,6 +54,14 @@ internal static class AdaptivePassageChecks
             "Narrow passage failed to activate local fine extraction");
         require(mesher.AdaptiveFineTetrahedra>0&&neighbour.AdaptiveFineTetrahedra>0,
             "Narrow floor did not activate the second-level conforming extraction");
+        using(var reference=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ReuseAdaptiveLattice=false})
+        using(var referenceMesh=reference.build(field,left,2))
+        {
+            require(first[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(referenceMesh[(int)Mesh.ArrayType.Vertex].AsVector3Array())&&
+                first[(int)Mesh.ArrayType.Normal].AsVector3Array().SequenceEqual(referenceMesh[(int)Mesh.ArrayType.Normal].AsVector3Array()),
+                "Reused CPU lattice changed adaptive vertices or normals");
+            require(mesher.AdaptiveSamples<reference.AdaptiveSamples,"CPU lattice reuse did not eliminate repeated scalar samples");
+        }
         var av=first[(int)Mesh.ArrayType.Vertex].AsVector3Array().Where(p=>p.X==64).Select(p=>p+(Vector3)left*64).ToHashSet();
         var bv=second[(int)Mesh.ArrayType.Vertex].AsVector3Array().Where(p=>p.X==0).Select(p=>p+(Vector3)right*64).ToHashSet();
         require(av.Count>0&&av.SetEquals(bv),"Adaptive passage opened a chunk seam");

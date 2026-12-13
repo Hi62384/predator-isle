@@ -25,7 +25,7 @@ internal sealed class TerrainSurfaceMaterialTemplate:IDisposable
     private Shader? sourceShader;
     private readonly Dictionary<string,Resource> fixedBanks=new(StringComparer.Ordinal);
 
-    internal TerrainSurfaceMaterialTemplate()
+    internal TerrainSurfaceMaterialTemplate(Shader? authoredShader=null)
     {
         if(OS.GetThreadCallerId()!=OS.GetMainThreadId())
             throw new InvalidOperationException("Terrain material sources must be initialized on the main thread.");
@@ -37,10 +37,12 @@ internal sealed class TerrainSurfaceMaterialTemplate:IDisposable
             // scope, so explicitly retain the original shader and texture
             // wrappers as well as the source material. No texture data copies,
             // generated materials, scene nodes or arbitrary paths enter this lease.
-            source=retained!.Retain(GD.Load<ShaderMaterial>("res://materials/terrain.tres")
-                ??throw new InvalidOperationException("Missing authored terrain material."));
-            sourceShader=retained.Retain(source.Shader
+            sourceShader=retained!.Retain(authoredShader??GD.Load<Shader>("res://shaders/terrain_biomes.gdshader")
                 ??throw new InvalidOperationException("Missing authored terrain shader."));
+            source=retained.Retain(GD.Load<ShaderMaterial>("res://materials/terrain.tres")
+                ??throw new InvalidOperationException("Missing authored terrain material."));
+            if(source.Shader is not Shader materialShader||materialShader.GetInstanceId()!=sourceShader.GetInstanceId())
+                throw new InvalidOperationException("Authored terrain material does not reference the retained source shader.");
             foreach(var (uniform,path) in banks)
             {
                 using var value=source.GetShaderParameter(uniform);

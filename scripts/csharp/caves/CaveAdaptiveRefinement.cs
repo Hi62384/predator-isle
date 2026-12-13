@@ -14,6 +14,7 @@ internal sealed class CaveAdaptiveRefinement
 {
     private readonly CaveField field;
     private readonly Dictionary<Vector3,bool> split=new(), fineSplit=new();
+    private readonly Dictionary<Vector3I,(int[] All,int[] Narrow)> passageBins=new();
     internal bool Enabled {get;}
     internal CaveAdaptiveRefinement(CaveField field)
     {
@@ -31,17 +32,32 @@ internal sealed class CaveAdaptiveRefinement
 
     private bool Near(Vector3 p,double margin,bool narrowFloorOnly=false)
     {
-        if(!Enabled||!field.TryGetBin(field.bin_cell(p),out var features))return false;
-        foreach(int i in features)
+        if(!Enabled)return false;
+        var key=field.bin_cell(p);
+        if(!passageBins.TryGetValue(key,out var bin))
         {
-            if(!NeedsFineFeature(field,i))continue;
+            var all=new List<int>();var narrowFeatures=new List<int>();
+            if(field.TryGetBin(key,out var features))
+                foreach(int feature in features)
+                {
+                    if(!NeedsFineFeature(field,feature))continue;
+                    all.Add(feature);
+                    var dimensions=field.Dimensions[feature];
+                    if(dimensions.X<2.55f||dimensions.Y<3.5f)narrowFeatures.Add(feature);
+                }
+            bin=(all.ToArray(),narrowFeatures.ToArray());
+            // A field is immutable for this extraction. Cache only the local
+            // feature indices, not new geometry or global terrain resources.
+            if(passageBins.Count<512)passageBins[key]=bin;
+        }
+        foreach(int i in narrowFloorOnly?bin.Narrow:bin.All)
+        {
             var a=field.Begins[i];var b=field.Ends[i];var size=field.Dimensions[i];
             var direction=field.Directions[i];
             var q=new Vector2(p.X-a.X,p.Z-a.Z);
             double along=q.Dot(direction)/field.SpanSquared[i];
             double radius=(q-direction*(float)Math.Clamp(along,0,1)).Length();
             bool narrow=size.X<2.55f||size.Y<3.5f;
-            if(narrowFloorOnly&&!narrow)continue;
             double horizontal=narrowFloorOnly?size.X+.25f:narrow?size.X+CavePassageProfile.MaximumWidthExpansion:
                 Math.Min(size.X+.15f,2.65f);
             if(radius>horizontal+margin)continue;

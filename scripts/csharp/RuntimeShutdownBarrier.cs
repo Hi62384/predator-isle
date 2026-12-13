@@ -21,13 +21,28 @@ public partial class RuntimeShutdownBarrier:Node
     private bool entered,exiting;
     internal int DrainCount{get;private set;}
     private Terrain.TerrainSurfaceMaterialTemplate? terrainMaterialTemplate;
+    private Terrain.TerrainResourceScope? terrainShaderScope;
+    private Shader? terrainSourceShader;
     internal Terrain.TerrainSurfaceMaterialTemplate? CurrentTerrainMaterialTemplate=>terrainMaterialTemplate;
+
+    // Hold the original shader across preparation, scene instantiation and
+    // worker activity. The specialized shader alone is not a native lease
+    // on the authored resource. Do not load large texture banks here.
+    internal Shader GetTerrainSourceShader()
+    {
+        if(!entered||exiting||OS.GetThreadCallerId()!=OS.GetMainThreadId())
+            throw new InvalidOperationException("Terrain shader preparation requires an active main-thread runtime.");
+        if(terrainSourceShader is not null)return terrainSourceShader;
+        terrainShaderScope??=new Terrain.TerrainResourceScope();
+        return terrainSourceShader=terrainShaderScope.Retain(GD.Load<Shader>("res://shaders/terrain_biomes.gdshader")
+            ??throw new InvalidOperationException("Missing authored terrain shader."));
+    }
 
     internal Terrain.TerrainSurfaceMaterialTemplate GetTerrainMaterialTemplate()
     {
         if(!entered||exiting||OS.GetThreadCallerId()!=OS.GetMainThreadId())
             throw new InvalidOperationException("Terrain material sources require an active main-thread runtime.");
-        return terrainMaterialTemplate??=new Terrain.TerrainSurfaceMaterialTemplate();
+        return terrainMaterialTemplate??=new Terrain.TerrainSurfaceMaterialTemplate(GetTerrainSourceShader());
     }
 
     // In Godot 4.6.1's GLES3 backend, setting Sky radiance size/material queues
@@ -96,6 +111,7 @@ public partial class RuntimeShutdownBarrier:Node
         // The finite immutable material graph survives scene restarts, but
         // its native references must be released before renderer shutdown.
         terrainMaterialTemplate?.Dispose();terrainMaterialTemplate=null;
+        terrainShaderScope?.Dispose();terrainShaderScope=null;terrainSourceShader=null;
         Terrain.TerrainSavedConfiguration.ReleaseAtProcessExit();
         // First drain unreachable wrappers and native container references.
         // Their finalizers may release the last native ref of a script object,

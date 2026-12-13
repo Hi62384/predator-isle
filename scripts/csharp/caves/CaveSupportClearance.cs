@@ -154,6 +154,17 @@ internal static class CaveSupportClearance
                    Math.Min(trace.Z,trace.Z+trace.Dz)-radius>Math.Max(support.Z,support.Z+support.Dz))continue;
                 nearby.Add(support);
             }
+            // A level trace cannot be raised by level supports at or below
+            // its floor. Endpoint extensions must also be level; ramps and
+            // every potentially raising support keep the full lane solver.
+            bool flatEnvelope=trace.Dy==0;
+            if(flatEnvelope)
+                foreach(var support in nearby)
+                    if(support.Y>trace.Y||support.Dy!=0||
+                        (double.IsFinite(support.BeforeGrade)&&support.BeforeGrade!=0)||
+                        (double.IsFinite(support.AfterGrade)&&support.AfterGrade!=0))
+                    {flatEnvelope=false;break;}
+            if(flatEnvelope)continue;
             foreach(double lane in new[]{-halo,-(halo+laneWidth)*.5,-laneWidth,-laneWidth*.5,0,
                 laneWidth*.5,laneWidth,(halo+laneWidth)*.5,halo})
             {
