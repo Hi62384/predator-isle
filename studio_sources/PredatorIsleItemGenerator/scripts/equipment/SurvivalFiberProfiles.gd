@@ -156,9 +156,12 @@ static func flap(root: Node3D,cfg: Dictionary,w: float,h: float,d: float,label: 
  for i in range(1,cols+1):border.append(grid[-1][i]);back.append(underside[-1][i])
  for j in range(rows-1,-1,-1):border.append(grid[j][-1]);back.append(underside[j][-1])
  for i in range(cols-1,0,-1):border.append(grid[0][i]);back.append(underside[0][i])
+ var hem_distance:float=0.0
  for i in range(border.size()):
   var nxt: int=(i+1)%border.size()
-  G._quad(vertices,uvs,border[i],back[i],back[nxt],border[nxt],Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(1,0))
+  var end_distance:float=hem_distance+border[i].distance_to(border[nxt])
+  G._quad(vertices,uvs,border[i],back[i],back[nxt],border[nxt],Vector2(hem_distance,0),Vector2(hem_distance,.003),Vector2(end_distance,.003),Vector2(end_distance,0))
+  hem_distance=end_distance
  var flap:=part(root,cfg,G._mesh_reversed(vertices,uvs,true),label,"fabric","canvas")
  flap.set_meta("tailored_flap_metric_uv",true)
  # A continuous hem follows the actual folded panel, and the stitch row
@@ -186,16 +189,7 @@ static func stitched_edge(root:Node3D,cfg:Dictionary,path:Array,label:String,rad
   while offset+radius*3.0<distance:
    var start:Vector3=a+direction*offset+Vector3(0,radius*.9,radius*.8)
    var finish:Vector3=start+direction*radius*3.0
-   var thread:=G.tube([start,finish],radius*.52,4)
-   if thread.get_surface_count()>0:
-    var arrays:=thread.surface_get_arrays(0)
-    var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
-    var tex:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
-    var ids:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
-    if ids.is_empty():
-     for k in verts.size():v.append(verts[k]);uv.append(tex[k])
-    else:
-     for k in ids:v.append(verts[k]);uv.append(tex[k])
+   append_stitch(v,uv,start,finish,radius*.52)
    offset+=spacing
   accumulated+=distance
  if v.is_empty():return
@@ -203,6 +197,28 @@ static func stitched_edge(root:Node3D,cfg:Dictionary,path:Array,label:String,rad
  var mat:StandardMaterial3D=stitch.material_override.duplicate()
  mat.albedo_color=mat.albedo_color.lerp(Color(.60,.54,.42,1),.58)
  stitch.material_override=mat;stitch.set_meta("batched_stitch_geometry",true)
+
+# Append directly into the shared vertex batch. Avoid hundreds of temporary
+# ArrayMesh/SurfaceTool allocations while editing a textile item.
+static func append_stitch(v:Array,uv:Array,start:Vector3,finish:Vector3,radius:float)->void:
+ var delta:=finish-start
+ var length:=delta.length()
+ if length<.000001:return
+ var tangent:=delta/length
+ var reference:=Vector3.RIGHT if absf(tangent.x)<.8 else Vector3.UP
+ var axis:Vector3=(reference-tangent*reference.dot(tangent)).normalized()
+ var across:=tangent.cross(axis).normalized()
+ var circumference:float=TAU*radius
+ for i in range(4):
+  var a:float=TAU*float(i)/4.0
+  var b:float=TAU*float(i+1)/4.0
+  var first:Vector3=radius*(axis*cos(a)+across*sin(a))
+  var second:Vector3=radius*(axis*cos(b)+across*sin(b))
+  var u0:float=circumference*float(i)/4.0
+  var u1:float=circumference*float(i+1)/4.0
+  A.quad(v,uv,start+first,finish+first,finish+second,start+second,(first+second).normalized(),Vector2(u0,0),Vector2(u0,length),Vector2(u1,length),Vector2(u1,0))
+  A.tri(v,uv,start,start+first,start+second,-tangent,Vector2.ZERO,Vector2(first.dot(axis),first.dot(across)),Vector2(second.dot(axis),second.dot(across)))
+  A.tri(v,uv,finish,finish+second,finish+first,tangent,Vector2.ZERO,Vector2(second.dot(axis),second.dot(across)),Vector2(first.dot(axis),first.dot(across)))
 
 static func backing_mesh(w:float,h:float,d:float)->ArrayMesh:
  var outer=[];var inner=[];var vertices=[];var uvs=[];var cols=10;var rows=14

@@ -38,6 +38,15 @@ func run()->void:
  var max_v:float=0.0
  for point in uv:max_v=maxf(max_v,point.y)
  if max_v<.40 or max_v>.43:failures.append("band longitudinal UV reset")
+ # Batched stitches must remain closed, finite meshes with metric UVs.
+ var stitch_vertices:Array=[];var stitch_uv:Array=[]
+ F.append_stitch(stitch_vertices,stitch_uv,Vector3.ZERO,Vector3(.004,.003,0),.00045)
+ if stitch_vertices.size()!=48 or stitch_uv.size()!=48:failures.append("direct stitch topology differs from closed four-sided sweep")
+ for point:Vector3 in stitch_vertices:
+  if not point.is_finite():failures.append("nonfinite stitch vertex")
+ var stitch_max_uv:float=0.0
+ for point:Vector2 in stitch_uv:stitch_max_uv=maxf(stitch_max_uv,maxf(absf(point.x),absf(point.y)))
+ if stitch_max_uv>.006:failures.append("stitch UV is not metric")
  # Common material overrides on unconfigured surfaces must survive.
  var box:=BoxMesh.new()
  var mesh:=ArrayMesh.new()
