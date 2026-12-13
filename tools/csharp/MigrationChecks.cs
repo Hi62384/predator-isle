@@ -677,9 +677,11 @@ public partial class MigrationChecks : Node
             {
                 _mode="gpu-materials";
                 await TerrainGpuMaterialSamplingChecks.Run(this,Require);
-                // Existing Compatibility, Mobile and Forward+ CI runs exercise
-                // the production water shaders without a separate workflow.
-                TerrainGpuMaterialSamplingChecks.Measurements["ocean_surface"]=await OceanSurfaceChecks.Run(this,Require);
+                // The owned runner executes the water suite in a separate
+                // native process to release the terrain shader allocations.
+                // Keep the legacy direct scene invocation comprehensive.
+                if(Array.IndexOf(OS.GetCmdlineUserArgs(),"terrain-materials-only")<0)
+                    TerrainGpuMaterialSamplingChecks.Measurements["ocean_surface"]=await OceanSurfaceChecks.Run(this,Require);
                 MigrationEvidence.Write(_mode,_checks,true,TerrainGpuMaterialSamplingChecks.Measurements);
                 GD.Print($"C# all-biome GPU material checks passed: {_checks}");
                 await Finish();return;

@@ -81,6 +81,12 @@ if (modes.Any(mode => !sceneModes.ContainsKey(mode)&&!IsCaveScene(mode)&&!(mode.
     new[] {"grass","forest","savanna","swamp","jungle","mountain","tropical","badlands","quarry",
         "wise_mountains","volcanic","spore_forest","radiation_wasteland","crystal_wastes",
         "insect_colony","alien_infected"}.Contains(mode["gpu-biome-".Length..])) && !new[] { "blob", "authority", "lifecycle", "rings", "sampling", "sampling-benchmark", "terrain-performance", "quarry", "runner-race", "gpu-sampler", "gpu-vertex", "gpu-extension", "gpu-materials", "gpu-caves", "cave-payload", "gpu-all-biomes", "cave-biomes", "gpu-pipeline", "gpu-queues", "gpu-terrain", "collision", "general", "field", "worker", "startup-reference", "startup-grid", "startup-shared", "startup-path", "startup-vulkan", "startup-vulkan-grid", "startup", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical" }.Contains(mode))) throw new ArgumentException("Modes: blob, authority, lifecycle, rings, sampling, sampling-benchmark, terrain-performance, gpu-sampler, gpu-pipeline, gpu-queues, gpu-terrain, gpu-caves, gpu-cave-scene-0..7, collision, general, field, worker, startup, network, samplers, placement, tissue, beach, coast, tropical, or all.");
+// Material parity and the production ocean each compile large shader sets.
+// Keep both mandatory, but release the first native renderer process before
+// starting the second; do not increase the per-process memory allowance.
+modes = modes.SelectMany(mode => mode == "gpu-materials"
+    ? new[] { "gpu-materials", "gpu-materials-ocean" }
+    : new[] { mode }).ToArray();
 var records = new List<object>();
 string logDirectory = Path.Combine(project, ".godot", "csharp_checks", DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")); Directory.CreateDirectory(logDirectory);
 bool passed = true;
@@ -200,7 +206,7 @@ foreach (string mode in modes)
 {
     string prefix = Path.Combine(logDirectory, $"{++modeIndex:00}_{mode}");
     bool explicitScene=sceneModes.TryGetValue(mode,out var sceneMode);
-    string reportName=explicitScene?sceneMode.Report:mode.StartsWith("startup",StringComparison.Ordinal)?"startup":mode;
+    string reportName=explicitScene?sceneMode.Report:mode=="gpu-materials-ocean"?"ocean-surface":mode.StartsWith("startup",StringComparison.Ordinal)?"startup":mode;
     string reportPath=Path.Combine(project,"data","csharp_check_"+reportName+"_latest.json");
     // A checked-in report or an earlier renderer's report must never satisfy
     // this invocation. Completed reports are archived per mode below.
@@ -212,7 +218,7 @@ foreach (string mode in modes)
     // Godot's Dummy audio driver rather than masking any other engine error.
     if (explicitScene||Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
-    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
+    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-materials-ocean" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
     else
     {
         start.ArgumentList.Add("--headless");
@@ -225,7 +231,7 @@ foreach (string mode in modes)
     // Explicitly select the renderer for renderer-specific migration suites.
     // The project setting is not the test contract and can change independently.
     // Without a test override, preserve the user's saved renderer.
-    bool renderedMigration=explicitScene?sceneMode.Rendered:IsCaveScene(mode)||mode is "general" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-terrain" or "gpu-queues";
+    bool renderedMigration=explicitScene?sceneMode.Rendered:IsCaveScene(mode)||mode is "general" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-materials-ocean" or "gpu-caves" or "gpu-terrain" or "gpu-queues";
     if(renderedMigration && (testRenderer is "gl_compatibility" or "forward_plus" or "mobile"))
     {
         start.ArgumentList.Add("--rendering-method"); start.ArgumentList.Add(testRenderer);
@@ -237,6 +243,8 @@ foreach (string mode in modes)
     if(explicitScene&&sceneMode.Arguments.Length>0)
     {start.ArgumentList.Add("--");foreach(string argument in sceneMode.Arguments)start.ArgumentList.Add(argument);}
     if (mode is "blob" or "rings" or "sampling" or "sampling-benchmark" or "terrain-performance" or "quarry" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-all-biomes" or "cave-biomes" or "cave-payload" or "gpu-pipeline" or "gpu-queues" or "gpu-terrain" or "collision" or "field" or "worker" or "network" or "discovery" or "samplers" or "placement" or "tissue" or "beach" or "coast" or "tropical" || mode.StartsWith("gpu-biome-",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--"); start.ArgumentList.Add(mode + "-only"); }
+    if(mode=="gpu-materials")start.ArgumentList.Add("terrain-materials-only");
+    if(mode=="gpu-materials-ocean"){start.ArgumentList.Add("--");start.ArgumentList.Add("ocean-surface");}
     if(mode=="startup-reference"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=cpu");start.ArgumentList.Add("terrain-generation=cpu");start.ArgumentList.Add("terrain-shared-samples=off");}
     if(mode is "startup-grid" or "startup-vulkan-grid"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=grid");}
     if(mode=="startup-path"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-path-check");}
@@ -247,7 +255,7 @@ foreach (string mode in modes)
     // The full material comparison also needs extra time on software Vulkan.
     // All memory limits and individual semantic assertions remain unchanged.
     int deadlineSeconds=explicitScene?sceneMode.Deadline:mode=="network" ? 360 :
-        mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 :
+        (mode is "gpu-materials" or "gpu-materials-ocean") && (testRenderer is "forward_plus" or "mobile") ? 300 :
         mode=="gpu-sampler" && (testRenderer is "forward_plus" or "mobile") ? 240 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
