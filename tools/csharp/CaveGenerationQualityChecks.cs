@@ -287,7 +287,9 @@ internal static class CaveGenerationQualityChecks
             if(!region["valid"].AsBool())
             {
                 record["reason"]=region["reason"];
-                GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} rejected={region["reason"]}");
+                record["generation_profile"]=work.network.LastGenerationProfile;
+                GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} rejected={region["reason"]} profile="+
+                    Json.Stringify(work.network.LastGenerationProfile));
                 continue;
             }
             Verify(work.use_bundle(new D{["cell"]=cell,["regions"]=new A{region},["connections"]=new A(),["local_only"]=true}),

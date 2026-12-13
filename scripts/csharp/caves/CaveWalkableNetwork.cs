@@ -327,8 +327,18 @@ public partial class CaveNetwork
                 landing=target;heading=angle;break;
             }
         }
-        D Empty()=>new(){["id"]=cell,["nodes"]=new A(),["edges"]=new A(),["entrances"]=new A(),
-            ["valid"]=false,["reason"]="no_admitted_dry_return_route",["tunnel_first"]=true};
+        int recoverySamples=0,recoveryDry=0,recoveryLips=0,recoveryRooms=0,recoveryAccess=0,recoveryInterior=0;
+        double maximumDryClearance=double.NegativeInfinity;
+        D Empty()
+        {
+            LastGenerationProfile=new D{["region"]=cell,["tunnel_first"]=true,
+                ["recovery_samples"]=recoverySamples,["recovery_dry_sites"]=recoveryDry,
+                ["recovery_lips"]=recoveryLips,["recovery_rooms"]=recoveryRooms,
+                ["recovery_access_routes"]=recoveryAccess,["recovery_interior_routes"]=recoveryInterior,
+                ["maximum_sampled_dry_clearance_m"]=double.IsFinite(maximumDryClearance)?maximumDryClearance:0};
+            return new(){["id"]=cell,["nodes"]=new A(),["edges"]=new A(),["entrances"]=new A(),
+                ["valid"]=false,["reason"]="no_admitted_dry_return_route",["tunnel_first"]=true};
+        }
         D Extend(D parent,double direction,int index,double descent,bool branch,bool deep=false)
         {
             var a=parent["point"].AsVector3();var p=Xz(a);
@@ -381,18 +391,37 @@ public partial class CaveNetwork
         IEnumerable<string> RecoverLanding()
         {
             nodes.Clear();edges.Clear();entrances.Clear();landing=new();recoveredNext=new();
+            // Keep the original recovery cohort first so previously valid
+            // regions do not move. If that entire cohort fails, sample the
+            // intervening ridges and boundary strip at twice the resolution.
+            // A mouth may be closer to a regional edge only if the original
+            // canonical approach, cover, grade and dry-route tests pass.
+            for(int pass=0;pass<2;pass++)
+            {
             var sites=new List<(Vector2 Point,double Relief,int Index)>();
-            const int gridSize=12;
+            int gridSize=pass==0?12:24;
+            float margin=pass==0?100:64;
+            double span=pass==0?REGION_METRES:REGION_METRES-2*margin;
+            float inset=pass==0?0:margin;
             for(int z=0;z<gridSize;z++)for(int x=0;x<gridSize;x++)
             {
                 yield return "walkable-recovery-site";
-                var p=origin+new Vector2((float)((x+.5)*REGION_METRES/gridSize),
-                    (float)((z+.5)*REGION_METRES/gridSize));
-                if(!Inside(p,100)||!Dry(p,10))continue;
-                double h=H(p),relief=0;
+                var p=origin+new Vector2(inset+(float)((x+.5)*span/gridSize),
+                    inset+(float)((z+.5)*span/gridSize));
+                if(!Inside(p,margin))continue;
+                double h=H(p),w=Water(p.X,p.Y);
+                recoverySamples++;
+                if(!double.IsFinite(h)||!double.IsFinite(w))continue;
+                double clearance=h-Math.Max(w,OceanLevel);
+                maximumDryClearance=Math.Max(maximumDryClearance,clearance);
+                // This is only a candidate prefilter. MouthLip and Solve
+                // retain all canonical dry-land and collision constraints.
+                if(clearance<=(pass==0?10:8))continue;
+                recoveryDry++;
+                double relief=0;
                 foreach(var offset in new[]{new Vector2(4,0),new Vector2(-4,0),new Vector2(0,4),new Vector2(0,-4)})
                     relief=Math.Max(relief,Math.Abs(H(p+offset)-h));
-                if(double.IsFinite(relief))sites.Add((p,relief,z*gridSize+x));
+                if(double.IsFinite(relief))sites.Add((p,relief,pass*1000+z*gridSize+x));
             }
             foreach(var site in sites.OrderBy(s=>s.Relief).ThenBy(s=>s.Index).Take(40))
             {
@@ -405,6 +434,7 @@ public partial class CaveNetwork
                     yield return "walkable-recovery-direction";
                     var axis=Dir(angle);
                     if(!MouthLip(p,axis,out double ground,out double lip))continue;
+                    recoveryLips++;
                     double depth=Math.Max(minimum_roof+18,25+R(85300+site.Index)*8);
                     var runs=new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
                         AccessRun(depth,96)};
@@ -416,11 +446,13 @@ public partial class CaveNetwork
                         double desiredFloor=Math.Min(lip-2,Math.Max(lip-depth,H(q)-depth));
                         var target=Room(q,desiredFloor,1);
                         if(target.Count==0)continue;
+                        recoveryRooms++;
                         var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
                             ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
                             ["entrance_type"]="walkable_tunnel"};
                         var access=Solve(entry,target,new[]{p,q},true);
                         if(access.Count==0)continue;
+                        recoveryAccess++;
                         access["entrance_type"]="walkable_tunnel";
                         nodes.Add(entry);Add(target,access);entrances.Add(entry["id"]);
                         // Do not stop at an isolated landing. Admit the first
@@ -432,12 +464,14 @@ public partial class CaveNetwork
                             nodes.Clear();edges.Clear();entrances.Clear();
                             continue;
                         }
+                        recoveryInterior++;
                         landing=target;recoveredNext=next;
                         var delta=next["point"].AsVector3()-target["point"].AsVector3();
                         heading=Math.Atan2(delta.Z,delta.X);
                         yield break;
                     }
                 }
+            }
             }
         }
         if(landing.Count==0)
