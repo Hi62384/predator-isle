@@ -24,12 +24,17 @@ func digest(root:Node)->String:
 							if img:h.update(img.get_data())
 	return h.finish().hex_encode()
 func run()->void:
-	for id in ["axe","hammer_club","backpack_bag","storage_container","shelter","rope_cordage","shield"]:
+	var checked_count:int=0;var unavailable:int=0
+	for family in R.all():
+		var id:String=str(family.id)
+		var profile:=R.get_profile(id,str(family.default_profile))
+		if not profile.get("available",false):unavailable+=1;continue
 		var cfg:=R.default_config(id)
 		if cfg.is_empty():failures.append(id+" missing");continue
 		cfg.quality=1.0
 		cfg.seed=12
 		var a:=G.generate(cfg)
+		G.clear_cache()
 		cfg.seed=973
 		var b:=G.generate(cfg)
 		if a.root==null or b.root==null:failures.append(id+" generation failed")
@@ -39,6 +44,9 @@ func run()->void:
 		for result in [a,b]:
 			if result.root:result.root.free()
 		G.clear_cache()
+		checked_count+=1
+		await process_frame
+	if checked_count<30:failures.append("Incomplete public default coverage")
 	if M.make("steel",.4,1,1.0)!=M.make("steel",.4,2,1.0):failures.append("Perfect-quality material cache differs by seed")
-	print("Construction quality seed parity: ",failures)
+	print("Construction quality seed parity: ",checked_count," available defaults; ",unavailable," unavailable; failures=",failures)
 	quit(0 if failures.is_empty() else 1)

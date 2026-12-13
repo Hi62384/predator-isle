@@ -1,9 +1,19 @@
 # Item Studio realism overhaul — development checkpoint
 
-Scope: shared game environment and sunlight, seed/quality determinism, a reduced control surface, raw branch handles, material-aware construction, surface mapping, rounded component geometry, and exterior compound-prop artwork.
+## Implemented
 
-Verification status: implementation checkpoint, not visual approval. The local Godot renderer was unavailable when this checkpoint was written. New regressions and the existing targeted tests are scheduled by the embedded studio integration workflow. The native capture script must be run with a graphical Godot Mono build to review real images. It supports --profiles and --variants after the -- argument.
+- Shared in-game environment/sun/atmosphere controller and time-of-day preview.
+- Canonical rendering seed at 100% quality; preserve selected seed for persistence and use a bounded structural variation pass at lower quality.
+- Compact Parts and Design controls, automatic hidden rear-face state in the axe editor, and explicit independent decorative form presets for eligible static profiles.
+- Material-aware geometry, raw branch handles with integrated local knots/branch scars and a separate end-grain surface, plus periodic circumference texture coordinates.
+- Distinct geology materials from the embedded Environment Studio, including existing licensed Poly Haven CC0 Cliff Side and Rock Boulder Cracked textures; original composite weave and bark artwork; preserve metal base-normal information when applying workmanship.
+- Smoothed exterior visual cord paths, shared rounded primitive geometry, and revised static compound-prop art. No real operating mechanisms are introduced.
+- Native triplanar mapping with an explicit GLB UV fallback disclosure. Native scene exports retain the Godot projection.
 
-The stick material is enabled for backends that use the shared handle builder; unrelated shaft or handle generators still need individual adaptation. Bark uses the embedded Environment Studio oak-bark artwork, with a cached original periodic fallback. Its provenance is recorded in the Environment Studio hybrid-components texture_sources/PROVENANCE.md; these are original image-generated textures and approximate PBR maps, not measured scans. No new texture bytes were imported. Natural branch stubs and additional scan-based material sets remain outstanding. The binding path uses an exterior projection and a three-dimensional return around the handle instead of a chord through it. It has not been demonstrated collision-free for every shape. Native scene output preserves triplanar materials; glTF only supports the existing UV fallback, not the native projection. The compound changes are visual artwork, not functioning real-world mechanisms. Fixed authored item assets are not silently replaced.
+## Verification and acceptance
 
-The full catalog has not been individually visually redesigned or approved. Continue with per-profile shape and material review, decorative silhouette options, missing assets, binding/contact fixes, portable texture baking, and graphical performance measurements. Do not merge merely because a headless test passes.
+The first CI pass on bf379bf passed the C# build, game sky, inventory/movement, terrain/cave, embedded scene smoke and three new focused realism checks. It found three cord sweep normal failures and a stale legacy seed fixture; the subsequent checkpoints repair the sweep path and exercise the supported public profile contract instead. Those changes require new test results.
+
+The embedded-studio workflow now runs catalog default generation/contact checks, construction-quality seed parity across available public defaults, material coverage, decorative form, geometry and other regression checks, plus graphical capture using the real Godot Mono renderer. Native capture outputs a manifest and actual viewport PNGs, with unavailable profiles distinguished from failures. Capture is not human visual approval.
+
+The local renderer was inaccessible while these changes were authored. Remaining limitations must not be misrepresented: full individual profile visual approval, new photographic asset acquisition beyond existing licensed sources, complete contact/collision auditing for every material/shape, and exact GLB triplanar baking require verification or further work. Fixed authored assets are preserved and missing exact models are not silently replaced. Decorative forms are scoped to supported static families; not every generator is reauthored. Keep the pull request unmerged until validation and visual review are satisfactory.

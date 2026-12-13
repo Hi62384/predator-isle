@@ -29,5 +29,18 @@ func run()->void:
 	backend.parameters.curvature=.10
 	var curved:=A.shaft(A.design(backend),.5)
 	if absf(curved.x-straight.x)<.02:failures.append("Explicit curvature ignored for metal")
-	print("MATERIAL_REALISM_REGRESSION ",failures)
+	var material_count:int=0
+	for id in M.definitions():
+		var definition:=M.get_definition(id)
+		if not bool(definition.get("public",true)):continue
+		var surface:=M.make(id,1.0,731,1.0)
+		if id not in ["glass","tempered_glass"]:
+			if not surface.albedo_texture or not surface.normal_texture or not surface.roughness_texture:failures.append(id+" missing base PBR maps")
+		if not is_finite(surface.roughness) or surface.roughness<0 or surface.roughness>1:failures.append(id+" invalid roughness")
+		material_count+=1
+	var composite:=M.make("carbon_fiber_composite",1.0,731,1.0)
+	var canvas:=M.make("canvas",1.0,731,1.0)
+	if composite.albedo_texture==canvas.albedo_texture:failures.append("Carbon composite reused canvas")
+	if M.make("granite",1.0,731,1.0).albedo_texture==M.make("obsidian",1.0,731,1.0).albedo_texture:failures.append("Granite and obsidian still share surface")
+	print("MATERIAL_REALISM_REGRESSION ",material_count," materials; ",failures)
 	quit(0 if failures.is_empty() else 1)

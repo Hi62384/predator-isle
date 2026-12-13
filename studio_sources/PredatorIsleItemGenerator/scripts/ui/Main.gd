@@ -622,6 +622,8 @@ func _parameter_enabled(spec: Dictionary) -> bool:
 
 func _set_component_enabled(key: String,value: bool) -> void:
 	config.components[key].enabled = value
+	if str(selected.get("id",""))=="axe" and key=="second_blade" and config.components.has("blunt_rear_face"):
+		config.components.blunt_rear_face.enabled=not value
 	if not value: return
 	var conflicts: Array = []
 	for component in active_profile.get("components",[]):

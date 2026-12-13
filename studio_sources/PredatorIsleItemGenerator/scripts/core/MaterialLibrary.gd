@@ -157,8 +157,31 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 		mat.set_meta("physical_tile_m",.25)
 		mat.set_meta("physical_tile_m_uv",Vector2(.09,.35))
 		mat.roughness=.86;mat.normal_scale=.32
-	elif key=="fur":
-		mat.set_meta("physical_tile_m",.06);mat.roughness=.96;mat.normal_scale=.12
+	elif key in ["fur","wool_felt"]:
+		mat.albedo_texture=_texture("photographic/curly_teddy_natural_diff_1k.png")
+		mat.normal_texture=_texture("photographic/curly_teddy_natural_nor_gl_1k.png")
+		mat.roughness_texture=_texture("photographic/curly_teddy_natural_rough_1k.png")
+		mat.albedo_color=Color(.65,.49,.34) if key=="fur" else Color(.82,.76,.67)
+		mat.set_meta("physical_tile_m",.06 if key=="fur" else .025);mat.roughness=.96;mat.normal_scale=.22
+		mat.set_meta("surface_source","Poly Haven curly_teddy_natural CC0")
+	elif key in ["carbon_fiber_composite","fiberglass_composite"]:
+		var composite:=_composite_maps(key=="carbon_fiber_composite")
+		mat.albedo_texture=composite[0];mat.normal_texture=composite[1];mat.roughness_texture=composite[2]
+		mat.albedo_color=Color.WHITE;mat.normal_scale=.26
+		mat.roughness=.34 if key=="carbon_fiber_composite" else .62
+		mat.set_meta("physical_tile_m",.024);mat.set_meta("surface_source","Original periodic composite weave")
+	elif key=="foam":
+		var porous:=_surface_triplet("material_surfaces/porous")
+		if porous.size()==3:
+			mat.albedo_texture=porous[0];mat.normal_texture=porous[1];mat.roughness_texture=porous[2]
+		mat.albedo_color=Color(.48,.47,.43);mat.normal_scale=.42;mat.roughness=.96
+		mat.set_meta("physical_tile_m",.035)
+	elif key.begins_with("crystal_"):
+		var mineral:=_surface_triplet("mineral_surfaces/quartz")
+		if mineral.size()==3:
+			mat.albedo_texture=mineral[0];mat.normal_texture=mineral[1];mat.roughness_texture=mineral[2]
+		mat.roughness=.21;mat.normal_scale=.12;mat.set_meta("physical_tile_m",.12)
+		mat.set_meta("surface_source","Environment Studio quartz surface artwork")
 	elif key in ["cloth","canvas","waterproof_fabric","aramid_fabric"]:
 		mat.albedo_texture=_texture("wear/fine_canvas_albedo.png");mat.normal_texture=_texture("wear/fine_canvas_normal.png");mat.roughness_texture=_texture("wear/fine_canvas_roughness.png")
 		mat.normal_scale=.30;mat.roughness=.91 if key!="waterproof_fabric" else .76
@@ -264,6 +287,38 @@ static func branch_end(condition:float,seed_value:int,quality:float)->StandardMa
 		if material.has_meta(key):material.remove_meta(key)
 	material.uv1_scale=Vector3.ONE
 	return material
+
+# Fine twill cloth beneath a resin finish: distinct from soft canvas.
+# A single periodic image triplet is cached per composite, not per item or seed.
+static func _composite_maps(carbon:bool)->Array:
+	var key:String="_composite_carbon" if carbon else "_composite_glass"
+	if _textures.has(key+"_color"):return [_textures[key+"_color"],_textures[key+"_normal"],_textures[key+"_rough"]]
+	var size:int=256
+	var color:=Image.create(size,size,false,Image.FORMAT_RGBA8)
+	var height:=Image.create(size,size,false,Image.FORMAT_RGBA8)
+	var rough:=Image.create(size,size,false,Image.FORMAT_RGBA8)
+	for y in range(size):
+		var v:float=float(y)*12.0/size
+		for x in range(size):
+			var u:float=float(x)*12.0/size
+			var horizontal:bool=posmod(floori(u)-floori(v),4)<2
+			var cross:float=fposmod(v if horizontal else u,1.0)
+			var along:float=u if horizontal else v
+			var crown:float=pow(maxf(0.0,sin(cross*PI)),.65)
+			var fiber:float=.5+.5*cos(cross*TAU*9.0+.10*sin(along*TAU))
+			var detail:float=.54*crown+.12*fiber+.20
+			var dark:Color=Color(.075,.083,.095) if carbon else Color(.25,.28,.24)
+			var light:Color=Color(.32,.35,.39) if carbon else Color(.65,.66,.57)
+			color.set_pixel(x,y,dark.lerp(light,detail))
+			height.set_pixel(x,y,Color(detail,detail,detail,1))
+			var r:float=lerpf(.78,.56,crown) if carbon else lerpf(.92,.75,crown)
+			rough.set_pixel(x,y,Color(r,r,r,1))
+	height.bump_map_to_normal_map(1.25)
+	for image:Image in [color,height,rough]:image.generate_mipmaps()
+	_textures[key+"_color"]=ImageTexture.create_from_image(color)
+	_textures[key+"_normal"]=ImageTexture.create_from_image(height)
+	_textures[key+"_rough"]=ImageTexture.create_from_image(rough)
+	return [_textures[key+"_color"],_textures[key+"_normal"],_textures[key+"_rough"]]
 
 static func _shared_bark_maps()->Array:
 	var path:String="res://studio_sources/PredatorIsleEnvironmentGenerator/assets/hybrid_components/textures/oak_bark_"

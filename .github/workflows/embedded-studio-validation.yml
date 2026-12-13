@@ -31,7 +31,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       DOTNET_ROLL_FORWARD: LatestMinor
     steps:
@@ -56,6 +56,7 @@ jobs:
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
       - name: Import the actual project including both studios
+        id: import
         run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/studio-validation/import.log
       - name: Launch and generate actual default geometry in both embedded studios
         run: |
@@ -72,12 +73,27 @@ jobs:
         run: |
           set -uo pipefail
           failed=0
-          for test in ConstructionQualitySeedTest RealismEditorControlsTest MaterialRealismRegressionTest AxeMaterialConstructionTest SeedStructureTest CompoundArcheryProfilesTest; do
+          for test in RealismEditorControlsTest MaterialRealismRegressionTest DecorativeFormTest MaterialCalibrationTest AxeMaterialConstructionTest SeedStructureTest CompoundArcheryProfilesTest ConstructionQualitySeedTest Schema3CatalogGenerationTest; do
             log="data/studio-validation/${test}.log"
-            if ! timeout --kill-after=15s 180s "$GODOT_BIN" --headless --path . --audio-driver Dummy --script "res://studio_sources/PredatorIsleItemGenerator/tests/${test}.gd" 2>&1 | tee "$log"; then failed=1; fi
+            if ! timeout --kill-after=15s 420s "$GODOT_BIN" --headless --path . --audio-driver Dummy --script "res://studio_sources/PredatorIsleItemGenerator/tests/${test}.gd" 2>&1 | tee "$log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$log" | grep -v 'ERROR: Failed to read the root certificate store.'; then failed=1; fi
           done
           exit "$failed"
+      - name: Capture native Item Studio catalog renders
+        if: ${{ !cancelled() && steps.import.outcome == 'success' }}
+        timeout-minutes: 18
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri python3-pil
+          mkdir -p data/studio-validation/captures
+          result=0
+          timeout --kill-after=20s 900s xvfb-run -a -s '-screen 0 1024x768x24' "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --windowed --resolution 768x640 --script res://studio_sources/PredatorIsleItemGenerator/tests/CatalogNativeVisualCapture.gd -- --profiles --variants --materials --small --output=res://data/studio-validation/captures 2>&1 | tee data/studio-validation/native-capture.log || result=$?
+          python3 studio_sources/PredatorIsleItemGenerator/tools/build_item_capture_sheets.py data/studio-validation/captures || result=1
+          if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' data/studio-validation/native-capture.log | grep -v 'ERROR: Failed to read the root certificate store.'; then result=1; fi
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
