@@ -1,0 +1,52 @@
+# Organic enrichment and close-up corrections
+
+Base: main at 5471aaf, following the user-approved surface-realism merge.
+The in-game screenshots reported squared supported-sheet cutouts, stepped
+facial/cavity apertures, outward teeth, sparse biological clutter, uniform
+gray materials, small localized fluid effects, and slow loaded seed 22.
+The supplied forty-specimen reference remains the visual target.
+
+## Geometry
+- Chain-supported sheets retain their actual deformation parameters and
+  sealed two-layer topology. The former rectangular cutouts receive
+  curved irregular 16–20 point rims and annular triangulation.
+- Facial and cavity-nest grid openings acquire a rounded inner contour
+  through validated annular triangles. Where a concave grid boundary cannot
+  accept the contour, local relaxation preserves triangle orientation.
+- Teeth use the actual fitted aperture and real wall seat, point inward,
+  and are shortened or omitted when the whole tooth cannot fit.
+- Additional rootlets, secondary forks, tissue knots and thin-necked sacs
+  seat on published body or network triangles, retain shared deformation,
+  respect existing controls, and are culled with close-range detail.
+
+## Costs and materials
+The structural network retains its prior 16,500-triangle allocation.
+A separate 4,500-triangle allowance is shared by extra mucus and up to
+32 secondary pieces, with a hard total of 21,000 triangles and 144 pieces.
+At most six new sacs are translucent, and their combined surface-area
+proxy is limited to 0.86 times squared body size; overflow remains opaque.
+Veins, regional pustules, muted bruised violet/mauve pigmentation and
+roughness variation break up the gray surface while retaining wet
+dielectric shading. Clear slime strands skip atlas sampling, and opaque
+membranes share the ordinary opaque render batch.
+
+## Fluid effects
+Ordinary specimens reserve up to 12 draft or 16 detailed permanent
+fringes. Live source capacity rises from six to ten per actor, retaining
+the global 42-source limit and one mist source per actor. Detached
+drops use a 24-instance bounded pool; strand segments remain bounded by
+10 * 3 * 5. Larger strings, drops, and pulsating secretion beads use
+pooled geometry; native effect-transform updates are capped at 30 Hz of
+simulation time.
+
+## Verification and manual use
+Blob Lab provides a transparency isolation switch, FPS, CPU simulation
+step timing, transparent triangle/area counts and effect counts. Compare
+detailed seeds 22 and 28 with transparency, effects and exact-rest mode.
+The render fixture profiles the actual loaded default detailed seeds
+22 and 28 in rest, animation, live effects and transparency-hidden modes.
+Post-draw wall timing on the software renderer diagnoses relative costs;
+physical GPU performance and the original FPS spike remain unverified.
+Existing topology, attachment, material, interactive lab and both
+renderer gates and the 40-seed gallery remain active. Artistic parity
+must be assessed from actual Godot renders.

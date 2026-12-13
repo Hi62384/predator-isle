@@ -33,10 +33,12 @@ internal sealed class BlobLivingEffects
     private readonly Drop[] drops=new Drop[DropLimit];
     private MultiMeshInstance3D? dropCloud,filamentCloud;
     private readonly Dictionary<int,Anchor[]> lipSites=new();
-    private int detachedVisible;
+    private int detachedVisible,secretionBeads;
+    private const double EffectStep=1.0/30;
     private double lastPhase=-1;
     internal int ActiveCount=>mist.Count+drips.Count;
     internal int VisibleDropCount=>detachedVisible;
+    internal int VisibleSecretionBeads=>secretionBeads;
     internal int VisibleFilamentSegments=>filamentCloud?.Multimesh?.VisibleInstanceCount??0;
     internal BlobLivingEffects(BlobOrganism owner,D data)
     {
@@ -202,7 +204,11 @@ internal sealed class BlobLivingEffects
             if(anchor.Vapor){if(mist.Count>=1)continue;AddMist(anchor);}else AddDrip(anchor);
             liveEmitters++;
         }
-        double phase=actor.solver.phase,dt=lastPhase<0||phase<lastPhase?0:Math.Clamp(phase-lastPhase,0,.05);
+        double phase=actor.solver.phase;
+        // Native MultiMesh uploads and CPU attachment sampling need not run
+        // at 144/240 Hz. Bound effects to a simulation cadence.
+        if(active&&lastPhase>=0&&phase>=lastPhase&&phase-lastPhase<EffectStep)return;
+        double dt=lastPhase<0||phase<lastPhase?0:Math.Clamp(phase-lastPhase,0,.05);
         lastPhase=phase;
         foreach(var emitter in mist)
         {
@@ -211,7 +217,7 @@ internal sealed class BlobLivingEffects
         }
         if(active&&dropCloud?.Multimesh is MultiMesh dropsMesh&&filamentCloud?.Multimesh is MultiMesh strandsMesh)
         {
-            int tips=0,segments=0;
+            int tips=0,segments=0;secretionBeads=0;
             foreach(var drip in drips)AnimateDrip(drip,phase,dropsMesh,strandsMesh,ref tips,ref segments);
             strandsMesh.VisibleInstanceCount=segments;AdvanceDrops((float)dt,dropsMesh,tips);
         }
@@ -241,7 +247,7 @@ internal sealed class BlobLivingEffects
         if(dropCloud is null)
         {
             using var dropMesh=BlobEffectMeshes.Droplet();
-            using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*MaxFilaments,VisibleInstanceCount=0};
+            using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*(MaxFilaments+1),VisibleInstanceCount=0};
             dropCloud=new MultiMeshInstance3D{Name="BiologicalSaliva",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
             using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
             using var thread=new CylinderMesh{BottomRadius=.0092f,TopRadius=.0051f,Height=1,RadialSegments=7,Rings=1,Material=material};
@@ -279,6 +285,16 @@ internal sealed class BlobLivingEffects
                 }
             }
             state.LastCycle[index]=cycle;
+            // A pulsing bead collects at each primary secretion lip.
+            // It uses the existing pooled mesh, not a new emitter.
+            if(index==0&&hanging)
+            {
+                float pulse=.62f+.38f*MathF.Sin((float)cycle*MathF.PI);
+                float bead=.024f+.019f*grow;
+                var point=actor.ToLocal(actor.body.ToGlobal(source+normal*bead*.42f+down*bead*.38f));
+                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,bead*pulse,bead*(1.14f+.26f*grow)),point));
+                secretionBeads++;
+            }
             if(!hanging)continue;
             for(int i=0;i<Segments;i++)
             {
@@ -312,7 +328,7 @@ internal sealed class BlobLivingEffects
         int count=ActiveCount;
         foreach(var emitter in mist)if(GodotObject.IsInstanceValid(emitter.Node)&&!emitter.Node.IsQueuedForDeletion())emitter.Node.QueueFree();
         if(filamentCloud is not null&&GodotObject.IsInstanceValid(filamentCloud)&&!filamentCloud.IsQueuedForDeletion())filamentCloud.QueueFree();
-        filamentCloud=null;detachedVisible=0;
+        filamentCloud=null;detachedVisible=0;secretionBeads=0;
         if(dropCloud is not null&&GodotObject.IsInstanceValid(dropCloud)&&!dropCloud.IsQueuedForDeletion())dropCloud.QueueFree();
         liveEmitters=Math.Max(0,liveEmitters-count);mist.Clear();drips.Clear();dropCloud=null;Array.Clear(drops,0,drops.Length);lastPhase=-1;
     }

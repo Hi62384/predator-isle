@@ -50,6 +50,7 @@ public partial class BlobOrganism : CharacterBody3D
     private double poseUploadAccumulator;
     public int biological_emitters=>livingEffects?.ActiveCount??0;
     internal int DetachedSalivaCount=>livingEffects?.VisibleDropCount??0;
+    internal int SecretionBeadCount=>livingEffects?.VisibleSecretionBeads??0;
     internal int SalivaFilamentSegments=>livingEffects?.VisibleFilamentSegments??0;
     private BlobLivingEffects? livingEffects;
     private float materialDetail=1;

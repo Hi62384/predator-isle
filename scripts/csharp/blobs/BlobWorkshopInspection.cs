@@ -16,7 +16,9 @@ public partial class BlobWorkshop
     private bool lightingInitialized;
     private Color neutralBackground,neutralAmbientColor;
     private Variant neutralAmbientSource,neutralSkyContribution,neutralReflectionSource;
-    private Label? surfaceSummary;
+    private Label? surfaceSummary,performanceSummary;
+    private double diagnosticElapsed;
+    private CheckButton? transparentPreview;
     private static readonly (string Label,string Control,string Uniform,double Max)[] SurfacePreviews=
     {
         ("Live wetness","wetness","hydration_level",2),
@@ -41,6 +43,10 @@ public partial class BlobWorkshop
         }
         var reset=new Button{Name="ResetSurfacePreview",Text="Restore generated materials"};reset.Pressed+=ResetSurfacePreview;rows.AddChild(reset);
         surfaceSummary=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new Vector2(195,0)};rows.AddChild(surfaceSummary);
+        rows.AddChild(new Label{Text="Runtime diagnostics"});
+        transparentPreview=new CheckButton{Name="PreviewTransparentTissue",Text="Show transparent tissue",ButtonPressed=true};
+        transparentPreview.Toggled+=_=>ApplyTransparentPreview();rows.AddChild(transparentPreview);
+        performanceSummary=new Label{Name="BlobPerformanceSummary",AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new Vector2(195,0)};rows.AddChild(performanceSummary);
     }
     private void ApplyTissueStage()
     {
@@ -71,8 +77,23 @@ public partial class BlobWorkshop
             if(feature.TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool())fringes++;
             if(feature.TryGetValue("surface_finish_vertices",out var count))collars+=count.AsInt32();
         }
-        if(surfaceSummary is not null)surfaceSummary.Text=$"Permanent mucus: {fringes} strands\nMaterial-matched collar vertices: {collars:N0}";
-        ApplyTissueStage();
+        var stats=data["statistics"].AsGodotDictionary();
+        if(surfaceSummary is not null)surfaceSummary.Text=$"Permanent mucus: {fringes} strands\nFine growths: {stats["organic_enrichment"].AsInt32()}\nTranslucent sacs: {stats["translucent_sacs"].AsInt32()}\nMaterial-matched collar vertices: {collars:N0}";
+        ApplyTransparentPreview();ApplyTissueStage();RefreshPerformance(1);
+    }
+    private void ApplyTransparentPreview()
+    {
+        if(!HasCreature||transparentPreview is null)return;
+        foreach(var instance in creature!.render_instances)
+            if(instance.Name=="TranslucentBiologicalVeils")instance.Visible=transparentPreview.ButtonPressed;
+    }
+    private void RefreshPerformance(double delta)
+    {
+        diagnosticElapsed+=delta;
+        if(diagnosticElapsed<.5||performanceSummary is null||!HasCreature)return;
+        diagnosticElapsed=0;
+        var actor=creature!;var stats=actor.anatomy["statistics"].AsGodotDictionary();
+        performanceSummary.Text=$"FPS: {Engine.GetFramesPerSecond()}\nLast simulation step: {actor.last_simulation_usec/1000.0:F2} ms\nTransparent triangles: {stats["veil_triangles"].AsInt32():N0}\nTransparent surface area: {stats["veil_area"].AsDouble():F2} m² (overdraw proxy)\nActive emitters: {actor.biological_emitters}\nLive strand segments: {actor.SalivaFilamentSegments}\nSecretion beads: {actor.SecretionBeadCount}";
     }
     private void InspectSurfaceRoot()
     {

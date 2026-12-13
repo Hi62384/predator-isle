@@ -76,7 +76,7 @@ jobs:
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/geometry.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/geometry.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Render real generated blobs and facial close-ups
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only 2>&1 | tee data/blob-visual-validation/render.log
@@ -98,7 +98,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Verify real Forward Plus materials and particle path
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' | head -n 1)"

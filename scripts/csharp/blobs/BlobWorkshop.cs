@@ -66,7 +66,7 @@ public partial class BlobWorkshop : Node3D
     private double Height(Vector3 point)=>terrain!.Call("get_height_at",point).AsDouble();
     public override void _Process(double delta)
     {
-        if(worker is null){if(laboratory&&HasCreature&&creature!.gait_fallback_reason.Length>0){status.Text=completedStatus+"  |  "+creature.gait_fallback_reason;modeSelector.Selected=Blueprint.MODES.IndexOf(creature.Get("locomotion").AsString());}return;}
+        if(worker is null){if(laboratory)RefreshPerformance(delta);if(laboratory&&HasCreature&&creature!.gait_fallback_reason.Length>0){status.Text=completedStatus+"  |  "+creature.gait_fallback_reason;modeSelector.Selected=Blueprint.MODES.IndexOf(creature.Get("locomotion").AsString());}return;}
         elapsed+=delta;if(!worker.IsCompleted){var progress=job!.snapshot();status.Text=$"Seed {seed_value} · {progress["message"].AsString()} · {elapsed:F1} s";return;}
         D result;try{result=worker.GetAwaiter().GetResult();}catch(Exception error){result=new D{["error"]=$"Organism generation failed: {error.Message}"};}finally{worker=null;foreach(var widget in buildWidgets)widget.Disabled=false;}
         if(result.ContainsKey("error")||(result.TryGetValue("cancelled",out var cancelled)&&cancelled.AsBool())){status.Text=result.ContainsKey("error")?result["error"].AsString():"Blob build cancelled";return;}

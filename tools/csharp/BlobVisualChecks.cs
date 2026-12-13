@@ -721,6 +721,11 @@ public partial class BlobVisualChecks : Node
             Require(environment.Sky?.SkyMaterial is PanoramaSkyMaterial,"Interactive reference studio lacks the actual HDR panorama");
             var floor=lab.GetNode<MeshInstance3D>("Floor");
             Require(floor.MaterialOverride is StandardMaterial3D,"Reference studio has no wet reflective floor");
+            var transparent=Widget<CheckButton>("PreviewTransparentTissue");
+            transparent.ButtonPressed=false;
+            Require(actor.render_instances.Where(x=>x.Name=="TranslucentBiologicalVeils").All(x=>!x.Visible),"Lab could not isolate transparent rendering");
+            transparent.ButtonPressed=true;
+            Require(actor.render_instances.Where(x=>x.Name=="TranslucentBiologicalVeils").All(x=>x.Visible),"Lab failed to restore transparent rendering");
             BlobMaterialChecks.CheckRuntimeBindings(actor,Require);
             var controls=actor.anatomy["dna"].AsGodotDictionary()["controls"].AsGodotDictionary();
             float wetness=controls["wetness"].AsSingle(),micro=controls["microdetail"].AsSingle();
@@ -769,6 +774,46 @@ public partial class BlobVisualChecks : Node
         }
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
     }
+    // Profile the actual detailed default seed, not the smooth-mimic
+    // fixture also numbered 22. Post-draw wall time is comparative
+    // renderer evidence, not a physical-GPU FPS prediction.
+    private async Task ProfileLoadedBlob(SubViewport viewport,BlobOrganism actor,long seed)
+    {
+        actor.SetProcess(false);actor.SetPhysicsProcess(false);actor.travel_enabled=false;actor.biological_audio_enabled=false;
+        var translucent=actor.render_instances.Where(x=>x.Name=="TranslucentBiologicalVeils").ToArray();
+        try
+        {
+            foreach(var mode in new[]{"rest","animated","live-fx","without-transparency"})
+            {
+                actor.rest_pose_enabled=mode=="rest";actor.simulation_enabled=!actor.rest_pose_enabled;
+                actor.effects_enabled=mode is "live-fx" or "without-transparency";
+                foreach(var instance in translucent)instance.Visible=mode!="without-transparency";
+                actor.UpdateUniforms();
+                var wall=new List<double>();var cpu=new List<double>();
+                for(int frame=0;frame<12;frame++)
+                {
+                    ulong start=Time.GetTicksUsec();
+                    if(!actor.rest_pose_enabled)actor.simulate(1.0/60);
+                    actor._Process(1.0/60);
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    if(frame>=4){wall.Add((Time.GetTicksUsec()-start)/1000.0);cpu.Add(actor.rest_pose_enabled?0:actor.last_simulation_usec/1000.0);}
+                }
+                wall.Sort();cpu.Sort();
+                Require(wall.All(v=>double.IsFinite(v)&&v>0),"Runtime profiling lost real rendered frames");
+                Require(actor.biological_emitters<=BlobLivingEffects.PerBlobLimit&&actor.SecretionBeadCount<=BlobLivingEffects.PerBlobLimit,
+                    "Loaded-blob fluid effects exceeded their per-actor budget");
+                GD.Print($"BLOB_LOADED_PROFILE seed={seed} renderer={RenderingServer.GetCurrentRenderingMethod()} mode={mode} wall_median_ms={wall[wall.Count/2]:F2} wall_peak_ms={wall[^1]:F2} cpu_median_ms={cpu[cpu.Count/2]:F3} emitters={actor.biological_emitters} secretion_beads={actor.SecretionBeadCount} veil_visible={mode!="without-transparency"}");
+            }
+        }
+        finally
+        {
+            actor.effects_enabled=false;actor._Process(1.0/60);
+            foreach(var instance in translucent)instance.Visible=true;
+            actor.rest_pose_enabled=true;actor.simulation_enabled=false;actor.UpdateUniforms();
+            actor.SetProcess(true);actor.SetPhysicsProcess(true);
+        }
+    }
     private async Task CheckRendered()
     {
         Require(DisplayServer.GetName()!="headless","Rendered test requires a graphics device");
@@ -786,8 +831,8 @@ public partial class BlobVisualChecks : Node
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
-            int fringeSpecimens=0,ordinarySpecimens=0;
-            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
+            int fringeSpecimens=0,ordinarySpecimens=0,enrichedSpecimens=0,sacSpecimens=0;
+            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(22L,"seed-22",-1),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
             foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
@@ -799,7 +844,9 @@ public partial class BlobVisualChecks : Node
                     Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");
                     int fringe=data["appendages"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary().TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool());
                     ordinarySpecimens++;if(fringe>0)fringeSpecimens++;
-                    Require(fringe<=(wide?8:12),"Permanent liquid fringe exceeded its local allocation");
+                    if(metrics["organic_enrichment"].AsInt32()>=8)enrichedSpecimens++;
+                    if(metrics["translucent_sacs"].AsInt32()>0)sacSpecimens++;
+                    Require(fringe<=(wide?12:16),"Permanent liquid fringe exceeded its local allocation");
                     GD.Print($"BLOB_LIQUID_FRINGE seed={item.Item1} pieces={fringe}");
                 }
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
@@ -883,7 +930,7 @@ public partial class BlobVisualChecks : Node
                         actor.UpdateUniforms();camera.Size=wholeBodySize;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                         for(int frame=0;frame<18;frame++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,item.Item2+"-live-wetness");
-                        Require(actor.DetachedSalivaCount<=BlobLivingEffects.DropLimit&&actor.SalivaFilamentSegments<=BlobLivingEffects.PerBlobLimit*BlobLivingEffects.MaxFilaments*BlobLivingEffects.Segments,"Live mucus exceeded its allocation");
+                        Require(actor.DetachedSalivaCount<=BlobLivingEffects.DropLimit&&actor.SalivaFilamentSegments<=BlobLivingEffects.PerBlobLimit*BlobLivingEffects.MaxFilaments*BlobLivingEffects.Segments&&actor.SecretionBeadCount<=BlobLivingEffects.PerBlobLimit,"Live mucus exceeded its allocation");
                     }
                     if(item.Item3<0&&item.Item1==26)
                     {
@@ -919,8 +966,13 @@ public partial class BlobVisualChecks : Node
                         Require(actor.contact_effect_count==0&&actor.ContactFeedback.ActiveMarks==0,"Disabling contact effects left live pooled resources");
                         actor.SetProcess(true);
                         for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                        Require(actor.biological_emitters==0&&actor.DetachedSalivaCount==0&&actor.SalivaFilamentSegments==0,"Disabling biological effects did not release emitters");
+                        Require(actor.biological_emitters==0&&actor.DetachedSalivaCount==0&&actor.SalivaFilamentSegments==0&&actor.SecretionBeadCount==0,"Disabling biological effects did not release emitters");
                     }
+                    }
+                    if(!wide&&item.Item3<0&&item.Item1 is 22 or 28)
+                    {
+                        camera.Size=wholeBodySize;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                        await ProfileLoadedBlob(viewport,actor,item.Item1);
                     }
                 }
                 finally{actor.Free();}
@@ -931,6 +983,9 @@ public partial class BlobVisualChecks : Node
             }
             Require(ordinarySpecimens==0||fringeSpecimens>0,"The wet population omitted all permanent liquid fringes");
             GD.Print($"BLOB_LIQUID_POPULATION {fringeSpecimens}/{ordinarySpecimens}");
+            Require(ordinarySpecimens==0||enrichedSpecimens*2>=ordinarySpecimens,"Most ordinary specimens lost their layered secondary biology");
+            Require(ordinarySpecimens==0||sacSpecimens>0,"No ordinary rendered specimen has a real translucent sac");
+            GD.Print($"BLOB_ENRICHED_POPULATION extra={enrichedSpecimens}/{ordinarySpecimens} sac={sacSpecimens}/{ordinarySpecimens}");
             if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.

@@ -268,10 +268,11 @@ public partial class BlobOrganismPipeline
         // A separate, small close-detail allocation adds permanent strings of
         // viscous material to the already generated tissue. It does not alter
         // the seeded body plan or displace the main network's geometry.
-        activeTriangleLimit=StructuralTriangleLimit;
+        int bonusFringe=B(dna,"reference_growth")?Math.Min(4,reservedFringe):0;
+        activeTriangleLimit=StructuralTriangleLimit+bonusFringe*144;
         if(reservedFringe>0)
         {
-            int extra=Math.Min(reservedFringe,NetworkLimit-total);
+            int extra=Math.Min(reservedFringe+bonusFringe,NetworkLimit-total);
             target=Math.Min(NetworkLimit,Math.Max(target,total+extra));
             GrowLiquidFringe(extra);
         }
@@ -342,7 +343,7 @@ public partial class BlobOrganismPipeline
             }
             candidates.Sort((a,b)=>b.Score.CompareTo(a.Score));
             var used=new List<Vector3>();var sectorCounts=new int[sectors];var sacSeats=new List<Vector3>();
-            int built=0,sacs=0,knots=0;
+            int built=0,sacs=0,knots=0;float translucentArea=0;
             // Distribute across sectors before a second pass fills gaps.
             foreach(int quota in new[]{2,4})
             foreach(var candidate in candidates)
@@ -395,13 +396,24 @@ public partial class BlobOrganismPipeline
                 var entry=AddNetwork(candidate.Host,seat,null,points,widths,kind,sac||knot?"sac":"root",false,candidate.Motion);
                 if(entry is null)continue;
                 var feature=entry["feature"].AsGodotDictionary();feature["organic_enrichment"]=true;feature["network_near_only"]=true;
-                if(transparent){feature["transparent_veil"]=true;feature["translucent_sac"]=true;}
+                if(transparent)
+                {
+                    var mesh=entry["mesh"].AsGodotDictionary();var vv=mesh["vertices"].AsVector3Array();var ii=mesh["indices"].AsInt32Array();
+                    float area=0;for(int at=0;at<ii.Length;at+=3)area+=(vv[ii[at+1]]-vv[ii[at]]).Cross(vv[ii[at+2]]-vv[ii[at]]).Length()*.5f;
+                    // Surface area is a conservative overdraw proxy, not GPU time.
+                    // Excess blisters remain visible using opaque tissue.
+                    if(translucentArea+area<=size*size*.86f)
+                    {
+                        feature["transparent_veil"]=true;feature["translucent_sac"]=true;
+                        feature["translucent_area"]=area;translucentArea+=area;
+                    }
+                }
                 if(sac)sacSeats.Add(seat.Point);if(sac)sacs++;if(knot)knots++;
                 used.Add(seat.Point);sectorCounts[candidate.Sector]++;built++;
                 // A small secondary twig actually grows from the existing
                 // rootlet rather than starting on a nominal ellipsoid.
                 if(sac||knot||N(Controls,"branches")<.15||built%3!=0||built>=extra||total>=target)continue;
-                var parentMesh=entry["mesh"].AsGodotDictionary();var parentPath=parentMesh["centerline"].AsVector3Array();
+                var parentMesh=entry["mesh"].AsGodotDictionary();
                 int ringIndex=4;var root=TubeSeat(parentMesh,feature,ringIndex,(tangent+outward*.6f).Normalized());
                 float twigRadius=Math.Max(size*.003f,radius*.40f),twigLength=size*R(.10f,.24f);
                 var branchPoints=new Vector3[8];var branchRadii=new float[8];
