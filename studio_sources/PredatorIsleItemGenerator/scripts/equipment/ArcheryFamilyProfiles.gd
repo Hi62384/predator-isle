@@ -26,6 +26,7 @@ static func fixed(root:Node3D,mesh:Mesh,label:String,c:Dictionary,material:Strin
  node.set_meta("component_id",label);node.set_meta("uv_units","metres");return node
 static func metric_uv(mesh:Mesh)->ArrayMesh:
  var out=ArrayMesh.new()
+ out.set_meta("uv_mapping","planar");out.set_meta("uv_units","metres")
  for surface in mesh.get_surface_count():
   var a=mesh.surface_get_arrays(surface);var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var n:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var uv=PackedVector2Array()
   for i in v.size():

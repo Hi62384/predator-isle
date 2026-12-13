@@ -590,6 +590,9 @@ func _visible_design_parameters()->Array:
 	else:
 		for spec in specs:
 			if _parameter_enabled(spec): output.append(spec)
+	if output.is_empty():
+		for spec in specs:
+			if _parameter_enabled(spec):output.append(spec)
 	return output.slice(0,5)
 
 func _parameter_enabled(spec: Dictionary) -> bool:

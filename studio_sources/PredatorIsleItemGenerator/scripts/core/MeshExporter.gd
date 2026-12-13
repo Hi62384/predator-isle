@@ -18,7 +18,10 @@ static func _restore_preview(node: Node) -> void:
 static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 	var extension = path.get_extension().to_lower()
 	var error = OK
+	var projection_fallback:bool=false
 	if extension == "glb" or extension == "gltf":
+		# glTF cannot encode Godot triplanar projection; explicitly use the saved UV fallback.
+		projection_fallback=_portable_uv_fallback(node,{})
 		var document = GLTFDocument.new()
 		var state = GLTFState.new()
 		error = document.append_from_scene(node, state)
@@ -54,7 +57,23 @@ static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 		return {"error": "Unsupported export type. Choose .glb, .tscn, .obj, .res or .tres"}
 	if error != OK: return {"error": "Export failed with error " + str(error)}
 	if not FileAccess.file_exists(path): return {"error": "Export did not create a file"}
-	return {"ok": true, "path": path, "bytes": FileAccess.get_file_as_bytes(path).size()}
+	return {"ok": true, "path": path, "bytes": FileAccess.get_file_as_bytes(path).size(),"projection_fallback":projection_fallback,"note":"GLB uses UV fallback for triplanar surfaces; use a native Godot scene for matching projection." if projection_fallback else ""}
+static func _portable_uv_fallback(node:Node,cache:Dictionary)->bool:
+	var changed:bool=false
+	if node is MeshInstance3D and node.mesh:
+		for i in node.mesh.get_surface_count():
+			var mat=node.get_active_material(i)
+			if mat is StandardMaterial3D and mat.uv1_triplanar:
+				var key:int=mat.get_instance_id()
+				if not cache.has(key):
+					var copy:StandardMaterial3D=mat.duplicate()
+					copy.uv1_triplanar=false;copy.uv1_scale.z=1.0;cache[key]=copy
+				if node.material_override==mat:node.material_override=cache[key]
+				else:node.set_surface_override_material(i,cache[key])
+				changed=true
+	for child in node.get_children():
+		if _portable_uv_fallback(child,cache):changed=true
+	return changed
 static func _repair_texture_transforms(path: String) -> Error:
 	# Godot 4.6 emits the common UV1 transform for base color / ORM but omits it
 	# from normalTexture. Preserve each texture's UV set and copy the same-set

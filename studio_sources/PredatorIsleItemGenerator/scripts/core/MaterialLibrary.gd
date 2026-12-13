@@ -297,7 +297,7 @@ static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dic
 	var tile:float=float(material.get_meta("physical_tile_m",1.0))
 	var tile_uv:Vector2=material.get_meta("physical_tile_m_uv",Vector2(tile,tile))
 	var family:String=material_family(str(material.get_meta("material_id","")))
-	var triplanar:bool=metric and str(node.get_meta("uv_mapping",""))=="planar" and family in ["metals","stone"]
+	var triplanar:bool=metric and str(node.get_meta("uv_mapping",""))=="planar" and family in ["metals","stone"] and not material.get_meta("custom_surface",false)
 	var key=str(material.get_instance_id())+":"+str(tile_uv)+":"+str(triplanar) if metric else str(material.get_instance_id())+":raw"
 	if instances.has(key):return instances[key]
 	var instance:StandardMaterial3D=material.duplicate()

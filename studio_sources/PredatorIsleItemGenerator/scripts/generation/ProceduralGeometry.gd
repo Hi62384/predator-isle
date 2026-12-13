@@ -9,6 +9,8 @@ static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Mater
 	node.set_meta("component_id", label.to_snake_case())
 	node.set_meta("material_id", material_id)
 	node.set_meta("volume_m3", volume)
+	for key in ["uv_units","uv_mapping"]:
+		if mesh.has_meta(key):node.set_meta(key,mesh.get_meta(key))
 	parent.add_child(node)
 	return node
 
@@ -93,8 +95,16 @@ static func profile(points: PackedVector2Array, depth: float, bevel: float=0.0) 
 	return _mesh(v,uv,false)
 
 static func rounded_box(size: Vector3, radius: float=0.01) -> ArrayMesh:
-	var x:=size.x*.5; var y:=size.y*.5; var r:=minf(radius,minf(x,y)*.35)
-	return profile(PackedVector2Array([Vector2(-x+r,-y),Vector2(x-r,-y),Vector2(x,-y+r),Vector2(x,y-r),Vector2(x-r,y),Vector2(-x+r,y),Vector2(-x,y-r),Vector2(-x,-y+r)]),size.z,r*.6)
+	var x:=size.x*.5; var y:=size.y*.5; var r:=clampf(radius,0,minf(x,y)*.35)
+	if r<.00001:return profile(PackedVector2Array([Vector2(-x,-y),Vector2(x,-y),Vector2(x,y),Vector2(-x,y)]),size.z,0)
+	# Real circular corners instead of one coarse diagonal cut per corner.
+	var outline:=PackedVector2Array()
+	var centers: Array[Vector2]=[Vector2(x-r,-y+r),Vector2(x-r,y-r),Vector2(-x+r,y-r),Vector2(-x+r,-y+r)]
+	for corner in range(4):
+		for sample in range(5):
+			var angle:float=-PI*.5+corner*PI*.5+sample*PI*.125
+			outline.append(centers[corner]+Vector2(cos(angle),sin(angle))*r)
+	return profile(outline,size.z,r*.45)
 
 ## Rotation-minimizing sweep frames. Closed loops share the exact closing ring;
 ## their residual twist is distributed instead of leaving a seam or overlapping caps.

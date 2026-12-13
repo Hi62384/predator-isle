@@ -68,6 +68,16 @@ jobs:
             if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$log" | grep -v 'ERROR: Failed to read the root certificate store.'; then failed=1; fi
           done
           exit "$failed"
+      - name: Item Studio realism regressions
+        run: |
+          set -uo pipefail
+          failed=0
+          for test in ConstructionQualitySeedTest RealismEditorControlsTest MaterialRealismRegressionTest AxeMaterialConstructionTest SeedStructureTest CompoundArcheryProfilesTest; do
+            log="data/studio-validation/${test}.log"
+            if ! timeout --kill-after=15s 180s "$GODOT_BIN" --headless --path . --audio-driver Dummy --script "res://studio_sources/PredatorIsleItemGenerator/tests/${test}.gd" 2>&1 | tee "$log"; then failed=1; fi
+            if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$log" | grep -v 'ERROR: Failed to read the root certificate store.'; then failed=1; fi
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
