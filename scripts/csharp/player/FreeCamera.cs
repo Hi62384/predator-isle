@@ -17,11 +17,24 @@ public partial class FreeCamera : Camera3D
     internal bool AwaitingGround => initialGroundPending || collisionPending;
     private GroundPlayer? groundPlayer;
     private PlayerInventoryHud? inventory;
+    private WorldResourcePiles? resourcePiles;
+    private InventoryDropRequest? queuedResourceDrop;
+    private bool resourcePickupRequested;
+    private double resourceTargetDelay;
     private GraphicsSettingsMenu? settingsMenu;
     private bool SettingsOpen => settingsMenu?.IsOpen == true;
     internal bool ModalOpen => InventoryOpen || SettingsOpen;
     internal bool InventoryOpen => inventory?.IsOpen == true;
     private Input.MouseModeEnum mouseModeBeforeInventory;
+    // Headless DisplayServer cannot capture a native cursor. Preserve the requested
+    // mode there so keyboard and modal tests execute the same state machine.
+    // A real display always reads the actual OS mouse state.
+    private Input.MouseModeEnum requestedMouseMode = Input.MouseModeEnum.Visible;
+    private Input.MouseModeEnum GameplayMouseMode
+    {
+        get => DisplayServer.GetName() == "headless" ? requestedMouseMode : Input.MouseMode;
+        set { requestedMouseMode = value; Input.MouseMode = value; }
+    }
     private Label? modeLabel;
     private bool initialGroundPending, collisionPending, toggleRequested, showMovementHud;
     private Vector3 lastEye;
@@ -49,7 +62,7 @@ public partial class FreeCamera : Camera3D
         speedLabel=GetNodeOrNull<Label>("../Interface/FlightSpeed");
         modeLabel=GetNodeOrNull<Label>("../Interface/MovementMode");
         CreateInputActions(); _set_debug_overlay_visible(debug_overlay_visible);
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        GameplayMouseMode = Input.MouseModeEnum.Captured;
         foreach (string name in new[] { "_badlands_feature_active", "badlands_preview", "start_in_badlands", "_tropical_feature_active", "tropical_preview", "start_in_tropical", "_coast_feature_active", "start_in_coast", "_mountain_feature_active", "start_in_mountain", "_jungle_feature_active", "_forest_feature_active", "_savanna_feature_active", "_swamp_feature_active", "start_in_swamp", "start_in_jungle", "start_in_forest", "start_in_savanna" })
             if (Flag(name)) { _pitch = RotationDegrees.X; break; }
         if (start_in_player_mode) _pitch = 0;
@@ -66,6 +79,10 @@ public partial class FreeCamera : Camera3D
             inventory = new PlayerInventoryHud { Name = "PlayerInventory" };
             AddChild(inventory);
             inventory.CloseRequested += () => SetInventoryOpen(false);
+            resourcePiles = new WorldResourcePiles { Name = "WorldResourcePiles", TopLevel = true };
+            AddChild(resourcePiles);
+            resourcePiles.GlobalTransform = Transform3D.Identity;
+            inventory.DropRequested += request => queuedResourceDrop = request;
             AddChild(new FirstPersonHands { Name = "FirstPersonHands" });
         }
         _marker = new PlayerScaleMarker { Name = "PlayerScaleReference", Visible = false };
@@ -92,15 +109,15 @@ public partial class FreeCamera : Camera3D
         if (inventory is null || inventory.IsOpen == open) return;
         if (open)
         {
-            mouseModeBeforeInventory = Input.MouseMode;
+            mouseModeBeforeInventory = GameplayMouseMode;
             toggleRequested = false;
             inventory.SetOpen(true);
-            Input.MouseMode = Input.MouseModeEnum.Visible;
+            GameplayMouseMode = Input.MouseModeEnum.Visible;
         }
         else
         {
             inventory.SetOpen(false);
-            Input.MouseMode = mouseModeBeforeInventory;
+            GameplayMouseMode = mouseModeBeforeInventory;
         }
     }
 
@@ -145,6 +162,8 @@ public partial class FreeCamera : Camera3D
                 GetViewport().SetInputAsHandled();
                 return;
             }
+            // Let the search field and numeric amount editor receive ordinary keys.
+            if (InventoryOpen && inventory.IsEditingText && input is InputEventKey) return;
             if (input is InputEventKey)
             {
                 for (int i = 0; i < PlayerInventoryHud.QuickSlotCount; i++)
@@ -164,19 +183,19 @@ public partial class FreeCamera : Camera3D
             // or rotate the camera; its full-screen overlay handles outside clicks.
             if (InventoryOpen) return;
         }
-        if (input is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (input is InputEventMouseMotion motion && GameplayMouseMode == Input.MouseModeEnum.Captured)
         {
             _pitch = System.Math.Clamp(_pitch - motion.Relative.Y * mouse_sensitivity, -89, 89);
             RotationDegrees = new((float)_pitch, RotationDegrees.Y - (float)(motion.Relative.X * mouse_sensitivity), RotationDegrees.Z);
             GetViewport().SetInputAsHandled();
         }
-        else if (input.IsActionPressed("freecam_release_mouse")) { Input.MouseMode = Input.MouseModeEnum.Visible; GetViewport().SetInputAsHandled(); }
+        else if (input.IsActionPressed("freecam_release_mouse")) { GameplayMouseMode = Input.MouseModeEnum.Visible; GetViewport().SetInputAsHandled(); }
         else if (input.IsActionPressed("toggle_debug_overlay") && !input.IsEcho()) { _set_debug_overlay_visible(!debug_overlay_visible); GetViewport().SetInputAsHandled(); }
     }
 
     public override void _Notification(int what)
     {
-        if (what == NotificationApplicationFocusOut && Input.MouseMode == Input.MouseModeEnum.Captured) Input.MouseMode = Input.MouseModeEnum.Visible;
+        if (what == NotificationApplicationFocusOut && GameplayMouseMode == Input.MouseModeEnum.Captured) GameplayMouseMode = Input.MouseModeEnum.Visible;
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -188,7 +207,7 @@ public partial class FreeCamera : Camera3D
         }
         if (input is InputEventMouseButton mouse)
         {
-            if (mouse.ButtonIndex == MouseButton.Left && mouse.Pressed) Input.MouseMode = Input.MouseModeEnum.Captured;
+            if (mouse.ButtonIndex == MouseButton.Left && mouse.Pressed) GameplayMouseMode = Input.MouseModeEnum.Captured;
             else if (Flying && mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelUp) SetFlightSpeed(move_speed * 1.2);
             else if (Flying && mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelDown) SetFlightSpeed(move_speed / 1.2);
             else if (!Flying && mouse.Pressed && inventory is not null &&
@@ -197,6 +216,11 @@ public partial class FreeCamera : Camera3D
                 inventory.CycleQuickSlot(mouse.ButtonIndex == MouseButton.WheelUp ? -1 : 1);
                 GetViewport().SetInputAsHandled();
             }
+        }
+        else if (!Flying && inventory is not null && input.IsActionPressed("freecam_up") && !input.IsEcho())
+        {
+            if (GameplayMouseMode == Input.MouseModeEnum.Captured) resourcePickupRequested = true;
+            GetViewport().SetInputAsHandled();
         }
         else if (input.IsActionPressed("toggle_player_flight") && !input.IsEcho())
         {
@@ -276,7 +300,7 @@ public partial class FreeCamera : Camera3D
             : AwaitingGround
                 ? "PLAYER  |  Waiting for terrain collision…  •  F fly"
                 : "PLAYER  |  WASD move  •  Shift run  •  Space jump  •  F fly";
-        if (inventory is not null) text += "  •  Tab inventory";
+        if (inventory is not null) text += Flying ? "  •  Tab inventory" : "  •  E pick up  •  Tab inventory";
         if (settingsMenu != null) text += "  •  Esc settings";
         // Keep the existing movement hint clear of the bottom-center hotbar.
         if (inventory is not null)
@@ -393,12 +417,13 @@ public partial class FreeCamera : Camera3D
         if (Flying) GlobalPosition += direction * (float)(speed * delta);
         else
         {
-            bool controls = !ModalOpen && Input.MouseMode == Input.MouseModeEnum.Captured;
+            bool controls = !ModalOpen && GameplayMouseMode == Input.MouseModeEnum.Captured;
             bool running = controls && Input.IsActionPressed("freecam_sprint");
             MoveGrounded(controls ? axes : Vector2.Zero, running,
                 controls && Input.IsActionJustPressed("player_jump"), delta);
             speed = running ? GroundPlayer.RunSpeed : GroundPlayer.WalkSpeed;
         }
+        UpdateResourceInteraction(delta);
         UpdateMovementHud();
         if (distanceQuery is not null)
         {
@@ -429,6 +454,58 @@ public partial class FreeCamera : Camera3D
         if (!Flying) Near = .05f;
         else if (terrain != null) Near = (float)System.Math.Clamp((GlobalPosition.Y - terrain.Call("get_height_at", GlobalPosition).AsDouble()) * .01, .1, 10);
         if (debug_label != null && debug_label.IsVisibleInTree()) UpdateDebugLabel(speed);
+    }
+
+    // GUI requests are processed on the physics tick so ground and sight queries
+    // use the same authoritative collision state as movement.
+    private void UpdateResourceInteraction(double delta)
+    {
+        if (inventory is null || resourcePiles is null) return;
+        if (queuedResourceDrop is { } request)
+        {
+            queuedResourceDrop = null;
+            if (Flying || AwaitingGround || groundPlayer?.IsOnFloor() != true)
+                inventory.CompleteDrop(false, "Stand on solid ground before dropping a resource.");
+            else if (!resourcePiles.FindDropPosition(GlobalPosition, GlobalBasis, out var position, request.Kind))
+                inventory.CompleteDrop(false, "No clear ground in front of you. Nothing was removed.");
+            else if (resourcePiles.TryDrop(inventory.Inventory, request, position))
+                inventory.CompleteDrop(true, $"Dropped {request.Quantity:N0} × {InventoryResources.Get(request.Kind).Name}.");
+            else inventory.CompleteDrop(false, "Drop unavailable (pile limit or changed stack). Nothing was removed.");
+        }
+        if (ModalOpen || Flying || AwaitingGround || GameplayMouseMode != Input.MouseModeEnum.Captured)
+        {
+            resourcePickupRequested = false;
+            resourceTargetDelay = 0;
+            inventory.SetPickupHint("");
+            return;
+        }
+        resourceTargetDelay -= delta;
+        if (!resourcePickupRequested && resourceTargetDelay > 0) return;
+        resourceTargetDelay = .12;
+        var pile = resourcePiles.Target(GlobalPosition, -GlobalBasis.Z.Normalized());
+        if (resourcePickupRequested)
+        {
+            resourcePickupRequested = false;
+            if (pile is not null)
+            {
+                int picked = resourcePiles.Pickup(inventory.Inventory, pile);
+                if (picked > 0 && pile.Quantity == 0)
+                {
+                    inventory.SetPickupHint($"Picked up {picked:N0} × {InventoryResources.Get(pile.Kind).Name}");
+                    resourceTargetDelay = 1.1;
+                    return;
+                }
+            }
+        }
+        if (pile is null) inventory.SetPickupHint("");
+        else
+        {
+            int fits = inventory.Inventory.CanAdd(pile.Kind, pile.Quantity);
+            string name = InventoryResources.Get(pile.Kind).Name;
+            inventory.SetPickupHint(fits == 0 ? $"Pack full  ·  {name} ×{pile.Quantity:N0}" :
+                fits < pile.Quantity ? $"E  Pick up {fits:N0} / {pile.Quantity:N0} {name}" :
+                $"E  Pick up  {name} ×{pile.Quantity:N0}");
+        }
     }
 
     private void UpdateDebugLabel(double speed)
