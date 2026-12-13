@@ -224,35 +224,16 @@ internal sealed class BlobLivingEffects
     }
     private void AddMist(Anchor anchor)
     {
-        using var mesh=BlobEffectMeshes.Mist();var gravity=new Vector3(0,.07f,0);
-        Node3D node;Action<bool> emit;
-        if(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility")
-        {
-            var particles=new CpuParticles3D{Amount=11,Lifetime=2.8f,Randomness=.75f,FixedFps=24,LocalCoords=false,
-                Direction=Vector3.Up,Spread=53,Gravity=gravity,InitialVelocityMin=.045f,InitialVelocityMax=.18f,
-                ScaleAmountMin=.65f,ScaleAmountMax=1.5f,Mesh=mesh,Emitting=false,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
-            node=particles;emit=on=>particles.Emitting=on;
-        }
-        else
-        {
-            using var process=new ParticleProcessMaterial{Direction=Vector3.Up,Spread=53,Gravity=gravity,InitialVelocityMin=.045f,InitialVelocityMax=.18f,ScaleMin=.65f,ScaleMax=1.5f};
-            var particles=new GpuParticles3D{Amount=11,Lifetime=2.8f,Randomness=.75f,FixedFps=24,LocalCoords=false,ProcessMaterial=process,
-                DrawPass1=mesh,Emitting=false,VisibilityAabb=new Aabb(new Vector3(-2,-1,-2),new Vector3(4,5,4)),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
-            node=particles;emit=on=>particles.Emitting=on;
-        }
+        var node=BlobEffectMeshes.CreateMistEmitter();
+        Action<bool> emit=node is CpuParticles3D cpu?on=>cpu.Emitting=on:node is GpuParticles3D gpu?on=>gpu.Emitting=on:throw new InvalidOperationException("Invalid mist emitter");
         node.Name="BiologicalCavityMist";node.Position=anchor.Position(actor.solver);actor.body.AddChild(node);mist.Add(new MistSource(node,emit,anchor));
     }
     private void AddDrip(Anchor anchor)
     {
         if(dropCloud is null)
         {
-            using var dropMesh=BlobEffectMeshes.Droplet();
-            using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*(MaxFilaments+1),VisibleInstanceCount=0};
-            dropCloud=new MultiMeshInstance3D{Name="BiologicalSaliva",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
-            using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
-            using var thread=new CylinderMesh{BottomRadius=.0092f,TopRadius=.0051f,Height=1,RadialSegments=7,Rings=1,Material=material};
-            using var strands=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=thread,InstanceCount=PerBlobLimit*MaxFilaments*Segments,VisibleInstanceCount=0};
-            filamentCloud=new MultiMeshInstance3D{Name="BiologicalFilaments",Multimesh=strands,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(filamentCloud);
+            dropCloud=BlobEffectMeshes.CreateDropPool();actor.AddChild(dropCloud);
+            filamentCloud=BlobEffectMeshes.CreateFilamentPool();actor.body.AddChild(filamentCloud);
         }
         var sites=lipSites.TryGetValue(anchor.Owner,out var points)?points:new[]{anchor};
         var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=1.30+anchor.Owner%5*.31,

@@ -111,3 +111,24 @@ and identity deformation terms avoid redundant exponential/square-root work.
 Added regressions compare cached and uncached full-mesh guard decisions
 and the independent two-pass ground contact calculation. These are CPU
 cost reductions, not a claim about the original hardware-specific spike.
+
+## Effect initialization and frame-stall diagnostics
+
+The old detailed seed-22 Forward+ run recorded an isolated 3817.07 ms
+frame during live effects. Its cause was not measured. Godot's official
+pipeline-compilation guidance describes late instancing of particle and
+mesh effects as a possible source of stutter. The runtime now instantiates
+one hidden, non-emitting, disabled template of the actual drop, filament
+and mist factories during full blob generation on RenderingDevice backends.
+The template is owned by the workshop/validation scene, consumes no live
+emitter slots, and is not duplicated. Compatibility is intentionally not
+claimed to precompile hidden nodes. The loaded-blob benchmark includes a
+second effect activation, measures first and steady frames, separates CPU
+simulation from effects, and reports mesh/surface/draw/specialization
+pipeline compilation deltas during the stage and the peak frame.
+Reference: https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html
+
+Integration base is now main 329990d (25 commits newer than 5471aaf),
+with all 18 enrichment file changes preserved by exact Git-tree comparison.
+The new revision must pass the full renderer and gallery workflow before
+merging. Hardware-specific FPS and visual parity still require real review.

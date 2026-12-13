@@ -59,6 +59,7 @@ public partial class BlobWorkshop : Node3D
             for(int i=1;i<513;i++){var point=camera.GlobalPosition+ray*i*4;if(point.Y<=Height(point)){double low=distance,high=i*4.0;for(int j=0;j<12;j++){double mid=(low+high)*.5;var sample=camera.GlobalPosition+ray*(float)mid;if(sample.Y>Height(sample))low=mid;else high=mid;}pending_position=camera.GlobalPosition+ray*(float)high;found=true;break;}distance=i*4.0;}
             if(!found)pending_position=camera.GlobalPosition+new Vector3(ray.X,0,ray.Z).Normalized()*10;var p=pending_position;p.Y=(float)Height(p);pending_position=p;
         }
+        if(last_pass==7)BlobEffectMeshes.PreparePipelineWarmup(this);
         job=new BlobBuildControls();foreach(var widget in buildWidgets)widget.Disabled=true;elapsed=0;var snapshot=options.Duplicate(true);long seed=seed_value;int detail=quality,pass=last_pass;string movement=requested_mode;var controls=job;var cache=Cache;
         try{worker=Task.Run(()=>cache.build(seed,detail,movement,pass,controls,snapshot));}
         catch(Exception error){status.Text=$"Blob worker could not start: {error.Message}";foreach(var widget in buildWidgets)widget.Disabled=false;}

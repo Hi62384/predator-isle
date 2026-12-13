@@ -797,29 +797,45 @@ public partial class BlobVisualChecks : Node
     {
         actor.SetProcess(false);actor.SetPhysicsProcess(false);actor.travel_enabled=false;actor.biological_audio_enabled=false;
         var translucent=actor.render_instances.Where(x=>x.Name=="TranslucentBiologicalVeils").ToArray();
+        static long[] Pipelines()=>new[]{
+            (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsMesh),
+            (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsSurface),
+            (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsDraw),
+            (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsSpecialization)};
         try
         {
-            foreach(var mode in new[]{"rest","animated","live-fx","without-transparency"})
+            foreach(var mode in new[]{"rest","animated","live-fx","without-transparency","live-fx-reenabled"})
             {
+                if(mode=="live-fx-reenabled")
+                {
+                    actor.effects_enabled=false;actor._Process(1.0/60);
+                    Require(actor.biological_emitters==0,"Effect restart retained active emitters");
+                }
                 actor.rest_pose_enabled=mode=="rest";actor.simulation_enabled=!actor.rest_pose_enabled;
-                actor.effects_enabled=mode is "live-fx" or "without-transparency";
+                actor.effects_enabled=mode is "live-fx" or "without-transparency" or "live-fx-reenabled";
                 foreach(var instance in translucent)instance.Visible=mode!="without-transparency";
                 actor.UpdateUniforms();
-                var wall=new List<double>();var cpu=new List<double>();
-                for(int frame=0;frame<12;frame++)
+                var wall=new List<double>();var cpu=new List<double>();var effects=new List<double>();
+                var allFrames=new List<double>();var pipelineStart=Pipelines();int peakFrame=-1;double peak=0;
+                long[] peakDelta=new long[4];
+                for(int frame=0;frame<20;frame++)
                 {
-                    ulong start=Time.GetTicksUsec();
+                    var before=Pipelines();ulong start=Time.GetTicksUsec();
                     if(!actor.rest_pose_enabled)actor.simulate(1.0/60);
-                    actor._Process(1.0/60);
+                    ulong effectStart=Time.GetTicksUsec();actor._Process(1.0/60);
+                    double effectMs=(Time.GetTicksUsec()-effectStart)/1000.0;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                     await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                    if(frame>=4){wall.Add((Time.GetTicksUsec()-start)/1000.0);cpu.Add(actor.rest_pose_enabled?0:actor.last_simulation_usec/1000.0);}
+                    double frameMs=(Time.GetTicksUsec()-start)/1000.0;var after=Pipelines();allFrames.Add(frameMs);
+                    if(frameMs>peak){peak=frameMs;peakFrame=frame;for(int i=0;i<4;i++)peakDelta[i]=after[i]-before[i];}
+                    if(frame>=4){wall.Add(frameMs);cpu.Add(actor.rest_pose_enabled?0:actor.last_simulation_usec/1000.0);effects.Add(effectMs);}
                 }
-                wall.Sort();cpu.Sort();
+                wall.Sort();cpu.Sort();effects.Sort();var pipelineEnd=Pipelines();
                 Require(wall.All(v=>double.IsFinite(v)&&v>0),"Runtime profiling lost real rendered frames");
                 Require(actor.biological_emitters<=BlobLivingEffects.PerBlobLimit&&actor.SecretionBeadCount<=BlobLivingEffects.PerBlobLimit,
                     "Loaded-blob fluid effects exceeded their per-actor budget");
-                GD.Print($"BLOB_LOADED_PROFILE seed={seed} renderer={RenderingServer.GetCurrentRenderingMethod()} mode={mode} wall_median_ms={wall[wall.Count/2]:F2} wall_peak_ms={wall[^1]:F2} cpu_median_ms={cpu[cpu.Count/2]:F3} emitters={actor.biological_emitters} secretion_beads={actor.SecretionBeadCount} veil_visible={mode!="without-transparency"}");
+                GD.Print($"BLOB_LOADED_PROFILE seed={seed} renderer={RenderingServer.GetCurrentRenderingMethod()} mode={mode} wall_median_ms={wall[wall.Count/2]:F2} wall_peak_ms={wall[^1]:F2} cpu_median_ms={cpu[cpu.Count/2]:F3} effects_cpu_median_ms={effects[effects.Count/2]:F3} emitters={actor.biological_emitters} secretion_beads={actor.SecretionBeadCount} veil_visible={mode!="without-transparency"}");
+                GD.Print($"BLOB_PIPELINE_PROFILE seed={seed} renderer={RenderingServer.GetCurrentRenderingMethod()} mode={mode} first_frame_ms={allFrames[0]:F2} full_peak_ms={peak:F2} peak_frame={peakFrame} peak_mesh_surface_draw_specialization={string.Join(',',peakDelta)} stage_mesh_surface_draw_specialization={string.Join(',',pipelineEnd.Select((n,i)=>n-pipelineStart[i]))}");
             }
         }
         finally
@@ -846,6 +862,19 @@ public partial class BlobVisualChecks : Node
         var textureLease=BlobTissueLibrary.Acquire();var microLease=BlobTissueLibrary.AcquireMicro();
         try
         {
+            if(!wide&&BlobEffectMeshes.PreparePipelineWarmup(lab))
+            {
+                var template=lab.GetNode<Node3D>("BlobEffectPipelineWarmup");
+                Require(!template.Visible&&template.GetChildren().OfType<MultiMeshInstance3D>().All(n=>n.Multimesh?.VisibleInstanceCount==0),"Renderer warmup published visible effect geometry");
+                Require(template.GetChildren().OfType<GpuParticles3D>().All(n=>!n.Emitting),"Renderer warmup emitted real particles");
+                Require(!BlobEffectMeshes.PreparePipelineWarmup(lab),"Renderer warmup duplicated its template");
+                for(int frame=0;frame<3;frame++)
+                {
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                }
+                GD.Print("BLOB_EFFECT_PIPELINE_WARMUP "+RenderingServer.GetCurrentRenderingMethod());
+            }
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
             int fringeSpecimens=0,ordinarySpecimens=0,enrichedSpecimens=0,sacSpecimens=0;
             var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(22L,"seed-22",-1),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
