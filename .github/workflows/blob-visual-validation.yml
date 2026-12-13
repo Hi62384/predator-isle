@@ -22,7 +22,7 @@ permissions:
   contents: read
 concurrency:
   group: blob-visual-validation-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/dev/blob-organic-enrichment' }}
 
 jobs:
   validate:

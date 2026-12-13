@@ -240,6 +240,12 @@ public partial class BlobVisualChecks : Node
                 if(anatomical["feature_type"].AsString()=="surface_veil")Require(anatomical["veil_openings"].AsInt32()>=2&&anatomical["transparent_veil"].AsBool()&&anatomical.ContainsKey("end_attachment"),"Surface veil lost its openwork topology or seated edges");
                 if(anatomical.TryGetValue("network_web",out var web)&&web.AsBool())Require(anatomical["network_supports"].AsGodotArray().Count==2&&anatomical["network_web_openings"].AsInt32()>=2,"Web lacks its two supports or perforated topology");
             }
+            if(anatomical.TryGetValue("rounded_apertures",out var rounded))
+            {
+                int count=anatomical["module_apertures"].AsInt32();
+                Require(rounded.AsInt32()>0&&rounded.AsInt32()<=count,"A facial or cavity module retained only stepped grid rims");
+                GD.Print($"BLOB_ROUNDED_APERTURES seed={seed} feature={anatomical["id"].AsInt32()} count={rounded.AsInt32()}/{count}");
+            }
             if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest")
             {
                 Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");

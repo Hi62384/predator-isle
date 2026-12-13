@@ -140,7 +140,22 @@ public partial class BlobOrganismPipeline
                 angles[i]=angles[i-1]+sign*Math.Max(0,delta);
             }
             bool fitted=false;
-            if(ordered&&Math.Abs(Math.Abs(angles[^1]-angles[0])-MathF.Tau)<.12f)
+            void Publish(Vector2[] ring)
+            {
+                int first=points.Count;points.AddRange(ring);
+                for(int i=0;i<count;i++)
+                {
+                    int j=(i+1)%count,a=old[i],b=old[j],u=first+i*2,mid=u+1,v=first+j*2;
+                    tris.AddRange(new[]{b,a,mid,a,u,mid,b,mid,v});
+                }
+                rounded.Add((Enumerable.Range(first,ring.Length).ToArray(),boundary.Aperture));fitted=true;
+            }
+            // A conservative inward offset works even when a grid corner
+            // reverses angle about the aperture center. Smooth the new
+            // doubled ring while retaining all incident annulus triangles.
+            if(TryInsetApertureBand(old.Select(id=>points[id]).ToArray(),opening,shrink,minRadius,out var inset))
+                Publish(inset);
+            if(!fitted&&ordered&&Math.Abs(Math.Abs(angles[^1]-angles[0])-MathF.Tau)<.12f)
             {
                 foreach(float radiusFactor in new[]{.91f,.83f,.72f})
                 {
@@ -162,13 +177,7 @@ public partial class BlobOrganismPipeline
                         if((a-b).Cross(mid-b)>=-1e-9f||(u-a).Cross(mid-a)>=-1e-9f||(mid-b).Cross(v-b)>=-1e-9f){valid=false;break;}
                     }
                     if(!valid)continue;
-                    int first=points.Count;points.AddRange(ring);
-                    for(int i=0;i<count;i++)
-                    {
-                        int j=(i+1)%count,a=old[i],b=old[j],u=first+i*2,mid=u+1,v=first+j*2;
-                        tris.AddRange(new[]{b,a,mid,a,u,mid,b,mid,v});
-                    }
-                    rounded.Add((Enumerable.Range(first,ring.Length).ToArray(),boundary.Aperture));fitted=true;break;
+                    Publish(ring);break;
                 }
             }
             if(!fitted)rounded.Add(boundary);
@@ -205,6 +214,98 @@ public partial class BlobOrganismPipeline
             }
         }
         return true;
+    }
+
+    // The perimeter is counterclockwise because it is the boundary of
+    // a hole in the negatively wound front patch. Offset its adjacent
+    // edge normals, then round only the inner contour. No original body
+    // triangles are moved by this preferred path.
+    private static bool TryInsetApertureBand(Vector2[] perimeter,Aperture opening,float shrink,float minimumRadius,out Vector2[] result)
+    {
+        result=Array.Empty<Vector2>();int count=perimeter.Length;
+        float shortest=float.PositiveInfinity,winding=0;
+        for(int i=0;i<count;i++)
+        {
+            shortest=Math.Min(shortest,perimeter[i].DistanceTo(perimeter[(i+1)%count]));
+            winding+=perimeter[i].Cross(perimeter[(i+1)%count]);
+        }
+        if(count<4||shortest<1e-5f||winding<=0)return false;
+        bool Inside(Vector2 p)
+        {
+            bool inside=false;
+            for(int i=0;i<count;i++)
+            {
+                var a=perimeter[i];var b=perimeter[(i+1)%count];
+                if((a.Y>p.Y)!=(b.Y>p.Y)&&p.X<(b.X-a.X)*(p.Y-a.Y)/(b.Y-a.Y)+a.X)inside=!inside;
+            }
+            return inside;
+        }
+        bool Band(Vector2[] ring,int k)
+        {
+            int j=(k+1)%count;var a=perimeter[k];var b=perimeter[j];
+            var u=ring[k*2];var mid=ring[k*2+1];var v=ring[j*2];
+            return (a-b).Cross(mid-b)<-1e-9f&&(u-a).Cross(mid-a)<-1e-9f&&(mid-b).Cross(v-b)<-1e-9f;
+        }
+        // A positive local Jacobian is necessary but not by itself
+        // sufficient for a simple ring. Check nonadjacent intersections
+        // and crossings of the fixed outer contour before publication.
+        static bool Crosses(Vector2 a,Vector2 b,Vector2 c,Vector2 d)
+        {
+            if(Math.Max(a.X,b.X)<Math.Min(c.X,d.X)||Math.Max(c.X,d.X)<Math.Min(a.X,b.X)||
+                Math.Max(a.Y,b.Y)<Math.Min(c.Y,d.Y)||Math.Max(c.Y,d.Y)<Math.Min(a.Y,b.Y))return false;
+            float x=(b-a).Cross(c-a),y=(b-a).Cross(d-a),u=(d-c).Cross(a-c),v=(d-c).Cross(b-c);
+            return x*y<=0&&u*v<=0;
+        }
+        bool Valid(Vector2[] ring)
+        {
+            for(int i=0;i<count;i++)if(!Band(ring,i))return false;
+            for(int i=0;i<ring.Length;i++)
+            {
+                if(!ring[i].IsFinite()||!Inside(ring[i]))return false;
+                int j=(i+1)%ring.Length;
+                for(int k=i+2;k<ring.Length;k++)
+                {
+                    int l=(k+1)%ring.Length;if(l==i)continue;
+                    if(Crosses(ring[i],ring[j],ring[k],ring[l]))return false;
+                }
+                for(int k=0;k<count;k++)if(Crosses(ring[i],ring[j],perimeter[k],perimeter[(k+1)%count]))return false;
+            }
+            return true;
+        }
+        foreach(float factor in new[]{.16f,.10f,.055f})
+        {
+            var corners=new Vector2[count];bool safe=true;
+            for(int i=0;i<count;i++)
+            {
+                var incoming=(perimeter[i]-perimeter[(i+count-1)%count]).Normalized();
+                var outgoing=(perimeter[(i+1)%count]-perimeter[i]).Normalized();
+                var a=new Vector2(-incoming.Y,incoming.X);var b=new Vector2(-outgoing.Y,outgoing.X);
+                float denominator=1+a.Dot(b);
+                if(denominator<.08f){safe=false;break;}
+                corners[i]=perimeter[i]+(a+b)*(shortest*factor/denominator);
+            }
+            if(!safe)continue;
+            var ring=new Vector2[count*2];
+            for(int i=0;i<count;i++){ring[i*2]=corners[i];ring[i*2+1]=(corners[i]+corners[(i+1)%count])*.5f;}
+            if(!Valid(ring))continue;
+            var backup=(Vector2[])ring.Clone();
+            for(int pass=0;pass<7;pass++)for(int i=0;i<ring.Length;i++)
+            {
+                var original=ring[i];var radial=opening.Coordinates(original);
+                if(radial.LengthSquared()<1e-8f)continue;
+                var desired=opening.Point(radial.Normalized()*Math.Min(shrink,Math.Max(minimumRadius*.9f,radial.Length()*.84f)));
+                var target=((ring[(i+ring.Length-1)%ring.Length]+ring[(i+1)%ring.Length])*.5f).Lerp(desired,.25f);
+                foreach(float amount in new[]{.65f,.35f,.15f})
+                {
+                    ring[i]=original.Lerp(target,amount);int k=i/2;
+                    if(Inside(ring[i])&&Band(ring,k)&&Band(ring,(k+count-1)%count))break;
+                    ring[i]=original;
+                }
+            }
+            if(!Valid(ring))ring=backup;
+            result=ring;return true;
+        }
+        return false;
     }
 
     private D? FaceModule(D host,BlobModuleProjection projection,int quality,bool materials)

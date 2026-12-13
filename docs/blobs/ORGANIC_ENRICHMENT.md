@@ -50,3 +50,13 @@ physical GPU performance and the original FPS spike remain unverified.
 Existing topology, attachment, material, interactive lab and both
 renderer gates and the 40-seed gallery remain active. Artistic parity
 must be assessed from actual Godot renders.
+
+A numerical 2D contour sweep covered 120 varied synthetic aperture grids at
+resolutions 32, 34, 44, 52 and 54. All 120 accepted an inset ring with
+orientation-preserving annular triangles (12,474 triangle checks). The
+production path also rejects nonadjacent intersections and outer-boundary
+crossings. These independent numeric exercises do not replace Godot 3D
+mesh, renderer or gameplay verification. A previous rectangular-sheet
+parameter-space sweep passed 5,400 triangle winding checks. Only stale
+validation runs on this dedicated enrichment branch may be superseded by
+its newer checkpoints; other branches retain their CI concurrency policy.
