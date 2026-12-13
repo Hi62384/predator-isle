@@ -21,7 +21,7 @@ internal static class ShorelineFieldChecks
         field.Rebuild(Vector2.Zero,0,2,.5f,Beach,_=>false);
         require(field.Samples==OceanShoreField.Side*OceanShoreField.Side&&field.Bytes.Length<110000,
             "Shore field exceeded its fixed published-height sample or texture budget.");
-        require(Channel(new Vector2(-4,0),0)>.4f&&Channel(new Vector2(-4,0),1)==0&&
+        require(Channel(new Vector2(-4,0),0)>.4f&&Channel(new Vector2(-4,0),1)<-3f&&
             Channel(new Vector2(2,0),1)<=OceanShoreField.MaximumRunupDistance&&
             Channel(new Vector2(10,0),1)>OceanShoreField.MaximumRunupDistance,
             "Coast field did not distinguish sea, connected runup and dry beach.");
@@ -59,13 +59,13 @@ internal static class ShorelineFieldChecks
             "Absent published ground invented a connected shoreline.");
 
         field.Rebuild(Vector2.Zero,0,2,.5f,Beach,_=>false);
-        float before=Channel(Vector2.Zero,2);
+        float before=Channel(new Vector2(2,0),2);
         field.Rebuild(new Vector2(4,0),0,6,.5f,Beach,_=>false);
-        float retained=Channel(Vector2.Zero,2);
+        float retained=Channel(new Vector2(2,0),2);
         require(before>.65f&&retained>=before*.96f&&retained<=before+.001f,
             "Wet sand immediately dried or moved with the camera when a wave receded.");
         field.Rebuild(new Vector2(4,0),0,6,18,Beach,_=>false);
-        require(Channel(Vector2.Zero,2)<retained*.40f,
+        require(Channel(new Vector2(2,0),2)<retained*.40f,
             "Retained beach wetness did not decay after the drying interval.");
         field.SetEnabled(false);
         require(field.Values[3]==0,"Invalidated coast field left cloned chunk materials enabled.");
@@ -73,6 +73,21 @@ internal static class ShorelineFieldChecks
         require(field.Values[0]==field.Origin.X&&field.Values[1]==field.Origin.Y&&field.Values[3]==1,
             "Unfiltered field metadata did not publish the recentered origin and validity.");
 
+        // The analytic field must produce coherent shoreward motion on coasts
+        // of arbitrary orientation, including oblique approaches up to 45 degrees.
+        float minAngle=90f,maxAngle=0f;
+        for(int heading=0;heading<360;heading+=15)
+        {
+            Vector2 normal=Vector2.Right.Rotated(Mathf.DegToRad(heading));
+            for(int z=-160;z<=160;z+=8)for(int x=-160;x<=160;x+=8)
+            {
+                var direction=OceanShoreField.Approach(new Vector2(x,z),normal);
+                float angle=Mathf.RadToDeg(Mathf.Acos(Math.Clamp(direction.Dot(normal),-1,1)));
+                require(angle<=45.01f&&direction.Dot(normal)>.70f,"Wave travels sideways, backwards, or exceeds the approach bound.");
+                minAngle=Math.Min(minAngle,angle);maxAngle=Math.Max(maxAngle,angle);
+            }
+        }
+        require(minAngle<3f&&maxAngle>30f,"Wave approach does not vary across the coastline.");
         float min=float.MaxValue,max=float.MinValue;
         for(int z=-36;z<=36;z+=4)
         {float reach=OceanShoreField.RunupReach(new Vector2(0,z),2);min=Math.Min(min,reach);max=Math.Max(max,reach);}

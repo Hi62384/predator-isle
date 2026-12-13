@@ -18,7 +18,11 @@ uniform bool terrain_footprint_lod=true;
 float terrain_min_pixel_span(vec2 dx,vec2 dy){
  return abs(dx.x*dy.y-dx.y*dy.x)/max(sqrt(dot(dx,dx)+dot(dy,dy)),0.000001);
 }
-bool terrain_full_repeat(vec2 dx,vec2 dy){
- return terrain_footprint_lod && terrain_min_pixel_span(dx,dy)>=1.25;
+// Fade the sampling shortcut in over a full pixel-footprint interval.
+// An immediate switch can leave rectangular bands at mip/LOD boundaries.
+float terrain_footprint_blend(vec2 dx,vec2 dy){
+ return terrain_footprint_lod?smoothstep(1.25,2.1,terrain_min_pixel_span(dx,dy)):0.0;
 }
+bool terrain_full_repeat(vec2 dx,vec2 dy){return terrain_footprint_blend(dx,dy)>=1.0;}
+float terrain_normal_fade(float fine){return smoothstep(.001,.12,fine);}
 #endif

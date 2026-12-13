@@ -9,9 +9,9 @@ namespace PredatorIsle.Terrain;
 /// there are no physics or CPU particle updates.</summary>
 internal sealed class OceanShoreRenderer
 {
-    internal const int AlongIntervals=8;
-    internal const int ProfileIntervals=14;
-    internal const int DropletsPerSegment=18;
+    internal const int AlongIntervals=40;
+    internal const int ProfileIntervals=32;
+    internal const int DropletsPerSegment=64;
     internal const int MaxSheetTriangles=OceanShorePlan.MaximumSegments*AlongIntervals*ProfileIntervals*2;
     internal const int MaxSprayTriangles=OceanShorePlan.MaximumSegments*DropletsPerSegment*2;
     private readonly Node3D root;
@@ -19,6 +19,7 @@ internal sealed class OceanShoreRenderer
     private readonly MultiMesh? spray;
     private readonly MultiMeshInstance3D sheetNode;
     private readonly MultiMeshInstance3D? sprayNode;
+    private readonly ShaderMaterial sourceMaterial;
     private readonly ShaderMaterial sheetMaterial;
     private readonly ShaderMaterial? sprayMaterial;
     private readonly OceanShorePlan.Anchor[] published=new OceanShorePlan.Anchor[OceanShorePlan.MaximumSegments];
@@ -31,6 +32,7 @@ internal sealed class OceanShoreRenderer
 
     internal OceanShoreRenderer(Node parent,ShaderMaterial source,bool enableSpray)
     {
+        sourceMaterial=source;
         root=new Node3D{Name="NearShoreEffects",Visible=false};
         parent.AddChild(root);
         sheetMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean_breaker.gdshader"),RenderPriority=1};
@@ -44,6 +46,7 @@ internal sealed class OceanShoreRenderer
         {
             sprayMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean_spray.gdshader"),RenderPriority=2};
             Copy(source,sprayMaterial,"wave_height","wave_speed");
+            ChunkTerrain.BindOceanSpectrum(sprayMaterial);
             spray=Instances(CreateSpray(sprayMaterial));
             sprayNode=new MultiMeshInstance3D{Name="BreakerSpray",Multimesh=spray,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
@@ -70,6 +73,10 @@ internal sealed class OceanShoreRenderer
     {
         int count=Math.Min(anchors.Length,OceanShorePlan.MaximumSegments);
         if(count==0){Hide();return;}
+        // Republish the same coast atlas sampled by the base ocean. The
+        // planner runs at a bounded cadence; nothing is allocated per frame.
+        Copy(sourceMaterial,sheetMaterial,"ocean_shore_map","ocean_shore_enabled","ocean_shore_required");
+        if(sprayMaterial is not null)Copy(sourceMaterial,sprayMaterial,"ocean_shore_map","ocean_shore_enabled","ocean_shore_required");
         bool originChanged=origin!=publishedOrigin||sea!=publishedSea;
         if(originChanged)root.GlobalPosition=new Vector3(origin.X,sea,origin.Y);
         for(int i=0;i<count;i++)
@@ -81,7 +88,7 @@ internal sealed class OceanShoreRenderer
             var tangent=new Vector3(a.Shoreward.Y,0,-a.Shoreward.X)*a.Width;
             var local=a.Position-origin;
             var transform=new Transform3D(new Basis(tangent,Vector3.Up,shore),new Vector3(local.X,0,local.Y));
-            var parameters=new Color(a.Phase,a.Strength,0,1);
+            var parameters=new Color(a.Phase,a.Strength,Mathf.Clamp((a.Speed-1f)/1.4f,0f,1f),1);
             sheets.SetInstanceTransform(i,transform);sheets.SetInstanceCustomData(i,parameters);
             if(spray is not null)
             {spray.SetInstanceTransform(i,transform);spray.SetInstanceCustomData(i,parameters);}

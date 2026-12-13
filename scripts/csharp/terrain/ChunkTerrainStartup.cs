@@ -196,8 +196,19 @@ public partial class ChunkTerrain
         =>float.IsFinite(altitude)&&altitude>=(alreadyActive?3600f:4200f);
 
     internal static bool ConfigureOceanGrid(PlaneMesh plane,bool geometry)
+        => ConfigureOceanGrid(plane,geometry?OceanGridIntervals:0);
+
+    internal static int OceanIntervalsForAltitude(float altitude,int current)
     {
-        int divisions=geometry?OceanGridIntervals-1:0;
+        if(!float.IsFinite(altitude))return 0;
+        if(altitude>=(current==0?820f:900f))return 0;
+        if(altitude<=(current==OceanGridIntervals?38f:28f))return OceanGridIntervals;
+        return OceanGridMediumIntervals;
+    }
+
+    private static bool ConfigureOceanGrid(PlaneMesh plane,int intervals)
+    {
+        int divisions=Math.Max(0,intervals-1);
         if(plane.SubdivideWidth==divisions&&plane.SubdivideDepth==divisions)return false;
         plane.SubdivideWidth=divisions;plane.SubdivideDepth=divisions;
         return true;
@@ -213,9 +224,12 @@ public partial class ChunkTerrain
             ocean_refraction&&ocean_shore_detail&&oceanRefractedMaterial is not null&&
             UseOceanRefraction(altitude,plane.Material==oceanRefractedMaterial)?
                 oceanRefractedMaterial:oceanBaseMaterial;
-        bool gridChanged=ConfigureOceanGrid(plane,ocean_wave_geometry&&DisplayServer.GetName()!="headless"&&!far);
+        int intervals=ocean_wave_geometry&&DisplayServer.GetName()!="headless"&&!far
+            ?OceanIntervalsForAltitude(altitude,plane.SubdivideWidth==0?0:plane.SubdivideWidth+1):0;
+        bool gridChanged=ConfigureOceanGrid(plane,intervals);
         if(plane.Material==selected&&!gridChanged)return;
         selected.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?plane.Size.X:0f);
+        selected.SetShaderParameter("ocean_grid_intervals",(float)intervals);
         // Before exchanging variants, bind the latest complete mask (or
         // clear it). All ocean materials share the current atlas.
         SetOceanExclusion(selected,oceanLandTexture,oceanLookupTexture,
@@ -225,21 +239,54 @@ public partial class ChunkTerrain
     // Preserve existing custom Water colors; opt into the literal old palette
     // when the configured colors are still the historical defaults.
     [Export] public bool ocean_use_legacy_palette { get; set; } = false;
-    internal const int OceanGridIntervals = 128;
+    internal const int OceanGridIntervals = 256;
+    internal const int OceanGridMediumIntervals = 128;
     internal const float OceanGridStep = 2f;
 
     internal static PlaneMesh CreateOceanPlane(ShaderMaterial material,bool geometry)
     {
         int subdivisions=geometry?OceanGridIntervals-1:0;
+        material.SetShaderParameter("ocean_grid_intervals",geometry?(float)OceanGridIntervals:0f);
         return new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions};
     }
 
     // The imported, original RGBA data tile is shared by both ocean
     // variants. Only rendered worlds load it; server/headless startup
     // remains on the existing flat water and cave-mask path.
+    private static Texture2D[]? oceanSpectrumTextures;
+    internal static void BindOceanSpectrum(ShaderMaterial material)
+    {
+        if(DisplayServer.GetName()=="headless")return;
+        if(oceanSpectrumTextures is null)
+        {
+            string[] names={"swell","wind","chop"};
+            var textures=new Texture2D[names.Length];
+            for(int i=0;i<names.Length;i++)
+            {
+                var source=GD.Load<Texture2D>($"res://materials/ocean_spectral_{names[i]}.png")
+                    ?? throw new InvalidOperationException("Missing baked spectral ocean cascade: "+names[i]);
+                using var image=source.GetImage();
+                if(image is null||image.IsEmpty())throw new InvalidOperationException("Empty spectral ocean cascade.");
+                if(image.HasMipmaps())textures[i]=source;
+                else
+                {
+                    if(image.IsCompressed()&&image.Decompress()!=Error.Ok)throw new InvalidOperationException("Cannot decompress spectral ocean cascade.");
+                    image.GenerateMipmaps(false);
+                    textures[i]=ImageTexture.CreateFromImage(image);
+                }
+            }
+            oceanSpectrumTextures=textures;
+        }
+        material.SetShaderParameter("ocean_spectral_swell",oceanSpectrumTextures[0]);
+        material.SetShaderParameter("ocean_spectral_wind",oceanSpectrumTextures[1]);
+        material.SetShaderParameter("ocean_spectral_chop",oceanSpectrumTextures[2]);
+        material.SetShaderParameter("ocean_spectrum_enabled",true);
+    }
+
     internal static Texture2D? BindOceanDetail(ShaderMaterial material)
     {
         if(DisplayServer.GetName()=="headless")return null;
+        BindOceanSpectrum(material);
         var texture=GD.Load<Texture2D>("res://materials/ocean_detail.png");
         if(texture is null)return null;
         material.SetShaderParameter("ocean_detail_map",texture);
