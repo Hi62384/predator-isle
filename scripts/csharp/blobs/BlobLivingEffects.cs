@@ -59,18 +59,20 @@ internal sealed class BlobLivingEffects
                 var mesh=part["mesh"].AsGodotDictionary();
                 var p=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
                 var binds=mesh["binds"].AsFloat32Array();var attached=mesh["anchors"].AsFloat32Array();var mechanics=mesh["mechanics"].AsFloat32Array();
-                bool bridge=feature.TryGetValue("persistent_tether",out var wetBridge)&&wetBridge.AsBool();
+                bool sheet=feature["feature_type"].AsString() is "surface_veil" or "network_web";
+                bool bridge=(feature.TryGetValue("persistent_tether",out var wetBridge)&&wetBridge.AsBool())||
+                    (feature.TryGetValue("network_canopy_arch",out var arch)&&arch.AsBool());
                 for(int site=1;site<MaxFilaments;site++)
                 {
                     int best=-1;float score=float.NegativeInfinity;
                     for(int i=0;i<p.Length;i++)
                     {
                         int at=i*4;float t=mechanics[at+3];
-                        if(bridge?t<.15f||t>.85f:t<.76f)continue;
-                        if(p[i].Y>main.Rest.Y+scale*.14f||p[i].DistanceSquaredTo(main.Rest)>scale*scale*.19f)continue;
+                        if(!sheet&&(bridge?t<.15f||t>.85f:t<.76f))continue;
+                        if(p[i].Y>main.Rest.Y+scale*.18f||p[i].DistanceSquaredTo(main.Rest)>scale*scale*(sheet||bridge?.52f:.19f))continue;
                         float separation=float.PositiveInfinity;
                         foreach(var old in result)separation=Math.Min(separation,p[i].DistanceSquaredTo(old.Rest));
-                        if(separation<scale*scale*.0025f)continue;
+                        if(separation<scale*scale*(sheet||bridge?.008f:.0025f))continue;
                         float rank=separation/(scale*scale)-n[i].Y*.12f-(p[i].Y-main.Rest.Y)/scale*.40f;
                         if(rank>score){score=rank;best=i;}
                     }
@@ -139,12 +141,13 @@ internal sealed class BlobLivingEffects
             {
                 var item=raw.AsGodotDictionary();var feature=item["feature"].AsGodotDictionary();
                 if(feature.TryGetValue("module_kind",out var k))Add(item["mesh"].AsGodotDictionary(),k.AsString()=="face",true,k.AsString() is "nest" or "cavity");
-                if(feature["feature_type"].AsString() is "slime_cord" or "mucus_tether" or "network_fork" or "network_drape" or "surface_veil" or "network_web")
+                if(feature["feature_type"].AsString() is "slime_cord" or "mucus_tether" or "network_fork" or "network_drape" or "surface_veil" or "network_web" or "network_crown")
                 {
                     var mesh=item["mesh"].AsGodotDictionary();var positions=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();var attached=mesh["anchors"].AsFloat32Array();var mechanics=mesh["mechanics"].AsFloat32Array();
                     Anchor? tip=null;float best=float.NegativeInfinity;
                     bool veil=feature["feature_type"].AsString() is "surface_veil" or "network_web";
-                    bool tether=feature.TryGetValue("persistent_tether",out var persistent)&&persistent.AsBool();
+                    bool tether=(feature.TryGetValue("persistent_tether",out var persistent)&&persistent.AsBool())||
+                        (feature.TryGetValue("network_canopy_arch",out var arch)&&arch.AsBool());
                     for(int i=0;i<positions.Length;i++)
                     {
                         int at=i*4;
@@ -155,9 +158,12 @@ internal sealed class BlobLivingEffects
                         {
                             if(mechanics[at+3]<.18f||mechanics[at+3]>.82f)continue;
                         }
-                        else if(mechanics[at+3]<.88f||!veil&&binds[at+2]<.7f)continue;
-                        float score=(tether?1:mechanics[at+3])-normals[i].Y*.12f-positions[i].Y*.24f;
-                        if(veil)score+=.24f;
+                        else if(!veil&&(mechanics[at+3]<.88f||binds[at+2]<.7f))continue;
+                        // Sheet row coordinates describe travel along the
+                        // support, not vertical height. A drip must select
+                        // its actual low exposed surface instead of one end.
+                        float score=(tether||veil?1:mechanics[at+3])-normals[i].Y*.22f-positions[i].Y*.24f;
+                        if(veil)score+=.36f;
                         if(score>best){best=score;tip=new Anchor(positions[i],false,feature["id"].AsInt32(),normals[i],new Vector4(binds[at],binds[at+1],binds[at+2],binds[at+3]),new Vector4(attached[at],attached[at+1],attached[at+2],attached[at+3]),true);}
                     }
                     if(tip is Anchor point)surfaceTips.Add((point,best));
@@ -176,7 +182,7 @@ internal sealed class BlobLivingEffects
         float scale=data.TryGetValue("dna",out var dnaValue)?Math.Max(.15f,dnaValue.AsGodotDictionary()["size"].AsSingle()):1;
         foreach(var candidate in surfaceTips)
         {
-            if(result.Count>=PerBlobLimit-1)break;
+            if(result.Count>=PerBlobLimit)break;
             if(result.Exists(a=>a.Rest.DistanceSquaredTo(candidate.Anchor.Rest)<scale*scale*.0169f))continue;
             result.Add(candidate.Anchor);
         }
@@ -243,13 +249,13 @@ internal sealed class BlobLivingEffects
             using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*MaxFilaments,VisibleInstanceCount=0};
             dropCloud=new MultiMeshInstance3D{Name="BiologicalSaliva",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
             using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
-            using var thread=new CylinderMesh{BottomRadius=.0065f,TopRadius=.0037f,Height=1,RadialSegments=7,Rings=1,Material=material};
+            using var thread=new CylinderMesh{BottomRadius=.0092f,TopRadius=.0048f,Height=1,RadialSegments=7,Rings=1,Material=material};
             using var strands=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=thread,InstanceCount=PerBlobLimit*MaxFilaments*Segments,VisibleInstanceCount=0};
             filamentCloud=new MultiMeshInstance3D{Name="BiologicalFilaments",Multimesh=strands,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(filamentCloud);
         }
         var sites=lipSites.TryGetValue(anchor.Owner,out var points)?points:new[]{anchor};
-        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=1.55+anchor.Owner%5*.34,
-            Length=(.46f+(anchor.Owner%7)*.12f)*(anchor.SurfaceDrip?1.20f:1)*Math.Clamp(actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle(),.75f,1.8f)};
+        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=1.23+anchor.Owner%5*.29,
+            Length=(.46f+(anchor.Owner%7)*.12f)*(anchor.SurfaceDrip?1.48f:1.12f)*Math.Clamp(actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle(),.75f,1.8f)};
         Array.Fill(state.LastCycle,-1);drips.Add(state);
     }
     private void AnimateDrip(DripSource state,double phase,MultiMesh dropsMesh,MultiMesh strandsMesh,ref int tips,ref int segments)
@@ -259,7 +265,7 @@ internal sealed class BlobLivingEffects
             var anchor=state.Sites[index];double clock=phase/(state.Interval*(1+index*.17))+state.Offset+index*.31,cycle=clock-Math.Floor(clock);
             var normal=anchor.Direction(actor.solver);
             if(!normal.IsFinite()||normal.LengthSquared()<.1f)normal=Vector3.Up;
-            var source=anchor.Position(actor.solver)+normal*.012f;
+            var source=anchor.Position(actor.solver)-normal*.003f;
             float grow=(float)Math.Clamp(cycle/.86,0,1);grow=grow*grow*(3-2*grow);
             bool hanging=cycle<.88;
             float length=state.Length*(1-index*.17f);
@@ -274,7 +280,7 @@ internal sealed class BlobLivingEffects
             {
                 for(int i=0;i<drops.Length;i++)if(drops[i].Life<=0)
                 {
-                    drops[i]=new Drop{Position=actor.body.ToGlobal(end),Velocity=Vector3.Down*.20f,Life=2.1f,Size=.024f+(anchor.Owner%3)*.004f};break;
+                    drops[i]=new Drop{Position=actor.body.ToGlobal(end),Velocity=Vector3.Down*.20f,Life=2.1f,Size=.033f+(anchor.Owner%3)*.005f};break;
                 }
             }
             state.LastCycle[index]=cycle;
@@ -288,7 +294,7 @@ internal sealed class BlobLivingEffects
             if(grow>.20f)
             {
                 var tip=actor.ToLocal(actor.body.ToGlobal(end));
-                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.017f+.010f*grow,.025f+.035f*grow),tip));
+                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.022f+.013f*grow,.033f+.043f*grow),tip));
             }
         }
     }

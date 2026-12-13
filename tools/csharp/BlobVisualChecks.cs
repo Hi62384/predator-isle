@@ -767,7 +767,7 @@ public partial class BlobVisualChecks : Node
                     Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");
                     int fringe=data["appendages"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary().TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool());
                     ordinarySpecimens++;if(fringe>0)fringeSpecimens++;
-                    Require(fringe<=(wide?8:12),"Permanent liquid fringe exceeded its local allocation");
+                    Require(fringe<=(wide?12:16),"Permanent liquid fringe exceeded its local allocation");
                     GD.Print($"BLOB_LIQUID_FRINGE seed={item.Item1} pieces={fringe}");
                 }
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};

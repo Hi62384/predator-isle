@@ -85,6 +85,21 @@ internal static class BlobNetworkChecks
         {
             var feature=part["feature"].AsGodotDictionary();var mesh=part["mesh"].AsGodotDictionary();
             string label=$"Connective feature {feature["id"]}";
+            if(mesh.ContainsKey("centerline")&&mesh.ContainsKey("sides"))
+            {
+                var tube=mesh["vertices"].AsVector3Array();var line=mesh["centerline"].AsVector3Array();
+                int sides=mesh["sides"].AsInt32();
+                foreach(bool ending in new[]{false,true})
+                {
+                    if(!feature.TryGetValue(ending?"end_attachment":"surface_attachment",out var authoredSeat))continue;
+                    using var seat=authoredSeat.AsGodotDictionary();
+                    var p=seat["point"].AsVector3();var n=seat["normal"].AsVector3().Normalized();
+                    float depth=(p-(ending?line[^1]:line[0])).Dot(n);
+                    int first=ending?(line.Length-1)*sides:0;
+                    require(depth>0&&Enumerable.Range(first,sides).All(i=>(tube[i]-p).Dot(n)<=-depth*.34f+epsilon),
+                        $"{label} exposes a flat tube cap beyond its supporting tangent plane");
+                }
+            }
             if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString()=="rounded_openwork_v2")
             {
                 var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();

@@ -29,7 +29,7 @@ public partial class BlobOrganismPipeline
         // fringe tube (144 triangles) before large supports use the budget.
         // Lower detail/fiber controls retain proportionately fewer strands.
         int reservedFringe=materials&&N(dna,"wetness")>.18&&N(Controls,"detail")>.15
-            ?Math.Min(quality==0?8:12,target/5):0;
+            ?Math.Min(quality==0?12:16,target/5):0;
         int activeTriangleLimit=NetworkTriangleLimit-reservedFringe*144;
         using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*982451653UL+10909UL)};
         float R(float a,float b)=>random.RandfRange(a,b);
@@ -192,7 +192,7 @@ public partial class BlobOrganismPipeline
                     var child=AddNetwork(trunkFeature,site,null,fork,profile,"network_fork","root",true,trunkFeature);
                     if(child is null)continue;
                     var childFeature=child["feature"].AsGodotDictionary();
-                    if(crown&&branch==0&&N(Controls,"membranes")>.2&&total<target)
+                    if((crown||i%6==5)&&branch==0&&N(Controls,"membranes")>.2&&total<target)
                     {
                         // The local web spans the actual parent and fork
                         // centerlines. Both rails inherit the same motion field.
@@ -287,17 +287,18 @@ public partial class BlobOrganismPipeline
                 var uv=mesh["uvs"].AsVector2Array();var mech=mesh["mechanics"].AsFloat32Array();
                 int owner=feature["id"].AsInt32();
                 var roots=new List<Vector3>();
-                for(int k=0;k<2;k++)
+                bool broad=Is(S(feature,"feature_type"),"network_web","surface_veil","network_crown","network_drape");
+                for(int k=0;k<(broad?3:2);k++)
                 {
                     int best=-1;float rank=float.NegativeInfinity;
                     for(int i=0;i<v.Length;i++)
                     {
                         float t=mech[i*4+3],height=v[i].Y-ground;
-                        if(t<.45f||height<size*.20f||n[i].Y>.42f||roots.Any(q=>q.DistanceSquaredTo(v[i])<size*size*.018f))continue;
+                        if((!broad&&t<.45f)||height<size*.20f||n[i].Y>.42f||roots.Any(q=>q.DistanceSquaredTo(v[i])<size*size*.012f))continue;
                         var outward=new Vector3(v[i].X,0,v[i].Z).Normalized();
                         float exterior=n[i].Dot(outward);
                         if(exterior<-.12f)continue;
-                        float score=height/size*.48f-n[i].Y*.22f+exterior*.30f+t*.13f;
+                        float score=height/size*.30f-n[i].Y*.36f+exterior*.28f+(broad?0:t*.13f);
                         if(score>rank){rank=score;best=i;}
                     }
                     if(best<0)break;
@@ -319,8 +320,8 @@ public partial class BlobOrganismPipeline
                 var frame=Frame(outward);var extent=bounds.Size*.5f;
                 var radii=new Vector3(Math.Max(size*.25f,extent.Dot(frame.X.Abs())),Math.Max(size*.25f,extent.Dot(frame.Y.Abs())),Math.Max(size*.25f,extent.Dot(frame.Z.Abs())));
                 var projection=new BlobModuleProjection(shell,bounds.GetCenter(),radii,frame);
-                float radius=size*R(.0038f,.0068f);
-                float length=Math.Min(seat.Point.Y-ground-size*.045f,size*R(.25f,.70f));
+                float radius=size*R(.0042f,.0083f);
+                float length=Math.Min(seat.Point.Y-ground-size*.045f,size*R(.29f,.87f));
                 if(length<size*.14f)continue;
                 var points=new Vector3[12];var widths=new float[12];bool valid=true;
                 float drift=R(-.055f,.055f)*size;

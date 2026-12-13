@@ -73,10 +73,12 @@ TissueCoat tissue_coat(TissueSample film,float local_wet,float sheltered,float i
 	float basin=smoothstep(.29,.78,film.pigment);
 	// Continuous thin film with much thicker irregular rivulets and menisci.
 	// At zero hydration, no exterior coating is authored.
-	c.pooling=wetness*clamp(.12+.60*river+.19*basin+.22*sheltered+.24*local_wet,0.0,1.0);
-	c.coverage=max(interior*.78,wetness*clamp(.68+.24*river+.12*basin+.18*sheltered,0.0,.98));
-	c.roughness=clamp(.26-.13*c.pooling-.065*c.coverage+length(film.slope)*.055,.095,.31);
-	c.tint=1.0-.17*c.coverage-.15*c.pooling;
+	c.pooling=wetness*clamp(.16+.55*river+.23*basin+.25*sheltered+.24*local_wet,0.0,1.0);
+	c.coverage=max(interior*.78,wetness*clamp(.76+.15*river+.10*basin+.13*sheltered,0.0,.99));
+	// A mostly continuous, clear dielectric skin over the irregular
+	// substrate. The menisci have a tighter lobe than the dry tissue.
+	c.roughness=clamp(.235-.14*c.pooling-.07*c.coverage+length(film.slope)*.042,.075,.30);
+	c.tint=1.0-.13*c.coverage-.20*c.pooling;
 	return c;
 }
 TissueSample micro_tissue_sample(vec3 p,vec3 w,vec3 px,vec3 py,float scale,float quality){

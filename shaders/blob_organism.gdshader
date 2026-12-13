@@ -183,7 +183,7 @@ void fragment() {
 	}
 	slope+=micro_amount*(micro.slope*.95+grain.slope*.48);
 	// A thick pool rounds only the finest relief; it doesn't flatten the anatomy.
-	slope=mix(slope,film.slope*.38,coat.pooling*.20)+smooth_sac.slope*veins*.34;
+	slope=mix(slope,film.slope*.25,coat.pooling*.36)+smooth_sac.slope*veins*.34;
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail*(1.0-eye));
 	float rim_wet=smoothstep(.62,.98,hydration)*pit_w;
 	float wet=clamp(hydration*(.07+.15*streak)+rim_wet*.49+sac_w*.56+membrane_w*.48+cord_w*(.17+.20*root)+pit_w*.11+inner*.88+eye*.96+pustules*.19+fluid_mask*.73,0.0,1.0);
@@ -192,8 +192,8 @@ void fragment() {
 	// Base GGX remains wet in Compatibility, while Forward+ also gets
 	// the secondary transparent dielectric reflection lobe.
 	float substrate=rough*roughness_scale+length(slope)*.045;
-	float wet_rough=clamp(.33-.13*coat.pooling+length(micro.slope)*.12+.045*grain.pattern,.18,.43);
-	ROUGHNESS=clamp(mix(substrate,wet_rough,coat.coverage*.88)-wet*.022,.16,.96);
+	float wet_rough=clamp(.32-.16*coat.pooling+length(micro.slope)*.08+.035*grain.pattern,.135,.43);
+	ROUGHNESS=clamp(mix(substrate,wet_rough,coat.coverage*.92)-wet*.022,.13,.96);
 	METALLIC=0.0;
 	CLEARCOAT=clamp(coat.coverage*.95+inner*.12+eye*.20,0.0,1.0);
 	CLEARCOAT_ROUGHNESS=coat.roughness;
