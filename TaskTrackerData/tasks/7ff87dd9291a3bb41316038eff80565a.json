@@ -2,12 +2,12 @@
   "branch": "",
   "category_id": "c3d0b8e72ee70cfa083802120da37160",
   "created_at": "2026-12-14T02:57:02.227106673Z",
-  "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to proceduralize it, like random variations in the mesh (where changes are appropriate, dont do mesh changes where like theres random noise displacement, but do mesh change like different limb size, or fatness, or horn size for certain animals). also make the animals have a base size that can be changed, and other base stats (although most stats will be based off of base size). also make it so that a",
+  "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to proceduralize it, like random variations in the mesh (where changes are appropriate, dont do mesh changes where like theres random noise displacement, but do mesh change like different limb size, or fatness, or horn size for certain animals). also make the animals have a base size that can be changed, and other base stats (although most stats will be based off of base size). also make it so that animal textures can be ",
   "id": "7ff87dd9291a3bb41316038eff80565a",
   "latest_commit": "",
   "name": "procedural animals",
   "notes": "",
   "order": "1797217022227106673",
   "status": "not_started",
-  "updated_at": "2026-12-14T08:10:37.643775700Z"
+  "updated_at": "2026-12-14T08:10:41.340510000Z"
 }
