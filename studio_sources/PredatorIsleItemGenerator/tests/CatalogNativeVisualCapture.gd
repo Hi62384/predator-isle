@@ -150,6 +150,10 @@ func run()->void:
 	await process_frame
 	if "--game-light" in args:viewer.set_preview_hour(14)
 	else:viewer.set_studio_lighting()
+	if not is_instance_valid(viewer.review_environment) or not is_instance_valid(viewer.camera):
+		push_error("Studio review environment failed to initialize.");quit(2);return
+	if "--require-hdri" in args and (not viewer.review_environment.sky or not viewer.review_environment.sky.sky_material is PanoramaSkyMaterial):
+		push_error("Visual acceptance requires the installed HDR panorama, not neutral fallback lighting.");quit(2);return
 	var all_profiles:bool="--profiles" in args
 	var variants:bool="--variants" in args
 	var material_review:bool="--materials" in args

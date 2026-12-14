@@ -21,8 +21,8 @@ static func environment(owner:Node)->Environment:
   var sky:=Sky.new()
   var barrier:=owner.get_tree().root.get_node_or_null("RuntimeShutdownBarrier")
   if barrier and barrier.has_method("RetainStudioSky"):barrier.call("RetainStudioSky",sky)
-  sky.set("radiance_size",2)
-  sky.set("process_mode",1)
+  sky.radiance_size=Sky.RADIANCE_SIZE_128
+  sky.process_mode=Sky.PROCESS_MODE_QUALITY
   var panorama:=Palette.panorama()
   if panorama:
    var mat:=PanoramaSkyMaterial.new()
@@ -39,7 +39,7 @@ static func environment(owner:Node)->Environment:
   result.sky=sky
   result.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
   result.ambient_light_sky_contribution=.86
-  result.reflected_light_source=Environment.REFLECTED_SOURCE_SKY
+  result.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
  _environment=result
  return result
 

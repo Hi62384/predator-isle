@@ -62,6 +62,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-pil
+          python3 studio_sources/PredatorIsleItemGenerator/tools/test_ambientcg_palette.py
           python3 studio_sources/PredatorIsleItemGenerator/tools/fetch_ambientcg_palette.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -70,6 +71,7 @@ jobs:
           path: |
             studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/**/*.jpg
             studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/**/*.hdr
+            studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/**/*.exr
             studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/palette.json
             studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/installation_report.json
           if-no-files-found: warn
@@ -110,7 +112,8 @@ jobs:
           sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri python3-pil
           mkdir -p data/studio-validation/captures
           result=0
-          timeout --kill-after=20s 900s xvfb-run -a -s '-screen 0 1024x768x24' "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --windowed --resolution 768x640 --script res://studio_sources/PredatorIsleItemGenerator/tests/CatalogNativeVisualCapture.gd -- --profiles --variants --materials --swatches --output=res://data/studio-validation/captures 2>&1 | tee data/studio-validation/native-capture.log || result=$?
+          # Native acceptance requires the actual imported HDR source, not a fallback.
+          timeout --kill-after=20s 900s xvfb-run -a -s '-screen 0 1024x768x24' "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --windowed --resolution 768x640 --script res://studio_sources/PredatorIsleItemGenerator/tests/CatalogNativeVisualCapture.gd -- --profiles --variants --materials --swatches --require-hdri --output=res://data/studio-validation/captures 2>&1 | tee data/studio-validation/native-capture.log || result=$?
           python3 studio_sources/PredatorIsleItemGenerator/tools/build_item_capture_sheets.py data/studio-validation/captures || result=1
           if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' data/studio-validation/native-capture.log | grep -v 'ERROR: Failed to read the root certificate store.'; then result=1; fi
           exit "$result"

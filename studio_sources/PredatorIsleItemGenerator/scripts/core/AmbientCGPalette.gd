@@ -66,4 +66,8 @@ static func apply(material:StandardMaterial3D,id:String)->bool:
  return true
 
 static func panorama()->Texture2D:
- return _texture(ROOT+"DayEnvironmentHDRI025/Environment.hdr")
+ var folder:String=ROOT+str(manifest().get("hdri",{}).get("asset","DayEnvironmentHDRI025"))+"/"
+ for extension in ["hdr","exr"]:
+  var texture:=_texture(folder+"Environment."+extension)
+  if texture and texture.get_height()>0 and absf(float(texture.get_width())/float(texture.get_height())-2.0)<.03:return texture
+ return null

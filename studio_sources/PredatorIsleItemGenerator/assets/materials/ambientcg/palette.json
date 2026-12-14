@@ -22,7 +22,9 @@
     "Wood049": {
       "rotate_ccw": true
     },
-    "Bark001": {},
+    "Bark001": {
+      "rectangular": true
+    },
     "Leather002": {},
     "Fabric030": {},
     "Plastic001": {},
