@@ -81,7 +81,18 @@ jobs:
               if [ "$view" = connector ] || [ "$view" = gallery ]; then
                 eye="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["camera_eye_world_metres"])))' "$FOLDER/evidence.json")"
                 look="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["clear_views"][0]["direction"])))' "$FOLDER/evidence.json")"
+                report="data/csharp_check_live-inspection-${SEED}_latest.json"
+                rm -f "$report"
+                set +e
                 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --resolution 1280x800 --path . --audio-driver Dummy res://tools/csharp/cave_live_inspection.tscn -- capture-only seed="$SEED" region="$REGION" eye="$eye" look="$look" capture-dir="$FOLDER/live" >"$FOLDER/live.log" 2>&1
+                capture_status=$?
+                set -e
+                # Each view writes the same latest-report name. Preserve its
+                # exact readiness evidence, including a failed capture, before
+                # the next view can replace it.
+                if [ -f "$report" ]; then cp "$report" "$FOLDER/live-inspection.json"; fi
+                test "$capture_status" -eq 0
+                test -f "$FOLDER/live-inspection.json"
               fi
             done
             FOLDER="$ROOT/local-exterior"

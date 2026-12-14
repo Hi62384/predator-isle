@@ -21,15 +21,22 @@ internal static class ShorelineRenderedChecks
         Math.Round(y*255)*256+Math.Round(z*255)*65536);
     private static ArrayMesh BeachMesh(ShaderMaterial material)
     {
-        const int steps=40;const int row=steps+1;
+        var axis=new float[41];for(int i=0;i<axis.Length;i++)axis[i]=-40+i*2;
+        return BuildBeachMesh(material,axis,Height);
+    }
+    internal static ArrayMesh BuildBeachMesh(ShaderMaterial material,float[] axis,Func<Vector2,float> height)
+    {
+        int row=axis.Length,steps=row-1;
         var vertices=new Vector3[row*row];var normals=new Vector3[row*row];
         var colors=new Color[row*row];var uv=new Vector2[row*row];var uv2=new Vector2[row*row];
         var controls=new float[row*row*4];var indices=new int[steps*steps*6];int at=0;
         for(int z=0;z<row;z++)for(int x=0;x<row;x++)
         {
-            int i=x+z*row;Vector2 p=new(-40+x*2,-40+z*2);
-            vertices[i]=new Vector3(p.X,Height(p),p.Y);
-            normals[i]=new Vector3(-.12f,1,0).Normalized();colors[i]=new Color(1,0,0,0);
+            int i=x+z*row;Vector2 p=new(axis[x],axis[z]);
+            vertices[i]=new Vector3(p.X,height(p),p.Y);
+            float dx=(height(p+Vector2.Right*.1f)-height(p-Vector2.Right*.1f))*5f;
+            float dz=(height(p+Vector2.Down*.1f)-height(p-Vector2.Down*.1f))*5f;
+            normals[i]=new Vector3(-dx,1,-dz).Normalized();colors[i]=new Color(1,0,0,0);
             controls[i*4+2]=-Pack(0,1,.4)-1;controls[i*4+3]=-Pack(0,1,0)-1;
             if(x==steps||z==steps)continue;
             indices[at++]=i;indices[at++]=i+1;indices[at++]=i+row;
@@ -45,16 +52,9 @@ internal static class ShorelineRenderedChecks
             (Mesh.ArrayFormat)((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift));
         mesh.SurfaceSetMaterial(0,material);return mesh;
     }
-    private static float Difference(Color a,Color b)=>Math.Max(Math.Abs(a.R-b.R),
-        Math.Max(Math.Abs(a.G-b.G),Math.Abs(a.B-b.B)));
-    internal static async Task<D> Run(Node host,Action<bool,string> require)
+    internal static ShaderMaterial CreateBeachMaterial()
     {
-        var field=new OceanShoreField();
-        field.Rebuild(Vector2.Zero,0,2,.5f,p=>Height(p),_=>false);
-        using var fieldImage=Image.CreateFromData(OceanShoreField.Side,OceanShoreField.Side,false,
-            Image.Format.Rgbaf,field.Bytes);
-        using var fieldTexture=ImageTexture.CreateFromImage(fieldImage);
-        using var beach=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();
+        var beach=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();
         beach.SetShaderParameter("beach_colors",GD.Load<Texture2DArray>("res://materials/beach_colors.tres"));
         beach.SetShaderParameter("beach_normals",GD.Load<Texture2DArray>("res://materials/beach_normals.tres"));
         beach.SetShaderParameter("beach_swash",.5f);
@@ -68,6 +68,18 @@ internal static class ShorelineRenderedChecks
         foreach(string bank in new[]{"biological","mountain","savanna","jungle","forest","swamp"})
         {beach.SetShaderParameter(bank+"_colors",colors);beach.SetShaderParameter(bank+"_normals",normals);}
         beach.SetShaderParameter("cliff_ambient_normals",normals);
+        return beach;
+    }
+    private static float Difference(Color a,Color b)=>Math.Max(Math.Abs(a.R-b.R),
+        Math.Max(Math.Abs(a.G-b.G),Math.Abs(a.B-b.B)));
+    internal static async Task<D> Run(Node host,Action<bool,string> require)
+    {
+        var field=new OceanShoreField();
+        field.Rebuild(Vector2.Zero,0,2,.5f,p=>Height(p),_=>false);
+        using var fieldImage=Image.CreateFromData(OceanShoreField.Side,OceanShoreField.Side,false,
+            Image.Format.Rgbaf,field.Bytes);
+        using var fieldTexture=ImageTexture.CreateFromImage(fieldImage);
+        using var beach=CreateBeachMaterial();
         using var coast=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean.gdshader")};
         ChunkTerrain.BindOceanDetail(coast);
         foreach(var material in new[]{beach,coast})
@@ -171,21 +183,38 @@ internal static class ShorelineRenderedChecks
             require(shorePlan.Count>0,"The real beach contour did not admit any localized breaker sections.");
             var effects=new OceanShoreRenderer(viewport,coast,true);
             string shorePath;
+            int filmPixels=0;
+            var film=new OceanShoreFilmRenderer(viewport);
             try
             {
                 // Use the actual contour planner's widths, shoreward bases
                 // and world phases rather than equally timed fixture domes.
                 effects.Publish(shorePlan.Origin,shorePlan.Anchors,0);
                 effects.SetTimeOverride(5f);
+                require(field.HasRunupNear(Vector2.Zero,38f),"Connected beach did not admit the moving film.");
+                field.SetFilmActive(true);
+                fieldImage.SetData(OceanShoreField.Side,OceanShoreField.Side,false,Image.Format.Rgbaf,field.Bytes);
+                fieldTexture.Update(fieldImage);
+                film.Publish(field.Origin+Vector2.One*(OceanShoreField.Span*.5f),0,fieldTexture,1f);
+                film.SetTimeOverride(2f);
+                copied.SetShaderParameter("ocean_shore_time_override",2f);
+                film.Hide();using var withoutFilm=await Capture();
+                film.Show();using var withFilm=await Capture();
+                for(int y=0;y<withFilm.GetHeight();y++)for(int x=0;x<withFilm.GetWidth();x++)
+                    if(Difference(withFilm.GetPixel(x,y),withoutFilm.GetPixel(x,y))>.016f)filmPixels++;
+                require(filmPixels>20,"Depth-tested moving swash film contributed no visible pixels: "+filmPixels);
+                Save(withFilm,"shore-film-geometry");
+                film.SetTimeOverride(5f);copied.SetShaderParameter("ocean_shore_time_override",5f);
                 using var shore=await Capture();shorePath=Save(shore,"terrain-aware-shore");
             }
-            finally{effects.Root.Free();}
+            finally{film.Root.Free();effects.Root.Free();}
             ground.MaterialOverride=null;
             return new D{["dry_water_pixels"]=dryLeaks,["isolated_pit_water_pixels"]=pitLeaks,
                 ["visible_sea_pixels"]=seaPixels,["beach_changed_pixels"]=animated,
                 ["unrelated_dry_changed_pixels"]=unrelated,["submerged_sand_changed_pixels"]=submerged,["runup_capture"]=advancePath,
                 ["backwash_capture"]=retreatPath,["shore_capture"]=shorePath,["coverage_captures"]=coveragePaths,
-                ["shore_breaker_segments"]=shorePlan.Count,
+                ["shore_breaker_segments"]=shorePlan.Count,["moving_film_changed_pixels"]=filmPixels,
+                ["moving_film_triangles"]=OceanShoreFilmRenderer.TriangleBudget,
                 ["scope"]="Production beach shader and original sand textures, live coast atlas, copied-material recentering, four wave phases and isolated below-sea basin coverage."};
         }
         finally{viewport.Free();plane.Material=null;mesh.SurfaceSetMaterial(0,null);}

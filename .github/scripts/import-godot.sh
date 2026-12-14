@@ -68,7 +68,10 @@ rm -f -- "$restore_log" "$log.attempt1.log" "$engine_log.attempt1.log"
 # Keep both logs and apply the same strict validation to the second attempt.
 run_import() {
   rm -f -- "$log" "$engine_log"
-  if "$engine" --headless --editor --path "$project" --import --quit \
+  # --import already exits after editor initialization and imports finish.
+  # An additional immediate --quit can race editor settings initialization,
+  # particularly when the second attempt has a warm import cache.
+  if "$engine" --headless --editor --path "$project" --import \
       --log-file "$engine_log" > "$log" 2>&1; then
     engine_status=0
   else

@@ -19,6 +19,11 @@ global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 u
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
+// At flight altitude the depth-aware pass owns downward rays, including
+// the transparent ocean. Upward sky rays remain on the normal sky path.
+uniform bool sky_depth_clouds = false;
+// Test-only toggle of the direct HDR core, not cloud illumination or diffuse glare.
+uniform bool sky_direct_sun = true;
 // Diagnostics only, default off; compare identical integration budgets with
 // and without the native low-resolution render target.
 uniform bool sky_debug_cloud_alpha = false;
@@ -112,15 +117,15 @@ vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
     trans=mix(vec3(transmission_luma),trans,0.12);
     // Visible surface contrast rather than an HDR clipped white disc.
     // Deliberate slight angular enlargement for recognition at gameplay FOV.
-    const float radius=0.013;
+    const float radius=0.0155;
     vec3 east=normalize(cross(vec3(0.0,1.0,0.0),moon_dir));
     vec3 north=cross(moon_dir,east);
     vec2 uv=vec2(dot(dir,east),dot(dir,north))/radius;
     float r2=dot(uv,uv);
     float disk=1.0-smoothstep(0.91,1.04,r2);
     float angle_squared=max(2.0*(1.0-md),0.0);
-    float aureole=0.075/pow(1.0+angle_squared*1800.0,1.45)+
-        0.0045*exp(-angle_squared*38.0);
+    float aureole=0.091/pow(1.0+angle_squared*1550.0,1.45)+
+        0.0055*exp(-angle_squared*38.0);
     vec3 result=vec3(0.84,0.91,1.0)*aureole*phase_fraction;
     if(disk>0.0) {
         float sphere=sqrt(max(0.0,1.0-r2));
@@ -182,13 +187,17 @@ float mobile_cloud_exposure() {
 vec3 pack_mobile_cloud(vec4 cloud) {
     float exposure=mobile_cloud_exposure();
     float y=dot(cloud.rgb,vec3(0.2126,0.7152,0.0722))*exposure;
-    float rb=clamp((cloud.b-cloud.r)*exposure,-cloud.a,cloud.a);
-    return vec3(y,0.5*(cloud.a+rb),cloud.a);
+    // Additive atmospheric light can have zero cloud opacity. Encode
+    // chroma independently rather than forcing such light to gray.
+    float rb=clamp((cloud.b-cloud.r)*exposure,-1.0,1.0);
+    return vec3(y,0.5+0.5*rb,cloud.a);
 }
 vec4 unpack_mobile_cloud(vec3 packed_cloud) {
     float alpha=clamp(packed_cloud.b,0.0,1.0);
-    float rb=clamp(2.0*packed_cloud.g-alpha,-alpha,alpha);
-    float red=packed_cloud.r-0.4298*rb;
+    // Clamp to the feasible luminance range, including exact clear sky.
+    float y=max(packed_cloud.r,0.0);
+    float rb=clamp(2.0*packed_cloud.g-1.0,-y/0.5702,y/0.4298);
+    float red=y-0.4298*rb;
     vec3 rgb=max(vec3(red,red+0.5*rb,red+rb),vec3(0.0));
     return vec4(rgb/mobile_cloud_exposure(),alpha);
 }
@@ -200,10 +209,10 @@ vec3 sky_deband(vec3 color,vec2 uv) {
     float noise=fract(52.9829189*fract(dot(pixel,vec2(0.06711056,0.00583715))))-0.5;
 #if CURRENT_RENDERER == RENDERER_MOBILE
     // Mobile stores linear color with a 0.5 scale in a 10-bit UNORM target.
-    color+=vec3(noise*(2.0/1023.0));
+    color+=vec3(noise*(3.0/1023.0));
 #else
     // About one display-code step after linear-to-sRGB conversion.
-    color+=noise*(0.0003+0.0065*sqrt(max(color,vec3(0.0))));
+    color+=noise*(0.0005+0.0085*sqrt(max(color,vec3(0.0))));
 #endif
     return max(color,vec3(0.0));
 }
@@ -225,7 +234,7 @@ void sky() {
             (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5));
         vec4 clouds=vec4(0.0);
         if(active)clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
-            normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV);
+            normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV,sky_depth_clouds);
 #if CURRENT_RENDERER == RENDERER_MOBILE
         COLOR=pack_mobile_cloud(clouds);
         ALPHA=0.0;
@@ -244,7 +253,7 @@ void sky() {
         if (darkness > 0.001 && EYEDIR.y > 0.0) {
             float fade = smoothstep(0.0, 0.18, EYEDIR.y);
             float moon_glare = 1.0 - 0.82 * moon_fraction * pow(max(dot(EYEDIR, moon_dir), 0.0), 48.0);
-            float moon_occlusion=1.0-smoothstep(0.99988,0.99992,dot(EYEDIR,moon_dir));
+            float moon_occlusion=1.0-smoothstep(0.99984,0.99989,dot(EYEDIR,moon_dir));
             air += (stars(EYEDIR, sun_dir)*moon_glare*moon_occlusion+meteor_color(EYEDIR))*darkness*fade;
         }
         // Cloud transmittance in the final composite determines visibility,
@@ -253,10 +262,10 @@ void sky() {
             *mix(0.22,1.0,darkness);
         vec4 clouds;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-        clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
+        clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV,sky_depth_clouds);
 #else
         if(predator_sky_quality>=2.5||sky_debug_full_cloud_resolution) {
-            clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
+            clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV,sky_depth_clouds);
         } else {
             clouds=predator_sky_quality<0.5?QUARTER_RES_COLOR:HALF_RES_COLOR;
 #if CURRENT_RENDERER == RENDERER_MOBILE
@@ -266,6 +275,7 @@ void sky() {
 #endif
         }
 #endif
+        if(sky_depth_clouds&&EYEDIR.y<0.0)clouds=vec4(0.0);
         COLOR=sky_debug_cloud_alpha?sky_output(vec3(clamp(clouds.a,0.0,1.0))):
             sky_output(sky_deband(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds),SCREEN_UV));
     }

@@ -66,6 +66,8 @@ internal readonly record struct GraphicsOptions(float RenderScale, int Aa, int S
         sun.DirectionalShadowMaxDistance = options.Shadows switch { 1 => 180f, 3 => 850f, _ => 500f };
         // Low uses two cascades; the two higher tiers retain the four-cascade baseline.
         sun.Set("directional_shadow_mode", options.Shadows <= 1 ? 1 : 2);
+        // Blend overlapping cascades rather than showing the rectangular split.
+        sun.Set("directional_shadow_blend_splits", options.Shadows >= 2);
         environment.FogEnabled = options.Fog;
         environment.GlowEnabled = options.Bloom;
         environment.GlowIntensity = renderer == "mobile" ? .65f : .24f;

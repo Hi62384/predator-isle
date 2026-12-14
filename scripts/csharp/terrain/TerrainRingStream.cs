@@ -1032,17 +1032,20 @@ public sealed class TerrainRingStream : IDisposable
     public bool IsCoverageComplete=>requested is not null&&ReferenceEquals(requested,committed)&&committedSourceRevision==revision&&committedResolution==resolution;
     public bool HasCompletedCoverage=>completeEver;
     public TerrainRingStream(TerrainRingTopology topology,bool filterDistant=true){geometry=new TerrainRingMeshGeometry(topology,filterDistant);}
-    public bool Request(TerrainRingLayout.Plan plan,int subdivisions,long sourceRevision)
+    public bool Request(TerrainRingLayout.Plan plan,int subdivisions,long sourceRevision,bool forceAtomic=false)
     {
         ObjectDisposedException.ThrowIf(disposed,this);UpdateFocus(plan.Camera);if(subdivisions<1||subdivisions>256)throw new ArgumentOutOfRangeException(nameof(subdivisions));
-        if(requested is not null&&sourceRevision==revision&&subdivisions==resolution&&requested.BaseSize==plan.BaseSize&&requested.Patches.SequenceEqual(plan.Patches)){bool fullyPublished=IsCoverageComplete;requested=plan;priorityRevision++;if(fullyPublished)committed=plan;return false;}
+        // An explicit teleport cannot inherit a partial local publication even
+        // if the horizontal requested ownership set did not change. Keep ready
+        // numerical products, but retire the old transaction and restitch it.
+        if((!forceAtomic||IsCoverageComplete)&&requested is not null&&sourceRevision==revision&&subdivisions==resolution&&requested.BaseSize==plan.BaseSize&&requested.Patches.SequenceEqual(plan.Patches)){bool fullyPublished=IsCoverageComplete;requested=plan;priorityRevision++;if(fullyPublished)committed=plan;return false;}
         if(plan.Residency is {} state && outerTimingIdentity!=(state.Far,sourceRevision,subdivisions))
         {
             outerTimingIdentity=(state.Far,sourceRevision,subdivisions);
             outerTimings.Clear();outerStartDistances.Clear();outerStarts=outerCoreStartCount=0;outerCoreReady=0;
         }
         CancelIndependent();
-        bool compatibleRequest=AllowLocalPublication&&requested is not null&&sourceRevision==revision&&
+        bool compatibleRequest=!forceAtomic&&AllowLocalPublication&&requested is not null&&sourceRevision==revision&&
             subdivisions==resolution&&requested.BaseSize==plan.BaseSize;
         FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();
         // Numerical request generations may advance during an independent

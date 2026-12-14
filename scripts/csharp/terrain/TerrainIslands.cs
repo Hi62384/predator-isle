@@ -75,6 +75,16 @@ public partial class TerrainIslands : RefCounted
         double weight = Random(cell, 419) * p * p * .25 * Math.Clamp(P("island_size_variation"), 0, .7);
         return new double[] { center.X, center.Y, weight, Random(cell, 859) };
     }
+    // A Sites miss emits the same 25 candidates under one captured parameter
+    // snapshot. Preserve candidate()'s exact operations and seed reads while
+    // reusing only its coordinate-independent values for that synchronous miss.
+    private double[] Candidate(Vector2I cell, double p, float positionJitter, double sizeVariation)
+    {
+        var center = (Vector2)cell * (float)p + new Vector2((float)(Random(cell, 211) - .5), (float)(Random(cell, 313) - .5))
+            * (float)p * .8f * positionJitter;
+        double weight = Random(cell, 419) * p * p * .25 * sizeVariation;
+        return new double[] { center.X, center.Y, weight, Random(cell, 859) };
+    }
     public Vector2 shoreline_offset(double x, double z)
     {
         double strength = Math.Min(Math.Max(P("shoreline_detail_strength"), 0), Math.Max(P("shoreline_detail_size"), 50) * .3);
@@ -98,8 +108,11 @@ public partial class TerrainIslands : RefCounted
             }
         }
         var result = new double[25][]; int index = 0;
+        double p = pitch();
+        float positionJitter = (float)Math.Clamp(P("island_position_jitter"), 0, 1);
+        double sizeVariation = Math.Clamp(P("island_size_variation"), 0, .7);
         for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++)
-            result[index++] = candidate(cell + new Vector2I(x, z));
+            result[index++] = Candidate(cell + new Vector2I(x, z), p, positionJitter, sizeVariation);
         if ((sitesMirror?.Count??_sites.Count) > 512) { sitesMirror?.Clear(); _sites.Clear(); }
         PublishSites(cell,result);_sites[cell] = result; return result;
     }
@@ -177,12 +190,20 @@ public partial class TerrainIslands : RefCounted
         if (!TryPlanes(key,out var currentPlanes))
         {
             var planes = new Vector3[candidates.Length - 1]; int index = 0;
+            // Read these pure snapshot values at the original first-pair point.
+            // A legacy single-site cache still performs no spacing lookup.
+            bool spacingReady = false; double variation = 0, openingGap = 0;
             for (int i = 0; i < candidates.Length; i++)
             {
                 if (i == winner) continue;
                 var site = candidates[i]; var delta = new Vector2((float)(site[0] - owner[0]), (float)(site[1] - owner[1]));
                 double length = delta.Length(), pair = (site[3] + owner[3]) * 43758.5453; pair -= Math.Floor(pair);
-                double variation = Math.Clamp(P("island_spacing_variation"), 0, .95), opening = gap() * ((1 - variation) + ((1 + variation) - (1 - variation)) * pair);
+                if (!spacingReady)
+                {
+                    variation = Math.Clamp(P("island_spacing_variation"), 0, .95);
+                    openingGap = gap(); spacingReady = true;
+                }
+                double opening = openingGap * ((1 - variation) + ((1 + variation) - (1 - variation)) * pair);
                 planes[index++] = new Vector3((float)(-delta.X / length), (float)(-delta.Y / length), (float)((delta.LengthSquared() + owner[2] - site[2]) / (2 * length) - opening * .5));
             }
             if((planesMirror?.Count??_planes.Count)>=128){planesMirror?.Clear();_planes.Clear();}

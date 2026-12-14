@@ -39,7 +39,8 @@ void savanna_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,o
  // When both pixel axes span a complete repeat and bump detail is off,
  // offset variants read the same fully minified material. Avoid the hash,
  // two offset calculations and redundant anisotropic texture reads.
- if(fine<=.001 && terrain_full_repeat(dx,dy)){surface=savanna_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
+ float collapsed=(1.0-terrain_normal_fade(fine))*terrain_footprint_blend(dx,dy);
+ if(collapsed>=1.0){surface=savanna_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  // Texture phase uses local coordinates + wrapped chunk origin. Only the broad
  // anti-repeat selector uses world UV: no quarter-metre texel quantization at
  // multi-million-metre saved-world starts, and no chunk-local noise resets.
@@ -58,8 +59,10 @@ void savanna_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,o
   second=savanna_texel(id,b,dx,dy);
   if(fine>.001)second_normal=unpack_normal(savanna_normal_texel(id,b,dx,dy));
  }
- surface=mix(first,second,blend);t=vec3(0,0,1);
- if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);}
+ surface=mix(first,second,blend);
+ if(collapsed>0.0)surface=mix(surface,savanna_texel(id,uv,dx,dy),collapsed);
+ t=vec3(0,0,1);
+ if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);t.xy*=terrain_normal_fade(fine);}
 }
 void savanna_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient,vec3 material_origin){
  // Quarter-metre repeats keep the origin remainder exactly representable at
