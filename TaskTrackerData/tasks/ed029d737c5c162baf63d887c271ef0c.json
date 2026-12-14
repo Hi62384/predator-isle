@@ -1,13 +1,13 @@
 {
-  "id": "ed029d737c5c162baf63d887c271ef0c",
-  "category_id": "ee4cbc3f27d37d0966e6b76e6c3cc9aa",
-  "name": "godrays",
-  "description": "",
-  "order": "1797217022227106626",
-  "status": "needs_testing",
-  "created_at": "2026-12-14T02:57:02.227106626Z",
-  "updated_at": "2026-12-14T03:20:36.630Z",
   "branch": "dev/graphics-realism-gameplay-overhaul",
+  "category_id": "ee4cbc3f27d37d0966e6b76e6c3cc9aa",
+  "created_at": "2026-12-14T02:57:02.227106626Z",
+  "description": "",
+  "id": "ed029d737c5c162baf63d887c271ef0c",
   "latest_commit": "cc923580de58ca10788417058787080e22ba6cc3",
-  "notes": "PR #31 merged to main at f9d89e3; all eight branch workflows passed, including native sky/shore/hands, Vulkan, C# and player checks. Main 7dae7a9 passed all five recorded workflows. Cloud-shadowed atmospheric scattering and shaft/strata artifact repair integrated. Check shafts in changing weather, flight and sunlight; visual acceptance remains manual."
+  "name": "godrays",
+  "notes": "PR #31 merged to main at f9d89e3; all eight branch workflows passed, including native sky/shore/hands, Vulkan, C# and player checks. Main 7dae7a9 passed all five recorded workflows. Cloud-shadowed atmospheric scattering and shaft/strata artifact repair integrated. Check shafts in changing weather, flight and sunlight; visual acceptance remains manual.",
+  "order": "1797217022227106626",
+  "status": "not_started",
+  "updated_at": "2026-12-14T07:15:04.383890100Z"
 }
