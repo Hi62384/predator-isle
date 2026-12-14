@@ -4,10 +4,10 @@
   "name": "character creator menu",
   "description": "",
   "order": "1797217022227106714",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106714Z",
-  "updated_at": "2026-12-14T02:57:02.227106714Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:00.532Z",
+  "branch": "main",
+  "latest_commit": "d56a02174c66fa6924d7b150443ca8180e6a85c2",
+  "notes": "Character Lab v0.81 creator UI imported and scene committed; F6 opens res://scenes/labs/character_lab.tscn. Main-game menu/avatar binding not introduced. Static import checks exist; dedicated native integrated creator launch/visual acceptance not established."
 }
