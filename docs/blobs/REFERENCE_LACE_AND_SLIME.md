@@ -86,3 +86,33 @@ This revision includes the previously prepared merge of main at 7dae7a9.
 Final engine compilation, full gallery renders, artistic assessment, and
 target GPU performance remain to be verified against this exact revision.
 No new local Godot render or build is claimed for this pass.
+
+## Architectural opening regression
+
+CI run [49192047950](https://github.com/Hi62384/predator-isle/actions/runs/49192047950)
+passed the build, import, interactive lab (109 assertions), geometry (61,468),
+Compatibility (34,674), Forward+ (6,093), and Mobile (6,093). The 40-seed
+render stopped at seed 38: the extracted body retained its opening, but the
+combined opaque local modules capped every sampled sightline.
+
+The follow-up reserves a finite inner strip in each actual extracted passage
+where possible, falling back to a narrower strip or the original exact
+sightline for exceptionally thin geometry. Completed module triangles are
+checked atomically across the reserved passages before a face publishes child
+seats or a nest claims individual cavities. A conflicting decorative graft
+retries at 80% and 64% of its planar footprint; a conflicting nest leaves its
+individual cavities eligible. A patch that cannot preserve an opening is
+explicitly omitted, rather than publishing invalid anatomy. The underlying
+body and its carved openings are not changed. The same surviving strip is
+protected across full, medium and far index levels, with a finer-index fallback
+only when a coarser level would obstruct it. The report records rejected
+attempts, open strips and LOD fallbacks. The original independent body and
+module sightline checks remain and now also inspect all published LODs.
+
+Regression coverage includes synthetic cumulative obstructions, rotated
+passages, finite strip intersection, rejected-candidate rollback and LOD
+fallbacks, plus seed 38 at all three quality levels and seed 40 at draft.
+The full 40-seed gallery is requested again. The correction is not yet
+certified by a fresh engine run; the failed run's successful stages apply to
+its original revision only. Desktop GPU performance and visual comparison
+against the supplied reference still require real rendered evidence.

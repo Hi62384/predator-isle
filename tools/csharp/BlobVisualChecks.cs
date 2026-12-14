@@ -68,6 +68,7 @@ public partial class BlobVisualChecks : Node
         BlobMaterialChecks.Run(Require,patterns);
         BlobMaterialChecks.CheckRegionalFolds(Require);
         BlobAnatomyChecks.Run(Require);
+        CheckPassageReservation();
         // Deterministic, non-silent, bounded PCM for every biological sound.
         foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
         {
@@ -364,6 +365,57 @@ public partial class BlobVisualChecks : Node
         GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} veils={stats["veil_count"]} ms={stats["generation_ms"]}");
         return data;
     }
+    private void CheckPassageReservation()
+    {
+        // Two different patches can together cap a passage even though
+        // neither caps it alone. The last conflicting patch must not consume
+        // the remaining strip, including when a second corridor is present.
+        var direction=new Vector3(.7f,.16f,.9f).Normalized();
+        var side=Vector3.Up.Cross(direction).Normalized();var up=direction.Cross(side).Normalized();
+        var center=new Vector3(3,-1,2);
+        using var dna=new D{["canopy_corridors"]=new Godot.Collections.Array{new D{
+            ["feature_id"]=17,["center"]=center,["direction"]=direction,["width"]=1f,["height"]=1f,["length"]=3f}}};
+        var empty=Array.Empty<Vector3>();var noIndices=Array.Empty<int>();
+        using var body=new D{["vertices"]=empty,["indices"]=noIndices};
+        var guard=new BlobPassageClearance(dna,body);
+        int[] panelIndices={0,1,2,0,2,3};
+        Vector3[] Panel(float x,float width,float height,float z=0)
+        {
+            Vector3 Point(float px,float py)=>center+side*px+up*py+direction*z;
+            return new[]{Point(x-width,-height),Point(x+width,-height),Point(x+width,height),Point(x-width,height)};
+        }
+        Require(guard.TryAccept(Panel(-.24f,.09f,.16f),panelIndices,out _),"First partial passage obstruction should preserve the other strips");
+        Require(guard.TryAccept(Panel(0,.09f,.16f),panelIndices,out _),"Second partial obstruction should preserve the right strip");
+        Require(!guard.TryAccept(Panel(.24f,.09f,.16f),panelIndices,out int conflict)&&conflict==17,
+            "A local module was allowed to close the last reserved strip");
+        Require(guard.TryAccept(Panel(.24f,.09f,.16f,4),panelIndices,out _),"A separated surface was rejected after a failed candidate");
+        using(var report=guard.Report())
+            Require(report["open_masks"].AsInt32Array().SequenceEqual(new[]{4})&&report["rejected_attempts"].AsInt32()==1,
+                "Failed passage transaction changed the remaining strip");
+        // Finite strip clearance is not merely a zero-width central ray.
+        Require(!guard.TryAccept(Panel(.24f+.045f,.010f,.10f),panelIndices,out _),
+            "A patch grazing the finite strip was not rejected");
+        // Synthetic LOD triangles which close the surviving strip must use
+        // the finer index level. The full level lives outside that strip.
+        var lodVertices=Panel(-.24f,.09f,.16f).Concat(Panel(.24f,.09f,.16f)).ToArray();
+        int[] fine={0,1,2,0,2,3,0,1,2,0,2,3};
+        int[] coarse={4,5,6,4,6,7};
+        using var lod=new D{["vertices"]=lodVertices,["indices"]=fine,["lod_medium"]=coarse,["lod_far"]=coarse};
+        guard.PreserveLods(lod);
+        Require(lod["lod_medium"].AsInt32Array().SequenceEqual(fine)&&lod["lod_far"].AsInt32Array().SequenceEqual(fine),
+            "Coarser indices closed a preserved opening");
+        Require(!BlobPassageClearance.TriangleHitsBox(new Vector3(2,2,0),new Vector3(2,0,2),new Vector3(0,2,2),Vector3.One*.5f),
+            "Triangle AABB overlap alone rejected a separated diagonal surface");
+        Require(BlobPassageClearance.TriangleHitsBox(new Vector3(-2,-2,0),new Vector3(2,-2,0),new Vector3(0,2,0),Vector3.One*.5f),
+            "Triangle crossing the interior of a reserved strip was missed");
+        // An obstructed body is reported rather than silently repaired by
+        // discarding unrelated modules.
+        using var cappedBody=new D{["vertices"]=Panel(0,.8f,.8f),["indices"]=panelIndices};
+        var capped=new BlobPassageClearance(dna,cappedBody);
+        using var cappedReport=capped.Report();
+        Require(cappedReport["unprotected"].AsInt32()==1,"A passage with a closed body shell was falsely certified");
+    }
+
     private void CheckCanopyOpenings(D data,Vector3[] vertices,int[] indices)
     {
         var dna=data["dna"].AsGodotDictionary();
@@ -372,11 +424,16 @@ public partial class BlobVisualChecks : Node
         Require(corridors.Count is >=1 and <=4,"Raised body lost its bounded negative-space layout");
         var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);
         var patches=new List<(Vector3[] Vertices,int[] Indices)>();
+        var allLevels=new List<(Vector3[] Vertices,int[] Indices)>();
+        var body=data["body"].AsGodotDictionary();
+        allLevels.Add((vertices,body["lod_medium"].AsInt32Array()));allLevels.Add((vertices,body["lod_far"].AsInt32Array()));
         foreach(var raw in data["appendages"].AsGodotArray())
         {
             var part=raw.AsGodotDictionary();var feature=part["feature"].AsGodotDictionary();
             if(!feature.TryGetValue("module_kind",out var kind)||kind.AsString() is not ("face" or "nest" or "cavity" or "graft"))continue;
-            var mesh=part["mesh"].AsGodotDictionary();patches.Add((mesh["vertices"].AsVector3Array(),mesh["indices"].AsInt32Array()));
+            var mesh=part["mesh"].AsGodotDictionary();var points=mesh["vertices"].AsVector3Array();
+            patches.Add((points,mesh["indices"].AsInt32Array()));
+            allLevels.Add((points,mesh["lod_medium"].AsInt32Array()));allLevels.Add((points,mesh["lod_far"].AsInt32Array()));
         }
         static bool Clear(Vector3 from,Vector3 delta,Vector3[] points,int[] triangles)
         {
@@ -392,21 +449,31 @@ public partial class BlobVisualChecks : Node
             }
             return true;
         }
+        using var reservation=data["passage_clearance"].AsGodotDictionary();
+        Require(reservation["unprotected"].AsInt32()==0&&reservation["chosen_masks"].AsInt32Array().Length==corridors.Count&&
+            reservation["chosen_masks"].AsInt32Array().All(mask=>mask is 1 or 2 or 4),
+            $"Seed {dna["seed"]} has no reserved passage in the completed body");
+        GD.Print($"BLOB_PASSAGE_RESERVATION seed={dna["seed"]} rejected={reservation["rejected_attempts"]} lod_fallbacks={reservation["lod_fallbacks"]}");
         foreach(var value in corridors)
         {
             var corridor=value.AsGodotDictionary();var center=corridor["center"].AsVector3();
             Require(bounds.HasPoint(center),"Planned arch clearance lies outside the published body's footprint");
             var axis=corridor["direction"].AsVector3();var side=Vector3.Up.Cross(axis).Normalized();
             float length=corridor["length"].AsSingle(),width=corridor["width"].AsSingle();
-            int unoccluded=0;
+            int unoccluded=0,allLodsOpen=0;
             foreach(float offset in new[]{-.24f,0,.24f})
             {
                 var from=center+side*width*offset-axis*length*.90f;
                 var delta=axis*length*1.80f;
                 Require(Clear(from,delta,vertices,indices),$"Seed {dna["seed"]} published body geometry fills an architectural passage");
-                if(patches.All(patch=>Clear(from,delta,patch.Vertices,patch.Indices)))unoccluded++;
+                if(patches.All(patch=>Clear(from,delta,patch.Vertices,patch.Indices)))
+                {
+                    unoccluded++;
+                    if(allLevels.All(level=>Clear(from,delta,level.Vertices,level.Indices)))allLodsOpen++;
+                }
             }
             Require(unoccluded>0,$"Seed {dna["seed"]} opaque anatomical patches cap an architectural passage");
+            Require(allLodsOpen>0,$"Seed {dna["seed"]} a coarser mesh level closes the last shared architectural passage");
         }
     }
     private void CheckFace(D data)
@@ -520,7 +587,14 @@ public partial class BlobVisualChecks : Node
         Require(sideSlings>=3&&overheadWebs<=sideSlings,"Ordinary tissue canopies reverted to repeated overhead handles");
         Require(fenestrations>=3,"Ordinary population omits physical openings through the tissue canopy");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
-        foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
+        foreach(long seed in new long[]{38,40,7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
+        using(var options38=new D())
+        {
+            using(var detail38=Generate(38,1,options38,"auto"))
+                Require(detail38["statistics"].AsGodotDictionary()["module_count"].AsInt32()>0,"Detailed seed 38 lost all local anatomy");
+            using(var highest38=Generate(38,2,options38,"auto"))
+                Require(highest38["statistics"].AsGodotDictionary()["module_count"].AsInt32()>0,"Highest quality seed 38 lost all local anatomy");
+        }
         CheckCache();
         using var cancellation=new BlobBuildControls();cancellation.cancel();
         using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());

@@ -27,7 +27,7 @@ public partial class BlobOrganismPipeline
     {float t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
     private static float Mix(float a,float b,float t)=>a+(b-a)*t;
 
-    private void BuildLocalModules(D body,A output,bool materials)
+    private void BuildLocalModules(D body,A output,bool materials,BlobPassageClearance clearance)
     {
         var source=new BlobModuleProjection.Source(body);int quality=dna["quality"].AsInt32(),holes=0,nests=0;
         int nestLimit=B(dna,"reference_growth")?3:2;
@@ -41,10 +41,23 @@ public partial class BlobOrganismPipeline
             var radii=V(host,"radii");if(radii.X<.025f||radii.Y<.025f||radii.Z<.025f)continue;
             var frame=host.TryGetValue("inverse_basis",out var basis)?basis.AsBasis().Transposed():Frame(V(host,"direction"));
             var projection=new BlobModuleProjection(source,V(host,"center"),radii,frame);
-            D? mesh=face?FaceModule(host,projection,quality,materials):graft?TissueGraft(host,projection,quality,materials):nest?CavityNest(host,projection,quality,materials):HoleModule(host,projection,quality,materials);
+            D? mesh=face?FaceModule(host,projection,quality,materials,clearance):graft?TissueGraft(host,projection,quality,materials,clearance):nest?CavityNest(host,projection,quality,materials,clearance):HoleModule(host,projection,quality,materials,clearance);
+            if(mesh is null&&graft&&host.ContainsKey("module_clearance_conflict"))
+            {
+                // A decorative graft can follow a smaller area of the same
+                // actual host. Do not resize a facial organ or move a cavity
+                // away from its authored opening just to pass a clearance test.
+                foreach(float scale in new[]{.80f,.64f})
+                {
+                    if(Cancelled())return;
+                    var smaller=new BlobModuleProjection(source,V(host,"center"),radii*new Vector3(scale,scale,1),frame);
+                    mesh=TissueGraft(host,smaller,quality,materials,clearance);
+                    if(mesh is not null){host["module_footprint_scale"]=scale;break;}
+                }
+            }
             if(mesh is null)
             {
-                host["module_omission"]="No valid visible seating pocket or closed local geometry";
+                if(!host.ContainsKey("module_omission"))host["module_omission"]="No valid visible seating pocket or closed local geometry";
                 if(face)foreach(var value in features)
                 {
                     var child=value.AsGodotDictionary();if(B(child,"surface_organ")&&child["parent"].AsInt32()==host["id"].AsInt32()){child["omitted"]=true;child["omission_reason"]="Parent local face is occluded";}
@@ -199,7 +212,7 @@ public partial class BlobOrganismPipeline
         return outer==1&&usedApertures.Count==apertures.Count;
     }
 
-    private D? FaceModule(D host,BlobModuleProjection projection,int quality,bool materials)
+    private D? FaceModule(D host,BlobModuleProjection projection,int quality,bool materials,BlobPassageClearance clearance)
     {
         var shape=BlobFaceShape.Read(host);
         var apertures=new List<Aperture>();
@@ -335,7 +348,7 @@ public partial class BlobOrganismPipeline
         }
         var outer=loops.Single(l=>l.Aperture<0).Loop;
         if(!CloseModuleBack(mesh,projection,outer,host,materials))return null;
-        var result=CompleteModule(mesh,projection,materials);
+        var result=CompleteModule(mesh,projection,materials,host,clearance);
         if(result is null)return null;
         host["module_apertures"]=sockets.Count;
         host["module_depth"]=sockets.Max(s=>Math.Max(0,(s.Rim-s.Floor)*projection.Radii.Z));
@@ -407,7 +420,7 @@ public partial class BlobOrganismPipeline
     /// body triangles; tapered edges converge below the body with matching
     /// tissue normals. Unlike an SDF noise bump, direction and cross-section
     /// are explicit and independent of the global mesh resolution.</summary>
-    private D? TissueGraft(D host,BlobModuleProjection projection,int quality,bool materials)
+    private D? TissueGraft(D host,BlobModuleProjection projection,int quality,bool materials,BlobPassageClearance clearance)
     {
         int rows=quality==0?18:quality==1?25:32,columns=quality==0?10:14;
         int id=host["id"].AsInt32(),style=host["graft_style"].AsInt32();
@@ -445,14 +458,14 @@ public partial class BlobOrganismPipeline
         // a thin host. Use the same conforming tissue closure and occupied
         // interval collar seating as cavities and faces.
         if(!CloseModuleBack(mesh,projection,edge.ToArray(),host,materials))return null;
-        var result=CompleteModule(mesh,projection,materials);
+        var result=CompleteModule(mesh,projection,materials,host,clearance);
         if(result is not null)host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;
     }
     /// <summary>One connected region with several irregular, individually
     /// deep cavities. The walls form local closed mesh topology over the
     /// actual carved body, rather than a collection of overlapping toruses.</summary>
-    private D? CavityNest(D host,BlobModuleProjection projection,int quality,bool materials)
+    private D? CavityNest(D host,BlobModuleProjection projection,int quality,bool materials,BlobPassageClearance clearance)
     {
         int owner=host["id"].AsInt32();
         var candidates=new List<(D? Feature,Aperture Opening)>();
@@ -668,7 +681,7 @@ public partial class BlobOrganismPipeline
         }
         var exterior=loops.Single(x=>x.Aperture<0).Loop;
         if(!CloseModuleBack(mesh,projection,exterior,host,materials))return null;
-        var result=CompleteModule(mesh,projection,materials);
+        var result=CompleteModule(mesh,projection,materials,host,clearance);
         if(result is null)return null;
         foreach(var child in candidates)if(child.Feature is D authored)authored["nest_seated"]=true;
         host["local_only_apertures"]=candidates.Count(x=>x.Feature is null);
@@ -676,7 +689,7 @@ public partial class BlobOrganismPipeline
         host["module_apertures"]=apertures.Count;host["cavity_septa"]=septa.Count;host["module_depth"]=depth.Max();host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;
     }
-    private D? HoleModule(D host,BlobModuleProjection projection,int quality,bool materials)
+    private D? HoleModule(D host,BlobModuleProjection projection,int quality,bool materials,BlobPassageClearance clearance)
     {
         int sides=quality==0?24:quality==1?32:40,id=host["id"].AsInt32();
         var mesh=new MeshBuffer();var outside=new int[sides];var ring=new int[sides];
@@ -727,16 +740,27 @@ public partial class BlobOrganismPipeline
         int cap=Put(Vector2.Zero,floor,8,TissueColor("cavity"),0,centerSeat);
         for(int i=0;i<sides;i++){int j=(i+1)%sides;mesh.Tri(ring[i],ring[j],cap);}
         if(!CloseModuleBack(mesh,projection,outside,host,materials))return null;
-        var result=CompleteModule(mesh,projection,materials);
+        var result=CompleteModule(mesh,projection,materials,host,clearance);
         if(result is not null){host["module_apertures"]=1;host["module_depth"]=(mean-floor)*projection.Radii.Z;host["module_triangles"]=result["indices"].AsInt32Array().Length/3;}
         return result;
     }
-    private D? CompleteModule(MeshBuffer mesh,BlobModuleProjection projection,bool materials)
+    private D? CompleteModule(MeshBuffer mesh,BlobModuleProjection projection,bool materials,D host,BlobPassageClearance clearance)
     {
         var result=mesh.Finish();
         Integrity._compact(result);Integrity.orient(result);Integrity.recompute_normals(result);
         var vertices=result["vertices"].AsVector3Array();var normals=result["normals"].AsVector3Array();var indices=result["indices"].AsInt32Array();
         if(!BlobLocalRefinement.ValidateClosed(vertices,indices,normals)){result.Dispose();return null;}
+        // Test the complete closed mesh BEFORE publishing dependent face
+        // seats or marking child cavities as covered by a connected nest.
+        if(!clearance.TryAccept(vertices,indices,out int conflict))
+        {
+            host["module_clearance_conflict"]=conflict;
+            host["module_omission"]="Opaque local tissue would close the last reserved architectural opening";
+            foreach(string key in new[]{"module_back_start","module_back_triangles","module_back_samples","module_back_kind","module_back_thickness","divided_chambers"})
+                host.Remove(key);
+            result.Dispose();return null;
+        }
+        host.Remove("module_clearance_conflict");host.Remove("module_omission");
         var mechanics=result["mechanics"].AsFloat32Array();
         var uv=result["uvs"].AsVector2Array();var uv2=result["uvs2"].AsVector2Array();var colors=result["colors"].AsColorArray();
         for(int i=0;i<vertices.Length;i++)
