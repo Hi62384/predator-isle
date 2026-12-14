@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfq6jmrlpi3ja"
-path="res://.godot/imported/metalworking_bench_Charcoal_rubber_albedo.png-78a34e918be01dfe4f37185965cfc976.ctex"
+path.s3tc="res://.godot/imported/metalworking_bench_Charcoal_rubber_albedo.png-78a34e918be01dfe4f37185965cfc976.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "899925be22f350add1fd9d23ddcba0b7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/stations/metalworking_bench_Charcoal_rubber_albedo.png"
-dest_files=["res://.godot/imported/metalworking_bench_Charcoal_rubber_albedo.png-78a34e918be01dfe4f37185965cfc976.ctex"]
+dest_files=["res://.godot/imported/metalworking_bench_Charcoal_rubber_albedo.png-78a34e918be01dfe4f37185965cfc976.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

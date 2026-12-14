@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2ro02brfo4e2"
-path="res://.godot/imported/food_preparation_kit_walnut_albedo.png-2089f209a99a5869a9659c62f1629ede.ctex"
+path.s3tc="res://.godot/imported/food_preparation_kit_walnut_albedo.png-2089f209a99a5869a9659c62f1629ede.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8240e813ecc8e45434c58aed71e7e191"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/food_preparation_kit_walnut_albedo.png"
-dest_files=["res://.godot/imported/food_preparation_kit_walnut_albedo.png-2089f209a99a5869a9659c62f1629ede.ctex"]
+dest_files=["res://.godot/imported/food_preparation_kit_walnut_albedo.png-2089f209a99a5869a9659c62f1629ede.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

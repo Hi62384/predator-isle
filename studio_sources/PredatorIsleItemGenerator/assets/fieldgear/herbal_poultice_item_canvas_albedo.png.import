@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://coobo4i35350a"
-path="res://.godot/imported/herbal_poultice_item_canvas_albedo.png-62d815987a4081c455985e6c9a0c5526.ctex"
+path.s3tc="res://.godot/imported/herbal_poultice_item_canvas_albedo.png-62d815987a4081c455985e6c9a0c5526.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7eef20ca1d0bf809c001215044ca2294"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/fieldgear/herbal_poultice_item_canvas_albedo.png"
-dest_files=["res://.godot/imported/herbal_poultice_item_canvas_albedo.png-62d815987a4081c455985e6c9a0c5526.ctex"]
+dest_files=["res://.godot/imported/herbal_poultice_item_canvas_albedo.png-62d815987a4081c455985e6c9a0c5526.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

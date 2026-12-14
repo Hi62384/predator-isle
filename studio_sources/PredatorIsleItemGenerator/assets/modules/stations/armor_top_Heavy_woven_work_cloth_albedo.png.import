@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7upfx86g877p"
-path="res://.godot/imported/armor_top_Heavy_woven_work_cloth_albedo.png-5666bf79a2a4826264bb398a1e7d2cfc.ctex"
+path.s3tc="res://.godot/imported/armor_top_Heavy_woven_work_cloth_albedo.png-5666bf79a2a4826264bb398a1e7d2cfc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "50b508e40ff598f7920a0da650a310b1"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/modules/stations/armor_top_Heavy_woven_work_cloth_albedo.png"
-dest_files=["res://.godot/imported/armor_top_Heavy_woven_work_cloth_albedo.png-5666bf79a2a4826264bb398a1e7d2cfc.ctex"]
+dest_files=["res://.godot/imported/armor_top_Heavy_woven_work_cloth_albedo.png-5666bf79a2a4826264bb398a1e7d2cfc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crv6tar5ler2"
-path="res://.godot/imported/leatherworking_station_Tool_saddle_leather_albedo.png-3bc402c259a162d09b50e3bc59712edd.ctex"
+path.s3tc="res://.godot/imported/leatherworking_station_Tool_saddle_leather_albedo.png-3bc402c259a162d09b50e3bc59712edd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "574f7f672482e4a74912addea3c5145f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/stations/leatherworking_station_Tool_saddle_leather_albedo.png"
-dest_files=["res://.godot/imported/leatherworking_station_Tool_saddle_leather_albedo.png-3bc402c259a162d09b50e3bc59712edd.ctex"]
+dest_files=["res://.godot/imported/leatherworking_station_Tool_saddle_leather_albedo.png-3bc402c259a162d09b50e3bc59712edd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
