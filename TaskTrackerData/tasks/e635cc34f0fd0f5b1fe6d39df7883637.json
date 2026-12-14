@@ -6,8 +6,8 @@
   "order": "1797217022227106653",
   "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106653Z",
-  "updated_at": "2026-12-14T03:22:04.771Z",
+  "updated_at": "2026-12-14T09:08:31.536Z",
   "branch": "dev/blob-surface-realism",
-  "latest_commit": "e7c5f31569855dd402dbe295eee2396573d0c0e7",
-  "notes": "PR #35 open. Latest Blob appearance/mesh workflow 49200834490 and C# build passed, including correction after seed-38 gallery failure; native terrain, Vulkan and pacing checks were unfinished. Reference realism (membrane ribbons, ground-hugging tissue, slime) and desktop GPU performance still unapproved."
+  "latest_commit": "f57dee451ce64cbc2ffafbd8d590f10e1049b0cb",
+  "notes": "PR #35: latest membrane, basal support and slime boundary revisions passed full blob workflow 49241393572 (219,320 assertions, all three renderers, 40 seeds), C# build, Vulkan, cave quality and pacing. Native workflow 49241400970 failed on packages.microsoft.com HTTP 403; four graphics checks skipped. Retrying failed native job; final visual and desktop GPU review remain."
 }
