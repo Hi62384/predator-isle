@@ -6,8 +6,8 @@
   "order": "1797217022227106653",
   "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106653Z",
-  "updated_at": "2026-12-14T02:57:02.227106653Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:22:04.771Z",
+  "branch": "dev/blob-surface-realism",
+  "latest_commit": "e7c5f31569855dd402dbe295eee2396573d0c0e7",
+  "notes": "PR #35 open. Latest Blob appearance/mesh workflow 49200834490 and C# build passed, including correction after seed-38 gallery failure; native terrain, Vulkan and pacing checks were unfinished. Reference realism (membrane ribbons, ground-hugging tissue, slime) and desktop GPU performance still unapproved."
 }
