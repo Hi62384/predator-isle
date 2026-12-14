@@ -300,7 +300,7 @@ static func hammer(r:Node3D,c:Dictionary,h:float,d:float,s:float)->void:
 	box(r,"EyeWedge",Vector3(d*.65,.008,d*.22),Vector3(0,h+waist_height,0),c,"head")
 static func shovel(r:Node3D,c:Dictionary,h:float,d:float,s:float)->void:
 	# Spade shoulders and a rounded point, shallow dish rather than an oval spoon.
-	var vertices:Array=[];var uv:Array=[];var rows:=20+clampi(int(c.get("lod",1)),0,2)*6;var cols:=12+clampi(int(c.get("lod",1)),0,2)*4;var grids:Array=[]
+	var vertices:Array=[];var uv:Array=[];var rows:=32+clampi(int(c.get("lod",1)),0,2)*8;var cols:=20+clampi(int(c.get("lod",1)),0,2)*6;var grids:Array=[]
 	var construction:=head_construction(c);r.set_meta("head_construction",construction)
 	var width:=p(c,"blade_width",.22);var dish:=p(c,"dish_depth",.032)*(1.75 if profile(c,"shovel")=="scoop" else .38 if profile(c,"shovel")=="spade" else 1.0);var design:=AX.design(c);var style:float=int(design.style)%4;var shoulder_t:float=.12+.08*float(design.belly);var point_start:float=.56+.08*float(design.belly)
 	for face in [0,1]:
@@ -339,11 +339,28 @@ static func shovel(r:Node3D,c:Dictionary,h:float,d:float,s:float)->void:
 	for i in range(border.size()):
 		var a:Vector2i=border[i];var b:Vector2i=border[(i+1)%border.size()]
 		G._quad(vertices,uv,grids[0][a.y][a.x],grids[1][a.y][a.x],grids[1][b.y][b.x],grids[0][b.y][b.x],Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(1,0))
+	# Continuous normals from the actual dished face grid: neither UV charts
+	# nor the narrow border may create a false hard seam across the blade.
+	var smooth_normals:Dictionary={}
+	for f in [0,1]:
+		for j in range(rows+1):
+			for i in range(cols+1):
+				var across:Vector3=grids[f][j][mini(i+1,cols)]-grids[f][j][maxi(i-1,0)]
+				var along:Vector3=grids[f][mini(j+1,rows)][i]-grids[f][maxi(j-1,0)][i]
+				var normal:Vector3=across.cross(along).normalized()*(1.0 if f==1 else -1.0)
+				smooth_normals[grids[f][j][i]]=normal
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(vertices.size()):
-		st.set_smooth_group(0 if i<face_vertices else -1);st.set_uv(uv[i]);st.add_vertex(vertices[i])
-	st.generate_normals();st.generate_tangents();st.index()
-	part(r,st.commit(),"HeadDishedBlade",c)
+	for i in range(0,vertices.size(),3):
+		var a:Vector3=vertices[i];var b:Vector3=vertices[i+1];var cc:Vector3=vertices[i+2]
+		var face:Vector3=-(b-a).cross(cc-a).normalized()
+		for k in range(3):
+			var point:Vector3=vertices[i+k]
+			var normal:Vector3=smooth_normals.get(point,face) if i<face_vertices else face
+			if normal.dot(face)<.10:normal=face
+			st.set_normal(normal);st.set_uv(uv[i+k]);st.add_vertex(point)
+	st.generate_tangents();st.index()
+	var blade:=part(r,st.commit(),"HeadDishedBlade",c)
+	blade.set_meta("shading_profile","continuous_dish_normals_with_separate_edge")
 	var socket_span:=minf(.14,h*.25)
 	if construction=="formed_metal":AX.collar(r,c,AX.design(c),"RolledSocket","head",h-socket_span*.5,socket_span,.0035)
 	else:solid_retention(r,c,h,d,"RolledSocket")

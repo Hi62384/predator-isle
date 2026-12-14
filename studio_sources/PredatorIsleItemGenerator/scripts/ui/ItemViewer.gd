@@ -1,10 +1,14 @@
 extends SubViewportContainer
+const ReviewLighting=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/ui/StudioReviewLighting.gd")
 
 signal view_changed
 var viewport: SubViewport
 var world: Node3D
 var preview_weather: Node
 var key_light: DirectionalLight3D
+var review_lights:Array[DirectionalLight3D]=[]
+var review_environment:Environment
+var lighting_mode:String="studio"
 var anchor: Node3D
 var current: Node3D
 var camera: Camera3D
@@ -36,7 +40,7 @@ func _ready() -> void:
 	viewport.size = Vector2i(800,700)
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.msaa_3d = Viewport.MSAA_2X
+	viewport.msaa_3d = Viewport.MSAA_4X
 	add_child(viewport)
 	world = Node3D.new()
 	viewport.add_child(world)
@@ -85,9 +89,15 @@ func _ready() -> void:
 	clay.albedo_color = Color("b9b3a5")
 	clay.roughness = 0.8
 	gui_input.connect(_view_input)
+	review_environment=ReviewLighting.environment(self)
+	review_lights=ReviewLighting.create_lights(world)
+	set_studio_lighting()
 	_update_camera()
-	# WorldWeather owns the real sky, radiance and atmospheric light calculation.
-	# The item studio is a standalone scene, not a second weather owner in gameplay.
+
+# The original game-light presets are preserved and initialized only when
+# requested; default catalog captures don't need a second game weather owner.
+func _ensure_game_weather()->void:
+	if is_instance_valid(preview_weather):return
 	if ClassDB.class_exists("CSharpScript"):
 		var weather_script := load("res://scripts/csharp/rendering/WorldWeather.cs") as Script
 		if weather_script and weather_script.can_instantiate():
@@ -99,8 +109,29 @@ func _ready() -> void:
 			world.add_child(preview_weather)
 			preview_weather.call("SetStudioPreviewHour",14.0)
 
+func set_studio_lighting()->void:
+	lighting_mode="studio"
+	if camera:camera.environment=review_environment
+	if key_light:key_light.visible=false
+	for light in review_lights:light.visible=true
+	if ground and ground.material_override is StandardMaterial3D:
+		ground.material_override.albedo_color=Color(.19,.20,.22)
+	if is_instance_valid(preview_weather):preview_weather.set_process(false)
+	_update_camera()
+
 func set_preview_hour(hour:float)->void:
-	if is_instance_valid(preview_weather): preview_weather.call("SetStudioPreviewHour",hour)
+	lighting_mode="game"
+	_ensure_game_weather()
+	if camera:camera.environment=null
+	if key_light:key_light.visible=true
+	for light in review_lights:light.visible=false
+	if ground and ground.material_override is StandardMaterial3D:
+		ground.material_override.albedo_color=Color("2d3439")
+	if is_instance_valid(preview_weather):preview_weather.call("SetStudioPreviewHour",hour)
+	_update_camera()
+
+func lighting_info()->Dictionary:
+	return {"mode":lighting_mode,"source":str(review_environment.get_meta("review_light_source","neutral studio fallback")) if lighting_mode=="studio" and review_environment else "Predator Isle world environment"}
 
 func display(node: Node3D, keep_camera: bool=false) -> void:
 	clear()
@@ -144,6 +175,8 @@ static func overview_angles(s:Vector3,front:float,family:String,profile:String)-
 		if profile in ["roof","ramp","stairs"]:return Vector2(front+PI-.72,.70)
 		if profile in ["floor","foundation","platform","bridge"]:return Vector2(front+.72,.64)
 	if family=="rope_cordage":return Vector2(front+.60,.80)
+	if family=="compound_bow":return Vector2(front+.22,.16)
+	if family=="compound_crossbow":return Vector2(front+.80,.58)
 	if s.z>maxf(s.x,s.y)*1.35:return Vector2(front+1.16,.29)
 	if s.x>maxf(s.y,s.z)*1.35:return Vector2(front+.30,.29)
 	if s.y<maxf(s.x,s.z)*.45:return Vector2(front+.72,.50)
@@ -381,8 +414,11 @@ func _update_camera() -> void:
 	camera.position = target + Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
 	camera.look_at(target,Vector3.UP)
 	# Concentrate shadow texels on the framed item rather than the default 100m range.
-	if key_light: key_light.directional_shadow_max_distance = maxf(0.3,distance+bounds.size.length()*1.5)
-	if is_instance_valid(preview_weather): preview_weather.call("RefreshStudioPreviewCamera")
+	var shadow_range:float=maxf(.3,distance+bounds.size.length()*1.5)
+	if key_light:key_light.directional_shadow_max_distance=shadow_range
+	for light in review_lights:
+		if light.shadow_enabled:light.directional_shadow_max_distance=shadow_range
+	if lighting_mode=="game" and is_instance_valid(preview_weather):preview_weather.call("RefreshStudioPreviewCamera")
 	view_changed.emit()
 
 static func compute_bounds(root: Node3D) -> AABB:

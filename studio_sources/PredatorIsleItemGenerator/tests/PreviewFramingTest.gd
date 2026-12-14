@@ -28,5 +28,7 @@ func run()->void:
 			cases+=1
 	var rope_angles:=V.overview_angles(Vector3(.3,.09,.3),0,"rope_cordage","braided")
 	if rope_angles.y<.65:failures.append("Coil overview hides its winding")
+	var bow_angles:=V.overview_angles(Vector3(.20,1.0,.08),0,"compound_bow","compact")
+	if absf(bow_angles.x)>.35:failures.append("Compound prop overview hides exterior silhouette")
 	print("PREVIEW_FRAMING ",cases," cases; failures=",failures)
 	quit(0 if failures.is_empty() else 1)

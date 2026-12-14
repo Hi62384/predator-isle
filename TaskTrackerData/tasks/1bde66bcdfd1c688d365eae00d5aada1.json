@@ -1,0 +1,13 @@
+{
+  "id": "1bde66bcdfd1c688d365eae00d5aada1",
+  "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
+  "name": "caves",
+  "description": "",
+  "order": "1797217022227106603",
+  "status": "working_on",
+  "created_at": "2026-12-14T02:57:02.227106603Z",
+  "updated_at": "2026-12-14T02:57:02.227106603Z",
+  "branch": "",
+  "latest_commit": "",
+  "notes": "Imported mixed legacy marker: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB. Review/fix required."
+}

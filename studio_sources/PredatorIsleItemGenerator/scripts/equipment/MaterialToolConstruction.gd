@@ -265,35 +265,46 @@ static func head_point(h:Dictionary,j:int,a:float,d:Dictionary)->Vector3:
 		y+=(1.0-d.quality)*h.height*.006*sin(a)*float(j)/maxf(1,h.sections.size()-1)
 	return Vector3(x,y,z)
 static func build_head(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)->void:
-	var v:Array=[];var uv:Array=[];var rings:Array=[];var centers:Array=[];var sides:int=[12,16,24][clampi(int(cfg.get("lod",1)),0,2)] if is_stone(d.head) else [24,32,40][clampi(int(cfg.get("lod",1)),0,2)]
+	var v:Array=[];var uv:Array=[];var rings:Array=[];var centers:Array=[];var sides:int=[28,40,56][clampi(int(cfg.get("lod",1)),0,2)] if is_stone(d.head) else [24,32,40][clampi(int(cfg.get("lod",1)),0,2)]
 	for j in range(h.sections.size()):
 		var ring:Array=[];var sec:Vector4=h.sections[j];centers.append(Vector3(sec.x,h.cy+(sec.y+sec.z)*h.height*.5,0))
 		for i in range(sides):ring.append(head_point(h,j,TAU*i/sides,d))
 		rings.append(ring)
+	if is_stone(d.head):
+		# Extra longitudinal shading stations follow the existing exterior.
+		# Keep the original silhouette and attachment envelope unchanged.
+		var refined:Array=[]
+		for j in range(rings.size()-1):
+			refined.append(rings[j])
+			var intermediate:Array=[]
+			for i in range(sides):intermediate.append(rings[j][i].lerp(rings[j+1][i],.5))
+			refined.append(intermediate)
+		refined.append(rings[-1]);rings=refined
 	for j in range(rings.size()-1):
 		for i in range(sides):
-			var k:=(i+1)%sides;var outward:Vector3=(rings[j][i]+rings[j][k])*.5-centers[j]
+			var k:=(i+1)%sides
 			# Ring ordering already establishes CW outward topology. A local radial
 			# dot heuristic can flip a worn steep grind triangle independently.
 			var uv0:=Vector2(float(j)/(rings.size()-1),float(i)/sides);var uv1:=Vector2(float(j+1)/(rings.size()-1),float(i)/sides);var uv2:=Vector2(float(j+1)/(rings.size()-1),float(i+1)/sides);var uv3:=Vector2(float(j)/(rings.size()-1),float(i+1)/sides)
 			G._tri(v,uv,rings[j][i],rings[j+1][i],rings[j+1][k],uv0,uv1,uv2)
 			G._tri(v,uv,rings[j][i],rings[j+1][k],rings[j][k],uv0,uv2,uv3)
+	var side_vertices:int=v.size()
 	for end in [0,rings.size()-1]:
 		# Fan centre is coplanar only at poll; curved bit uses its exact mean and shared boundary.
 		var center:=Vector3.ZERO
 		for q:Vector3 in rings[end]:center+=q
 		center/=sides
 		for i in range(sides):tri(v,uv,center,rings[end][i],rings[end][(i+1)%sides],Vector3.LEFT if end==0 else Vector3.RIGHT,Vector2(.5,.5),Vector2.ZERO,Vector2.ONE)
-	var mesh:=head_metric(head_mesh(v,uv,sides,(rings.size()-1)*sides*6,is_stone(d.head),bool(h.get("double_bit",false))))
+	var mesh:=head_metric(head_mesh(v,uv,sides,side_vertices,is_stone(d.head),bool(h.get("double_bit",false)),M.canonical_id(d.head)=="obsidian"))
 	var node:=part(root,cfg,mesh,"KnappedStoneHead" if is_stone(d.head) else "ForgedHead","head",d.size*h.height*h.thickness*.8)
 	if is_metal(d.head) and mesh.get_surface_count()==2:
 		var forged:StandardMaterial3D=node.material_override.duplicate(true)
 		var ground:StandardMaterial3D=node.material_override.duplicate(true)
-		forged.albedo_color=forged.albedo_color*Color(.78,.78,.78,1);forged.roughness=clampf(forged.roughness+.16,.45,.90)
-		ground.roughness=clampf(ground.roughness*.63,.25,.65)
+		forged.albedo_color*=Color(.96,.96,.96,1);forged.roughness=clampf(forged.roughness+.045,.28,.98)
+		ground.roughness=clampf(ground.roughness*.87,.24,.94)
 		node.material_override=null;node.set_surface_override_material(0,forged);node.set_surface_override_material(1,ground)
 		node.set_meta("surface_finishes",["forged_cheek","ground_edge"])
-		node.set_meta("surface_finish_settings",[{"zone":"forged_cheek","albedo_scale":.78,"roughness_offset":.16,"roughness_min":.45,"roughness_max":.90},{"zone":"ground_edge","roughness_scale":.63,"roughness_min":.25,"roughness_max":.65}])
+		node.set_meta("surface_finish_settings",[{"zone":"forged_cheek","albedo_scale":.96,"roughness_offset":.045,"roughness_min":.28,"roughness_max":.98},{"zone":"ground_edge","roughness_scale":.87,"roughness_min":.24,"roughness_max":.94}])
 static func collar(root:Node3D,cfg:Dictionary,d:Dictionary,label:String,key:String,y:float,height:float,thick:float)->void:
 	var v:Array=[];var uv:Array=[];var sides:=24;var rows:int=maxi(2,ceili(height/.008))
 	for row in range(rows):
@@ -331,7 +342,7 @@ static func build_fittings(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)
 	if is_fiber(d.fittings):neck_rope(root,cfg,d,y,span,"NeckBinding")
 	else:collar(root,cfg,d,"SteelFerrule" if is_metal(d.fittings) else "LeatherNeckStrap","fittings",y,span,.0017 if is_metal(d.fittings) else .0025)
 	if is_fiber(d.fittings):
-		visual_lashing(root,cfg,d,h,y)
+		visual_lashing(root,cfg,d,h,y,span)
 		return
 	if is_stone(d.head):
 		# Over-head retainers return around the outside of the actual shaft, not through it.
@@ -364,13 +375,17 @@ static func build_fittings(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary)
 		var wedge:=part(root,wedge_cfg,box,"SeatedWedge","fittings",box.size.x*box.size.y*box.size.z);wedge.position=Vector3(s.x,d.length+.001,0)
 
 ## Exterior game-art binding. Conservative projected contour with clearance for the visual rope.
-static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,y:float)->void:
+static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,y:float,span:float)->void:
 	var detail:int=clampi(int(cfg.get("lod",1)),0,2)
 	var rr:float=minf(.0013,d.radius*.07)
 	var clearance:float=rr+.0006
+	# Keep the separate decorative return mesh outside the existing neck
+	# artwork. Its former path intersected that mesh in the lower close-up.
+	var band_radius:float=clampf(d.radius*.11,.0012,.0025)
+	var return_clearance:float=clearance+band_radius*1.95
 	for lane in range(3):
 		var x:float=(lane-1.0)*d.radius*.52
-		var return_y:float=y+(lane-1)*.004
+		var return_y:float=y+span*.25+(lane-1)*rr*1.65
 		var t:float=clampf(return_y/d.length,0,1)
 		var section:=shaft(d,t)
 		var samples:=PackedVector2Array()
@@ -381,8 +396,11 @@ static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,
 		# Include the neck envelope along the transition to the head.
 		for j in range(9):
 			var at:float=lerpf(t,1.0,float(j)/8)
-			for k in range(16):
-				var point:=shaft_point(d,at,TAU*k/16)
+			for k in range(24):
+				var a:float=TAU*k/24
+				var point:=shaft_point(d,at,a)
+				var band_envelope:float=1.0-smoothstep(y+span*.5,y+span*.5+band_radius*3.0,point.y)
+				point+=Vector3(cos(a),0,sin(a))*band_radius*1.95*band_envelope
 				samples.append(Vector2(point.y,point.z))
 		var hull:=Geometry2D.convex_hull(samples)
 		if hull.size()<4:continue
@@ -394,8 +412,8 @@ static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,
 		# Only follow the upper exterior arc. The lower projected chord would
 		# intersect the handle, so replace it with a full three-dimensional return.
 		var angle:float=acos(clampf((x-section.x)/maxf(section.z,.0001),-.88,.88))
-		var pos:=shaft_point(d,t,angle)+Vector3(cos(angle),0,sin(angle))*clearance
-		var neg:=shaft_point(d,t,-angle)+Vector3(cos(angle),0,-sin(angle))*clearance
+		var pos:=shaft_point(d,t,angle)+Vector3(cos(angle),0,sin(angle))*return_clearance
+		var neg:=shaft_point(d,t,-angle)+Vector3(cos(angle),0,-sin(angle))*return_clearance
 		var first:int=0;var last:int=0;var top:int=0
 		for k in range(outline.size()):
 			if outline[k].distance_squared_to(Vector2(pos.y,pos.z))<outline[first].distance_squared_to(Vector2(pos.y,pos.z)):first=k
@@ -413,7 +431,7 @@ static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,
 		var end_angle:float=angle if x>=section.x else angle-TAU
 		for k in range(33):
 			var a:float=lerpf(-angle,end_angle,float(k)/32)
-			path.append(shaft_point(d,t,a)+Vector3(cos(a),0,sin(a))*clearance)
+			path.append(shaft_point(d,t,a)+Vector3(cos(a),0,sin(a))*return_clearance)
 		path.append(path[0])
 		# Round the closed sweep before framing it. The raw projection/return
 		# junction can otherwise reverse two triangles at a tight corner.
@@ -427,8 +445,18 @@ static func visual_lashing(root:Node3D,cfg:Dictionary,d:Dictionary,h:Dictionary,
 		var rope:=part(root,cfg,metric_tube(rope_mesh,rope_radius),"HeadLashing%d"%lane,"fittings")
 		rope.set_meta("visual_rope_radius_m",rope_radius)
 		rope.set_meta("visual_clearance_m",clearance)
-		rope.set_meta("binding_path", "exterior_contour_and_curved_return")
-		contact(root,"HeadLashingReturn%d"%lane,neg,"Handle",clearance+.0015)
+		rope.set_meta("binding_path","seated_exterior_artwork")
+		rope.set_meta("visual_return_clearance_m",return_clearance)
+		contact(root,"HeadLashingReturn%d"%lane,neg,"Handle",return_clearance+.0015)
+	# A small sculpted cord-end detail is purely decorative game artwork,
+	# not a functional knot, load-bearing assembly or construction method.
+	var t:float=clampf((y+span*.20)/d.length,0,1)
+	var seat:Vector3=shaft_point(d,t,PI*.5)+Vector3(0,0,band_radius*1.9)
+	var finish_mesh:=G.loft([Vector3(0,rr*1.15,rr*.9),Vector3(rr*1.8,rr*2.0,rr*1.4),Vector3(rr*3.4,rr*1.8,rr*1.35),Vector3(rr*4.8,rr*.85,rr*.65)],12,0,0,0,2.2)
+	var finish:=part(root,cfg,metric_planar(finish_mesh),"DecorativeCordEnd","fittings")
+	finish.position=seat-Vector3(0,rr*2.4,0)
+	finish.set_meta("nonfunctional_exterior_detail",true)
+	root.set_meta("binding_visual_revision",2)
 ## A closed curve refinement for decorative cord geometry. Bounded sampling
 ## avoids tiny adjacent rings and the resulting inversions at tight junctions.
 static func smooth_binding_path(path:Array,spacing:float)->Array:
@@ -541,22 +569,46 @@ static func head_metric(mesh:Mesh)->ArrayMesh:
 		var one:=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(si))
 		var metric:=metric_planar(one);result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,metric.surface_get_arrays(0))
 	result.set_meta("uv_units","metres");result.set_meta("uv_mapping","planar");return result
-static func head_mesh(v:Array,uv:Array,sides:int,side_vertices:int,stone:bool,double_bit:bool=false)->ArrayMesh:
+# Calculate the side normals once, across the entire exterior, before
+# assigning finish zones. A material boundary is not a geometric crease.
+# Cap normals and deliberate hard stone facets remain separate.
+static func head_mesh(v:Array,uv:Array,sides:int,side_vertices:int,stone:bool,double_bit:bool=false,obsidian:bool=false)->ArrayMesh:
 	var tools:Array=[]
 	for surface in range(1 if stone else 2):
 		var tool:=SurfaceTool.new();tool.begin(Mesh.PRIMITIVE_TRIANGLES);tools.append(tool)
+	var faces:Array[Vector3]=[];var shared:Dictionary={}
+	for j in range(0,v.size(),3):
+		var a:Vector3=v[j];var b:Vector3=v[j+1];var c:Vector3=v[j+2]
+		var face:Vector3=-(b-a).cross(c-a).normalized()
+		faces.append(face)
+		if j>=side_vertices:continue
+		for k in range(3):
+			var point:Vector3=v[j+k]
+			if not shared.has(point):shared[point]=[]
+			var u:Vector3=(v[j+(k+1)%3]-point).normalized()
+			var w:Vector3=(v[j+(k+2)%3]-point).normalized()
+			shared[point].append({"n":face,"weight":acos(clampf(u.dot(w),-1,1))})
 	var longitudinal:int=side_vertices/(sides*6)
+	var limit:float=cos(deg_to_rad(42.0 if obsidian else 28.0)) if stone else -1.0
 	for i in range(v.size()):
 		var section:int=i/(sides*6);var zone:int=0
 		if not stone:
 			if i<side_vertices:zone=1 if section>=longitudinal-2 or (double_bit and section<2) else 0
 			elif i>=side_vertices+sides*3:zone=1
 			elif double_bit:zone=1
+		var face:Vector3=faces[i/3]
+		var normal:Vector3=face
+		if i<side_vertices:
+			var total:=Vector3.ZERO
+			for neighbor in shared.get(v[i],[]):
+				var n:Vector3=neighbor.n
+				if n.dot(face)>=limit:total+=n*float(neighbor.weight)
+			if total.length_squared()>1e-12 and total.normalized().dot(face)>.12:normal=total.normalized()
 		var st:SurfaceTool=tools[zone]
-		var group:int=-1 if stone or i>=side_vertices else 0
-		st.set_smooth_group(group);st.set_uv(uv[i]);st.add_vertex(v[i])
+		st.set_normal(normal);st.set_uv(uv[i]);st.add_vertex(v[i])
 	var mesh:=ArrayMesh.new()
-	for st:SurfaceTool in tools:st.generate_normals();st.generate_tangents();st.index();st.commit(mesh)
+	for st:SurfaceTool in tools:
+		st.generate_tangents();st.index();st.commit(mesh)
 	return mesh
 
 static func contact(root:Node3D,label:String,point:Vector3,target:String,tolerance:float)->void:

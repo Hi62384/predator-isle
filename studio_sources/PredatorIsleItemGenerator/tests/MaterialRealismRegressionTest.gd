@@ -75,5 +75,43 @@ func run()->void:
 		if not role or role.get_width()<2048:failures.append("Stone PBR source lost 2K map resolution")
 	var worn_granite:=M.make("granite",.9,22,.65)
 	if worn_granite.normal_texture!=granite.normal_texture:failures.append("Workmanship replaced scanned stone normal map")
+	check_head_transition()
+	check_shovel_normals()
 	print("MATERIAL_REALISM_REGRESSION ",material_count," materials; ",failures)
 	quit(0 if failures.is_empty() else 1)
+
+func check_head_transition()->void:
+	var cfg:=R.default_config("axe","felling")
+	cfg.components.head.material_id="steel"
+	var result:=G.generate(cfg)
+	if result.root==null:failures.append("Missing axe transition fixture");return
+	var node:=result.root.get_node_or_null("ForgedHead") as MeshInstance3D
+	if not node or node.mesh.get_surface_count()!=2:
+		failures.append("Missing axe material zones")
+	else:
+		var a:Array=node.mesh.surface_get_arrays(0);var b:Array=node.mesh.surface_get_arrays(1)
+		var matches:Dictionary={}
+		var av:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var an:PackedVector3Array=a[Mesh.ARRAY_NORMAL]
+		var bv:PackedVector3Array=b[Mesh.ARRAY_VERTEX];var bn:PackedVector3Array=b[Mesh.ARRAY_NORMAL]
+		for i in av.size():
+			if not matches.has(av[i]):matches[av[i]]=[]
+			matches[av[i]].append(an[i])
+		var shared:int=0
+		for i in bv.size():
+			if not matches.has(bv[i]):continue
+			shared+=1
+			var agreement:float=-1.0
+			for normal:Vector3 in matches[bv[i]]:agreement=maxf(agreement,normal.dot(bn[i]))
+			if agreement<.98:failures.append("Axe taper retains a discontinuous shading normal");break
+		if shared==0:failures.append("No shared material boundary vertices found")
+	result.root.free();G.clear_cache()
+
+func check_shovel_normals()->void:
+	for id in ["shovel","scoop","spade"]:
+		var cfg:=R.default_config("digging_tool",id)
+		var result:=G.generate(cfg)
+		if result.root==null:failures.append(id+" missing blade fixture");continue
+		var blade:=result.root.get_node_or_null("HeadDishedBlade") as MeshInstance3D
+		if not blade or blade.get_meta("shading_profile","")!="continuous_dish_normals_with_separate_edge":failures.append(id+" missing continuous dished shading")
+		if blade and not A.valid_sweep_normals(blade.mesh):failures.append(id+" invalid blade shading normals")
+		result.root.free();G.clear_cache()

@@ -5,6 +5,7 @@ const G=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/Ite
 const V=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/ui/ItemViewer.gd")
 const M=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/MaterialLibrary.gd")
 const A=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/VisualConsistencyAudit.gd")
+const P=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/generation/ProceduralGeometry.gd")
 var viewer: V
 var output:String="user://item_studio_realism_review"
 var report:Array=[]
@@ -111,7 +112,7 @@ func capture(config:Dictionary,label:String,angles:Array)->void:
 		if err!=OK:
 			failed+=1
 			print("CATALOG_CAPTURE_FAILURE ",label," angle=",angle," error=",err," contrast=",contrast," subject_mask=",mask)
-		report.append({"item":label,"family":config.blueprint_id,"profile":config.profile_id,"quality":config.quality,"seed":config.seed,"appearance":config.appearance,"components":config.components,"angle":angle,"capture":filename,"error":err,"image_contrast":contrast,"subject_mask":mask,"visual_consistency":audit,"triangles":generated.triangles,"generation_ms":generated.generation_ms,"memory_bytes":OS.get_static_memory_usage(),"visual_approval":false})
+		report.append({"item":label,"family":config.blueprint_id,"profile":config.profile_id,"quality":config.quality,"seed":config.seed,"appearance":config.appearance,"components":config.components,"angle":angle,"capture":filename,"error":err,"image_contrast":contrast,"subject_mask":mask,"visual_consistency":audit,"lighting":viewer.lighting_info(),"triangles":generated.triangles,"generation_ms":generated.generation_ms,"memory_bytes":OS.get_static_memory_usage(),"visual_approval":false})
 	viewer.clear();G.clear_cache()
 	await process_frame
 	checkpoint()
@@ -147,7 +148,8 @@ func run()->void:
 	viewer=V.new();root.add_child(viewer);viewer.size=Vector2(capture_size)
 	init_mask()
 	await process_frame
-	viewer.set_preview_hour(14)
+	if "--game-light" in args:viewer.set_preview_hour(14)
+	else:viewer.set_studio_lighting()
 	var all_profiles:bool="--profiles" in args
 	var variants:bool="--variants" in args
 	var material_review:bool="--materials" in args
@@ -181,7 +183,43 @@ func run()->void:
 				for head in ["steel","granite","slate","obsidian","bronze","hardwood","fired_clay"]:
 					var raw:Dictionary=cfg.duplicate(true);raw.components.head.material_id=head;raw.components.handle.material_id="stick";raw.components.connection.material_id="sinew_cord";raw.quality=.40;raw.seed=22
 					if G.validate(raw).valid:await capture(raw,label+"_branch_"+head,["perspective","side","detail"])
+	if "--swatches" in args:
+		for id in M.definitions():
+			if bool(M.get_definition(id).get("public",true)):
+				await capture_material(str(id))
 	checkpoint()
 	viewer.queue_free();mask_viewport.queue_free();await process_frame
 	print("CATALOG_NATIVE_CAPTURE ",report.size()," records; failures=",failed)
 	quit(0 if failed==0 else 1)
+
+# Actual shared PBR assets under the same lighting and camera, including
+# curved and broad planar samples. This is QA evidence, not visual approval.
+func capture_material(id:String)->void:
+	var subject:=Node3D.new()
+	subject.name="MaterialSwatch"
+	var material:=M.make(id,1.0,731,1.0)
+	var panel:=P.mesh_node(subject,P.metric_face_uv(P.rounded_box(Vector3(.24,.24,.045),.022)),"PlanarSample",material,id)
+	panel.position=Vector3(-.145,.12,0)
+	var sphere_mesh:=SphereMesh.new()
+	sphere_mesh.radius=.112;sphere_mesh.height=.224
+	sphere_mesh.radial_segments=64;sphere_mesh.rings=32
+	var sphere_mat:StandardMaterial3D=material.duplicate()
+	var tile:float=maxf(.02,float(material.get_meta("physical_tile_m",.25)))
+	sphere_mat.uv1_scale=Vector3(TAU*.112/tile,PI*.112/tile,1)
+	var sphere:=P.mesh_node(subject,sphere_mesh,"CurvedSample",sphere_mat,id)
+	sphere.position=Vector3(.145,.112,0)
+	M.apply_workmanship(subject,{"condition":1.0,"quality":1.0,"seed":731})
+	viewer.display(subject);viewer.reset_camera()
+	for i in range(2):await process_frame
+	await RenderingServer.frame_post_draw
+	var img:Image=viewer.viewport.get_texture().get_image()
+	var mask:Dictionary=await subject_mask()
+	var filename:String="material_review_"+id+".png"
+	var err:int=ERR_CANT_CREATE
+	if img and not img.is_empty() and int(mask.get("pixels",0))>0 and int(mask.get("border_pixels",0))==0:err=img.save_png(output+"/"+filename)
+	if err!=OK:
+		failed+=1;print("MATERIAL_CAPTURE_FAILURE ",id)
+	report.append({"family":"material_review","profile":id,"item":"Material: "+id,"angle":"perspective","capture":filename,"error":err,"subject_mask":mask,"lighting":viewer.lighting_info(),"source":str(material.get_meta("surface_source","existing material artwork")),"ambientcg_asset":str(material.get_meta("ambientcg_asset","")),"visual_approval":false})
+	viewer.clear()
+	await process_frame
+	checkpoint()

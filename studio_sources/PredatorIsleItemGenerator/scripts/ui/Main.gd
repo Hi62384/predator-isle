@@ -224,10 +224,12 @@ func _build_ui() -> void:
 	grid_toggle.toggled.connect(func(value):viewer.set_grid_visible(value))
 	toolbar.add_child(grid_toggle)
 	var lighting := OptionButton.new()
-	for name in ["Morning","Daylight","Evening","Night"]: lighting.add_item(name)
-	lighting.select(1)
-	lighting.tooltip_text = "Preview the item with Predator Isle's actual sky and lighting."
-	lighting.item_selected.connect(func(index): viewer.set_preview_hour([8.0,14.0,18.0,0.0][index]))
+	for name in ["Studio","Morning","Daylight","Evening","Night"]:lighting.add_item(name)
+	lighting.select(0)
+	lighting.tooltip_text="Neutral HDR material inspection, or the original in-game time-of-day lighting."
+	lighting.item_selected.connect(func(index):
+		if index==0:viewer.set_studio_lighting()
+		else:viewer.set_preview_hour([8.0,14.0,18.0,0.0][index-1]))
 	toolbar.add_child(lighting)
 	var view_holder := Control.new()
 	view_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
