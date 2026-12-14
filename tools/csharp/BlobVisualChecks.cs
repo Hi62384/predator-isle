@@ -900,6 +900,57 @@ public partial class BlobVisualChecks : Node
             using var background=viewport.GetTexture().GetImage();
             for(int i=0;i<marks.Length;i++)marks[i].Visible=visible[i]&&marks[i].GetInstanceId()==mark.GetInstanceId();
             await Capture(viewport,label,background:background);
+            if(mark.MaterialOverride is ShaderMaterial material&&!material.GetShaderParameter("water_ripple").AsBool())
+            {
+                // Inspect the real shaded dry-pool plane from its normal:
+                // displacement cannot shift the UV margin sideways in this
+                // orthographic view. Freeze effects and remove unrelated drops
+                // for the two-frame differential image.
+                var overlays=actor.GetChildren().OfType<GeometryInstance3D>()
+                    .Where(node=>node.GetInstanceId()!=mark.GetInstanceId()).ToArray();
+                var overlayVisibility=overlays.Select(node=>node.Visible).ToArray();
+                bool processing=actor.IsProcessing(),physics=actor.IsPhysicsProcessing();
+                try
+                {
+                    actor.SetProcess(false);actor.SetPhysicsProcess(false);
+                    foreach(var node in overlays)node.Visible=false;
+                    camera.GlobalPosition=focus+mark.GlobalBasis.Y.Normalized()*3;
+                    camera.LookAt(focus,mark.GlobalBasis.Z.Normalized());
+                    mark.Visible=false;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    using var empty=viewport.GetTexture().GetImage();
+                    mark.Visible=true;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    using var filled=viewport.GetTexture().GetImage();
+                    bool Changed(float x,float z)
+                    {
+                        var pixel=camera.UnprojectPosition(mark.ToGlobal(new Vector3(x,0,z)));
+                        int ix=(int)MathF.Round(pixel.X),iy=(int)MathF.Round(pixel.Y);
+                        Require(ix>=0&&ix<filled.GetWidth()&&iy>=0&&iy<filled.GetHeight(),
+                            "Residue boundary sample escaped the review viewport");
+                        var a=filled.GetPixel(ix,iy);var b=empty.GetPixel(ix,iy);
+                        return Math.Abs(a.R-b.R)+Math.Abs(a.G-b.G)+Math.Abs(a.B-b.B)>.035f;
+                    }
+                    int border=0,center=0;
+                    for(int i=0;i<=10;i++)
+                    {
+                        float t=-.40f+i*.08f;
+                        if(Changed(-.485f,t))border++;if(Changed(.485f,t))border++;
+                        if(Changed(t,-.485f))border++;if(Changed(t,.485f))border++;
+                    }
+                    for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)
+                        if(Changed(x*.075f,z*.075f))center++;
+                    Require(center>=16&&border==0,"Dry slime coverage reaches its plane boundary or has no visible interior");
+                    GD.Print($"BLOB_RESIDUE_BOUNDARY {label} interior={center}/25 changed_margin={border}/44");
+                }
+                finally
+                {
+                    for(int i=0;i<overlays.Length;i++)if(GodotObject.IsInstanceValid(overlays[i]))overlays[i].Visible=overlayVisibility[i];
+                    actor.SetProcess(processing);actor.SetPhysicsProcess(physics);
+                }
+            }
         }
         finally
         {

@@ -19,8 +19,12 @@ vec4 residue_field(vec2 p){
 	float lobes=(sin(a*5.0+variation)*.085+sin(a*9.0-variation)*.045)*smoothstep(.08,.28,r);
 	float edge=r+lobes+(coarse-.5)*.16;
 	edge+=sin(p.y*7.0+variation)*p.x*.065*smear;
-	float coverage=1.0-smoothstep(.76,.98,edge);
-	float rim=smoothstep(.53,.76,edge)*(1.0-smoothstep(.83,.97,edge));
+	// The angular perturbations can otherwise give coverage at UV=0/1,
+	// cutting a visible straight edge through a wet pool. Keep the shape
+	// inside the shared plane, including its displaced vertex field.
+	float boundary_guard=1.0-smoothstep(.83,.94,r);
+	float coverage=(1.0-smoothstep(.80,.98,edge))*boundary_guard;
+	float rim=smoothstep(.59,.80,edge)*(1.0-smoothstep(.86,.98,edge));
 	float clots=smoothstep(.40,.78,coarse)*(1.0-smoothstep(.38,.86,r));
 	float height=coverage*(.13+rim*.67+clots*.49)*(.010+.041*deposit);
 	return vec4(coverage,height,rim,clots);
@@ -52,9 +56,9 @@ void fragment(){
 		float grazing=pow(1.0-clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0),4.0);
 		// Dark translucent liquid in the middle; a visibly loaded glossy
 		// meniscus and suspended flesh distinguish it from a painted stain.
-		ALBEDO=mix(vec3(.022,.015,.025),vec3(.088,.057,.077),field.w*.72+field.z*.23);
-		METALLIC=0.0;ROUGHNESS=clamp(.19-field.z*.075-deposit*.045,.065,.22);
+		ALBEDO=mix(vec3(.035,.025,.037),vec3(.10,.068,.082),field.w*.72+field.z*.23);
+		METALLIC=0.0;ROUGHNESS=clamp(.18-field.z*.075-deposit*.045,.065,.22);
 		SPECULAR=.50;CLEARCOAT=.96;CLEARCOAT_ROUGHNESS=.085;
-		ALPHA=field.x*fade*clamp(.36+deposit*.27+field.w*.20+field.z*.23+grazing*.15,0.0,.96);
+		ALPHA=field.x*fade*clamp(.26+deposit*.23+field.w*.20+field.z*.30+grazing*.14,0.0,.94);
 	}
 }
