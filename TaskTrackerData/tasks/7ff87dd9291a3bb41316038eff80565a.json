@@ -2,12 +2,12 @@
   "branch": "",
   "category_id": "c3d0b8e72ee70cfa083802120da37160",
   "created_at": "2026-12-14T02:57:02.227106673Z",
-  "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to ",
+  "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to pro",
   "id": "7ff87dd9291a3bb41316038eff80565a",
   "latest_commit": "",
   "name": "procedural animals",
   "notes": "",
   "order": "1797217022227106673",
   "status": "not_started",
-  "updated_at": "2026-12-14T08:08:58.422841300Z"
+  "updated_at": "2026-12-14T08:08:59.737579700Z"
 }
