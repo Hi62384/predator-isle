@@ -124,13 +124,14 @@ vec3 ocean_beach_swash(vec2 p,float t,vec4 shore,float above_sea,float footprint
     vec2 lateral=vec2(flow.y,-flow.x);
     vec2 q=p-flow*travel;
     q+=lateral*.18*sin(dot(q,vec2(1.43,.93))-t*.63);
-    // Stretch bubble clusters along the actual swash/backwash direction.
-    q-=flow*dot(q,flow)*.34;
-    float lace=ocean_foam_web(q*1.35,t,footprint*1.35,.24+.44*advancing);
-    float froth=ocean_foam_web(q*3.4,t*.73,footprint*3.4,.92);
+    // Advect by a bounded local displacement. Never project absolute world
+    // coordinates onto a changing flow vector (the old projection sheared
+    // hundreds of metres of texture across neighboring shore samples).
+    float lace=ocean_foam_web(q*3.2,t,footprint*3.2,.19+.39*advancing);
+    float froth=ocean_foam_web(q*5.6,t*.73,footprint*5.6,.82);
     // Advancing bore has a dense rounded white edge; the old film opens
     // into longer broken lace as the same water drains seaward.
-    float foam=state.y*advancing*(.70+.30*froth)+state.x*lace*(.54*advancing+.76*returning);
+    float foam=state.y*advancing*(.36+.64*froth)+state.x*lace*(.47*advancing+.46*returning);
     return vec3(state.x,clamp(foam,0.0,1.0),state.z);
 }
 #endif

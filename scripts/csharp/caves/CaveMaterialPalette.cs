@@ -35,8 +35,11 @@ public partial class CaveMaterialPalette : RefCounted
         pools = water_sources(pools); var bank = paths(style, specialize_insect);
         ulong started=Time.GetTicksUsec();
         bool compact=bank["compact"].AsBool();
-        var colors=compact?GD.Load<Resource>(bank["colors"].AsString()):standardColors ?? GD.Load<Resource>(bank["colors"].AsString());
-        var normals=compact?GD.Load<Resource>(bank["normals"].AsString()):standardNormals ?? GD.Load<Resource>(bank["normals"].AsString());
+        if(!compact)PrepareStandard();
+        var colors=(compact?GD.Load<Resource>(bank["colors"].AsString()):standardColors)
+            ??throw new InvalidOperationException("Missing cave color palette.");
+        var normals=(compact?GD.Load<Resource>(bank["normals"].AsString()):standardNormals)
+            ??throw new InvalidOperationException("Missing cave normal palette.");
         if(Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0&&Time.GetTicksUsec()-started>12000)
             GD.Print($"Cave palette loading took {(Time.GetTicksUsec()-started)/1000.0:F1} ms");
         material.SetShaderParameter("cave_rock_colors", colors); material.SetShaderParameter("cave_rock_normals", normals); material.SetShaderParameter("cave_compact_palette", bank["compact"]); material.SetShaderParameter("geological_style", style);

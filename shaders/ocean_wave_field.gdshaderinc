@@ -7,6 +7,12 @@ uniform bool ocean_spectrum_enabled=false;
 uniform sampler2D ocean_spectral_swell : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ocean_spectral_wind : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ocean_spectral_chop : repeat_enable, filter_linear_mipmap_anisotropic;
+// Two complete, linearly filtered FFT snapshots shared across all water draws.
+uniform bool ocean_spectrum_dynamic=false;
+uniform float ocean_spectrum_mix=0.0;
+uniform sampler2D ocean_spectral_next_swell : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ocean_spectral_next_wind : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ocean_spectral_next_chop : repeat_enable, filter_linear_mipmap_anisotropic;
 
 float ocean_time(){
     return (ocean_time_override >= 0.0 ? ocean_time_override : ocean_world_time()) * clamp(wave_speed,0.0,5.0);
@@ -75,13 +81,55 @@ vec4 ocean_spectral_band(sampler2D map,vec2 p,float t,float footprint,float peri
     vec4 encoded=textureLod(map,uv,mip);
     vec2 slope=(encoded.gb*2.0-1.0)*slope_range;
     vec2 grad=slope+warp_size*(slope.x*cos(a)*k0+slope.y*cos(b)*k1);
+    float h=(encoded.r*2.0-1.0)*height_range;
+    // A second independently advected, rotated and incommensurate field
+    // breaks frozen directional repetition. Differentiate its smooth blend
+    // too, so the apparent normal stays consistent with the actual height.
+    if(period>100.0){
+        const mat2 turn=mat2(vec2(.438,.899),vec2(-.899,.438));
+        vec2 q2=turn*q*1.173;
+        vec4 other=textureLod(map,(q2-vec2(velocity*.73*t,velocity*.19*t))/period+phase+vec2(.37,.19),min(9.0,mip+.24));
+        float h2=(other.r*2.0-1.0)*height_range;
+        vec2 g2=transpose(turn)*((other.gb*2.0-1.0)*slope_range)*1.173;
+        vec2 k=vec2(.0147,-.0119);
+        float arg=dot(q,k)-t*.037+phase.x*6.2831853;
+        float mix_weight=.43+.16*sin(arg);
+        grad=mix(grad,g2,mix_weight)+(h2-h)*.16*cos(arg)*k;
+        h=mix(h,h2,mix_weight);
+        encoded.a=mix(encoded.a,other.a,mix_weight);
+    }
+    return vec4(h,transpose(rotation)*grad,encoded.a*foam_weight);
+}
+// FFT fields evolve their own Fourier phases; do not scroll the texture
+// by a second arbitrary wave velocity. A gentle fixed coordinate warp
+// breaks the cross-cascade periodicity, and its derivative follows the slope.
+vec4 ocean_evolving_band(sampler2D map,sampler2D next_map,vec2 p,float footprint,float period,
+    float height_range,float slope_range,float angle,vec2 phase,float foam_weight){
+    float cs=cos(angle),sn=sin(angle);
+    mat2 rotation=mat2(vec2(cs,sn),vec2(-sn,cs));
+    vec2 q=rotation*p;
+    vec2 k0=vec2(.0079,.0113),k1=vec2(-.0127,.0061);
+    float a=dot(q,k0)+phase.x*6.2831853,b=dot(q,k1)+phase.y*6.2831853;
+    float warp_size=period*.022;
+    float n=float(textureSize(map,0).x);
+    vec2 uv=(q+warp_size*vec2(sin(a),sin(b)))/period+phase+vec2(.5/n);
+    float mip=clamp(log2(max(footprint*n/period,1.0)),0.0,log2(n));
+    vec4 encoded=mix(textureLod(map,uv,mip),textureLod(next_map,uv,mip),clamp(ocean_spectrum_mix,0.0,1.0));
+    vec2 slope=(encoded.gb*2.0-1.0)*slope_range;
+    vec2 grad=slope+warp_size*(slope.x*cos(a)*k0+slope.y*cos(b)*k1);
     return vec4((encoded.r*2.0-1.0)*height_range,transpose(rotation)*grad,encoded.a*foam_weight);
 }
 vec4 ocean_swell_low(vec2 p,float t,float footprint){
     if(!ocean_spectrum_enabled)return ocean_swell_legacy(p,t,footprint);
-    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.78);
-    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.52);
-    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),.065);
+    if(ocean_spectrum_dynamic){
+        vec4 evolving=ocean_evolving_band(ocean_spectral_swell,ocean_spectral_next_swell,p,footprint,307.0,.6264,.44,-.51,vec2(.13,.47),.56);
+        evolving+=ocean_evolving_band(ocean_spectral_wind,ocean_spectral_next_wind,p,footprint,137.0,.3596,.65,.28,vec2(.71,.21),.31);
+        evolving+=ocean_evolving_band(ocean_spectral_chop,ocean_spectral_next_chop,p,footprint,53.0,.2088,.96,1.09,vec2(.37,.83),0.0);
+        return vec4(evolving.xyz*.91,evolving.w*.92);
+    }
+    vec4 swell=ocean_spectral_band(ocean_spectral_swell,p,t,footprint,307.0,.6264,.44,-.51,6.9,vec2(.13,.47),.56);
+    swell+=ocean_spectral_band(ocean_spectral_wind,p,t,footprint,137.0,.3596,.65,.28,3.5,vec2(.71,.21),.31);
+    swell+=ocean_spectral_band(ocean_spectral_chop,p,t,footprint,53.0,.2088,.96,1.09,1.85,vec2(.37,.83),0.0);
     // Independent dispersive gravity packets deform the advected spectrum
     // instead of transporting an entirely frozen wave pattern. Reserve
     // amplitude from the baked bands so the existing ground bound holds.
@@ -101,6 +149,12 @@ vec4 ocean_deep_swell(vec2 p,float t,float footprint,float depth,float amplitude
     float gain=smoothstep(5.0,12.0,depth)*
         clamp((max(depth,0.0)*.68/max(amplitude,.001)-1.26)/1.4,0.0,1.0);
     if(gain<=.001)return vec4(0.0);
+    if(ocean_spectrum_dynamic){
+        // Deep-water energy is carried by the actual long-wave cascade,
+        // not four unrelated large sinusoids added on top of the spectrum.
+        vec4 broad=ocean_evolving_band(ocean_spectral_swell,ocean_spectral_next_swell,p,footprint,307.0,.6264,.44,-.51,vec2(.13,.47),0.0);
+        return vec4(broad.xyz*gain*1.20,0.0);
+    }
     vec4 broad=ocean_filtered_band(p,t,vec2(.118,.057),.48,1.134,2.61,.013,footprint)
         +ocean_filtered_band(p,t,vec2(.196,-.074),.31,1.434,4.18,.022,footprint)
         +ocean_filtered_band(p,t,vec2(-.088,.258),.25,1.635,.73,.029,footprint)

@@ -121,8 +121,11 @@ public partial class ChunkTerrain
         _terrain_material.Shader=Caves.CaveSurfaceShader.SharedTerrain(variants.select(_terrain_material.Shader,_settings_snapshot,specialize_terrain_shader)!);
         if(DisplayServer.GetName()!="headless" && RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
             _terrain_material.SetShaderParameter("cloud_weather_map",GD.Load<Texture2D>("res://assets/sky/cloud_weather.png"));
-        if(template is not null)template.BindFixedBanks(_terrain_material);
-        else foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
+        cliffFallbackDeferred=cliff_normal_settings?.GetType()==typeof(PredatorIsle.Rendering.CliffNormalSettings);
+        if(template is not null)template.BindFixedBanks(_terrain_material,!cliffFallbackDeferred);
+        else foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})
+            if(!cliffFallbackDeferred||entry.Item1!="cliff_ambient_normals")
+                _terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
         InitializeOceanShoreField();
@@ -181,6 +184,10 @@ public partial class ChunkTerrain
     [Export] public bool ocean_breaking_waves { get; set; } = true;
     [Export] public bool ocean_spray { get; set; } = true;
     private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial;
+    private OceanSpectrumPlayback? dynamicOceanSpectrum;
+    internal int DynamicOceanPublishedFrames=>dynamicOceanSpectrum?.PublishedFrames??0;
+    internal double DynamicOceanLastSolveMilliseconds=>dynamicOceanSpectrum?.LastSolveMilliseconds??0;
+    [Export] public bool ocean_dynamic_spectrum { get; set; } = true;
 
     // Hysteresis prevents reassigning the material at the altitude boundary.
     // Screen-color reads/copies do not exist in the far/headless shader.
@@ -267,19 +274,30 @@ public partial class ChunkTerrain
                     ?? throw new InvalidOperationException("Missing baked spectral ocean cascade: "+names[i]);
                 using var image=source.GetImage();
                 if(image is null||image.IsEmpty())throw new InvalidOperationException("Empty spectral ocean cascade.");
-                if(image.HasMipmaps())textures[i]=source;
-                else
-                {
-                    if(image.IsCompressed()&&image.Decompress()!=Error.Ok)throw new InvalidOperationException("Cannot decompress spectral ocean cascade.");
-                    image.GenerateMipmaps(false);
-                    textures[i]=ImageTexture.CreateFromImage(image);
-                }
+                // Resolve the broad legacy wake envelope into breaking-crest
+                // coverage before area filtering. RGB slopes stay unchanged.
+                if(image.IsCompressed()&&image.Decompress()!=Error.Ok)
+                    throw new InvalidOperationException("Cannot decompress spectral ocean cascade.");
+                image.ClearMipmaps();
+                image.Convert(Image.Format.Rgba8);
+                byte[] rgba=image.GetData();
+                var coverageLut=new byte[256];
+                for(int j=0;j<coverageLut.Length;j++)
+                    coverageLut[j]=(byte)Math.Round(255*OceanSpectrumSolver.ResolveWhitecapCoverage(j/255.0));
+                for(int j=3;j<rgba.Length;j+=4)rgba[j]=coverageLut[rgba[j]];
+                using var filtered=Image.CreateFromData(image.GetWidth(),image.GetHeight(),false,Image.Format.Rgba8,rgba);
+                filtered.GenerateMipmaps(false);
+                textures[i]=ImageTexture.CreateFromImage(filtered);
             }
             oceanSpectrumTextures=textures;
         }
         material.SetShaderParameter("ocean_spectral_swell",oceanSpectrumTextures[0]);
         material.SetShaderParameter("ocean_spectral_wind",oceanSpectrumTextures[1]);
         material.SetShaderParameter("ocean_spectral_chop",oceanSpectrumTextures[2]);
+        material.SetShaderParameter("ocean_spectral_next_swell",oceanSpectrumTextures[0]);
+        material.SetShaderParameter("ocean_spectral_next_wind",oceanSpectrumTextures[1]);
+        material.SetShaderParameter("ocean_spectral_next_chop",oceanSpectrumTextures[2]);
+        material.SetShaderParameter("ocean_spectrum_dynamic",false);
         material.SetShaderParameter("ocean_spectrum_enabled",true);
     }
 
@@ -334,6 +352,16 @@ public partial class ChunkTerrain
             oceanRefractedMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader")};
             ApplyOceanAppearance(oceanRefractedMaterial,_settings_snapshot,ocean_use_legacy_palette);
             BindOceanDetail(oceanRefractedMaterial);
+        }
+        // Initialize a single shared portable spectral worker lazily, after
+        // startup. Static imported textures remain the disabled/headless
+        // fallback, and never depend on GPU compute availability.
+        if(ocean_dynamic_spectrum&&DisplayServer.GetName()!="headless"&&
+            ocean_wave_geometry&&(float)P("wave_height")>0)
+        {
+            dynamicOceanSpectrum=new OceanSpectrumPlayback();
+            foreach(var consumer in new[]{oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial})
+                if(consumer is not null)dynamicOceanSpectrum.Attach(consumer);
         }
         // Headless streaming and server-side checks need the canonical plane
         // and cave mask bindings, not 32,768 invisible render triangles.

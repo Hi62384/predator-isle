@@ -2,7 +2,7 @@ name: Sky shoreline and hands regression
 
 on:
   push:
-    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity, dev/ocean-spectral-surf-refinement]
+    branches: [dev/sky-shore-hands-repair, dev/reference-visual-overhaul, dev/visual-reference-fidelity, dev/ocean-spectral-surf-refinement, dev/graphics-realism-gameplay-overhaul]
     paths:
       - 'scripts/csharp/**'
       - 'shaders/**'
@@ -141,6 +141,12 @@ jobs:
         if: ${{ !cancelled() && matrix.renderer == 'gl_compatibility' }}
         timeout-minutes: 5
         run: xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-materials
+      - name: Capture actual saved game at player coastal and above-cloud viewpoints
+        if: ${{ !cancelled() && matrix.renderer == 'gl_compatibility' }}
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s '-screen 0 1280x720x24' dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-world-visual
       - name: Create compact review sheets
         if: always()
         run: /usr/bin/python3 tools/rendering/sky-contact-sheet.py "data/sky-validation/$PREDATOR_SKY_RENDERER"
@@ -154,6 +160,8 @@ jobs:
             data/visual-feedback/**
             data/sky-validation/**
             data/first-person-hands/**
+            data/gameplay-visual/**
+            data/csharp_check_player-world-visual_latest.json
             data/ocean-surface/**
             data/ocean-reference/**
             data/csharp_check_ocean-reference_latest.json

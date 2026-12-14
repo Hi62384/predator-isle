@@ -96,7 +96,7 @@ public partial class TerrainRestartChecks : Node
                     materialSourceIds=ids;
                     authoredMaterialState=materialTemplate.AuthoredState();
                 }
-                Require(ids.AsSpan().SequenceEqual(materialSourceIds)&&ids.Length==7&&
+                Require(ids.AsSpan().SequenceEqual(materialSourceIds)&&ids.Length==6&&!materialTemplate.HasCliffFallback&&
                     materialTemplate.AuthoredState()==authoredMaterialState,
                     "A world restart reloaded, expanded or mutated its immutable terrain material source graph.");
                 ulong worldMaterialId=terrain._terrain_material.GetInstanceId();
@@ -201,6 +201,15 @@ public partial class TerrainRestartChecks : Node
             }
             Require(sawTerrainJob && sawCaveJob, "Restart workload never interrupted both terrain and cave work.");
             Require(pinnedWorkerCycles>0,"Restart workload never exercised a retained ring builder.");
+            var lazyTemplate=shutdownBarrier!.CurrentTerrainMaterialTemplate!;
+            Require(!lazyTemplate.HasCliffFallback,"Built-in cliffs loaded the unused fallback before publication.");
+            var fallback=lazyTemplate.GetCliffFallback();
+            var withFallback=lazyTemplate.ResourceIdentities();
+            Require(lazyTemplate.HasCliffFallback&&lazyTemplate.HasNativeOwnership&&withFallback.Length==7&&
+                withFallback.AsSpan(0,6).SequenceEqual(materialSourceIds!)&&
+                lazyTemplate.GetCliffFallback().GetInstanceId()==fallback.GetInstanceId()&&
+                withFallback[6]==fallback.GetInstanceId(),
+                "Deferred cliff fallback did not retain its exact wrapper alongside the original bank lease.");
             string journalPath = TerrainStartupDiagnostics.JournalPath;
             Require(File.Exists(journalPath), "No persistent startup diagnostic journal was produced.");
             // The process intentionally retains the journal's write handle.
