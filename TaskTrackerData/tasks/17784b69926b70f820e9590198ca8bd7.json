@@ -8,6 +8,6 @@
   "name": "make terrain generation good",
   "notes": "PR #33 terrain curvature, island sampling and seam repairs merged at 7dae7a9. All six branch workflows and five main workflows passed. Test varied biomes, terrain generation, seams and streaming in F5. Cave quality and hardware optimization tracked separately.",
   "order": "1797217022227106607",
-  "status": "working_on",
-  "updated_at": "2026-12-14T07:12:09.573595300Z"
+  "status": "not_started",
+  "updated_at": "2026-12-14T07:14:23.890323400Z"
 }
