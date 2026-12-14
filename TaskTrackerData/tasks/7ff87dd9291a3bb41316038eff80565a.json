@@ -4,10 +4,10 @@
   "created_at": "2026-12-14T02:57:02.227106673Z",
   "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to proceduralize it, like random variations in the mesh (where changes are appropriate, dont do mesh changes where like theres random noise displacement, but do mesh change like different limb size, or fatness, or horn size for certain animals). also make the animals have a base size that can be changed, and other base stats (although most stats will be based off of base size). also make it so that animal textures can be changed so like different animals can have different skin/fur patterns, and of those patterns, different colors (colors that make sense, like for a forest wolf gray to black would make sense, but purple or fully white wouldnt work)",
   "id": "7ff87dd9291a3bb41316038eff80565a",
-  "latest_commit": "403c6de962f957f67aea2cf1f48acee0050cf22c",
+  "latest_commit": "432efea864f07255d0ef009253e47c19977b3855",
   "name": "procedural animals",
-  "notes": "Pushed species catalog (36 existing model profiles), seeded constrained recipes, size-derived game stats and continuous regional morph math. Lab mesh/rig/material integration, UI, and automated checks remain; no build or runtime result yet.",
+  "notes": "Pushed imported model preview, non-destructive vertex/normal/tangent morphing, conservative coat material routing, LOD filtering and named skeleton limb/horn/locomotion preview. UI, test fixture and actual asset/runtime validation remain; blend-shape meshes and unidentified anatomy are preserved rather than guessed.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T08:16:31.233Z"
+  "updated_at": "2026-12-14T08:20:13.127Z"
 }
