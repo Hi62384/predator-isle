@@ -1,13 +1,13 @@
 {
-  "id": "ecfe98ae28e32773c7f343a81095497c",
-  "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
-  "name": "liquids on terrain",
-  "description": "",
-  "order": "1797217022227106606",
-  "status": "needs_testing",
-  "created_at": "2026-12-14T02:57:02.227106606Z",
-  "updated_at": "2026-12-14T03:23:00.532Z",
   "branch": "main",
+  "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
+  "created_at": "2026-12-14T02:57:02.227106606Z",
+  "description": "",
+  "id": "ecfe98ae28e32773c7f343a81095497c",
   "latest_commit": "7dae7a9b4e804c8aaf7c76310dd5f7d9a987ae00",
-  "notes": "Existing terrain water meshes, clipped inland pools, river and waterfall paths, coastal integration and retained water are in C#. Native and Vulkan checks passed at this merged checkpoint. Test inland lakes/rivers, waterfalls and terrain boundaries; no full fluid simulation or visual approval claimed."
+  "name": "liquids on terrain",
+  "notes": "Existing terrain water meshes, clipped inland pools, river and waterfall paths, coastal integration and retained water are in C#. Native and Vulkan checks passed at this merged checkpoint. Test inland lakes/rivers, waterfalls and terrain boundaries; no full fluid simulation or visual approval claimed.",
+  "order": "1797217022227106606",
+  "status": "working_on",
+  "updated_at": "2026-12-14T07:12:04.475523600Z"
 }
