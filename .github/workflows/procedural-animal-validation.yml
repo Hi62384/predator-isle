@@ -104,8 +104,29 @@ jobs:
       - name: Import and exercise all 36 real animal models and the lab scene
         run: |
           set -euo pipefail
-          cp -R models "$ANIMAL_LAB_PROJECT/"
+          # Godot's headless importer does not autodetect/configure Blender.
+          # Use an isolated editor config instead of modifying the runner's
+          # normal settings or the actual project configuration.
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/animal-godot-config"
+          mkdir -p "$XDG_CONFIG_HOME/godot"
+          cat > "$XDG_CONFIG_HOME/godot/editor_settings-4.6.tres" <<'GODOT'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          filesystem/import/blender/blender_path = "/usr/local/bin/blender"
+          GODOT
+          test -x /usr/local/bin/blender
+          # Import precisely the catalog's 36 source models, not obsolete authoring variants.
+          asset_dir="$ANIMAL_LAB_PROJECT/models/animals"
+          mkdir -p "$asset_dir"
+          cp -a models/animals/textures "$asset_dir/"
+          mapfile -t models < <(sed -n 's/.*S("[^"]*","\([^"]*\)",AnimalBody\..*/\1/p' scripts/csharp/animals/AnimalCatalog.cs)
+          test "${#models[@]}" -eq 36
+          for model in "${models[@]}"; do
+            cp "models/animals/$model.blend" "models/animals/$model.blend.import" "$asset_dir/"
+          done
           "$GODOT_BIN" --headless --editor --path "$ANIMAL_LAB_PROJECT" --import 2>&1 | tee "$RUNNER_TEMP/animal-logs/real-import.log"
+          if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$RUNNER_TEMP/animal-logs/real-import.log" | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
           "$GODOT_BIN" --headless --path "$ANIMAL_LAB_PROJECT" --audio-driver Dummy res://tools/csharp/animal_lab_checks.tscn -- all-assets 2>&1 | tee "$RUNNER_TEMP/animal-logs/real.log"
           grep -q '^ANIMAL_LAB_PASS ' "$RUNNER_TEMP/animal-logs/real.log"
           test "$(grep -c '^ANIMAL_REAL ' "$RUNNER_TEMP/animal-logs/real.log")" -eq 36
