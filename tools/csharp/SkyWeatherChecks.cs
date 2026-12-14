@@ -840,6 +840,35 @@ public partial class SkyWeatherChecks : Node
                 RequireVisual(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
                 if(height>1000)CheckCloudBanding(camera,thick,"flight altitude "+height,true);
             }
+            // Exact reported flight location: an opaque world surface must
+            // receive foreground clouds, unlike the old sky-only rendering.
+            camera.Position=new Vector3(-472,2809,-221);
+            camera.LookAt(camera.GlobalPosition+new Vector3(.18f,-.95f,.24f),Vector3.Up);
+            viewport.Size=new Vector2I(480,270);
+            weather.Preview(SkyWeather.Overcast);
+            Require(weather.DepthCloudsVisible,"Flight did not enable depth-aware cloud rendering.");
+            using(var groundMesh=new PlaneMesh{Size=new Vector2(18000,18000)})
+            using(var groundMaterial=new StandardMaterial3D{AlbedoColor=new Color(.09f,.16f,.19f),ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded})
+            {
+                var ground=new MeshInstance3D{Mesh=groundMesh,MaterialOverride=groundMaterial,Position=new Vector3(-472,0,-221)};
+                world.AddChild(ground);
+                try
+                {
+                    weather.SetDepthCloudsVisible(false);
+                    using var bare=await Capture(viewport,directory+"/AboveCloudTerrain-Bare.png");
+                    weather.SetDepthCloudsVisible(true);
+                    using var covered=await Capture(viewport,directory+"/AboveCloudTerrain.png");
+                    RequireVisual(Difference(bare,covered)>.015,"Clouds did not composite in front of opaque terrain.");
+                    await MeasureRenderCost(viewport,directory,"AboveCloudTerrain");
+                    ground.Position=new Vector3(-472,2801,-221);
+                    weather.SetDepthCloudsVisible(false);
+                    using var nearBare=await Capture(viewport,directory+"/CloudNearOccluder-Bare.png");
+                    weather.SetDepthCloudsVisible(true);
+                    using var nearCloud=await Capture(viewport,directory+"/CloudNearOccluder.png");
+                    RequireVisual(Difference(nearBare,nearCloud)<.015,"Cloud layer obscures geometry closer than the cloud volume.");
+                }
+                finally { ground.QueueFree(); }
+            }
             // Find a dense point in the actual baked volume, then exercise
             // the world fog on entering and leaving it.
             var field=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");

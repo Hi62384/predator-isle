@@ -16,6 +16,14 @@ public partial class FirstPersonHands : Node3D
     private HandRig left = null!, right = null!;
     private double elapsed;
     private float gaitPhase, gaitBlend, sprintBlend;
+    private float lowerProgress;
+    private bool locomotion;
+    // Hysteresis rejects small collision/slope corrections without making
+    // a slow deliberate walk display raised hands. Transitions are timed,
+    // not an exponential fade which never quite reaches the endpoint.
+    private const float EnterMovingSpeed=.18f, LeaveMovingSpeed=.08f;
+    private const float LowerSeconds=.24f, RaiseSeconds=.32f;
+    internal bool Stowed => lowerProgress>=1f;
 
     private sealed class FingerJoint
     {
@@ -174,6 +182,10 @@ public partial class FirstPersonHands : Node3D
         float dt = (float)Math.Clamp(delta, 0, .1);
         elapsed = (elapsed + dt) % 2400;
         float time = (float)elapsed;
+        if(!float.IsFinite(horizontalSpeed))horizontalSpeed=0;
+        locomotion=horizontalSpeed>(locomotion?LeaveMovingSpeed:EnterMovingSpeed);
+        lowerProgress=Mathf.MoveToward(lowerProgress,locomotion?1f:0f,
+            dt/(locomotion?LowerSeconds:RaiseSeconds));
         float target = Mathf.Clamp(horizontalSpeed / GroundPlayer.WalkSpeed, 0, 1);
         float sprint = Mathf.Clamp((horizontalSpeed - GroundPlayer.WalkSpeed) /
             (GroundPlayer.RunSpeed - GroundPlayer.WalkSpeed), 0, 1);
@@ -203,11 +215,18 @@ public partial class FirstPersonHands : Node3D
         float fovScale = Mathf.Tan(Mathf.DegToRad(camera.Fov * .5f)) / Mathf.Tan(Mathf.DegToRad(72f * .5f));
         float horizontal = Mathf.Clamp(aspect / (16f / 9f) * fovScale, .65f, 1.8f);
         float vertical = Mathf.Clamp(fovScale, .72f, 1.4f);
+        float lower=lowerProgress*lowerProgress*(3f-2f*lowerProgress);
         hand.Pivot.Position = new Vector3(side * (.365f * horizontal + drift * .003f + sprintBlend * .012f),
-            -.315f * vertical + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f,
+            -.315f * vertical + side * .009f + breath * .004f + rise * .005f - sprintBlend * .025f - lower*1.1f*vertical,
             -.365f + side * .008f + drift * .004f + swing * (.022f + sprintBlend * .027f));
         hand.Pivot.Rotation = new Vector3(.83f + side * .035f + breath * .012f + swing * .045f - sprintBlend * .10f,
             side * (.29f + drift * .012f), side * (-.13f + relax * .014f) + swing * .022f);
+
+        // Hide only after the wrist has traveled below the view. This
+        // guarantees zero visible fingers on any supported camera frustum
+        // and avoids rendering/animating the skinned surfaces while stowed.
+        hand.Pivot.Visible=!Stowed;
+        if(Stowed)return;
 
         hand.Skeleton.SetBonePoseRotation(hand.Wrist, hand.WristRest *
             new Quaternion(Vector3.Right, breath * .018f + swing * .03f) *

@@ -96,7 +96,7 @@ public partial class WorldResourcePiles : Node3D
         var visual = new MeshInstance3D
         {
             Name = kind + "Pile", Mesh = mesh,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
             VisibilityRangeEnd = 75f, VisibilityRangeEndMargin = 8f,
             Rotation = new Vector3(0, Mathf.Sin(position.X * 12.3f + position.Z * 4.7f) * Mathf.Pi, 0)
         };

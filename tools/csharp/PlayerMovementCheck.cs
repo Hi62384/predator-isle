@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using PredatorIsle.Player;
 using PredatorIsle.Terrain;
+using PredatorIsle.Rendering;
 using D = Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Checks;
@@ -22,14 +23,15 @@ public partial class PlayerMovementCheck : Node3D
     public override async void _Ready()
     {
         var tree = GetTree();
-        bool savedWorld = Array.IndexOf(OS.GetCmdlineUserArgs(), "player-world-startup") >= 0;
+        bool worldVisual = Array.IndexOf(OS.GetCmdlineUserArgs(), "player-world-visual") >= 0;
+        bool savedWorld = worldVisual || Array.IndexOf(OS.GetCmdlineUserArgs(), "player-world-startup") >= 0;
         bool renderedHands = Array.IndexOf(OS.GetCmdlineUserArgs(), "player-hands-visual") >= 0;
-        string report = renderedHands ? "player-hands-visual" : savedWorld ? "player-world-startup" : "player-movement";
+        string report = worldVisual ? "player-world-visual" : renderedHands ? "player-hands-visual" : savedWorld ? "player-world-startup" : "player-movement";
         try
         {
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             D measurements = renderedHands ? await CheckRenderedHands(tree) :
-                savedWorld ? await CheckSavedWorld(tree) : await CheckMovement(tree);
+                savedWorld ? await CheckSavedWorld(tree,worldVisual) : await CheckMovement(tree);
             MigrationEvidence.Write(report, checks, true, measurements);
             GD.Print($"{report}: PASS ({checks} assertions)");
             tree.Quit();
@@ -73,6 +75,8 @@ public partial class PlayerMovementCheck : Node3D
         Require(body.CollisionLayer == 2 && body.CollisionMask == 1, "Player collision filtering is wrong.");
         camera.SetPhysicsProcess(false);
         CheckSpaceInventoryModel();
+        CheckResourceArt();
+        OceanSpectrumChecks.Run(Require);
         await CheckInventory(tree, camera);
         await CheckResourceWorld(tree, camera);
         await CheckHands(tree, camera);
@@ -236,7 +240,7 @@ public partial class PlayerMovementCheck : Node3D
         Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory)) == Error.Ok,
             "Could not create visual evidence directory.");
 
-        async Task<Vector2I> Capture(string file)
+        async Task<Vector2I> Capture(string file, bool expectHands = true)
         {
             for (int i = 0; i < 4; i++)
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -255,6 +259,14 @@ public partial class PlayerMovementCheck : Node3D
                 else { right++; rightTop = Math.Min(rightTop, y); }
                 if (x > width * 46 / 100 && x < width * 54 / 100) centralPixels++;
                 if (hotbarBounds.HasPoint(new Vector2(x * viewportSize.X / width, y * viewportSize.Y / height))) hotbarPixels++;
+            }
+            if(!expectHands)
+            {
+                Require(hands.Stowed && !hands.GetNode<Node3D>("LeftHand").Visible &&
+                    !hands.GetNode<Node3D>("RightHand").Visible,
+                    "Locomotion did not stow both hand meshes in "+file);
+                Require(left+right==0,$"Skin remains in the rendered moving view {file}: {left}/{right}.");
+                return Vector2I.Zero;
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
@@ -288,9 +300,13 @@ public partial class PlayerMovementCheck : Node3D
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, 0);
         await Capture("idle-breath");
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.WalkSpeed);
-        await Capture("walking");
+        await Capture("walking", false);
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.RunSpeed);
-        await Capture("sprinting");
+        await Capture("sprinting", false);
+        for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, .35f);
+        await Capture("slow-walking", false);
+        for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, 0);
+        await Capture("idle-restored");
         hud.Show();
         for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using (var hudImage = GetViewport().GetTexture().GetImage())
@@ -298,7 +314,8 @@ public partial class PlayerMovementCheck : Node3D
         return new D
         {
             ["open_skin_pixels"] = open, ["near_wall_skin_pixels"] = blocked,
-            ["rendered_both_hands"] = true, ["near_wall_occlusion_checked"] = true
+            ["rendered_both_hands"] = true, ["near_wall_occlusion_checked"] = true,
+            ["walking_sprinting_and_slow_walking_hidden"] = true, ["idle_restored"] = true
         };
     }
 
@@ -431,6 +448,28 @@ public partial class PlayerMovementCheck : Node3D
             left.Position.DistanceTo(beforeLeft.Origin) < .04f &&
             meshes[1].Mesh == meshRight && meshes[0].Mesh == meshLeft,
             "Idle animation jumps or recreates the imported assets.");
+        hands.SetProcess(false);
+        try
+        {
+            float initialY=left.Position.Y, initialX=left.Position.X;
+            hands.AdvancePose(Tick, GroundPlayer.WalkSpeed);
+            Require(left.Visible && left.Position.Y<initialY && left.Position.Y>initialY-.15f,
+                "Movement hand transition teleported or failed to start.");
+            for(int i=0;i<30;i++)hands.AdvancePose(Tick,GroundPlayer.WalkSpeed);
+            Require(hands.Stowed && !left.Visible && !right.Visible && left.Position.Y<initialY-.65f,
+                "Walking did not move the hands below view.");
+            for(int i=0;i<30;i++)hands.AdvancePose(Tick,GroundPlayer.RunSpeed);
+            Require(hands.Stowed && !left.Visible && !right.Visible,"Sprint raised the hands.");
+            for(int i=0;i<60;i++)hands.AdvancePose(Tick,.12f);
+            Require(hands.Stowed,"Speed hysteresis did not prevent a flickering return.");
+            hands.AdvancePose(Tick,0);
+            Require(!hands.Stowed && left.Visible && left.Position.Y<initialY-.65f,
+                "Idle return jumped to the raised pose.");
+            for(int i=0;i<60;i++)hands.AdvancePose(Tick,0);
+            Require(left.Visible && right.Visible && Math.Abs(left.Position.Y-initialY)<.025f &&
+                Math.Abs(left.Position.X-initialX)<.02f,"Original wide idle framing was not restored.");
+        }
+        finally{hands.SetProcess(true);}
         camera._Input(KeyPress(Key.Tab));
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -439,6 +478,37 @@ public partial class PlayerMovementCheck : Node3D
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         Require(hands.Visible, "Closing inventory did not restore the hands.");
+    }
+
+    private void CheckResourceArt()
+    {
+        foreach(var definition in InventoryResources.All)
+        {
+            using var mesh=ResourcePileMeshes.Build(definition.Kind);
+            Require(mesh.GetSurfaceCount() is >=1 and <=2,"Resource art has an unbounded material count.");
+            int triangles=0;
+            for(int surface=0;surface<mesh.GetSurfaceCount();surface++)
+            {
+                using var arrays=mesh.SurfaceGetArrays(surface);
+                var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                var uv=arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                Require(vertices.Length==normals.Length&&vertices.Length==uv.Length&&indices.Length%3==0,
+                    "Resource mesh lost normal, UV or index data: "+definition.Kind);
+                foreach(var p in vertices)Require(p.IsFinite(),"Nonfinite resource vertex.");
+                foreach(var n in normals)Require(n.IsFinite()&&n.LengthSquared()>.8f,"Invalid resource normal.");
+                triangles+=indices.Length/3;
+                var material=mesh.SurfaceGetMaterial(surface) as StandardMaterial3D;
+                Require(material is {AlbedoTexture:not null,NormalTexture:not null,RoughnessTexture:not null,NormalEnabled:true},
+                    "Resource is missing textured PBR channels: "+definition.Kind);
+            }
+            Require(triangles>=100&&triangles<=ResourcePileMeshes.MaximumTriangles,
+                $"Resource mesh exceeds the bounded detail budget: {definition.Kind} {triangles}");
+            var aabb=mesh.GetAabb();
+            Require(aabb.Position.Y>=-.02f&&aabb.Size.X>.12f&&aabb.Size.Length()<1.3f,
+                "Resource dimensions no longer fit the drop/pickup envelope: "+definition.Kind);
+        }
     }
 
     private static InputEventKey KeyPress(Key key, bool echo = false) =>
@@ -657,7 +727,7 @@ public partial class PlayerMovementCheck : Node3D
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
-    private async Task<D> CheckSavedWorld(SceneTree tree)
+    private async Task<D> CheckSavedWorld(SceneTree tree,bool worldVisual=false)
     {
         // Exercise the project's actual F5 entry point, not the fixture's
         // flight-mode override or an independently constructed terrain.
@@ -698,9 +768,143 @@ public partial class PlayerMovementCheck : Node3D
         Require(camera.GlobalPosition.Y > terrain.water_level, "Saved world spawned below ocean level.");
         var position = camera.GlobalPosition;
         double seconds = timeout.Elapsed.TotalSeconds;
+        D? visualEvidence=null;
+        if(worldVisual)visualEvidence=await CaptureSavedWorldVisuals(tree,scene,terrain,camera);
         scene.Free();
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-        return new D { ["spawn_seconds"] = seconds, ["spawn_position"] = position,
+        var evidence=new D { ["spawn_seconds"] = seconds, ["spawn_position"] = position,
             ["actual_project_launch"] = true, ["physical_ground_confirmed"] = true };
+        if(visualEvidence is not null)evidence["visual"]=visualEvidence;
+        return evidence;
+    }
+
+    // Launch the normal startup scene, use its actual published terrain,
+    // water, weather, player, HUD and graphics profile. No replacement
+    // plane or standalone sky viewport stands in for gameplay evidence.
+    private async Task<D> CaptureSavedWorldVisuals(SceneTree tree,Node scene,ChunkTerrain terrain,FreeCamera camera)
+    {
+        Require(DisplayServer.GetName()!="headless","Actual gameplay capture needs a renderer.");
+        string renderer=RenderingServer.GetCurrentRenderingMethod();
+        string? requested=System.Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD");
+        Require(requested is null||requested==renderer,"Gameplay capture fell back to another renderer.");
+        string directory="res://data/gameplay-visual/"+renderer;
+        Require(DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(directory))==Error.Ok,
+            "Cannot create actual-world screenshot directory.");
+        var weather=scene.GetNode<WorldWeather>("Weather");
+        var hands=camera.GetNode<FirstPersonHands>("FirstPersonHands");
+        var body=camera.GetNode<GroundPlayer>("PlayerBody");
+        weather.PreviewTime(14);weather.Preview(SkyWeather.PartlyCloudy);
+        camera.SetPhysicsProcess(false);
+        var viewport=GetViewport();
+        var rid=viewport.GetViewportRid();
+        var records=new Godot.Collections.Array<D>();
+        async Task Draw()
+        {
+            await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        }
+        async Task Capture(string label,bool profile=false)
+        {
+            weather.PublishView();
+            for(int i=0;i<4;i++)await Draw();
+            using var image=viewport.GetTexture().GetImage();
+            Require(image is not null&&!image.IsEmpty()&&image.GetWidth()>=320&&image.GetHeight()>=180,
+                "Actual-world render was empty: "+label);
+            string file=directory+"/"+label+".png";
+            Require(image!.SavePng(file)==Error.Ok,"Could not save actual-world render: "+label);
+            var receipt=new D{["file"]=file,["position"]=camera.GlobalPosition,["forward"]=-camera.GlobalBasis.Z,
+                ["width"]=image.GetWidth(),["height"]=image.GetHeight(),["render_scale"]=viewport.Scaling3DScale,
+                ["terrain_chunks"]=terrain.get_loaded_chunk_count(),["terrain_revision"]=terrain.committed_revision,
+                ["depth_clouds"]=weather.DepthCloudsVisible,["fft_frames"]=terrain.DynamicOceanPublishedFrames,
+                ["fft_last_solve_ms"]=terrain.DynamicOceanLastSolveMilliseconds};
+            Require(terrain.get_loaded_chunk_count()>0&&terrain.last_error.Length==0,
+                "Gameplay evidence lacks published terrain: "+label);
+            if(profile)
+            {
+                RenderingServer.ViewportSetMeasureRenderTime(rid,true);
+                try
+                {
+                    for(int i=0;i<6;i++)await Draw();
+                    var cpu=new Godot.Collections.Array<double>();
+                    var gpu=new Godot.Collections.Array<double>();
+                    for(int i=0;i<6;i++)
+                    {
+                        await Draw();
+                        cpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid));
+                        gpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+                    }
+                    receipt["cpu_ms"]=cpu;receipt["gpu_ms"]=gpu;
+                }
+                finally{RenderingServer.ViewportSetMeasureRenderTime(rid,false);}
+            }
+            records.Add(receipt);
+            GD.Print("ACTUAL_WORLD_VISUAL "+label+" "+camera.GlobalPosition+
+                " chunks="+terrain.get_loaded_chunk_count()+" fft="+terrain.DynamicOceanPublishedFrames);
+        }
+        var deadline=Stopwatch.StartNew();
+        while(terrain.DynamicOceanPublishedFrames<3)
+        {
+            if(deadline.Elapsed.TotalSeconds>30)throw new TimeoutException("Live FFT failed to publish interpolated snapshots.");
+            await Draw();
+        }
+        // Real grounded spawn and actual current idle framing.
+        for(int i=0;i<20;i++){await WaitTicks(tree,1);camera.MoveGrounded(Vector2.Zero,false,false,Tick);}
+        Require(body.IsOnFloor()&&!hands.Stowed&&hands.IsVisibleInTree(),"Live idle hands are not restored.");
+        await Capture("01-player-spawn",true);
+
+        // The original feedback included the beach near (-95,-3). Choose
+        // an actual water-facing direction from the saved world's height
+        // sampler; keep the screenshot's real collision/streaming path.
+        camera.ToggleFlight();
+        Require(camera.Flying,"Live camera could not enter flight.");
+        Vector3 coast=new(-88,11,11);
+        float coastGround=(float)terrain._get_height(coast.X,coast.Z);
+        coast.Y=Math.Max((float)terrain.water_level+11,coastGround+4);
+        async Task TeleportAndRequire(Vector3 destination,double seconds,string label)
+        {
+            terrain.request_teleport(destination);
+            deadline.Restart();
+            while(terrain._teleport_pending||camera.GlobalPosition.DistanceTo(destination)>.5f)
+            {
+                if(deadline.Elapsed.TotalSeconds>seconds)
+                {
+                    using var progress=terrain.get_ring_progress();
+                    string wait=progress.ContainsKey("publication_wait")?progress["publication_wait"].ToString():"unknown";
+                    if(progress.ContainsKey("upload_total"))wait+=$" upload={progress["upload_index"]}/{progress["upload_total"]}";
+                    throw new TimeoutException($"{label}: destination={destination}, camera={camera.GlobalPosition}, pending={terrain._teleport_pending}, wait={wait}; {terrain.get_partition_debug()}");
+                }
+                if(terrain.last_error.Length>0)throw new InvalidOperationException(terrain.last_error);
+                await Draw();
+            }
+        }
+        await TeleportAndRequire(coast,90,"Reported coast did not stream in the actual world");
+        // Reusing the same horizontal cut must not require a new upload.
+        await TeleportAndRequire(coast+Vector3.Up*2,15,"Same-cut altitude teleport stalled");
+        await TeleportAndRequire(coast,15,"Same-cut return teleport stalled");
+        Vector3 seaDirection=Vector3.Forward;
+        double lowest=double.PositiveInfinity;
+        for(int i=0;i<16;i++)
+        {
+            float angle=i*Mathf.Tau/16;
+            var direction=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+            double height=terrain._get_height(coast.X+direction.X*75,coast.Z+direction.Z*75);
+            if(height<lowest){lowest=height;seaDirection=direction;}
+        }
+        camera.LookAt(coast+seaDirection*60+Vector3.Down*8,Vector3.Up);
+        await Capture("02-reported-coast",true);
+        // Keep XZ fixed while changing altitude. This tests the actual
+        // water material/grid switches and cloud foreground pass.
+        foreach(var height in new[]{84f,316f,2809f})
+        {
+            camera.GlobalPosition=new Vector3(coast.X,height,coast.Z);
+            camera.LookAt(camera.GlobalPosition+seaDirection*100+Vector3.Down*Math.Max(50,height*.90f),Vector3.Up);
+            terrain._update_water_position();
+            weather.PublishView();
+            if(height==2809f)Require(weather.DepthCloudsVisible,"Actual flight camera did not activate foreground clouds.");
+            await Capture(height==2809f?"05-above-clouds":height==316f?"04-aerial-ocean":"03-aerial-coast",height==2809f);
+        }
+        Require(terrain.DynamicOceanPublishedFrames>=3,"Live spectral publication stopped.");
+        return new D{["renderer"]=renderer,["frames"]=records,["actual_saved_world"]=true,
+            ["scope"]="Actual gameplay screenshots and software renderer timings; manual reference review and hardware profiling still required."};
     }
 }

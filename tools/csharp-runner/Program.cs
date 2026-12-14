@@ -60,6 +60,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["live-procedural-cave"]=(migrationScene,"live-procedural-cave",new[]{"live-procedural-cave"},false,true,360),
     ["player-movement"]=("res://tools/csharp/player_movement_check.tscn","player-movement",Array.Empty<string>(),false,true,90),
     ["player-world-startup"]=("res://tools/csharp/player_movement_check.tscn","player-world-startup",new[]{"player-world-startup"},false,true,210),
+    ["player-world-visual"]=("res://tools/csharp/player_movement_check.tscn","player-world-visual",new[]{"player-world-visual"},true,true,360),
     ["terrain-restart"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),false,true,360),
     ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
     // Includes the production terrain/beach material and four connected-shore
@@ -228,7 +229,7 @@ foreach (string mode in modes)
     // Godot's Dummy audio driver rather than masking any other engine error.
     if (explicitScene||Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
-    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
+    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(mode=="player-world-visual"?"1280x720":explicitScene?"320x180":"640x360"); }
     else
     {
         start.ArgumentList.Add("--headless");
