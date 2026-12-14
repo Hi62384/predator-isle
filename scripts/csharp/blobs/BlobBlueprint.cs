@@ -62,8 +62,8 @@ public partial class BlobBlueprint : RefCounted
             // The ordinary population has a broad support and several load paths.
             // A minority retain an elevated crest; user dimensions apply afterward.
             float footprint=Math.Max(dimensions.X,dimensions.Z);
-            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.20f:architecture==1?1.02f:architecture==2?.94f:.78f));
-            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*(architecture==0?.46f:.78f));
+            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.04f:architecture==1?.89f:architecture==2?.84f:.78f));
+            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*(architecture==0?.46f:.67f));
         }
         dimensions*=new Vector3((float)N(c,"width"),(float)N(c,"height"),(float)N(c,"length"));dimensions=dimensions.Max(Vector3.One*.22f);
         string locomotion=mode=="creep"?"limb":mode;

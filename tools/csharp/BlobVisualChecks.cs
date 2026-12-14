@@ -30,7 +30,12 @@ public partial class BlobVisualChecks : Node
                 if(!args.Contains("render-only"))
                 {
                     var focused=args.FirstOrDefault(value=>value.StartsWith("geometry-seed=",StringComparison.Ordinal));
-                    if(focused is not null)
+                    if(args.Contains("highest-quality-modules"))
+                    {
+                        Require(args.Contains("geometry-only"),"highest-quality-modules requires geometry-only");
+                        CheckHighestQualityModules();
+                    }
+                    else if(focused is not null)
                     {
                         if(!args.Contains("geometry-only")||!long.TryParse(focused["geometry-seed=".Length..],out var seed)||seed<0)
                             throw new InvalidOperationException("geometry-seed requires geometry-only and a nonnegative integer seed");
@@ -193,6 +198,8 @@ public partial class BlobVisualChecks : Node
             GD.Print($"BLOB_NORMAL_DIAGNOSTIC seed={seed} vertices={vertices.Length} invalid_or_nonunit={bad} opposing_geometric={opposing} mean_geometric_angle={angleSum/vertices.Length:F3} max_geometric_angle={maximumAngle:F3}");
             if(body.TryGetValue("shell_conditioning",out var conditioning))
                 GD.Print($"BLOB_SHELL_CONDITIONING seed={seed} {conditioning}");
+            if(body.TryGetValue("field_bounds_probe",out var boundsProbe))
+                GD.Print($"BLOB_FIELD_BOUNDS_PROBE seed={seed} {Json.Stringify(boundsProbe)}");
         }
         CheckCanopyOpenings(data,vertices,indices);
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
@@ -414,11 +421,29 @@ public partial class BlobVisualChecks : Node
         var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
         Require(eyes.Length>0&&eyes.All(f=>f.TryGetValue("module_seated",out var v)&&v.AsBool()),"Visible eyes were not seated on the local aperture mesh");
     }
+    private void CheckHighestQualityModules()
+    {
+        using var isolatedOptions=FaceOptions();
+        using(var face=Generate(22,2,isolatedOptions))CheckFace(face);
+        // This ordinary specimen publishes both the largest retained eight-
+        // aperture nest in the review set and an embedded face. Highest quality
+        // must retain them instead of silently hitting the backing allocation.
+        using var defaults=new D();using var ordinary=Generate(23,2,defaults,"auto");
+        var modules=ordinary["appendages"].AsGodotArray()
+            .Select(part=>part.AsGodotDictionary()["feature"].AsGodotDictionary())
+            .Where(feature=>feature.ContainsKey("module_kind")).ToArray();
+        Require(modules.Any(feature=>feature["module_kind"].AsString()=="nest"&&feature["module_apertures"].AsInt32()>=7),
+            "Highest quality silently omitted the ordinary specimen's many-aperture nest");
+        Require(modules.Any(feature=>feature["module_kind"].AsString()=="face"),
+            "Highest quality silently omitted the ordinary specimen's embedded face");
+        GD.Print("BLOB_HIGHEST_QUALITY_MODULES isolated_face=22 ordinary_face_and_nest=23");
+    }
     private void CheckGeneratedMeshes()
     {
         using var options=FaceOptions();
         using(var mimic=Generate(22,1,options))CheckFace(mimic);
         using(var draft=Generate(22,0,options))CheckFace(draft);
+        CheckHighestQualityModules();
         using var noFaces=FaceOptions();noFaces["faces"]=0.0;
         using(var plain=Generate(22,0,noFaces))
             Require(!plain["features"].AsGodotArray().Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face"),"Zero faces control ignored");

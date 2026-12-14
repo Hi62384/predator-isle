@@ -43,8 +43,8 @@ internal sealed partial class BlobAnatomicalGrowth
             central*=new Vector3(.84f,.94f,.83f);
         using var form=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*104729UL+89119UL)};
         float lean=form.RandfRange(-.28f,.28f),azimuth=form.RandfRange(0,MathF.Tau);
-        if(amorphous)central=canopy?architecture switch{1=>new Vector3(.61f,.31f,.46f),2=>new Vector3(.49f,.35f,.53f),_=>new Vector3(.51f,.29f,.48f)}:new Vector3(.70f,.56f,.66f);
-        var coreCenter=canopy?Vector3.Up*r.Y*(architecture==3?.44f:architecture==1?.36f:.31f):amorphous?Vector3.Down*r.Y*.12f:Vector3.Zero;
+        if(amorphous)central=canopy?architecture switch{1=>new Vector3(.61f,.38f,.46f),2=>new Vector3(.49f,.40f,.53f),_=>new Vector3(.51f,.37f,.48f)}:new Vector3(.70f,.56f,.66f);
+        var coreCenter=canopy?Vector3.Up*r.Y*(architecture==3?.32f:architecture==1?.23f:.18f):amorphous?Vector3.Down*r.Y*.12f:Vector3.Zero;
         int core=Feature("core",-1,1,coreCenter,r*central,"flesh");
         dna["canopy_raised"]=canopy;dna["canopy_axis"]=Vec(Math.Cos(azimuth),0,Math.Sin(azimuth));
         if(amorphous)F(core)["fold_strength"]=.38+.22*Trait("collapse");
@@ -77,13 +77,13 @@ internal sealed partial class BlobAnatomicalGrowth
                 bool low=canopy?i<=3:i%3!=1;
                 if(canopy&&low)
                 {
-                    // Broad tangential curtains share thick upper shoulders.
-                    // Their thinner radial dimension and leaning vertical axis
-                    // produce dependent tissue instead of round pedestal legs.
+                    // Rounded, unequal load-bearing lobes share upper shoulders.
+                    // Wide, very thin ellipsoids previously formed broad flat
+                    // walls; their thickness now carries actual soft volume.
                     angle=azimuth+(i-1)*Math.Tau/3+form.RandfRange(-.24f,.24f);
                     x=MathF.Cos((float)angle);z=MathF.Sin((float)angle);
-                    p=new Vector3(x*(i==2?.53f:.49f),i==2?-.20f:-.13f,z*(i==3?.56f:.51f))*r;
-                    proportions=architecture==2?new Vector3(.56f,.76f,.24f):new Vector3(.52f,i==2?.74f:.68f,.22f);
+                    p=new Vector3(x*(i==2?.49f:.46f),i==2?-.25f:-.19f,z*(i==3?.52f:.48f))*r;
+                    proportions=architecture==2?new Vector3(.40f,.68f,.39f):new Vector3(.38f,i==2?.69f:.62f,.36f);
                     // Unequal load paths interrupt the regular three-legged
                     // scaffold while preserving overlap at the common shoulder.
                     proportions.X*=form.RandfRange(.86f,1.17f);
@@ -136,11 +136,11 @@ internal sealed partial class BlobAnatomicalGrowth
             foreach(var value in g.features.Duplicate())
             {
                 var host=value.AsGodotDictionary();if(S(host,"feature_type")!="primary_mass"||!B(host,"load_bearing"))continue;
-                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.14f;
+                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.20f;
                 var p=V(host,"center")-frame.Y*mass.Y*.78f+frame.X*mass.X*(host["id"].AsInt32()%2==0?.16f:-.11f);
                 // Loaded tissue pools into unequal fleshy feet. The earlier
                 // tiny contact discs left an otherwise heavy body on spindles.
-                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*.76,height,mass.Z*1.55),"belly");
+                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*.94,height,mass.Z*1.10),"belly");
                 F(pad)["fold_strength"]=.50;F(pad)["load_bearing"]=true;
                 F(pad)["face_roll"]=host["face_roll"];F(pad)["direction"]=V(host,"direction");g._orient(pad,V(host,"direction"));
             }
@@ -373,16 +373,16 @@ internal sealed partial class BlobAnatomicalGrowth
         for(int i=0;i<count;i++)
         {
             var direction=new Vector3(MathF.Cos(angle+i*MathF.PI/3),0,MathF.Sin(angle+i*MathF.PI/3));
-            float width=Math.Min(r.X,r.Z)*(i==0?.29f:.20f);
+            float width=Math.Min(r.X,r.Z)*(i==0?.25f:.18f);
             float length=(Math.Abs(direction.X)*r.X+Math.Abs(direction.Z)*r.Z)*1.35f;
-            var center=Vector3.Down*r.Y*.67f;
-            int id=Feature("underbody_arch",0,3,center,new Vector3(width,r.Y*.58f,length),"cavity",true);
+            var center=Vector3.Down*r.Y*.73f;
+            int id=Feature("underbody_arch",0,3,center,new Vector3(width,r.Y*.47f,length),"cavity",true);
             F(id)["direction"]=direction;F(id)["structural_clearance"]=true;g._orient(id,direction);
-            corridors.Add(new D{["kind"]="underbody",["feature_id"]=id,["center"]=center,["direction"]=direction,["width"]=width,["height"]=r.Y*.58f,["length"]=length});
+            corridors.Add(new D{["kind"]="underbody",["feature_id"]=id,["center"]=center,["direction"]=direction,["width"]=width,["height"]=r.Y*.47f,["length"]=length});
         }
         // Subtractive fields are evaluated after all additive growth, so later
         // folds and sacs cannot silently fill the reserved negative space.
-        dna["canopy_clearance"]=r.Y*.58f;dna["canopy_corridors"]=corridors;
+        dna["canopy_clearance"]=r.Y*.47f;dna["canopy_corridors"]=corridors;
         ReserveCanopyFenestrations(corridors);
     }
     private void ReserveCanopyFenestrations(A corridors)

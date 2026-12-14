@@ -204,10 +204,13 @@ void fragment() {
 	// the secondary transparent dielectric reflection lobe.
 	float substrate=rough*roughness_scale+length(slope)*.045;
 	float wet_rough=clamp(.36-.17*coat.pooling-taut*.09-membrane_w*.035+length(micro.slope)*micro_amount*.045+.024*grain.pattern,.105,.43);
-	float surface_film=coat.coverage*mix(.76,.98,clamp(taut+membrane_w+inner+eye,0.0,1.0));
+	float slick_tissue=clamp(taut+membrane_w+inner+eye,0.0,1.0);
+	// Fibrous exterior shows a quieter substrate between actual wet channels.
+	// Swollen sacs, thin films and cavity lining retain their continuous gloss.
+	float surface_film=coat.coverage*mix(.34+.64*coat.pooling,.98,slick_tissue);
 	ROUGHNESS=clamp(mix(substrate,wet_rough,surface_film)-wet*.022,.105,.96);
 	METALLIC=0.0;
-	CLEARCOAT=clamp(coat.coverage*(.56+.38*coat.pooling)+taut*.12+inner*.12+eye*.20,0.0,1.0);
+	CLEARCOAT=clamp(coat.coverage*(.56+.38*coat.pooling)*mix(.32+.68*coat.pooling,1.0,slick_tissue)+taut*.12+inner*.12+eye*.20,0.0,1.0);
 	CLEARCOAT_ROUGHNESS=max(.075,coat.roughness-taut*.035);
 	SPECULAR=clamp(.25+.09*coat.coverage+.07*coat.pooling+taut*.065-pit_w*.035,.18,.46);
 	RIM=(sac_w+membrane_w)*.05;RIM_TINT=.28;
