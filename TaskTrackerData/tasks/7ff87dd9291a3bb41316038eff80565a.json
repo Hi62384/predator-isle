@@ -6,8 +6,8 @@
   "id": "7ff87dd9291a3bb41316038eff80565a",
   "latest_commit": "835ede2dcc4012d905eee8406caa5853128db456",
   "name": "procedural animals",
-  "notes": "Added focused GitHub Actions workflow with isolated C# compilation, synthetic regressions, Blender import of wolf/deer/corn snake/wolf spider, and lab-scene integration. Catalog paths verified; awaiting actual automated check outcomes.",
+  "notes": "Draft PR #36 contains standalone C# procedural animal lab with 36 authored model profiles, 154 alternate texture paths, deterministic anatomy/stat/coat recipes and named rig preview. All catalog paths exist; independent mirrored numerical screening of 1,159,200 samples found positive deformation Jacobians. Godot C# build and targeted synthetic/real-asset GitHub Actions runs are queued (49244374421, 49244374758); this environment lacks Godot/.NET and direct checkout access. Keep working_on until actual automated checks pass; real asset mappings, rig coverage and visual quality remain unverified. Shape-key and unidentified parts retain original geometry.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T08:27:52.070Z"
+  "updated_at": "2026-12-14T08:30:28.465Z"
 }
