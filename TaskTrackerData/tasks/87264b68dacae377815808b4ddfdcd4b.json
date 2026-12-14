@@ -4,10 +4,10 @@
   "name": "liquids in caves",
   "description": "",
   "order": "1797217022227106609",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106609Z",
-  "updated_at": "2026-12-14T02:57:02.227106609Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:00.532Z",
+  "branch": "dev/cave-natural-shape-regression",
+  "latest_commit": "c21011085a1c6734dc57479440a55b7c25b1df1b",
+  "notes": "Cave seepage, retained pools, magma lakes/cascades and ocean-exclusion code exist. Current cave branch still needs live, native and visual validation; complete water/lava coverage and traversal remain unapproved."
 }
