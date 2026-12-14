@@ -4,10 +4,10 @@
   "name": "caves",
   "description": "",
   "order": "1797217022227106603",
-  "status": "working_on",
+  "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106603Z",
-  "updated_at": "2026-12-14T10:49:39.418Z",
+  "updated_at": "2026-12-14T10:56:50.172Z",
   "branch": "dev/cave-natural-shape-regression",
   "latest_commit": "398329188a44c411ece3eda34295c223e9cb8b90",
-  "notes": "PR #23: pushed cave rim scheduling, membership and queue repairs at 39832918. Pacing and live volumetric tests passed; checking final native results, current main integration, published cache identity and visual evidence. No merge before required gates."
+  "notes": "PR #23; 39832918 passed 10/10 workflows including 40-case geometry/collision, live cave cohort, pacing, Vulkan and Windows restart. All 20 published startup resources (9 regions, 11 mouths) byte-match independently verified CI assets. Reviewed gameplay/neutral captures and full-system views; functional tunnels and chambers, some faceted wall-floor joins and flat-looking floors remain visual polish/user acceptance items. Exact tree comparison found no overlapping edits with main; latest main integration not rerun. Unmerged. Test natural entrances, walking/slopes, deep exploration, chunk loading, lighting and frame pacing on actual hardware; only human may approve completed."
 }
