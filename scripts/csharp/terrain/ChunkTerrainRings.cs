@@ -578,7 +578,8 @@ public partial class ChunkTerrain
         bool deepDiscovery=caves.Any(stream=>stream.DeepDiscoveryPriority(point));
         int reserve=TerrainWorkerAllocation.CaveReservation(capacity,terrainDemand,urgentTerrain,
             caveDemand,underground||deepDiscovery,preferCaveLane,entranceLanes>0,forecastDemand,parallelDiscoveryDemand,entranceLanes,
-            overlappingEntranceUpload:caves.Any(stream=>stream.NeedsUrgentEntranceOverlap));
+            overlappingEntranceUpload:caves.Any(stream=>stream.NeedsUrgentEntranceOverlap),
+            foregroundInterior:underground&&caves.Any(stream=>stream._pending.Count>0));
         bool caveTurn=capacity==1&&reserve>0;
         int terrainReservation=terrainDemand?Math.Max(0,capacity-reserve):0;
         int caveJobs=caves.Sum(stream=>stream.job_count());

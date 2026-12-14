@@ -22,14 +22,14 @@ internal static class TerrainWorkerAllocation
         =>capacity>0&&Math.Max(0,terrainJobs)+(long)Math.Max(0,caveJobs)<capacity;
     internal static int CaveReservation(int capacity,bool terrainDemand,bool urgentTerrain,
         bool caveDemand,bool underground,bool preferCave,bool entrancePending=false,bool forecastDemand=false,bool parallelDiscoveryDemand=false,
-        int runnableEntranceLanes=int.MaxValue,bool overlappingEntranceUpload=false)
+        int runnableEntranceLanes=int.MaxValue,bool overlappingEntranceUpload=false,bool foregroundInterior=false)
     {
         if(capacity<=0||!caveDemand)return 0;
         if(!terrainDemand)return capacity;
         if(capacity==1)return preferCave&&(!urgentTerrain||underground)?1:0;
         // Even a pending entrance cannot consume the last surface lane. Deep
         // exploration can use more cave lanes after nearby support is prepared.
-        if(urgentTerrain&&parallelDiscoveryDemand)return Math.Max(1,Math.Min(4,capacity-2));
+        if(urgentTerrain&&(parallelDiscoveryDemand||foregroundInterior))return Math.Max(1,Math.Min(4,capacity-2));
         // Once a portal has its extracted cells, reserve a second lane for
         // the successor cache/ground cut alongside collision preparation.
         // Do not displace either of the two urgent surface lanes on a
@@ -40,7 +40,7 @@ internal static class TerrainWorkerAllocation
         // Once immediate terrain is no longer waiting, use spare lanes for
         // the local entrance batch while retaining one lane for terrain.
         if(!urgentTerrain&&entrancePending)
-            return Math.Min(Math.Min(4,capacity-1),Math.Max(1,runnableEntranceLanes));
+            return Math.Min(Math.Min(4,capacity-1),Math.Max(foregroundInterior?capacity/2:1,runnableEntranceLanes));
         return !urgentTerrain&&(underground||entrancePending)?Math.Max(1,capacity/2):1;
     }
 

@@ -96,6 +96,23 @@ internal static class CaveStreamingRepairChecks
                 "A single-worker surface deficit can be blocked by speculative cave work");
             stream._wanted[Vector3I.Zero]=true;stream.refill_pending();stream.refill_pending();
             require(stream._pending.Count==1,"Repeated refill queued the same cave cell twice");
+            var eye=new Vector3(32,32,32);
+            var visible=new Vector3I(2,0,0);var distant=new Vector3I(4,0,0);
+            stream._pending.Clear();stream._pending.Add(distant);stream._pending.Add(visible);
+            require(stream.VisibleDispatchIndex(eye,160)==1&&CaveStreamer.VisibleCell(visible,eye,160)&&
+                !CaveStreamer.VisibleCell(distant,eye,160),"Visible interior selection incorrectly followed an unrelated entrance queue.");
+            require(!CaveStreamer.CanPreemptForEntrance(visible,eye,eye,true,160)&&
+                CaveStreamer.CanPreemptForEntrance(distant,eye,eye,true,160)&&
+                CaveStreamer.CanPreemptForEntrance(visible,eye,eye,false,160),
+                "Entrance preemption did not distinguish underground visible work from distant or surface speculation.");
+            require(CaveStreamer.PreferVisibleInterior(true,1,false,2,true)&&
+                CaveStreamer.PreferVisibleInterior(true,1,false,1,false)&&
+                CaveStreamer.PreferVisibleInterior(true,1,true,2,false)&&
+                !CaveStreamer.PreferVisibleInterior(true,1,false,1,true)&&
+                !CaveStreamer.PreferVisibleInterior(true,1,true,2,true)&&
+                !CaveStreamer.PreferVisibleInterior(false,1,false,2,false)&&
+                !CaveStreamer.PreferVisibleInterior(true,-1,false,2,false),
+                "Visible work must progress without starving a runnable entrance or inventing cave membership.");
             stream.Free();
         }
         FinishPhase("worker-reservation");
