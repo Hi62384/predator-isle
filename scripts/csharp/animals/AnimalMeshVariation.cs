@@ -110,9 +110,9 @@ public static class AnimalMeshVariation
             // Transform absolute shape endpoints, then convert back to the imported
             // blend mode. Relative vertex deltas must not be mapped as world positions.
             // This preserves facial/mouth expressions and animation track names.
-            using var originalShapes=source.SurfaceGetBlendShapeArrays(s);
+            var originalShapes=source.SurfaceGetBlendShapeArrays(s);
             if(originalShapes.Count!=shapeCount)return null;
-            using var shapes=new Godot.Collections.Array<Godot.Collections.Array>();
+            var shapes=new Godot.Collections.Array<Godot.Collections.Array>();
             for(int k=0;k<shapeCount;k++)
             {
                 using var shape=originalShapes[k];

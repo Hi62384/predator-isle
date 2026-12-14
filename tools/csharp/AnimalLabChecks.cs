@@ -106,7 +106,7 @@ public partial class AnimalLabChecks : Node
             using var target=new Godot.Collections.Array();target.Resize((int)Mesh.ArrayType.Max);
             target[(int)Mesh.ArrayType.Vertex]=relative?new[]{Vector3.Zero,Vector3.Zero,delta}:
                 new[]{vertices[0],vertices[1],vertices[2]+delta};
-            using var shapes=new Godot.Collections.Array<Godot.Collections.Array>();shapes.Add(target);
+            var shapes=new Godot.Collections.Array<Godot.Collections.Array>();shapes.Add(target);
             var mesh=new ArrayMesh{BlendShapeMode=mode};mesh.AddBlendShape("Expression");
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,shapes);
             var deformed=AnimalMeshVariation.Deform(mesh,Transform3D.Identity,morph,false,1);
@@ -114,14 +114,14 @@ public partial class AnimalLabChecks : Node
             Require(deformed!.GetBlendShapeCount()==1&&deformed.GetBlendShapeName(0).ToString()=="Expression"&&
                 deformed.BlendShapeMode==mode,"Shape mode/name was lost.");
             using var bakedArrays=deformed.SurfaceGetArrays(0);
-            using var bakedShapes=deformed.SurfaceGetBlendShapeArrays(0);
+            var bakedShapes=deformed.SurfaceGetBlendShapeArrays(0);
             var basePoints=bakedArrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             using var shape=bakedShapes[0];
             var targetPoints=shape[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var endpoint=relative?basePoints[2]+targetPoints[2]:targetPoints[2];
             Require(endpoint.DistanceTo(morph.Map(vertices[2]+delta))<.0001f,"Morph target endpoint did not follow anatomy.");
             Require(basePoints[2].DistanceTo(morph.Map(vertices[2]))<.0001f,"Base vertex did not follow anatomy.");
-            using var originalShapes=mesh.SurfaceGetBlendShapeArrays(0);
+            var originalShapes=mesh.SurfaceGetBlendShapeArrays(0);
             using var originalShape=originalShapes[0];
             Require(originalShape[(int)Mesh.ArrayType.Vertex].AsVector3Array()[2].DistanceTo(relative?delta:vertices[2]+delta)<.0001f,
                 "Original expression mutated.");
