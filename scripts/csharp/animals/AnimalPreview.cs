@@ -113,7 +113,11 @@ public partial class AnimalPreview : Node3D
         if(sources.Count==0||SourceBounds.Size.Length()<.00001f)
         {message="No visible renderable animal geometry was found.";return false;}
         var morph=new AnimalMorph(SourceBounds,target.Body,1,1);
-        rig=new AnimalRigPreview(this,nodes.OfType<Skeleton3D>(),morph);
+        // Only drive rigs bound to the selected mesh set, not a hidden alternate LOD/size rig.
+        var bound=sources.Where(s=>s.Node.Skin!=null&&!s.Node.Skeleton.IsEmpty).Select(s=>s.Node.GetNodeOrNull<Skeleton3D>(s.Node.Skeleton))
+            .Where(s=>s!=null).OfType<Skeleton3D>().Distinct().ToArray();
+        var activeRigs=bound.Length>0?bound:nodes.OfType<Skeleton3D>().Where(s=>s.IsVisibleInTree()).ToArray();
+        rig=new AnimalRigPreview(this,activeRigs,morph);
         HornMeshes=sources.Count(s=>AnimalAppearance.IsAppendage(s.Name));
         recipe=AnimalRecipe.Default(target);
         message="";return true;
@@ -141,7 +145,15 @@ public partial class AnimalPreview : Node3D
                         changed=AnimalMeshVariation.Deform(array,s.ToModel,morph,hornMorph,recipe.Horns,s.Name.Contains("tusk",StringComparison.OrdinalIgnoreCase));
                     if(changed==null)SkippedShapeMeshes++;else ModifiedMeshes++;
                 }
-                s.Node.Mesh=changed??s.Original;
+                var targetMesh=changed??s.Original;
+                if(s.Node.Mesh!=targetMesh)
+                {
+                    int count=s.Node.GetBlendShapeCount();
+                    var weights=new float[count];
+                    for(int k=0;k<count;k++)weights[k]=s.Node.GetBlendShapeValue(k);
+                    s.Node.Mesh=targetMesh;
+                    for(int k=0;k<Math.Min(count,s.Node.GetBlendShapeCount());k++)s.Node.SetBlendShapeValue(k,weights[k]);
+                }
             }
         }
         if(reshape||!applied||previous.Pattern!=recipe.Pattern||previous.Tone!=recipe.Tone)
@@ -192,7 +204,7 @@ public partial class AnimalPreview : Node3D
         PreviewBounds=new Aabb(bounds.Position*scale+Position,bounds.Size*scale);
         previous=recipe;applied=true;
         var warnings=new List<string>();
-        if(SkippedShapeMeshes>0)warnings.Add($"{SkippedShapeMeshes} mesh(es) retained (blend shapes or unsupported geometry).");
+        if(SkippedShapeMeshes>0)warnings.Add($"{SkippedShapeMeshes} mesh(es) retained (unsupported or invalid geometry).");
         if(recipe.Pattern>0&&PatternSurfaces==0)warnings.Add("No matching opaque body atlas; original texture retained.");
         if(species.Horns&&HornMeshes==0&&HornBones==0)warnings.Add("No independent horn/tusk part or bone found.");
         if(species.Body==AnimalBody.Serpent&&Math.Max(SourceBounds.Size.X,SourceBounds.Size.Z)<2.5f*Math.Min(SourceBounds.Size.X,SourceBounds.Size.Z))
