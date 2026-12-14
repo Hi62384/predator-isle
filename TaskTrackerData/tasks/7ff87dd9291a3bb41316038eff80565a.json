@@ -4,10 +4,10 @@
   "created_at": "2026-12-14T02:57:02.227106673Z",
   "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to proceduralize it, like random variations in the mesh (where changes are appropriate, dont do mesh changes where like theres random noise displacement, but do mesh change like different limb size, or fatness, or horn size for certain animals). also make the animals have a base size that can be changed, and other base stats (although most stats will be based off of base size). also make it so that animal textures can be changed so like different animals can have different skin/fur patterns, and of those patterns, different colors (colors that make sense, like for a forest wolf gray to black would make sense, but purple or fully white wouldnt work)",
   "id": "7ff87dd9291a3bb41316038eff80565a",
-  "latest_commit": "94d81123855b1d934f8bffe86c5389bb37bac252",
+  "latest_commit": "c1469d0735192777adc47c6a63dea5cf0431b843",
   "name": "procedural animals",
-  "notes": "Pushed and verified shape-key preservation for relative/normalized blend targets, blend weights across mesh swaps, active-skin rig selection and shape endpoint regression tests. Build and runtime checks pending; expanding motion creation and all-model validation.",
+  "notes": "Pushed and verified reusable loop animation baking, rig-aware motion availability, cycle speed/intensity controls, recipe persistence and loop closure regression checks. Automated C# and Godot verification remains pending. Expanding asset checks and documentation.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T08:35:43.188Z"
+  "updated_at": "2026-12-14T08:36:49.493Z"
 }
