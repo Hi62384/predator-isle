@@ -61,6 +61,31 @@ internal static class CaveRouteChecks
             "Water-aware route exceeded the original slope bound");
         using var flooded=candidate.SolveDryWalking(coastal,coastalSurface,_=>15,4,8,10,-1000,.14,13.95,-7,coastalCover,0,26);
         require(!flooded["valid"].AsBool(),"A submerged mouth passed water-aware route admission");
+        // A fixed preferred floor lies below the reachable slope envelope,
+        // but a different elevation fits the SAME chamber roof and flat
+        // landing. The recovery solver must discover it without relaxing
+        // the dry, grade, depth, or endpoint constraints.
+        var terrace=Enumerable.Range(0,81).Select(i=>new Vector2(i*3,0)).ToArray();
+        var terraceSurface=Callable.From<double,double,double>((x,z)=>50);
+        var terraceCover=terrace.Select(p=>(float)Math.Clamp(p.X/160.0,0,1)).ToArray();
+        using var fixedTerrace=candidate.SolveDryWalking(terrace,terraceSurface,_=>0,4,8,10,-1000,.14,49.95,0,terraceCover,0,26);
+        require(!fixedTerrace["valid"].AsBool(),"Unreachable fixed coastal landing was admitted");
+        using var flexible=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>0,4,8,10,-1000,.14,
+            49.95,0,terraceCover,0,26,0,22);
+        require(flexible["valid"].AsBool(),"Reachable alternate coastal landing was rejected: "+flexible["reason"]);
+        var flexiblePoints=flexible["points"].AsVector3Array();
+        require(flexiblePoints.Length==terrace.Length&&flexiblePoints[^1].Y>=0&&flexiblePoints[^1].Y<=22&&
+            flexiblePoints.Where(p=>p.X>=214).All(p=>p.Y==flexiblePoints[^1].Y),
+            "Alternate coastal landing is outside the room envelope or not flat");
+        require(flexiblePoints.Zip(flexiblePoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=
+            .14*new Vector2(pair.First.X-pair.Second.X,pair.First.Z-pair.Second.Z).Length()+.001),
+            "Alternate coastal landing exceeded the protected grade");
+        using var unreachable=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>0,4,8,10,-1000,.14,
+            49.95,0,terraceCover,0,26,0,10);
+        require(!unreachable["valid"].AsBool(),"Unreachable coastal room interval was admitted");
+        using var wetTerrace=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>50,4,8,10,-1000,.14,
+            49.95,0,terraceCover,0,26,0,22);
+        require(!wetTerrace["valid"].AsBool(),"Alternate landing admitted a flooded mouth");
         var bad = candidate.solve(path, default, 4, 8, 10, 400, .2, 0, -30);
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");

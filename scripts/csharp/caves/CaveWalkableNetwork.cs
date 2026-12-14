@@ -176,7 +176,7 @@ public partial class CaveNetwork
             if(entrance){accessRejections.TryGetValue(reason,out int count);accessRejections[reason]=count+1;}
             return new D();
         }
-        D Solve(D from,D to,Vector2[] control,bool entrance,bool wander=false,bool dryRecovery=false)
+        D Solve(D from,D to,Vector2[] control,bool entrance,bool wander=false,bool dryRecovery=false,bool flexibleLanding=false)
         {
             var a=from["point"].AsVector3();var b=to["point"].AsVector3();
             bool natural=!entrance&&geological_morphology;
@@ -246,8 +246,14 @@ public partial class CaveNetwork
                 }
             }
             double reserve=Number(_active_context,"planning_depth_reserve");
+            double roomLow=0,roomHigh=0;
+            if(flexibleLanding&&(!entrance||!dryRecovery||Solver is not RouteSolver||
+                !TryNodeFloorBounds(Xz(b),out roomLow,out roomHigh)))
+                return RejectAccess(entrance,"invalid_flexible_landing");
             var solved=fault??(Solver is RouteSolver native?
-                (entrance&&dryRecovery?native.SolveDryWalking(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
+                (flexibleLanding?native.SolveDryWalkingToLanding(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
+                    CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat,roomLow,roomHigh):
+                entrance&&dryRecovery?native.SolveDryWalking(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
                     CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat):
                     native.SolveWalking(path,cachedHeight,routeWidth,routeRoom,minimum_roof,
                     CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat)):
@@ -255,6 +261,15 @@ public partial class CaveNetwork
                     grade,a.Y,b.Y,cover,startFlat,endFlat).AsGodotDictionary());
             if(!Get(solved,"valid",false).AsBool())return RejectAccess(entrance,"solver:"+Get(solved,"reason","unknown").AsString());
             var points=solved["points"].AsVector3Array();
+            D? revisedLanding=null;
+            if(flexibleLanding)
+            {
+                // Rebuild the actual room at the selected float endpoint:
+                // room geometry, metadata and protected floor must agree.
+                revisedLanding=Room(Xz(points[^1]),points[^1].Y,1);
+                if(revisedLanding.Count==0||revisedLanding["point"].AsVector3()!=points[^1])
+                    return RejectAccess(entrance,"flexible_landing_room_mismatch");
+            }
             if(!CaveSupportClearance.Compatible(points,size.X,size.Y,maximum_grade))return RejectAccess(entrance,"finite_support");
             var edge=new D{["from"]=from["id"],["to"]=to["id"],["points"]=points,["half_width"]=routeWidth,
                 ["headroom"]=routeRoom,["entrance"]=entrance,["geological_path"]=true,["tunnel_first"]=true,["traversal"]="walkable",
@@ -306,6 +321,11 @@ public partial class CaveNetwork
                     }
                 }
             }
+            if(revisedLanding is not null)
+            {
+                to.Clear();
+                foreach(var key in revisedLanding.Keys)to[key]=revisedLanding[key];
+            }
             return edge;
         }
         void Add(D node,D edge){nodes.Add(node);edges.Add(edge);}
@@ -353,6 +373,7 @@ public partial class CaveNetwork
             }
         }
         int recoverySamples=0,recoveryDry=0,recoveryLips=0,recoveryRooms=0,recoveryAccess=0,recoveryInterior=0;
+        int flexibleLandingAttempts=0,flexibleLandingAccess=0;
         double maximumDryClearance=double.NegativeInfinity;
         D Empty()
         {
@@ -361,6 +382,7 @@ public partial class CaveNetwork
                 ["recovery_samples"]=recoverySamples,["recovery_dry_sites"]=recoveryDry,
                 ["recovery_lips"]=recoveryLips,["recovery_rooms"]=recoveryRooms,
                 ["recovery_access_routes"]=recoveryAccess,["recovery_interior_routes"]=recoveryInterior,
+                ["flexible_landing_attempts"]=flexibleLandingAttempts,["flexible_landing_access"]=flexibleLandingAccess,
                 ["maximum_sampled_dry_clearance_m"]=double.IsFinite(maximumDryClearance)?maximumDryClearance:0};
             return new(){["id"]=cell,["nodes"]=new A(),["edges"]=new A(),["entrances"]=new A(),
                 ["valid"]=false,["reason"]="no_admitted_dry_return_route",["tunnel_first"]=true};
@@ -425,7 +447,10 @@ public partial class CaveNetwork
             // Only after the established cohorts fail, search high dry ridges
             // with compact uphill landings instead of ranking low flat coastal
             // ground first. Keep this final cohort bounded and deterministic.
-            for(int pass=0;pass<3;pass++)
+            // A fourth cohort searches reachable room-floor intervals rather
+            // than imposing the highest preferred landing on every route.
+            // Existing successful cohorts keep their exact geometry.
+            for(int pass=0;pass<4;pass++)
             {
             var sites=new List<(Vector2 Point,double Relief,double Clearance,int Index)>();
             int gridSize=pass==0?12:24;
@@ -454,11 +479,12 @@ public partial class CaveNetwork
             }
             var ranked=pass<2?sites.OrderBy(s=>s.Relief).ThenBy(s=>s.Index):
                 sites.OrderByDescending(s=>s.Clearance-s.Relief*4).ThenBy(s=>s.Index);
-            foreach(var site in ranked.Take(pass<2?40:20))
+            foreach(var site in ranked.Take(pass<2?40:pass==2?20:16))
             {
                 var p=site.Point;
                 double inward=Math.Atan2(center.Y-p.Y,center.X-p.X);
-                var directions=Enumerable.Range(0,12).Select(i=>inward+i*Math.Tau/12)
+                int headingCount=pass==3?16:12;
+                var directions=Enumerable.Range(0,headingCount).Select(i=>inward+i*Math.Tau/headingCount)
                     .OrderByDescending(angle=>H(p+Dir(angle)*40)-H(p-Dir(angle)*8)).ToArray();
                 foreach(double angle in directions)
                 {
@@ -467,7 +493,8 @@ public partial class CaveNetwork
                     if(!MouthLip(p,axis,out double ground,out double lip))continue;
                     recoveryLips++;
                     double depth=Math.Max(minimum_roof+18,25+R(85300+site.Index)*8);
-                    var runs=pass<2?new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
+                    var runs=pass==3?new[]{150f,220f,300f,400f,500f}:
+                        pass<2?new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
                         AccessRun(depth,96)}:new[]{(float)Math.Max(90,flat_radius+65),
                         (float)Math.Max(125,flat_radius+100),(float)Math.Max(165,flat_radius+140),AccessRun(depth,0),AccessRun(depth,96)};
                     foreach(float run in runs.Distinct())
@@ -485,8 +512,10 @@ public partial class CaveNetwork
                         var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
                             ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
                             ["entrance_type"]="walkable_tunnel"};
-                        var access=Solve(entry,target,new[]{p,q},true,dryRecovery:pass==2);
+                        if(pass==3)flexibleLandingAttempts++;
+                        var access=Solve(entry,target,new[]{p,q},true,dryRecovery:pass>=2,flexibleLanding:pass==3);
                         if(access.Count==0)continue;
+                        if(pass==3)flexibleLandingAccess++;
                         recoveryAccess++;
                         access["entrance_type"]="walkable_tunnel";
                         nodes.Add(entry);Add(target,access);entrances.Add(entry["id"]);
@@ -739,7 +768,8 @@ public partial class CaveNetwork
             ["depth_extent_kind"]="walkable_floor_bounds",["pockets"]=new A(),["pocket_passages"]=new A()};
         if(geological_morphology)result["cross_section_style"]=geology;
         LastGenerationProfile=new D{["region"]=cell,["walkable_nodes"]=nodes.Count,["walkable_edges"]=edges.Count,
-            ["surface_weathering_openings"]=openings.Count,["tunnel_first"]=true};
+            ["surface_weathering_openings"]=openings.Count,["tunnel_first"]=true,
+            ["flexible_landing_attempts"]=flexibleLandingAttempts,["flexible_landing_access"]=flexibleLandingAccess};
         complete(result);
     }
 }

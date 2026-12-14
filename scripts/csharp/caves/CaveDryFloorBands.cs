@@ -18,6 +18,95 @@ internal static class CaveDryFloorBands
         }
         else bands.Add(new Band(low,high));
     }
+    private static List<Band> Intersect(List<Band> left,List<Band> right)
+    {
+        var result=new List<Band>();int a=0,b=0;
+        while(a<left.Count&&b<right.Count)
+        {
+            var x=left[a];var y=right[b];
+            Add(result,Math.Max(x.Low,y.Low),Math.Min(x.High,y.High));
+            if(x.High<=y.High)a++;else b++;
+        }
+        return result;
+    }
+
+    private static List<Band> Expand(List<Band> bands,double rise)
+    {
+        var result=new List<Band>();
+        foreach(var band in bands)Add(result,band.Low-rise,band.High+rise);
+        return result;
+    }
+
+    private static List<Band> Allowed(double low,double high,(double Ground,double Water)[] samples,double room)
+    {
+        var allowed=new List<Band>();Add(allowed,low,high);
+        foreach(var (ground,water) in samples)
+        {
+            if(!double.IsFinite(ground)||!double.IsFinite(water))return new();
+            // Same daylight exclusion as the final route admission, with
+            // positive margin for float coordinates and interpolation.
+            double closed=ground-room-2.125,dry=water+2.125;
+            bool dryGround=ground>water+4.125;
+            if(dryGround&&closed>=dry)continue;
+            var clipped=new List<Band>();
+            foreach(var band in allowed)
+            {
+                Add(clipped,band.Low,Math.Min(band.High,closed));
+                if(dryGround)Add(clipped,Math.Max(band.Low,dry),band.High);
+            }
+            allowed=clipped;
+            if(allowed.Count==0)break;
+        }
+        return allowed;
+    }
+
+    // Determine the reachable room-floor intervals before choosing a fixed
+    // endpoint. All stations in the terminal landing share the SAME floor;
+    // expanding between those stations would incorrectly admit a sloped room.
+    // Used only by the last coastal recovery cohort, not established routes.
+    internal static bool TrySelectLanding(double[] lower,double[] upper,double[] distances,double[] cumulative,
+        (double Ground,double Water)[][] samples,double room,double grade,double start,double desired,
+        double flatStart,double flatEnd,double roomLow,double roomHigh,out double floor)
+    {
+        floor=0;int count=lower.Length;
+        if(count<2||upper.Length!=count||distances.Length!=count||cumulative.Length!=count||
+            samples.Length!=count||!double.IsFinite(room)||room<=0||!double.IsFinite(grade)||grade<=0||
+            !double.IsFinite(start)||!double.IsFinite(desired)||!double.IsFinite(roomLow)||
+            !double.IsFinite(roomHigh)||roomLow>roomHigh||cumulative[^1]<=flatStart+flatEnd)return false;
+        var reachable=new List<Band>{new(start,start)};
+        double landingStart=cumulative[^1]-flatEnd;
+        for(int i=0;i<count;i++)
+        {
+            var allowed=Allowed(lower[i],upper[i],samples[i],room);
+            if(cumulative[i]<=flatStart)
+                allowed=Intersect(allowed,new List<Band>{new(start,start)});
+            bool onLanding=cumulative[i]>=landingStart;
+            if(onLanding)
+                allowed=Intersect(allowed,new List<Band>{new(roomLow,roomHigh)});
+            // A flat landing is a single shared value, not independent
+            // height choices. The first landing station can be approached
+            // at normal grade; later stations may not change that value.
+            if(i>0&&!(onLanding&&cumulative[i-1]>=landingStart))
+                reachable=Expand(reachable,distances[i]*grade);
+            reachable=Intersect(reachable,allowed);
+            if(reachable.Count==0)return false;
+        }
+        double error=double.PositiveInfinity;
+        foreach(var band in reachable)
+        {
+            // Godot stores route coordinates as floats. Select a representable
+            // endpoint inside the closed feasible interval, not outside it
+            // through conversion rounding.
+            float value=(float)Math.Clamp(desired,band.Low,band.High);
+            if(value<band.Low)value=MathF.BitIncrement(value);
+            if(value>band.High)value=MathF.BitDecrement(value);
+            if(!float.IsFinite(value)||value<band.Low||value>band.High)continue;
+            double distance=Math.Abs(value-desired);
+            if(distance<error){floor=value;error=distance;}
+        }
+        return double.IsFinite(error);
+    }
+
     internal static bool TryResolve(double[] lower,double[] upper,double[] distances,double[] cumulative,
         (double Ground,double Water)[][] samples,double room,double grade,double start,double end,
         double flatStart,double flatEnd,out double[] floors)
@@ -30,40 +119,10 @@ internal static class CaveDryFloorBands
         var reachable=new List<Band>[count];
         for(int i=count-1;i>=0;i--)
         {
-            var allowed=new List<Band>();Add(allowed,lower[i],upper[i]);
-            foreach(var (ground,water) in samples[i])
-            {
-                if(!double.IsFinite(ground)||!double.IsFinite(water))return false;
-                // Same daylight exclusion as the final route admission,
-                // with a small positive margin for float coordinates and
-                // midpoint interpolation. The roof/depth bounds are separate.
-                double closed=ground-room-2.125,dry=water+2.125;
-                bool dryGround=ground>water+4.125;
-                if(dryGround&&closed>=dry)continue;
-                var clipped=new List<Band>();
-                foreach(var b in allowed)
-                {
-                    Add(clipped,b.Low,Math.Min(b.High,closed));
-                    if(dryGround)Add(clipped,Math.Max(b.Low,dry),b.High);
-                }
-                allowed=clipped;
-                if(allowed.Count==0)return false;
-            }
+            var allowed=Allowed(lower[i],upper[i],samples[i],room);
             if(i<count-1)
-            {
-                double rise=distances[i+1]*grade;
-                var expanded=new List<Band>();
-                foreach(var nextBand in reachable[i+1])Add(expanded,nextBand.Low-rise,nextBand.High+rise);
-                var intersection=new List<Band>();int a=0,b=0;
-                while(a<allowed.Count&&b<expanded.Count)
-                {
-                    var x=allowed[a];var y=expanded[b];
-                    Add(intersection,Math.Max(x.Low,y.Low),Math.Min(x.High,y.High));
-                    if(x.High<=y.High)a++;else b++;
-                }
-                allowed=intersection;
-                if(allowed.Count==0)return false;
-            }
+                allowed=Intersect(allowed,Expand(reachable[i+1],distances[i+1]*grade));
+            if(allowed.Count==0)return false;
             reachable[i]=allowed;
         }
         var result=new double[count];

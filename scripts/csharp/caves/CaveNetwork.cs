@@ -63,15 +63,19 @@ public partial class CaveNetwork : RefCounted
         }
         path.Add(control[^1]); return path.ToArray();
     }
-    public D node_floor(Vector2 p, double depth)
+    private bool TryNodeFloorBounds(Vector2 p,out double low,out double high)
     {
-        double low = double.NegativeInfinity, high = double.PositiveInfinity;
+        low=double.NegativeInfinity;high=double.PositiveInfinity;
         for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
         {
-            double h = Height((double)p.X + dx * 24, (double)p.Y + dz * 24); if (!double.IsFinite(h)) return new();
+            double h = Height((double)p.X + dx * 24, (double)p.Y + dz * 24); if (!double.IsFinite(h)) return false;
             low = Math.Max(low, CaveDepthLimit.LowerFloor(h,max_depth,4 + Number(_active_context, "planning_depth_reserve"))); high = Math.Min(high, h - minimum_roof - 18);
         }
-        if (low > high) return new();
+        return low<=high;
+    }
+    public D node_floor(Vector2 p, double depth)
+    {
+        if(!TryNodeFloorBounds(p,out double low,out double high))return new();
         return new D { ["point"] = new Vector3(p.X, (float)Math.Clamp(Height(p.X, p.Y) - depth, low, high), p.Y), ["half_width"] = half_width, ["headroom"] = headroom, ["chamber_radius"] = 18.0, ["chamber_height"] = 18.0 };
     }
     public D route(D a, D b, Vector2[] controls) => route(a, b, controls, false, 0);

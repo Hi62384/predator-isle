@@ -32,9 +32,17 @@ public partial class RouteSolver : RefCounted
         => SolveCore(stations,surface,half_width,headroom,roof,maximum_depth,grade,start_floor,end_floor,cover,
             flat_start_metres,flat_end_metres,true,waterAt);
 
+    internal D SolveDryWalkingToLanding(Vector2[] stations,Callable surface,Func<Vector2,double> waterAt,
+        double half_width,double headroom,double roof,double maximum_depth,double grade,double start_floor,
+        double preferred_end_floor,float[] cover,double flat_start_metres,double flat_end_metres,
+        double roomLow,double roomHigh)
+        => SolveCore(stations,surface,half_width,headroom,roof,maximum_depth,grade,start_floor,preferred_end_floor,cover,
+            flat_start_metres,flat_end_metres,true,waterAt,(roomLow,roomHigh));
+
     private D SolveCore(Vector2[] stations,Callable surface,double half_width,double headroom,double roof,
         double maximum_depth,double grade,double start_floor,double end_floor,float[]? cover,
-        double flat_start_metres,double flat_end_metres,bool terrainAwareEntrance,Func<Vector2,double>? waterAt=null)
+        double flat_start_metres,double flat_end_metres,bool terrainAwareEntrance,Func<Vector2,double>? waterAt=null,
+        (double Low,double High)? landingRange=null)
     {
         var reject = new D { ["valid"] = false, ["points"] = System.Array.Empty<Vector3>(), ["reason"] = "invalid_input" };
         D Reject(string reason) { reject["reason"] = reason; return reject; }
@@ -73,6 +81,14 @@ public partial class RouteSolver : RefCounted
             double distance = i > 0 ? stations[i].DistanceTo(stations[i - 1]) : 0;
             if (i > 0 && distance < .01) return reject;
             distances[i] = distance; length += distance; cumulative[i] = length;
+        }
+        if(landingRange is { } roomBounds)
+        {
+            if(drySamples is null||!CaveDryFloorBands.TrySelectLanding(lower,upper,distances,cumulative,drySamples,
+                headroom,grade,start_floor,end_floor,flat_start_metres,flat_end_metres,roomBounds.Low,roomBounds.High,
+                out double selected))
+                return Reject("dry_landing_interval_unreachable");
+            end_floor=selected;
         }
         if (start_floor < lower[0] || start_floor > upper[0] || end_floor < lower[^1] || end_floor > upper[^1]) return Reject("endpoint_outside_depth_roof_envelope");
         if (flat_start_metres + flat_end_metres >= length) return reject;
