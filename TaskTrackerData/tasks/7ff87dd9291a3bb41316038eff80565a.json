@@ -6,8 +6,8 @@
   "id": "7ff87dd9291a3bb41316038eff80565a",
   "latest_commit": "d0a45b72cbdbe0cd4627aeedcc0c183b2563c3d3",
   "name": "procedural animals",
-  "notes": "Earlier 835ede2 full C# build passed and synthetic lab passed 14,009 checks. Real asset check failed because headless Godot lacked a configured Blender executable; fixed via isolated 4.6 editor settings and exact catalog imports at d0a45b7. Independent latest source screening passed 3,600 deterministic seed cases, 196 pattern options and 37,044 regional shade samples; all 36 model and 154 authored atlas paths exist. Latest C# build, synthetic checks and complete real-model/pattern suite require CI results. Draft PR #36 remains unmerged.",
+  "notes": "Resuming d0a45b7. Full C# build and focused animal build failed with five CS1674 diagnostics: typed Godot Array<Array> does not implement IDisposable. Earlier 835ede2 passed 14,009 synthetic checks; real asset verification remains pending after Blender configuration repair. Fixing confirmed compilation regression and checking related shape-target lifetime issues.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T08:42:27.638Z"
+  "updated_at": "2026-12-14T09:07:47.224Z"
 }
