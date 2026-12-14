@@ -45,7 +45,7 @@ void fragment(){
 	tint=mix(tint,vec3(.023,.024,.027),liquid*.65);
 	ALBEDO=tint*coat.tint*(1.0+(micro.pigment-.5)*.17*microdetail*ligament*(1.0-liquid));
 	float wet_rough=mix(.29,.13,coat.pooling);
-	float thin_film=max(coat.coverage,hydrated*(1.0-ligament)*.58);
+	float thin_film=max(coat.coverage,hydrated*(1.0-ligament)*.72);
 	float substrate=(.48+ligament*.19+fibers.pattern*.045)*roughness_scale;
 	ROUGHNESS=clamp(mix(mix(substrate,min(substrate,wet_rough),thin_film),.105+rim*.06,liquid),.09,.87);
 	METALLIC=0.0;
@@ -55,7 +55,9 @@ void fragment(){
 	BACKLIGHT=ALBEDO*vec3(1.19,.74,.82)*(.36+.80*(1.0-thick))*translucency;
 	// Dense rims and bundles remain legible while thin centers transmit.
 	// Holes are geometric openings; alpha never cuts fake holes in a sheet.
-	ALPHA=mix(clamp(.12+ligament*.62+vein*(.055+.13*ligament)+fascicle*.07+rim*.23+coat.pooling*.035-translucency*.10,.075,.94),clamp(.065+rim*.63+thick*.20,.09,.88),liquid);
+	// Clear tensioned centers and wet, vascular menisci. Optical
+	// thickness varies continuously; actual openings remain geometry.
+	ALPHA=mix(clamp(.085+ligament*.65+vein*(.045+.13*ligament)+fascicle*.08+rim*.28+coat.pooling*.045-translucency*.10,.065,.94),clamp(.055+rim*.68+thick*.20,.075,.88),liquid);
 	// The center of a stretched film stays optically smooth; only the
 	// thicker vascular ligaments carry bundled fibers and microstructure.
 	vec3 slope=mix(vascular.slope*.12+fibers.slope*(.08+.46*ligament)+micro.slope*.15*ligament+film.slope*.07,film.slope*.065,liquid);

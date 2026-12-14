@@ -73,6 +73,13 @@ internal static class BlobNetworkChecks
             }
             return hits.Count%2==1;
         }
+        int quality=dna["quality"].AsInt32();
+        require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_micro_lace"))<=
+            (quality==0?BlobOrganismPipeline.DraftLaceLimit:BlobOrganismPipeline.DetailedLaceLimit),
+            "Fine lace exceeded its per-organism piece reservation");
+        require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"surface_liquid_fringe"))<=
+            (quality==0?BlobOrganismPipeline.DraftFringeLimit:BlobOrganismPipeline.DetailedFringeLimit),
+            "Liquid fringe exceeded its per-organism piece reservation");
         require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_canopy_arch"))<=4,
             "Large connective slings exceeded their two-family allocation");
         require(networks.Count(part=>Flag(part["feature"].AsGodotDictionary(),"network_canopy_arch")&&
@@ -103,9 +110,9 @@ internal static class BlobNetworkChecks
             if(feature.TryGetValue("network_topology",out var topology))
             {
                 string layout=topology.AsString();
-                require(layout is "rounded_openwork_v2" or "rounded_openwork_v3" or "rounded_openwork_v4",
+                require(layout is "rounded_openwork_v2" or "rounded_openwork_v3" or "rounded_openwork_v4" or "rounded_openwork_v5",
                     $"{label} has an unrecognized connective topology");
-                bool tiled=layout=="rounded_openwork_v4";
+                bool refined=layout=="rounded_openwork_v5",tiled=refined||layout=="rounded_openwork_v4";
                 var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
                 int holes=feature["network_aperture_count"].AsInt32();
                 var used=new HashSet<int>(indices);var edges=new Dictionary<long,(int Count,int Direction)>();var parent=Enumerable.Range(0,vertices.Length).ToArray();
@@ -122,7 +129,7 @@ internal static class BlobNetworkChecks
                 var centers=feature["network_aperture_centers"].AsVector3Array();var radii=feature["network_aperture_radii"].AsFloat32Array();
                 var rings=feature["network_aperture_rings"].AsGodotArray();
                 int apertureSides=feature.TryGetValue("network_aperture_sides",out var sidesValue)?sidesValue.AsInt32():8;
-                require(tiled?apertureSides==8:apertureSides is 8 or 10 or 12 or 14,$"{label} has an unsupported physical aperture resolution");
+                require(tiled?apertureSides==(refined&&Flag(feature,"network_broad_sheet")?10:8):apertureSides is 8 or 10 or 12 or 14,$"{label} has an unsupported physical aperture resolution");
                 require(layout=="rounded_openwork_v2"||feature.ContainsKey("network_aperture_sides"),
                     $"{label} omitted the resolution of its rounded aperture geometry");
                 require((tiled?holes is 5 or 6:holes is 3 or 4)&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
@@ -130,8 +137,8 @@ internal static class BlobNetworkChecks
                 {
                     bool broad=Flag(feature,"network_broad_sheet");
                     require(feature.ContainsKey("network_broad_sheet")&&holes==(broad?6:5)&&
-                        feature["network_triangle_limit"].AsInt32()==(broad?296:240)&&
-                        feature["network_ligament_bulges"].AsInt32()==(broad?6:1),
+                        feature["network_triangle_limit"].AsInt32()==(broad?(refined?BlobOrganismPipeline.NetworkBroadSheetLimit:296):240)&&
+                        feature["network_ligament_bulges"].AsInt32()==(broad?(refined?2:6):1),
                         $"{label} does not describe its bounded mixed-size aperture layout");
                 }
                 int half=vertices.Length/2;
@@ -218,6 +225,15 @@ internal static class BlobNetworkChecks
                     require(solver.MapSurfacePoint(point,parentBind,parentAnchor).DistanceTo(solver.MapSurfacePoint(point,childBind,childAnchor))<=epsilon,
                         $"{label} slides off its real support during deformation");
                 }
+            }
+            if(Flag(feature,"network_micro_lace"))
+            {
+                require(Flag(feature,"network_crosslink")&&Flag(feature,"network_bridge")&&
+                    mesh["indices"].AsInt32Array().Length/3<=108,
+                    $"{label} exceeds the fine two-ended lace allocation");
+                var supports=feature["network_supports"].AsGodotArray();
+                require(supports.Count==2&&supports[0].AsInt32()!=supports[1].AsInt32()&&supports.All(v=>networkMeshes.ContainsKey(v.AsInt32())),
+                    $"{label} does not connect two distinct published tissue supports");
             }
             bool canopyArch=Flag(feature,"network_canopy_arch");
             bool layered=Flag(feature,"network_membrane_rib")||Flag(feature,"network_surface_branch")||Flag(feature,"network_canopy_drop")||canopyArch,

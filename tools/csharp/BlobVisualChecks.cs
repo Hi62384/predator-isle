@@ -282,11 +282,12 @@ public partial class BlobVisualChecks : Node
                     string topology=anatomical["network_topology"].AsString();
                     int holes=anatomical["network_aperture_count"].AsInt32(),sides=anatomical["network_aperture_sides"].AsInt32();
                     Require(anatomical["feature_type"].AsString() is "surface_veil" or "network_web"&&
-                        (topology=="rounded_openwork_v3"&&holes==4&&sides==12||topology=="rounded_openwork_v4"&&holes==6&&sides==8)&&
-                        anatomical["network_triangle_limit"].AsInt32()==296,
+                        (topology=="rounded_openwork_v3"&&holes==4&&sides==12&&anatomical["network_triangle_limit"].AsInt32()==296||
+                         topology=="rounded_openwork_v4"&&holes==6&&sides==8&&anatomical["network_triangle_limit"].AsInt32()==296||
+                         topology=="rounded_openwork_v5"&&holes==6&&sides==10&&anatomical["network_triangle_limit"].AsInt32()==BlobOrganismPipeline.NetworkBroadSheetLimit),
                         "The broader connective budget was applied outside a supported marked sheet layout");
                 }
-                Require(mesh["indices"].AsInt32Array().Length/3<=(broadSheet?296:240),"Connective anatomy exceeds its local detail budget");
+                Require(mesh["indices"].AsInt32Array().Length/3<=(broadSheet?anatomical["network_triangle_limit"].AsInt32():240),"Connective anatomy exceeds its local detail budget");
                 if(anatomical["network_bridge"].AsBool())Require(anatomical.ContainsKey("end_attachment")&&anatomical["flexibility"].AsSingle()==0,"Bridge has an independently moving attached end");
                 if(anatomical.TryGetValue("network_motion_owner",out var motion))
                 {
@@ -1082,7 +1083,7 @@ public partial class BlobVisualChecks : Node
                     Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");
                     int fringe=data["appendages"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary().TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool());
                     ordinarySpecimens++;if(fringe>0)fringeSpecimens++;
-                    Require(fringe<=(wide?12:16),"Permanent liquid fringe exceeded its local allocation");
+                    Require(fringe<=(wide?BlobOrganismPipeline.DraftFringeLimit:BlobOrganismPipeline.DetailedFringeLimit),"Permanent liquid fringe exceeded its local allocation");
                     GD.Print($"BLOB_LIQUID_FRINGE seed={item.Item1} pieces={fringe}");
                 }
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};

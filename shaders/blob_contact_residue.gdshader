@@ -19,10 +19,10 @@ vec4 residue_field(vec2 p){
 	float lobes=(sin(a*5.0+variation)*.085+sin(a*9.0-variation)*.045)*smoothstep(.08,.28,r);
 	float edge=r+lobes+(coarse-.5)*.16;
 	edge+=sin(p.y*7.0+variation)*p.x*.065*smear;
-	float coverage=1.0-smoothstep(.61,.96,edge);
-	float rim=smoothstep(.49,.70,edge)*(1.0-smoothstep(.76,.94,edge));
-	float clots=smoothstep(.38,.78,coarse)*(1.0-smoothstep(.38,.86,r));
-	float height=coverage*(.16+rim*.48+clots*.52)*(.008+.035*deposit);
+	float coverage=1.0-smoothstep(.76,.98,edge);
+	float rim=smoothstep(.53,.76,edge)*(1.0-smoothstep(.83,.97,edge));
+	float clots=smoothstep(.40,.78,coarse)*(1.0-smoothstep(.38,.86,r));
+	float height=coverage*(.13+rim*.67+clots*.49)*(.010+.041*deposit);
 	return vec4(coverage,height,rim,clots);
 }
 void vertex(){
@@ -49,9 +49,12 @@ void fragment(){
 		// Normals soften with the same fading height as the actual meniscus.
 		NORMAL_MAP=normalize(vec3(-slope*2.0/max(footprint,vec2(.001))*fade,1.0))*.5+.5;
 		NORMAL_MAP_DEPTH=1.0;
-		ALBEDO=mix(vec3(.026,.018,.030),vec3(.105,.070,.102),field.w*.74+field.z*.16);
-		METALLIC=0.0;ROUGHNESS=clamp(.20-field.z*.065-deposit*.045,.085,.24);
-		SPECULAR=.44;CLEARCOAT=.88;CLEARCOAT_ROUGHNESS=.105;
-		ALPHA=field.x*fade*clamp(.30+deposit*.32+field.w*.18+field.z*.14,0.0,.94);
+		float grazing=pow(1.0-clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0),4.0);
+		// Dark translucent liquid in the middle; a visibly loaded glossy
+		// meniscus and suspended flesh distinguish it from a painted stain.
+		ALBEDO=mix(vec3(.022,.015,.025),vec3(.088,.057,.077),field.w*.72+field.z*.23);
+		METALLIC=0.0;ROUGHNESS=clamp(.19-field.z*.075-deposit*.045,.065,.22);
+		SPECULAR=.50;CLEARCOAT=.96;CLEARCOAT_ROUGHNESS=.085;
+		ALPHA=field.x*fade*clamp(.36+deposit*.27+field.w*.20+field.z*.23+grazing*.15,0.0,.96);
 	}
 }

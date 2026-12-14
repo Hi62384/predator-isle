@@ -214,10 +214,14 @@ void fragment() {
 	float wet_rough=min(substrate,clamp(.33-.14*coat.pooling-taut*.065-membrane_w*.025+length(micro.slope)*micro_amount*.035+.020*grain.pattern,.105,.39));
 	// Taut skin stays smoothly wet. On connective tissue, reflection follows
 	// actual rivulets and pools instead of coating the whole draped surface.
-	float surface_film=max(coat.coverage*mix(.60,1.0,max(coat.pooling,soft_organ)),hydrated*(taut*.84+membrane_w*.50));
+	// The clear superficial film remains continuous on loaded flesh,
+	// with much thicker pools at the actual mucus channels. No overlapping
+	// transparent body shell or additional texture lookup is needed.
+	float skin_film=hydrated*(taut*.87+membrane_w*.62+(skin_w+cord_w+scar_w)*.20);
+	float surface_film=max(coat.coverage*mix(.66,1.0,max(coat.pooling,soft_organ)),skin_film);
 	ROUGHNESS=clamp(mix(substrate,wet_rough,surface_film)-wet*.022,.105,.96);
 	METALLIC=0.0;
-	CLEARCOAT=clamp(coat.coverage*(.18+.74*coat.pooling)+hydrated*(taut*.56+membrane_w*.13)+inner*.14+eye*.30,0.0,1.0);
+	CLEARCOAT=clamp(coat.coverage*(.23+.74*coat.pooling)+hydrated*(taut*.63+membrane_w*.22+(skin_w+cord_w+scar_w)*.13)+inner*.14+eye*.30,0.0,1.0);
 	CLEARCOAT_ROUGHNESS=max(.075,coat.roughness-taut*.10-inner*.05);
 	SPECULAR=clamp(.24+.06*coat.coverage+.09*coat.pooling+taut*.085-pit_w*.035,.18,.46);
 	RIM=(sac_w+membrane_w)*.05;RIM_TINT=.28;

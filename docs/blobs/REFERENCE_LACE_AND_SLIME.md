@@ -49,3 +49,40 @@ camera position, floor clearance and how many body vertices belong to each
 new secondary sac. Live contact residue is captured separately: static rest
 inspection deliberately disables moving effects. The final regression results
 and visual assessment will be recorded here after those runs complete.
+
+## Final implementation pass
+
+The earlier checkpoint's initial render review exposed cut-sheet-looking
+membranes and stain-like contact deposits. The follow-up changes the actual
+geometry and effect lifecycle rather than only increasing gloss:
+
+- Elliptical asymmetric physical pores and thicker variable rims, with ten
+  rim samples on broad sheets and a conservative annulus retry. The broad
+  sheet limit is 328 triangles; small sheets remain capped at 240. The
+  complete 104-piece / 16,500-triangle network budget is unchanged.
+- Reserved close-detail lace spans two different published tissue supports.
+  It selects exposed rim/cord vertices, rejects independent flexible
+  motion, checks exterior and ground clearance at intermediate samples,
+  and inherits the common deformation field. At most five draft or eight
+  detailed lace links are attempted within the existing allocation.
+- Nine-ring mucus strings allow up to sixteen draft or twenty detailed
+  fringe pieces while using no more reserved triangles than the former
+  twelve-/sixteen-piece allocation. Roots spread across different supports,
+  respect local tissue thickness and retain parent motion. Secondary
+  strands reject buried paths.
+- Free connective ends round off, thin sheet faces retain distinct normals,
+  and the attachment finish also blends translucent tube collars without
+  changing their liquid category or optical thickness.
+- A continuous clear film over the skin is modeled in the shared dielectric
+  material, not a duplicate body mesh. Contact deposits have a sharper wet
+  meniscus, pooled clots, and grazing reflectance. Idle grounded organisms
+  also exude slime at solved support points without creating spray.
+  The four-mark/twelve-drop/eight-pool limits remain unchanged.
+- Regression checks cover supported lace, motion inheritance, membrane
+  topology and allocations; the original contact pool and renderer checks
+  remain enabled.
+
+This revision includes the previously prepared merge of main at 7dae7a9.
+Final engine compilation, full gallery renders, artistic assessment, and
+target GPU performance remain to be verified against this exact revision.
+No new local Godot render or build is claimed for this pass.

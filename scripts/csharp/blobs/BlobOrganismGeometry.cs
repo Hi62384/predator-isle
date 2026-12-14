@@ -182,11 +182,13 @@ public partial class BlobOrganismPipeline
         // Round within the existing rings, keeping the exact centerline and
         // deformation parameters and adding no geometry or draw calls.
         bool terminalBulb=kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var sensoryForm)&&sensoryForm.AsInt32()==3;
-        bool roundedTip=!terminalBulb&&!B(f,"surface_network")&&!f.ContainsKey("end_attachment")&&
+        bool network=B(f,"surface_network");
+        bool roundedTip=!terminalBulb&&!f.ContainsKey("end_attachment")&&
+            (!network||Is(kind,"network_drape","network_crown","network_fork","slime_cord"))&&
             !Is(kind,"vascular_trunk","vascular_branch","capillary","anatomical_fold");
         float curveLength=0;
         for(int i=1;i<points.Length;i++)curveLength+=points[i].DistanceTo(points[i-1]);
-        float capFraction=Math.Clamp(radii[^1]*1.35f/Math.Max(curveLength,.0001f),.055f,.20f);
+        float capFraction=Math.Clamp(radii[^1]*1.35f/Math.Max(curveLength,.0001f),.055f,network?.10f:.20f);
         float branchCollar=float.PositiveInfinity;
         if(f.TryGetValue("parent_along",out var parentAlong))
         {

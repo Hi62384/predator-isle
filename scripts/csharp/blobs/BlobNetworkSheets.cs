@@ -95,11 +95,12 @@ public partial class BlobOrganismPipeline
     /// A seeded mixture of long pores and smaller windows breaks the repeated
     /// four-pane frame. The outer samples remain on their actual supports;
     /// only internal junctions drift across the tension surface. Closed,
-    /// paired layers cost 240 triangles for five pores or 296 for six.
+    /// paired layers cost at most 240 triangles for five pores or 328
+    /// for six, concentrating the extra rim vertices on visible broad webs.
     /// </summary>
     private D? BuildPerforatedNetworkSheet(List<NetworkSheetPoint> surface,D feature,bool materials,float size)
     {
-        const int rows=NetworkSheetRows,cols=NetworkSheetColumns,stride=cols+1,apertureSides=8;
+        const int rows=NetworkSheetRows,cols=NetworkSheetColumns,stride=cols+1;
         if(surface.Count!=(rows+1)*stride)return null;
         float area=0;
         for(int row=0;row<rows;row++)for(int col=0;col<cols;col++)
@@ -110,7 +111,8 @@ public partial class BlobOrganismPipeline
             area+=((b-a).Cross(c-a).Length()+(d-b).Cross(c-b).Length())*.5f;
         }
         bool broad=area>size*size*.20f;
-        int bulgeCount=broad?6:1,pieceLimit=broad?296:240;
+        int apertureSides=broad?10:8;
+        int bulgeCount=broad?2:1,pieceLimit=broad?NetworkBroadSheetLimit:240;
         uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64()*2891336453U);
         var source=surface.ToArray();var parameters=new List<Vector2>();
         static Vector3 Curve(Vector3 p0,Vector3 p1,Vector3 p2,Vector3 p3,float t)
@@ -202,16 +204,26 @@ public partial class BlobOrganismPipeline
             center2+=extent*new Vector2((NetworkSheetNoise(seed,30+hole*7)-.5f)*.10f,(NetworkSheetNoise(seed,31+hole*7)-.5f)*.10f);
             var firstDelta=(parameters[firstCorner]-center2)/extent;
             float angle0=MathF.Atan2(firstDelta.Y,firstDelta.X);
-            float poreScale=hole==tiny?.72f+.07f*NetworkSheetNoise(seed,32+hole*7):regions[hole].Length==2?
-                .90f+.055f*NetworkSheetNoise(seed,32+hole*7):.84f+.095f*NetworkSheetNoise(seed,32+hole*7);
-            float exponent=3.0f+.8f*NetworkSheetNoise(seed,33+hole*7);
+            float poreScale=hole==tiny?.60f+.15f*NetworkSheetNoise(seed,32+hole*7):regions[hole].Length==2?
+                .91f+.06f*NetworkSheetNoise(seed,32+hole*7):.86f+.10f*NetworkSheetNoise(seed,32+hole*7);
+            // Elliptical, irregular tension rims rather than superellipse
+            // rectangles. Merged chambers retain their elongated axes.
+            float exponent=1.85f+.45f*NetworkSheetNoise(seed,33+hole*7);
+            float porePhase=NetworkSheetNoise(seed,34+hole*7)*MathF.Tau;
             int first=surface.Count;var ring=new Vector3[apertureSides];
             float edgeLength=float.PositiveInfinity;
             for(int edge=0;edge<polygon.Count;edge++)
                 edgeLength=Math.Min(edgeLength,surface[polygon[edge]].Position.DistanceTo(surface[polygon[(edge+1)%polygon.Count]].Position));
-            float rim=Math.Clamp(edgeLength*.024f/size,.0008f,.0028f);
-            for(int k=0;k<apertureSides;k++)
+            float rim=Math.Clamp(edgeLength*.035f/size,.0010f,.0035f);
+            List<(int A,int B,int C)>? poreFaces=null;
+            // Retry a conservative convex opening if an extreme irregular
+            // cell does not admit a valid annulus. Never publish cut faces.
+            for(int attempt=0;attempt<2&&poreFaces is null;attempt++)
             {
+                if(attempt>0){surface.RemoveRange(first,surface.Count-first);parameters.RemoveRange(first,parameters.Count-first);}
+                float shapeExponent=attempt==0?exponent:3.0f;
+                for(int k=0;k<apertureSides;k++)
+                {
                 float angle=angle0+k*MathF.Tau/apertureSides,ca=MathF.Cos(angle),sa=MathF.Sin(angle);
                 var direction=new Vector2(ca*extent.X,sa*extent.Y);float hit=float.PositiveInfinity;
                 for(int edge=0;edge<polygon.Count;edge++)
@@ -221,14 +233,18 @@ public partial class BlobOrganismPipeline
                     var delta=a-center2;float distance=delta.Cross(e)/denominator,along=delta.Cross(direction)/denominator;
                     if(distance>0&&along>=-.0001f&&along<=1.0001f)hit=Math.Min(hit,distance);
                 }
-                float rounded=MathF.Pow(MathF.Pow(Math.Abs(ca),exponent)+MathF.Pow(Math.Abs(sa),exponent),-1/exponent);
-                if(!float.IsFinite(hit))return null;
-                var uv=center2+direction*(Math.Min(hit,rounded)*poreScale);var point=Sample(uv);
-                point=point with {Position=point.Position+point.Normal*size*.001f,
-                    Thickness=Math.Clamp(point.Thickness*.45f+.50f,.72f,.94f),Rim=rim};
-                parameters.Add(uv);surface.Add(point);ring[k]=point.Position;
+                    float rounded=MathF.Pow(MathF.Pow(Math.Abs(ca),shapeExponent)+MathF.Pow(Math.Abs(sa),shapeExponent),-1/shapeExponent);
+                    if(!float.IsFinite(hit))return null;
+                    float uneven=attempt==0?.96f+.035f*MathF.Sin(angle*3+porePhase)+.025f*MathF.Cos(angle*2-porePhase):.90f;
+                    float fraction=Math.Clamp(poreScale*uneven,.45f,.975f);
+                    var uv=center2+direction*(Math.Min(hit,rounded)*fraction);var point=Sample(uv);
+                    point=point with {Position=point.Position+point.Normal*size*.001f,
+                        Thickness=Math.Clamp(point.Thickness*.42f+.46f+.065f*MathF.Sin(angle*2+porePhase),.65f,.94f),
+                        Rim=rim*(.82f+.18f*MathF.Cos(angle*3+porePhase))};
+                    parameters.Add(uv);surface.Add(point);ring[k]=point.Position;
+                }
+                poreFaces=TriangulateNetworkPore(parameters,polygon.ToArray(),first,apertureSides,center2,extent,angle0);
             }
-            var poreFaces=TriangulateNetworkPore(parameters,polygon.ToArray(),first,apertureSides,center2,extent,angle0);
             if(poreFaces is null)return null;
             foreach(var face in poreFaces)faces.Add((face.A,face.C,face.B));
             var center=Sample(center2).Position;
@@ -310,7 +326,7 @@ public partial class BlobOrganismPipeline
             }
             if(!exposed){data.Dispose();return null;}
         }
-        feature["network_topology"]="rounded_openwork_v4";
+        feature["network_topology"]="rounded_openwork_v5";
         feature["network_broad_sheet"]=broad;feature["network_triangle_limit"]=pieceLimit;
         feature["network_ligament_bulges"]=bulgeCount;
         feature["network_sheet_rows"]=rows;feature["network_sheet_columns"]=cols;

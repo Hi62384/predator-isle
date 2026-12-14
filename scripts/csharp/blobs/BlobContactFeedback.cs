@@ -35,7 +35,8 @@ internal sealed class BlobContactFeedback
     private readonly Drop[] drops=new Drop[DropLimit];
     private readonly List<Mark> marks=new();
     private MultiMeshInstance3D? cloud;
-    private double lastPhase=-1,nextContact;
+    private double lastPhase=-1,nextContact,nextSeep=-1,previousSeepPhase=-1;
+    private int seepIndex;
     private Vector3 lastPosition;
     private float traveled;
     private int nextMark;
@@ -59,6 +60,7 @@ internal sealed class BlobContactFeedback
         if(cloud is not null)Advance(Math.Min(delta*actor.playback_rate,.05));
         var hit=Observe();
         if(hit is Contact contact&&actor.effects_enabled)EmitContact(contact);
+        if(actor.effects_enabled)FeedSettledSlime();
         return hit;
     }
     internal bool EmitContact(Contact contact)
@@ -79,9 +81,35 @@ internal sealed class BlobContactFeedback
         =>enabled&&float.IsFinite(water)&&float.IsFinite(ground)&&float.IsFinite(contactHeight)&&water>ground+.025f&&contactHeight<=water+.45f;
     private void ResetSampler()
     {
-        lastPhase=-1;traveled=0;cycles.Clear();
+        lastPhase=-1;traveled=0;cycles.Clear();nextSeep=-1;previousSeepPhase=-1;
     }
-    internal void Reset(){Release();ResetSampler();nextContact=0;}
+    internal void Reset(){Release();ResetSampler();nextContact=0;seepIndex=0;}
+    private void FeedSettledSlime()
+    {
+        double phase=actor.solver.phase;
+        if(nextSeep<0||phase<previousSeepPhase){nextSeep=phase+1.4;previousSeepPhase=phase;return;}
+        previousSeepPhase=phase;
+        if(phase<nextSeep)return;
+        nextSeep=phase+1.65;
+        var dna=actor.anatomy["dna"].AsGodotDictionary();float wetness=dna["wetness"].AsSingle();
+        if(wetness<.25f||Math.Abs(actor.solver.current_speed)>.28||actor.solver.contact_count<=0)return;
+        // Gather only actual solved body contacts, not a speculative floor
+        // circle under the organism's center. Cycle deterministically across
+        // the support footprint as the resting skin exudes mucus.
+        var supports=actor.solver.support_samples;int count=supports.Count;
+        if(count==0)return;
+        for(int i=0;i<count;i++)
+        {
+            var sample=supports[(seepIndex+i)%count];var point=actor.solver.map_point(sample["p"].AsVector3());
+            if(!point.IsFinite()||Math.Abs(point.Y+actor.solver.height-actor.solver.ground_at(point.X,point.Z))>.065)continue;
+            var world=actor.body.ToGlobal(point);var hit=Surface(world,.16f+wetness*.22f,false);
+            if(hit.Water||Math.Abs(world.Y-hit.Position.Y)>.12f)continue;
+            seepIndex=(seepIndex+i+1)%count;
+            if(cloud is null&&activePools<GlobalPoolLimit)Allocate();
+            if(cloud is not null)Burst(hit,false,true);
+            return;
+        }
+    }
     private Contact? Observe()
     {
         double phase=actor.solver.phase;
@@ -158,9 +186,11 @@ internal sealed class BlobContactFeedback
         }
     }
     private float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
-    private void Burst(Contact hit,bool drip=false)
+    private void Burst(Contact hit,bool drip=false,bool seep=false)
     {
-        int amount=drip?2:hit.Water?10:hit.Drag?5:8;
+        // Passive seepage and dry drips add mass without splashing like
+        // water. The falling drops themselves are drawn by LivingEffects.
+        int amount=seep?0:drip?(hit.Water?2:0):hit.Water?10:hit.Drag?5:8;
         for(int i=0;i<DropLimit&&amount>0;i++)
         {
             if(drops[i].Life>0)continue;
@@ -181,13 +211,31 @@ internal sealed class BlobContactFeedback
             if(!candidate.Node.Visible||candidate.Water||candidate.Orientation.Y.Dot(hit.Normal)<.90f)continue;
             var offset=hit.Position-candidate.Point;
             if(Math.Abs(offset.Dot(hit.Normal))>.075f)continue;
-            float distance=offset.LengthSquared(),reach=Math.Max(.12f,candidate.Width*(drip?.36f:.30f));
+            float distance=offset.LengthSquared(),reach=Math.Max(.12f,candidate.Width*(drip||seep?.43f:.34f));
             if(distance<reach*reach&&distance<nearest){nearest=distance;pooled=candidate;}
         }
-        var mark=pooled??marks[nextMark++%marks.Count];
-        float size=drip?.16f:.35f+hit.Strength*(hit.Water?.75f:.45f);
+        // Recycle an unused mark first; separate water and slime when
+        // the four-slot pool is full, then replace the oldest compatible mark.
+        Mark SelectMark()
+        {
+            Mark? oldest=null;double oldestAge=-1;
+            for(int i=0;i<marks.Count;i++)
+            {
+                var candidate=marks[(nextMark+i)%marks.Count];
+                if(!candidate.Node.Visible){nextMark=(nextMark+i+1)%marks.Count;return candidate;}
+                if(candidate.Water==hit.Water)
+                {
+                    double age=candidate.Age/Math.Max(candidate.Duration,.001);
+                    if(age>oldestAge){oldestAge=age;oldest=candidate;}
+                }
+            }
+            if(oldest is not null)return oldest;
+            var fallback=marks[nextMark%marks.Count];nextMark=(nextMark+1)%marks.Count;return fallback;
+        }
+        var mark=pooled??SelectMark();
+        float size=seep?.30f+hit.Strength*.28f:drip?.20f:.35f+hit.Strength*(hit.Water?.75f:.45f);
         bool merged=pooled is not null;
-        mark.Deposit=hit.Water?0:Math.Clamp((merged?mark.Deposit:0)+(drip?.20f:.42f+hit.Strength*.25f),0,1);
+        mark.Deposit=hit.Water?0:Math.Clamp((merged?mark.Deposit:0)+(seep?.12f:drip?.24f:.42f+hit.Strength*.25f),0,1);
         mark.Width=Math.Min(1.15f,merged?Math.Max(mark.Width,size)*(1+.045f*mark.Deposit):size);
         mark.Length=Math.Min(1.80f,merged?Math.Max(mark.Length,size*(hit.Drag?1.55f:1))*(1+.035f*mark.Deposit):size*(hit.Drag?1.55f:1));
         mark.Dragged=hit.Drag||merged&&mark.Dragged;mark.Water=hit.Water;
