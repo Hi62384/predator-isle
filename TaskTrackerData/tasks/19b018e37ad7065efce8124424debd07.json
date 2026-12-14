@@ -1,13 +1,13 @@
 {
-  "id": "19b018e37ad7065efce8124424debd07",
-  "category_id": "228751230e8353f08e83b387d9ba8377",
-  "name": "cave decorations",
-  "description": "",
-  "order": "1797217022227106664",
-  "status": "working_on",
-  "created_at": "2026-12-14T02:57:02.227106664Z",
-  "updated_at": "2026-12-14T03:23:45.184Z",
   "branch": "dev/cave-natural-shape-regression",
+  "category_id": "228751230e8353f08e83b387d9ba8377",
+  "created_at": "2026-12-14T02:57:02.227106664Z",
+  "description": "",
+  "id": "19b018e37ad7065efce8124424debd07",
   "latest_commit": "c21011085a1c6734dc57479440a55b7c25b1df1b",
-  "notes": "CaveBiomeFeatures.decorate, feature providers, crystal/frozen/magma formations and rendering are integrated. Native visual cave quality still under repair; general Environment Prop Studio decoration placement and full cave coverage not verified."
+  "name": "cave decorations",
+  "notes": "CaveBiomeFeatures.decorate, feature providers, crystal/frozen/magma formations and rendering are integrated. Native visual cave quality still under repair; general Environment Prop Studio decoration placement and full cave coverage not verified.",
+  "order": "1797217022227106664",
+  "status": "not_started",
+  "updated_at": "2026-12-14T07:56:51.243775200Z"
 }
