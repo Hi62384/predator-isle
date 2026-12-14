@@ -1,13 +1,13 @@
 {
-  "id": "c9fa93ed01a6096cfa66d74eeaeafced",
-  "category_id": "b0570332049879e8d786e497da06e5e0",
-  "name": "saving characters",
-  "description": "",
-  "order": "1797217022227106715",
-  "status": "working_on",
-  "created_at": "2026-12-14T02:57:02.227106715Z",
-  "updated_at": "2026-12-14T03:23:45.184Z",
   "branch": "main",
+  "category_id": "b0570332049879e8d786e497da06e5e0",
+  "created_at": "2026-12-14T02:57:02.227106715Z",
+  "description": "",
+  "id": "c9fa93ed01a6096cfa66d74eeaeafced",
   "latest_commit": "d56a02174c66fa6924d7b150443ca8180e6a85c2",
-  "notes": "Character Lab includes saved configuration, load and export formats with isolated user paths. Upstream scoped save/load checks exist but native integrated roundtrip and gameplay save integration are not established."
+  "name": "saving characters",
+  "notes": "Character Lab includes saved configuration, load and export formats with isolated user paths. Upstream scoped save/load checks exist but native integrated roundtrip and gameplay save integration are not established.",
+  "order": "1797217022227106715",
+  "status": "not_started",
+  "updated_at": "2026-12-14T07:15:43.744366600Z"
 }
