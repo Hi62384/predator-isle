@@ -35849,7 +35849,7 @@
           "label": "Framed window opening",
           "required": false,
           "enabled_default": false,
-          "backend_material": "frame",
+          "backend_material": "window_section",
           "materials": [
             "hardwood",
             "softwood",
@@ -35858,8 +35858,8 @@
             "aluminum_alloy"
           ],
           "default_material": "hardwood",
-          "material_source": "frame",
-          "material_editable": false
+          "legacy_material_source": "frame",
+          "material_editable": true
         }
       ],
       "parameters": [
@@ -37045,9 +37045,9 @@
             "fiberglass_composite"
           ],
           "default_material": "hardwood",
-          "backend_material": "work_surface",
-          "material_source": "work_surface",
-          "material_editable": false
+          "backend_material": "lower_shelf",
+          "legacy_material_source": "work_surface",
+          "material_editable": true
         }
       ],
       "parameters": [
@@ -37161,9 +37161,9 @@
             "fiberglass_composite"
           ],
           "default_material": "hardwood",
-          "backend_material": "work_surface",
-          "material_source": "work_surface",
-          "material_editable": false
+          "backend_material": "lower_shelf",
+          "legacy_material_source": "work_surface",
+          "material_editable": true
         }
       ],
       "parameters": [
@@ -37395,9 +37395,9 @@
             "fiberglass_composite"
           ],
           "default_material": "steel",
-          "backend_material": "work_surface",
-          "material_source": "work_surface",
-          "material_editable": false
+          "backend_material": "lower_shelf",
+          "legacy_material_source": "work_surface",
+          "material_editable": true
         },
         {
           "id": "functional_module",

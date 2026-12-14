@@ -56,6 +56,10 @@ static func _migrate(input:Dictionary)->Dictionary:
    cfg.parameters[spec.id]=value
  for c in p.get("components",[]):
   var old_key:String=str(c.get("backend_material",c.id))
+  # Older stations used a single worktop/shelf or frame/window material.
+  # Carry that selection forward only when the new independent role is absent.
+  if not input.get("materials",{}).has(old_key) and c.has("legacy_material_source"):
+   old_key=str(c.legacy_material_source)
   if input.get("materials",{}).has(old_key):
    var material_id=Materials.canonical_id(str(input.materials[old_key]))
    if material_id in c.materials:cfg.components[c.id].material_id=material_id
@@ -78,6 +82,11 @@ static func normalize(input:Dictionary)->Dictionary:
  var profile=Registry.get_profile(str(cfg.blueprint_id),str(cfg.profile_id))
  for component in profile.get("components",[]):
   if component.has("material_source") and cfg.components.has(component.material_source):cfg.components[component.id].material_id=cfg.components[component.material_source].material_id
+  elif component.has("legacy_material_source") and not source.get("components",{}).has(component.id):
+   var previous:String=str(component.legacy_material_source)
+   if cfg.components.has(previous):
+    var inherited:String=str(cfg.components[previous].material_id)
+    if inherited in component.get("materials",[]):cfg.components[component.id].material_id=inherited
  return cfg
 static func component_active(spec:Dictionary,states:Dictionary)->bool:
  return not spec.has("active_when") or bool(states.get(str(spec.active_when),{}).get("enabled",false))
@@ -180,6 +189,10 @@ static func design_plan(cfg:Dictionary)->Dictionary:
   if cfg.components.get(component,{}).get("enabled",false):
    for assembly in p.conditional_assemblies[component]:
     if not assembly in bp.get("required_components",[]):bp.required_components.append(assembly)
+ # Independent, optional construction roles must actually be present when enabled.
+ for spec in p.get("components",[]):
+  if spec.has("legacy_material_source") and cfg.components.get(spec.id,{}).get("enabled",false):
+   if not spec.id in bp.get("required_components",[]):bp.required_components.append(spec.id)
  var backend=Backends.default_config(str(p.get("backend_id","")))
  if backend.is_empty():return {"profile":p,"backend":{},"backend_blueprint":{},"components":cfg.components,"attachments":cfg.attachments}
  backend.parameters=cfg.parameters.duplicate(true);backend.seed=cfg.seed;backend.condition=cfg.condition;backend.quality=cfg.quality;backend.lod=cfg.lod;backend.profile_id=cfg.profile_id;backend.optional_components={};backend.materials={};backend.active_component_materials=[];backend.public_family_id=cfg.blueprint_id;backend.attachment_settings={};backend.visual_form=str(cfg.appearance.get("form","classic"))
