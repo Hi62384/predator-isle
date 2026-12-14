@@ -37,7 +37,7 @@ internal sealed class BlobVisualField
             Pass=Subtract&&Flag(f,"structural_clearance")?3:Subtract?1:Kind=="cavity_organ"?2:0;
             Size=(float)dna["size"].AsDouble();
             var controls=dna["controls"].AsGodotDictionary();
-            Blend=Math.Max(.001f,Size*(Subtract?.018f:Torus?.025f:.12f*(float)controls["fusion"].AsDouble()));
+            Blend=Math.Max(.001f,Size*(Subtract?(Flag(dna,"reference_growth")?.034f:.018f):Torus?.025f:.12f*(float)controls["fusion"].AsDouble()));
             if(Flag(dna,"reference_growth")&&!Subtract&&!Torus&&Kind is "core" or "primary_mass" or "inflated_sac" or "hanging_lobe" or "limb_socket" or "vine_socket")Blend*=1.22f;
             if(!Subtract&&f["pass_created"].AsInt32()>=4)Blend=Math.Min(Blend,Minimum*.6f);
             Face=Flag(f,"face_relief")?BlobFaceShape.Read(f):null;
@@ -242,5 +242,12 @@ internal sealed class BlobVisualField
             shift=Math.Clamp(shift-d/derivative,-limit,limit);
         }
         return p+normal*shift;
+    }
+    internal Vector3 SurfaceNormal(Vector3 p)
+    {
+        float epsilon=Math.Max(Cell*.18f,.00035f);
+        var dx=new Vector3(epsilon,0,0);var dy=new Vector3(0,epsilon,0);var dz=new Vector3(0,0,epsilon);
+        var gradient=new Vector3(Evaluate(p+dx)-Evaluate(p-dx),Evaluate(p+dy)-Evaluate(p-dy),Evaluate(p+dz)-Evaluate(p-dz));
+        return gradient.IsFinite()&&gradient.LengthSquared()>1e-12f?gradient.Normalized():Vector3.Zero;
     }
 }

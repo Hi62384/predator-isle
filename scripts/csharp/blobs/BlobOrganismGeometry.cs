@@ -177,6 +177,16 @@ public partial class BlobOrganismPipeline
         }
         var startPlane=SeatPlane("surface_attachment",points[0]);
         var endPlane=SeatPlane("end_attachment",points[^1]);
+        // A free tendon or vestigial limb ends in soft tissue. Its old fan
+        // closed the full final radius into a conspicuous sawn-off disc.
+        // Round within the existing rings, keeping the exact centerline and
+        // deformation parameters and adding no geometry or draw calls.
+        bool terminalBulb=kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var sensoryForm)&&sensoryForm.AsInt32()==3;
+        bool roundedTip=!terminalBulb&&!B(f,"surface_network")&&!f.ContainsKey("end_attachment")&&
+            !Is(kind,"vascular_trunk","vascular_branch","capillary","anatomical_fold");
+        float curveLength=0;
+        for(int i=1;i<points.Length;i++)curveLength+=points[i].DistanceTo(points[i-1]);
+        float capFraction=Math.Clamp(radii[^1]*1.35f/Math.Max(curveLength,.0001f),.055f,.20f);
         float branchCollar=float.PositiveInfinity;
         if(f.TryGetValue("parent_along",out var parentAlong))
         {
@@ -204,7 +214,16 @@ public partial class BlobOrganismPipeline
         for(int i=0;i<points.Length;i++)
         {
             var tangent=(points[Math.Min(i+1,points.Length-1)]-points[Math.Max(i-1,0)]).Normalized();var axis=previousAxis-tangent*previousAxis.Dot(tangent);if(axis.LengthSquared()<.01){axis=tangent.Cross(Vector3.Up);if(axis.LengthSquared()<.01)axis=tangent.Cross(Vector3.Right);}axis=axis.Normalized();previousAxis=axis;double t=(double)i/Math.Max(points.Length-1,1);if(bound.Length>0){var frame=Frames.frame(bound,axes,t);axis=frame.X;tangent=frame.Z;}
-            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(f.ContainsKey("surface_attachment")&&!B(f,"surface_organ"))radius*=1+.34*(1-Smooth(.02,.23,t));if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape","sensory_stalk"))radius*=1-.72*Smooth(.78,1,t)*(kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var form)&&form.AsInt32()==3?0:1);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(B(f,"surface_network"))organic+=.13*Math.Sin(angle*2+t*6+N(f,"id"))*Math.Sin(t*Math.PI)+.10*Math.Sin(t*14+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.31*(.54+.46*Math.Cos(angle*2+N(f,"id")));organic+=.11*Math.Cos(angle*3+t*5)*Math.Sin(t*Math.PI);}}var radial=normal*(float)radius*(float)organic;if(kind is "hanging_tissue" or "network_drape"){int style=f["fringe_style"].AsInt32();float width=style==0?2.0f:style==1?1.45f:2.4f;float thickness=style==1?.70f:.43f;var transverse=tangent.Cross(axis);float wave=(float)(.10*Math.Sin(angle*3+t*9+N(f,"id"))*Math.Sin(Math.PI*t));radial=axis*(float)(Math.Cos(angle)*radius*width*organic)+transverse*(float)(Math.Sin(angle)*radius*thickness+wave*radius); }else if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;
+            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(f.ContainsKey("surface_attachment")&&!B(f,"surface_organ"))radius*=1+.34*(1-Smooth(.02,.23,t));if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape","sensory_stalk"))radius*=1-.72*Smooth(.78,1,t)*(kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var form)&&form.AsInt32()==3?0:1);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(B(f,"surface_network"))organic+=.13*Math.Sin(angle*2+t*6+N(f,"id"))*Math.Sin(t*Math.PI)+.10*Math.Sin(t*14+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.31*(.54+.46*Math.Cos(angle*2+N(f,"id")));organic+=.11*Math.Cos(angle*3+t*5)*Math.Sin(t*Math.PI);}}var radial=normal*(float)radius*(float)organic;if(kind is "hanging_tissue" or "network_drape"){int style=f["fringe_style"].AsInt32();float spread=(float)Math.Sin(t*Math.PI);float width=style==0?1.28f+spread*.50f:style==1?1.18f+spread*.22f:1.35f+spread*.62f;float thickness=style==1?.86f:.66f;var transverse=tangent.Cross(axis);float wave=(float)(.10*Math.Sin(angle*3+t*9+N(f,"id"))*Math.Sin(Math.PI*t));radial=axis*(float)(Math.Cos(angle)*radius*width*organic)+transverse*(float)(Math.Sin(angle)*radius*thickness+wave*radius); }else if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;
+                if(roundedTip&&t>1-capFraction)
+                {
+                    float cap=(float)((t-1+capFraction)/capFraction);
+                    float scale=MathF.Sqrt(Math.Max(.0004f,1-cap*cap));
+                    // Keep the closing fan numerically resolved even on the
+                    // smallest digits; never inflate an already finer tip.
+                    float floor=Math.Min(1,.0003f/Math.Max(radial.Length(),.00001f));
+                    radial*=Math.Max(scale,floor);
+                }
                 // Taper only the outward part of the buried collar; the
                 // visible tendon and the tangent-plane footprint keep their
                 // authored shape. Ease back to the full ring over the root.

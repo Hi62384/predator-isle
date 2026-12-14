@@ -168,7 +168,10 @@ void fragment() {
 	TissueSample grain=micro_tissue_sample(p+vec3(.371,.193,.613)*tissue_unit,w,px,py,6.1,detail_quality);
 	float micro_amount=clamp(microdetail,0.0,1.0)*(1.0-eye)*mix(.70,1.0,outer)*(1.0-taut*.78)*(1.0-membrane_w*.40);
 	float sheltered=clamp((1.0-abs(normalize(tissue_rest_normal).y))*.27+connective*.42+pit_w*.22,0.0,1.0);
-	float rim_hydration=clamp((hydration-hydration_level)*2.4,0.0,1.0);
+	// Authored wet rims are a local anatomical property, independent of the
+	// live hydration slider; subtracting that slider made their pools recede
+	// when the user increased overall wetness near the upper end of its range.
+	float rim_hydration=smoothstep(.72,.98,hydration);
 	TissueCoat coat=tissue_coat(film,rim_hydration,sheltered,inner+eye);
 	// The dark substrate remains visible through the film. Fine grooves
 	// and mottled pigment continue over the shared rest-space surface.

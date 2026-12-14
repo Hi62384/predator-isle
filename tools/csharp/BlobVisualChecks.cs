@@ -29,9 +29,20 @@ public partial class BlobVisualChecks : Node
             {
                 if(!args.Contains("render-only"))
                 {
-                    CheckBlueprintsAndFields();
-                    CheckGeneratedMeshes();
-                    BlobRuntimeChecks.Run(this,Require);
+                    var focused=args.FirstOrDefault(value=>value.StartsWith("geometry-seed=",StringComparison.Ordinal));
+                    if(focused is not null)
+                    {
+                        if(!args.Contains("geometry-only")||!long.TryParse(focused["geometry-seed=".Length..],out var seed)||seed<0)
+                            throw new InvalidOperationException("geometry-seed requires geometry-only and a nonnegative integer seed");
+                        using var options=new D();using var data=Generate(seed,1,options,"auto");
+                        GD.Print($"BLOB_FOCUSED_GEOMETRY seed={seed} quality=1");
+                    }
+                    else
+                    {
+                        CheckBlueprintsAndFields();
+                        CheckGeneratedMeshes();
+                        BlobRuntimeChecks.Run(this,Require);
+                    }
                 }
                 if(!args.Contains("geometry-only"))await CheckRendered();
             }
@@ -162,6 +173,27 @@ public partial class BlobVisualChecks : Node
             Edge(a,b);Edge(b,c);Edge(c,a);
         }
         Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
+        if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))
+        {
+            var geometric=new Vector3[vertices.Length];
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                int a=indices[i],b=indices[i+1],c=indices[i+2];
+                var face=-(vertices[b]-vertices[a]).Cross(vertices[c]-vertices[a]);
+                geometric[a]+=face;geometric[b]+=face;geometric[c]+=face;
+            }
+            int bad=0,opposing=0;double angleSum=0,maximumAngle=0;
+            for(int i=0;i<vertices.Length;i++)
+            {
+                if(!normals[i].IsFinite()||normals[i].LengthSquared()<.90f||normals[i].LengthSquared()>1.10f)bad++;
+                float dot=Math.Clamp(normals[i].Normalized().Dot(geometric[i].Normalized()),-1,1);
+                if(dot<0)opposing++;
+                double angle=Math.Acos(dot)*180/Math.PI;angleSum+=angle;maximumAngle=Math.Max(maximumAngle,angle);
+            }
+            GD.Print($"BLOB_NORMAL_DIAGNOSTIC seed={seed} vertices={vertices.Length} invalid_or_nonunit={bad} opposing_geometric={opposing} mean_geometric_angle={angleSum/vertices.Length:F3} max_geometric_angle={maximumAngle:F3}");
+            if(body.TryGetValue("shell_conditioning",out var conditioning))
+                GD.Print($"BLOB_SHELL_CONDITIONING seed={seed} {conditioning}");
+        }
         CheckCanopyOpenings(data,vertices,indices);
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
         var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
@@ -177,6 +209,9 @@ public partial class BlobVisualChecks : Node
         int chainCount=data["rig"].AsGodotDictionary()["chains"].AsGodotArray().Count;
         Require(chainCount<=BlobDeformationBindings.MAX_CHAINS,"Generated chain count exceeded the shader allocation");
         using var seatingCheck=new BlobSurfaceAttachments();
+        var occupiedTips=data["appendages"].AsGodotArray().Select(part=>part.AsGodotDictionary()["feature"].AsGodotDictionary())
+            .Where(feature=>feature.TryGetValue("bulb",out var bulb)&&bulb.AsBool())
+            .Select(feature=>feature["parent"].AsInt32()).ToHashSet();
         foreach(var value in data["appendages"].AsGodotArray())
         {
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
@@ -225,7 +260,14 @@ public partial class BlobVisualChecks : Node
                 Require(anatomical.ContainsKey("surface_attachment")&&anatomical["module_seated"].AsBool(),"Connective tissue has no real surface seat");
                 var seat=anatomical["surface_attachment"].AsGodotDictionary();var point=anatomical["points"].AsGodotArray()[0].AsVector3();
                 Require(point.IsFinite()&&(point-seat["point"].AsVector3()).Dot(seat["normal"].AsVector3())<0,"Connective root is not buried");
-                Require(mesh["indices"].AsInt32Array().Length/3<=240,"Small connective anatomy exceeds local detail budget");
+                bool broadSheet=anatomical.TryGetValue("network_broad_sheet",out var broad)&&broad.AsBool();
+                if(broadSheet)
+                    Require(anatomical["feature_type"].AsString() is "surface_veil" or "network_web"&&
+                        anatomical["network_topology"].AsString()=="rounded_openwork_v3"&&
+                        anatomical["network_aperture_count"].AsInt32()==4&&anatomical["network_aperture_sides"].AsInt32()==12&&
+                        anatomical["network_triangle_limit"].AsInt32()==296,
+                        "The broader connective budget was applied outside a marked four-aperture sheet");
+                Require(mesh["indices"].AsInt32Array().Length/3<=(broadSheet?296:240),"Connective anatomy exceeds its local detail budget");
                 if(anatomical["network_bridge"].AsBool())Require(anatomical.ContainsKey("end_attachment")&&anatomical["flexibility"].AsSingle()==0,"Bridge has an independently moving attached end");
                 if(anatomical.TryGetValue("network_motion_owner",out var motion))
                 {
@@ -240,6 +282,18 @@ public partial class BlobVisualChecks : Node
                 if(anatomical["feature_type"].AsString()=="surface_veil")Require(anatomical["veil_openings"].AsInt32()>=2&&anatomical["transparent_veil"].AsBool()&&anatomical.ContainsKey("end_attachment"),"Surface veil lost its openwork topology or seated edges");
                 if(anatomical.TryGetValue("network_web",out var web)&&web.AsBool())Require(anatomical["network_supports"].AsGodotArray().Count==2&&anatomical["network_web_openings"].AsInt32()>=2,"Web lacks its two supports or perforated topology");
             }
+            if(anatomical.TryGetValue("module_back_kind",out var backingKind))
+            {
+                int start=anatomical["module_back_start"].AsInt32(),back=anatomical["module_back_triangles"].AsInt32();
+                var actual=mesh["indices"].AsInt32Array();
+                Require(start>0&&back>0&&start+back<=actual.Length/3,"Tissue backing metadata does not describe its published faces");
+                Require(backingKind.AsString()=="conforming_tissue"&&start<=8192&&back<=start+2048,
+                    "Module tissue underside exceeded its bounded conforming allocation");
+                Require(anatomical["module_back_thickness"].AsSingle()>0&&float.IsFinite(anatomical["module_back_thickness"].AsSingle()),
+                    "Module tissue underside has invalid physical thickness");
+                if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))
+                    GD.Print($"BLOB_MODULE_BACK seed={seed} id={anatomical["id"]} kind={backingKind} front_triangles={start} back_triangles={back} total_triangles={actual.Length/3} thickness={anatomical["module_back_thickness"]}");
+            }
             if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest")
             {
                 Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");
@@ -247,6 +301,21 @@ public partial class BlobVisualChecks : Node
                 var depths=anatomical["aperture_depths"].AsFloat32Array();var diameters=anatomical["aperture_diameters"].AsFloat32Array();
                 Require(depths.Length==diameters.Length&&depths.Length==anatomical["module_apertures"].AsInt32()&&depths.All(x=>float.IsFinite(x)&&x>0)&&diameters.All(x=>float.IsFinite(x)&&x>0),"Nest has invalid physical aperture measurements");
                 GD.Print($"BLOB_NEST seed={seed} apertures={depths.Length} diameters={diameters.Min():F3}..{diameters.Max():F3} depths={depths.Min():F3}..{depths.Max():F3}");
+            }
+            string appendageType=anatomical["feature_type"].AsString();
+            if(mesh.TryGetValue("centerline",out var centerline)&&!anatomical.ContainsKey("end_attachment")&&!occupiedTips.Contains(anatomical["id"].AsInt32())&&
+                !(anatomical.TryGetValue("surface_network",out var isNetwork)&&isNetwork.AsBool())&&
+                appendageType is not ("vascular_trunk" or "vascular_branch" or "capillary" or "anatomical_fold"))
+            {
+                // Locate the published tip by its retained anatomical parameter,
+                // so the check survives vertex compaction and index reordering.
+                var along=mesh["mechanics"].AsFloat32Array();var path=centerline.AsVector3Array();
+                var tip=path[^1];float radius=anatomical["radii_profile"].AsGodotArray()[^1].AsSingle();
+                var endVertices=Enumerable.Range(0,v.Length).Where(i=>along[i*4+3]>=.99999f).ToArray();
+                Require(endVertices.Length>=1,$"Seed {seed} feature {anatomical["id"]} lost its anatomical tip parameter");
+                float capRadius=endVertices.Max(i=>v[i].DistanceTo(tip));
+                float limitRadius=Math.Max(.00035f,Math.Max(radius*.15f,data["dna"].AsGodotDictionary()["size"].AsSingle()*.0002f));
+                Require(capRadius<=limitRadius,$"Seed {seed} feature {anatomical["id"]} ({appendageType}) exposes a blunt free-end disc: radius={capRadius:G5}, limit={limitRadius:G5}");
             }
             if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
@@ -615,6 +684,7 @@ public partial class BlobVisualChecks : Node
             BlobReferenceStudio.Apply(studio,sky,key,fill);
             world.Environment=studio;floor.MaterialOverride=floorMaterial;lab.AddChild(rim);
             await Capture(viewport,label+"-studio-body",sheet,slot);
+            if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))await CaptureArtDiagnostics(viewport,actor,camera,label+"-body",studio);
             camera.Size=oldCameraSize*.58f;
             await Capture(viewport,label+"-studio-macro");
             var parts=actor.anatomy["appendages"].AsGodotArray();
@@ -632,6 +702,7 @@ public partial class BlobVisualChecks : Node
                     camera.Size=Math.Max(scale*.52f,attachment["radii"].AsVector3().X*7f);
                     camera.GlobalPosition=focus+outward*Math.Max(scale*3,3);camera.LookAt(focus);
                     await Capture(viewport,label+"-studio-attachment");
+                    if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))await CaptureArtDiagnostics(viewport,actor,camera,label+"-attachment",studio);
                 }
             }
             if(OS.GetCmdlineUserArgs().Contains("review-render"))
@@ -660,6 +731,73 @@ public partial class BlobVisualChecks : Node
             rim.Free();world.Environment=original;floor.MaterialOverride=oldFloor;
             key.LightEnergy=oldKey;fill.LightEnergy=oldFill;
             viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
+        }
+    }
+    // Optional same-camera geometry diagnosis. These temporary meshes are
+    // built from published buffers and use no tissue or deformation shaders.
+    private async Task CaptureArtDiagnostics(SubViewport viewport,BlobOrganism actor,BlobLabCamera camera,string label,Godot.Environment environment)
+    {
+        var previousVisibility=actor.render_instances.Select(instance=>instance.Visible).ToArray();
+        bool previousProcess=actor.IsProcessing();actor.SetProcess(false);
+        var root=new Node3D{Name="ArtDiagnosticMeshes"};actor.body.AddChild(root);
+        var entries=new List<(int Id,string Group,MeshInstance3D Instance,Color Color)>();
+        var identityMaterials=new List<StandardMaterial3D>();
+        using var records=new Godot.Collections.Array();
+        using var clay=new StandardMaterial3D{AlbedoColor=new Color(.42f,.43f,.46f),Roughness=.9f,Metallic=0,MetallicSpecular=.2f};
+        void Add(D mesh,int id,string group,string kind,int parent)
+        {
+            var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
+            if(vertices.Length==0||indices.Length==0)return;
+            using var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=mesh["normals"];
+            arrays[(int)Mesh.ArrayType.Index]=indices;
+            using var nativeMesh=new ArrayMesh();nativeMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            var instance=new MeshInstance3D{Mesh=nativeMesh,MaterialOverride=clay};root.AddChild(instance);
+            uint code=unchecked((uint)(id+2)*2654435761u)&0x00ffffffu;
+            var color=id<0?new Color(.12f,.12f,.12f):new Color(((code>>16)&255)/255f,((code>>8)&255)/255f,(code&255)/255f);
+            entries.Add((id,group,instance,color));
+            var projected=vertices.Select(vertex=>camera.UnprojectPosition(actor.body.ToGlobal(vertex))).ToArray();
+            var minimum=projected.Aggregate((a,b)=>a.Min(b));var maximum=projected.Aggregate((a,b)=>a.Max(b));
+            records.Add(new D{["id"]=id,["group"]=group,["type"]=kind,["parent"]=parent,["triangles"]=indices.Length/3,
+                ["color"]=color.ToHtml(false),["screen_min"]=minimum,["screen_max"]=maximum});
+        }
+        try
+        {
+            foreach(var instance in actor.render_instances)instance.Visible=false;
+            Add(actor.anatomy["body"].AsGodotDictionary(),-1,"body","body",-1);
+            foreach(var value in actor.anatomy["appendages"].AsGodotArray())
+            {
+                var part=value.AsGodotDictionary();var feature=part["feature"].AsGodotDictionary();
+                bool network=feature.TryGetValue("surface_network",out var flag)&&flag.AsBool();
+                string group=network?"networks":feature.ContainsKey("module_kind")?"modules":"appendages";
+                Add(part["mesh"].AsGodotDictionary(),feature["id"].AsInt32(),group,feature["feature_type"].AsString(),feature["parent"].AsInt32());
+            }
+            await Capture(viewport,label+"-diagnostic-clay");
+            foreach(var entry in entries)entry.Instance.Visible=entry.Group is "body" or "modules";
+            await Capture(viewport,label+"-diagnostic-body-modules");
+            foreach(var entry in entries)entry.Instance.Visible=entry.Group=="networks";
+            await Capture(viewport,label+"-diagnostic-networks");
+            foreach(var entry in entries)entry.Instance.Visible=entry.Group=="appendages";
+            await Capture(viewport,label+"-diagnostic-appendages");
+            foreach(var entry in entries)
+            {
+                entry.Instance.Visible=true;
+                var material=new StandardMaterial3D{AlbedoColor=entry.Color,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
+                identityMaterials.Add(material);entry.Instance.MaterialOverride=material;
+            }
+            var originalTone=environment.TonemapMode;
+            environment.TonemapMode=Godot.Environment.ToneMapper.Linear;
+            try{await Capture(viewport,label+"-diagnostic-feature-ids");}
+            finally{environment.TonemapMode=originalTone;}
+            using var file=Godot.FileAccess.Open("res://data/blob-visual-validation/"+label+"-diagnostic-features.json",Godot.FileAccess.ModeFlags.Write);
+            Require(file is not null,"Could not save diagnostic feature identity map");
+            file!.StoreString(Json.Stringify(records,"  "));
+        }
+        finally
+        {
+            root.Free();foreach(var material in identityMaterials)material.Dispose();
+            for(int i=0;i<actor.render_instances.Count;i++)actor.render_instances[i].Visible=previousVisibility[i];
+            actor.SetProcess(previousProcess);
         }
     }
     // Exercise the actual interactive scene, including the asynchronous
@@ -775,13 +913,22 @@ public partial class BlobVisualChecks : Node
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
         bool review=OS.GetCmdlineUserArgs().Contains("review-render");
-        using var sheet=Image.CreateEmpty(wide?2560:review?1280:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
+        var reviewSeeds=new long[]{22,23,28,31};
+        var selectedSeed=OS.GetCmdlineUserArgs().FirstOrDefault(value=>value.StartsWith("review-seed=",StringComparison.Ordinal)||value.StartsWith("review-seeds=",StringComparison.Ordinal));
+        if(selectedSeed is not null)
+        {
+            var requested=selectedSeed[(selectedSeed.IndexOf('=')+1)..].Split(',');
+            if(!review||requested.Length is <1 or >8||requested.Any(value=>!long.TryParse(value,out var seed)||seed<0))
+                throw new InvalidOperationException("review-seeds requires review-render and one to eight nonnegative integer seeds");
+            reviewSeeds=requested.Select(long.Parse).ToArray();
+        }
+        using var sheet=Image.CreateEmpty(wide?2560:review?reviewSeeds.Length*320:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         var textureLease=BlobTissueLibrary.Acquire();var microLease=BlobTissueLibrary.AcquireMicro();
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
             int fringeSpecimens=0,ordinarySpecimens=0;
-            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):review?new long[]{22,23,28,31}.Select(s=>(s,"seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
+            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):review?reviewSeeds.Select(s=>(s,"seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
             foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
@@ -833,7 +980,7 @@ public partial class BlobVisualChecks : Node
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
                     await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||review||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:review?ordinarySpecimens-1:(int)item.Item1-23,background);
-                    if(review)await CaptureReferenceStudio(viewport,lab,actor,camera,item.Item2,sheet,ordinarySpecimens+3);
+                    if(review)await CaptureReferenceStudio(viewport,lab,actor,camera,item.Item2,sheet,ordinarySpecimens+reviewSeeds.Length-1);
                     if(!wide&&!review&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
                     if(!wide&&item.Item3<0&&(review||item.Item1 is 23 or 28 or 31))
                     {

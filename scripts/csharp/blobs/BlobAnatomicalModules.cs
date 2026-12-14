@@ -57,6 +57,52 @@ public partial class BlobOrganismPipeline
         }
     }
     private static Vector2 Disk(float u,float v)=>new(u*MathF.Sqrt(Math.Max(0,1-v*v*.5f)),v*MathF.Sqrt(Math.Max(0,1-u*u*.5f)));
+    /// <summary>Close a tissue patch with an exact, thin conforming backing.
+    /// Each back triangle duplicates its front/rim/floor triangle at a positive
+    /// local-Z depth. These projected surfaces remain disjoint even when the
+    /// module spans an opening in the body. Only the collar needs body burial.</summary>
+    private bool CloseModuleBack(MeshBuffer mesh,BlobModuleProjection projection,int[] outside,D host,bool materials)
+    {
+        int[] front=mesh.Indices.ToArray();int faceCount=front.Length/3;
+        if(outside.Length<3||faceCount>8192)return false;
+        float thickness=Math.Clamp((float)Size*.008f/projection.Radii.Z,.012f,.055f);
+        var collarDepth=new Dictionary<int,float>();
+        foreach(int index in outside)
+        {
+            var q=projection.Local(mesh.Vertices[index]);var xy=new Vector2(q.X,q.Y);
+            if(!projection.Interior(xy,out var seat,out float rear))continue;
+            float margin=Math.Min(.012f,(seat.Z-rear)*.12f);
+            q.Z=Math.Clamp(q.Z,rear+margin,seat.Z-margin);
+            float available=q.Z-rear;
+            if(available<=1e-7f)return false;
+            // No fixed minimum depth: even a very thin supporting interval
+            // must contain both sides of the collar without crossing its rear.
+            collarDepth[index]=Math.Min(thickness,available*.45f);
+            mesh.Vertices[index]=projection.World(q);
+        }
+        var mapped=new Dictionary<int,int>();
+        foreach(int index in front.Distinct())
+        {
+            var q=projection.Local(mesh.Vertices[index]);
+            q.Z-=collarDepth.TryGetValue(index,out float buriedDepth)?buriedDepth:thickness;
+            int added=mesh.Vertices.Count;
+            AppendVertex(mesh,projection.World(q),-mesh.Normals[index],host,1,materials);
+            mesh.Colors[^1]=mesh.Colors[index];mesh.Uvs[^1]=mesh.Uvs[index];mesh.Uvs2[^1]=mesh.Uvs2[index];
+            mesh.Mechanics[^1]=0;mapped[index]=added;
+        }
+        host["module_back_start"]=mesh.Indices.Count/3;
+        for(int i=0;i<front.Length;i+=3)mesh.Tri(mapped[front[i]],mapped[front[i+2]],mapped[front[i+1]]);
+        for(int i=0;i<outside.Length;i++)
+        {
+            int a=outside[i],b=outside[(i+1)%outside.Length];
+            mesh.Tri(a,b,mapped[a],b,mapped[b],mapped[a]);
+        }
+        host["module_back_triangles"]=faceCount+outside.Length*2;
+        host["module_back_samples"]=collarDepth.Count;
+        host["module_back_kind"]="conforming_tissue";
+        host["module_back_thickness"]=thickness*projection.Radii.Z;
+        return true;
+    }
     private static Vector2[] RoundApertureBoundaries(Vector2[] xy,int[] triangles,List<(int[] Loop,int Aperture)> loops,List<Aperture> openings)
     {
         // The cut-cell topology is already closed. Move its existing boundary
@@ -288,8 +334,7 @@ public partial class BlobOrganismPipeline
             Cap(ring,center);sockets.Add(new ApertureSeat(opening,rim,floor));
         }
         var outer=loops.Single(l=>l.Aperture<0).Loop;
-        int back=Put(new Vector3(0,0,lowest-.28f),4,faceColor,0,default);
-        Cap(outer,back);
+        if(!CloseModuleBack(mesh,projection,outer,host,materials))return null;
         var result=CompleteModule(mesh,projection,materials);
         if(result is null)return null;
         host["module_apertures"]=sockets.Count;
@@ -440,24 +485,59 @@ public partial class BlobOrganismPipeline
             if(supported<10||floor.Z>rim/supported+.18f)continue;
             candidates.Add((child,aperture));if(candidates.Count>=8)break;
         }
+        if(B(dna,"reference_growth")&&candidates.Count<8)
+        {
+            // Split a few oversized excavations into unequal oblique
+            // chambers. Their septum belongs to this same continuous patch;
+            // a large central hole no longer becomes a conventional mouth
+            // surrounded by two similarly sized "eye" openings.
+            var divided=new List<(D? Feature,Aperture Opening)>();int splits=0;
+            foreach(var candidate in candidates)
+            {
+                var a=candidate.Opening;var radius=a.Radius;
+                bool alongX=radius.X>=radius.Y;
+                if(splits<2&&candidates.Count+splits<8&&Math.Max(radius.X,radius.Y)>.205f)
+                {
+                    float turn=.23f*MathF.Sin(owner*.63f+splits*2.17f);
+                    var axis=alongX?new Vector2(MathF.Cos(turn),MathF.Sin(turn)):new Vector2(-MathF.Sin(turn),MathF.Cos(turn));
+                    var across=new Vector2(-axis.Y,axis.X);
+                    var first=alongX?new Vector2(.43f,.70f):new Vector2(.70f,.43f);
+                    var second=alongX?new Vector2(.36f,.79f):new Vector2(.79f,.36f);
+                    divided.Add((candidate.Feature,a with{Center=a.Center+(-axis*.48f+across*.055f)*radius,Radius=radius*first,Slope=.16f*MathF.Sin(owner+splits),Distortion=a.Distortion+new Vector2(.17f,-.11f)}));
+                    divided.Add((candidate.Feature,a with{Center=a.Center+(axis*.53f-across*.035f)*radius,Radius=radius*second,Slope=-.13f*MathF.Cos(owner+splits),Distortion=a.Distortion+new Vector2(-.13f,.16f)}));
+                    splits++;
+                }
+                else divided.Add(candidate);
+            }
+            candidates=divided;
+            host["divided_chambers"]=splits;
+        }
         // Local meshing is intentionally independent of the coarse SDF
         // grid. Supply additional physically modelled bowls when a tiny
         // subtractive opening was not resolved by that grid. They occupy
         // only an existing porous host with supported, exposed surface.
-        if(candidates.Count<6)
+        if(candidates.Count<8)
         {
-            int wanted=6+owner%2;
-            for(int attempt=0;attempt<36&&candidates.Count<wanted;attempt++)
+            int wanted=7+owner%2;
+            float clusterAngle=owner*.63f;
+            var clusterAxis=new Vector2(MathF.Cos(clusterAngle),MathF.Sin(clusterAngle));
+            var clusterSide=new Vector2(-clusterAxis.Y,clusterAxis.X);
+            for(int attempt=0;attempt<72&&candidates.Count<wanted;attempt++)
             {
                 float angle=attempt*2.399963f+owner*.71f;
-                float distance=attempt==0?.06f:.24f+.35f*((attempt*7%13)/12f);
-                var xy=new Vector2(MathF.Cos(angle),MathF.Sin(angle))*distance;
-                float radius=attempt==0&&candidates.Count==0?.29f:.105f+.125f*((attempt*11+owner*3)%17)/16f;
-                var aperture=new Aperture(xy,new Vector2(radius,radius*(.83f+.28f*MathF.Sin(angle+owner))),0,0,0,
+                float distance=attempt==0?.18f:.64f*MathF.Sqrt(((attempt*37+owner*11)%73+.5f)/73f);
+                var spread=new Vector2(MathF.Cos(angle),MathF.Sin(angle))*distance;
+                var xy=clusterAxis*(spread.X*.96f+.08f)+clusterSide*(spread.Y*.76f-.045f);
+                // A dense patch mixes small chambers around the few larger
+                // carved openings. A regular trio of similarly sized bowls
+                // reads as a skull; these secondary pores have their own
+                // varied depth, aspect, rim and shared connecting septa.
+                float radius=.09f+.09f*((attempt*11+owner*3)%17)/16f;
+                var aperture=new Aperture(xy,new Vector2(radius,radius*(.95f+.17f*MathF.Sin(angle+owner))),0,0,0,
                     new Vector2(MathF.Sin(angle*2)*.28f,MathF.Cos(angle*3)*.34f),true);
                 float extent=Math.Max(aperture.Radius.X,aperture.Radius.Y);
                 if(xy.Length()+extent*1.22f>.79f)continue;
-                if(candidates.Any(c=>c.Opening.Center.DistanceTo(xy)<(Math.Max(c.Opening.Radius.X,c.Opening.Radius.Y)+extent)*1.24f))continue;
+                if(candidates.Any(c=>c.Opening.Center.DistanceTo(xy)<(Math.Max(c.Opening.Radius.X,c.Opening.Radius.Y)+extent)*1.10f))continue;
                 if(!projection.Sample(xy,out var floor)||floor.Z>1.9f||floor.Normal.Dot(projection.Frame.Z)<.16f)continue;
                 int supported=0;
                 for(int k=0;k<12;k++)
@@ -504,7 +584,8 @@ public partial class BlobOrganismPipeline
             }
             floors[loop.Aperture]=z;
             float worldRadius=Math.Min(aperture.Radius.X*projection.Radii.X,aperture.Radius.Y*projection.Radii.Y);
-            rimHeights[loop.Aperture]=Math.Clamp(worldRadius*1.36f/projection.Radii.Z,.19f,.47f);
+            float depthRatio=.88f+.68f*(.5f+.5f*MathF.Sin(owner*1.37f+loop.Aperture*2.43f));
+            rimHeights[loop.Aperture]=Math.Clamp(worldRadius*depthRatio/projection.Radii.Z,.16f,.43f);
         }
         // Connect the chambers through shared, raised tissue. These septa are
         // part of the same closed patch as the cavity walls; they do not add
@@ -518,7 +599,7 @@ public partial class BlobOrganismPipeline
                 float d=apertures[i].Center.DistanceSquaredTo(apertures[j].Center);
                 if(d<distance){distance=d;nearest=j;}
             }
-            septa.Add((i,nearest,.055f+.022f*(.5f+.5f*MathF.Sin(owner+i*1.71f))));
+            septa.Add((i,nearest,.040f+.020f*(.5f+.5f*MathF.Sin(owner+i*1.71f))));
         }
         int Add(Vector3 p,int category,Color pigment,float collar,BlobModuleProjection.Seat seat)
         {
@@ -532,9 +613,10 @@ public partial class BlobOrganismPipeline
         {
             if(!projection.Sample(q,out var seat)||seat.Z>2.5f)return null;
             float angle=MathF.Atan2(q.Y,q.X);
-            float collar=Smooth01(.63f+.055f*MathF.Sin(angle*5+owner),.982f,q.Length());
-            float rise=.018f+.025f*MathF.Sin(q.X*9+MathF.Sin(q.Y*5+owner)*1.3f)*MathF.Cos(q.Y*12+owner*.4f);
-            float lip=0;
+            float radial=q.Length();
+            float collar=Smooth01(.46f+.085f*MathF.Sin(angle*3+owner)+.055f*MathF.Sin(angle*5-owner*.43f),.965f,radial);
+            float rise=.006f+.012f*MathF.Sin(q.X*9+MathF.Sin(q.Y*5+owner)*1.3f)*MathF.Cos(q.Y*12+owner*.4f);
+            float lip=0,footprint=0;
             for(int index=0;index<apertures.Count;index++)
             {
                 var aperture=apertures[index];float d=aperture.Coordinates(q).Length();
@@ -543,6 +625,7 @@ public partial class BlobOrganismPipeline
                 float uneven=.94f+.12f*MathF.Sin(a*2+owner+index)+.055f*MathF.Sin(a*5-index*1.7f);
                 rise=Math.Max(rise,Math.Max(0,floors[index]+rimHeights[index]*uneven-seat.Z)*rim);
                 lip=Math.Max(lip,1-Smooth01(.11f,.42f,Math.Abs(d-1)));
+                footprint=Math.Max(footprint,1-Smooth01(1.18f,1.70f,d));
             }
             foreach(var septum in septa)
             {
@@ -556,6 +639,10 @@ public partial class BlobOrganismPipeline
                 rise=Math.Max(rise,Math.Max(0,ridge-seat.Z)*strength);
                 lip=Math.Max(lip,strength*.48f);
             }
+            // The blend follows the connected pore cluster, not a circular
+            // raised plate. Local lips keep their depth while the surrounding
+            // broad field merges earlier into the supporting body.
+            collar*=1-footprint*.97f*(1-Smooth01(.86f,.975f,radial));
             float z=seat.Z+Mix(rise,-.044f,collar);
             var pigment=tissue.Lerp(seat.Color,.68f).Lerp(new Color(.066f,.036f,.050f),lip*.40f);
             int vertex=Add(new Vector3(q.X,q.Y,z),2,pigment,collar,seat);
@@ -591,7 +678,7 @@ public partial class BlobOrganismPipeline
             Cap(ring,Add(new Vector3(aperture.Center.X,aperture.Center.Y,floor),8,TissueColor("cavity"),0,middle));
         }
         var exterior=loops.Single(x=>x.Aperture<0).Loop;
-        Cap(exterior,Add(new Vector3(0,0,minimum-.24f),2,tissue,0,default));
+        if(!CloseModuleBack(mesh,projection,exterior,host,materials))return null;
         var result=CompleteModule(mesh,projection,materials);
         if(result is null)return null;
         foreach(var child in candidates)if(child.Feature is D authored)authored["nest_seated"]=true;
@@ -649,8 +736,8 @@ public partial class BlobOrganismPipeline
             ring=next;
         }
         int cap=Put(Vector2.Zero,floor,8,TissueColor("cavity"),0,centerSeat);
-        int back=Put(Vector2.Zero,lowest-.2f,0,TissueColor("flesh"),0,fallback);
-        for(int i=0;i<sides;i++){int j=(i+1)%sides;mesh.Tri(ring[i],ring[j],cap);mesh.Tri(outside[j],outside[i],back);}
+        for(int i=0;i<sides;i++){int j=(i+1)%sides;mesh.Tri(ring[i],ring[j],cap);}
+        if(!CloseModuleBack(mesh,projection,outside,host,materials))return null;
         var result=CompleteModule(mesh,projection,materials);
         if(result is not null){host["module_apertures"]=1;host["module_depth"]=(mean-floor)*projection.Radii.Z;host["module_triangles"]=result["indices"].AsInt32Array().Length/3;}
         return result;

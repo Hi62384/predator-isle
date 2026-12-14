@@ -42,8 +42,16 @@ public partial class BlobOrganismPipeline : RefCounted
         bool Closed(D report)=>report["boundary_edges"].AsInt32()==0&&report["nonmanifold_edges"].AsInt32()==0&&report["inconsistent_edges"].AsInt32()==0;
         for(int attempt=0;attempt<2&&!Closed(integrity);attempt++){extraction_offset=(attempt+1)*.173;mesh=Extract(quality);if(Failed(mesh))return mesh;integrity=Integrity.clean(mesh,true);}if(!Closed(integrity))return new D{["error"]="Body topology could not be repaired safely",["integrity"]=integrity};
         Mark("shell_extraction");Progress(.69,"Refining facial and regional geometry");
+        double conditioningStart=generationClock.Elapsed.TotalMilliseconds;
+        var conditioning=BlobShellConditioning.Relax(mesh,visualField!,Cancelled);
+        conditioning["relax_ms"]=generationClock.Elapsed.TotalMilliseconds-conditioningStart;
+        if(Cancelled())return new D{["cancelled"]=true};
         var refinement=BlobLocalRefinement.Refine(mesh,visualField!,quality,Cancelled);
         if(Cancelled())return new D{["cancelled"]=true};
+        double normalsStart=generationClock.Elapsed.TotalMilliseconds;
+        conditioning["field_normals"]=BlobShellConditioning.Shade(mesh,visualField!,Cancelled);
+        conditioning["normal_ms"]=generationClock.Elapsed.TotalMilliseconds-normalsStart;
+        mesh["shell_conditioning"]=conditioning;
         integrity["triangles"]=mesh["indices"].AsInt32Array().Length/3;
         integrity["local_refinement_validated"]=refinement["levels"].AsInt32()>0;
         mesh["local_refinement"]=refinement;

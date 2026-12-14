@@ -180,7 +180,7 @@ internal sealed partial class BlobAnatomicalGrowth
                 double u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));
                 var direction=(frame*Vec(u*.24,v*.24,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);
                 double radius=Math.Min(r.X,r.Y)*R(i==0?.26:.115,i==0?.35:.245);
-                if(assimilated)radius=Math.Min(r.X,r.Y)*(i==0?R(.29,.40):i==1?R(.20,.30):R(.105,.22));
+                if(assimilated)radius=Math.Min(r.X,r.Y)*(i==0?R(.22,.31):i==1?R(.15,.23):R(.085,.17));
                 var shape=assimilated?Vec(radius,radius*R(.71,1.29),r.Z*R(.98,1.24)):Vector3.Zero;
                 if(assimilated)shape.X*=(float)(i==0?R(1.05,1.32):R(.80,1.25));
                 float normalized=assimilated?Math.Max(shape.X/r.X,shape.Y/r.Y):(float)(radius/Math.Min(r.X,r.Y));
@@ -327,7 +327,21 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Branches(D host)
     {
-        if(S(host,"feature_type")=="sensory_stalk"&&rng.Randf()>.3)return;int count=Math.Max(1,(int)(N(controls,"branches")*rng.RandiRange(2,4)));var points=host["points"].AsGodotArray();for(int i=0;i<count;i++){double t=R(.45,.95);var start=points[1].AsVector3().Lerp(points[^1].AsVector3(),(float)t);double r=V(host,"radii").X*.4;var curl=Vec(R(-.4,.4),R(-.5,.2),R(-.4,.4))*(float)size;Path("vine_branch",host["id"].AsInt32(),new A{start,start+curl*.55f+Vector3.Up*.1f,start+curl,start+curl+new Vector3(curl.Z,.07f,-curl.X)*.4f},r,"root","drag",5);}
+        if(S(host,"feature_type")=="sensory_stalk"&&rng.Randf()>.3)return;
+        bool dependent=B(dna,"reference_growth");
+        int count=Math.Max(1,(int)(N(controls,"branches")*rng.RandiRange(2,4)));
+        var points=host["points"].AsGodotArray();
+        for(int i=0;i<count;i++)
+        {
+            double t=R(dependent?.25:.45,dependent?.76:.95);
+            var start=points[1].AsVector3().Lerp(points[^1].AsVector3(),(float)t);
+            double radius=V(host,"radii").X*(dependent?.29:.4);
+            var curl=Vec(R(-.30,.30),R(dependent?-.72:-.5,dependent?-.16:.2),R(-.30,.30))*(float)size;
+            var tip=start+curl+new Vector3(curl.Z,dependent?-.045f:.07f,-curl.X)*.30f;
+            tip.Y=Math.Max(tip.Y,-V(dna,"core_radii").Y*.94f);
+            int child=Path("vine_branch",host["id"].AsInt32(),new A{start,start+curl*.45f+Vector3.Up*(dependent?.025f:.1f),start+curl,tip},radius,"root","drag",5);
+            if(dependent)F(child)["radii_profile"]=new A{radius,radius*.68,radius*.23,radius*.035};
+        }
     }
     private void Vascular(D host)
     {

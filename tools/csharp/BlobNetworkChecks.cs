@@ -113,7 +113,7 @@ internal static class BlobNetworkChecks
                 var centers=feature["network_aperture_centers"].AsVector3Array();var radii=feature["network_aperture_radii"].AsFloat32Array();
                 var rings=feature["network_aperture_rings"].AsGodotArray();
                 int apertureSides=feature.TryGetValue("network_aperture_sides",out var sidesValue)?sidesValue.AsInt32():8;
-                require(apertureSides is 8 or 12,$"{label} has an unsupported physical aperture resolution");
+                require(apertureSides is 8 or 10 or 12 or 14,$"{label} has an unsupported physical aperture resolution");
                 require(topology.AsString()!="rounded_openwork_v3"||feature.ContainsKey("network_aperture_sides"),
                     $"{label} omitted the resolution of its rounded aperture geometry");
                 require(holes is 3 or 4&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");

@@ -26,12 +26,44 @@ porous tissue, irregular translucent webs and viscous hanging slime.
 - A focused `review-render` validation mode captures ordinary and reference
   studio lighting for several default seeds, including close-up evidence.
 
-## Validation at the first checkpoint
+## Second checkpoint: rendered shape corrections
 
-The integrated C# build passes with warnings treated as errors under .NET8
-and Godot4.6.1 .NET. Geometry, renderer and visual comparison checks are in
-progress. This checkpoint is recoverable implementation progress, not a claim
-that the reference has been matched or that all tests have passed.
+- Body shell vertices receive bounded tangential relaxation and projection
+  to the original tissue field; verified field derivatives improve shading
+  without global subdivision. Displacement remains below 0.28 grid cells.
+- Porous mantles are smaller, more deeply embedded and less circular. Large
+  cavities can form unequal paired chambers; surrounding pores form irregular
+  clusters, with varied chamber depths and blended collars.
+- Cavity and face backs use thin conforming tissue geometry. A cavity may
+  span an opening in the host; only its collar requires burial in real host
+  tissue. This restores organs that an over-conservative interval test omitted.
+- Free limb ends are rounded inside their existing mesh allocation, preserving
+  occupied bulb connections and a numeric floor for very small closing fans.
+- Lower sacs and wider basal contacts add weight. Secondary branches sag more,
+  and hanging tissue has a fuller cross-section.
+- Every network sheet has four actual openings. Narrower connecting ligaments
+  and rounded junctions replace broad triangular panels. Small sheets have
+  232 triangles; marked broad sheets have a 296-triangle local allocation.
+  The complete network remains capped at 104 pieces and 16,500 triangles.
+- Diagnostic views isolate the body, modules, appendages and networks, with
+  feature identity maps and source hashes. Tests retain population checks so
+  silently omitting detailed anatomy cannot count as a successful mesh build.
 
-The final report in this file will record exact verification and remaining
-limitations after rendered review. No application export is required.
+## Verification record
+
+The first published checkpoint, `5ae874140ce82577f64be4cac72ad2b568463e29`,
+passed the C# warnings-as-errors build, 52,965 local geometry assertions,
+9,804 four-seed render assertions, and GitHub Actions run `49180593096`.
+
+Subsequent art reviews identified and corrected real exposed caps, rejected
+cavity modules, and broad flat network panels. The two-seed art capture after
+those changes passed 4,942 engine assertions with clean shutdown. A closure
+simplification landed during that capture, so its manifest correctly records
+the source mismatch: these images are art-review evidence, not the final
+source-consistent validation receipt. The complete frozen revision will be
+rebuilt and checked before completion.
+
+The remaining review target at this checkpoint is the broad, rigid appearance
+of some body curtains. Source-field bounds and their visible silhouette are
+being investigated. This is recoverable progress, not a claim of an exact
+reference match. No application export is required.

@@ -15,7 +15,7 @@ namespace PredatorIsle.Blobs;
 public partial class BlobOrganismPipeline
 {
     internal const int NetworkLimit=104,NetworkTriangleLimit=16500,VeilLimit=10;
-    private const int NetworkSheetRows=4,NetworkSheetColumns=3;
+    private const int NetworkSheetRows=4,NetworkSheetColumns=2;
     private readonly record struct NetworkSeat(Vector3 Point,Vector3 Normal,Color Color,int Tissue,int Triangle,int Owner);
     private void BuildSurfaceNetworks(D body,A output,bool materials)
     {
@@ -620,13 +620,17 @@ public partial class BlobOrganismPipeline
                         for(int row=0;row<=rows&&valid;row++)
                         {
                             float t=(float)row/rows,wave=MathF.Sin(t*MathF.PI);
-                            float width=span*(.69f+.27f*MathF.Sin(t*2.1f)+.13f*MathF.Sin(t*7+angle));
+                            float width=span*(.70f+.24f*MathF.Sin(t*2.1f)+.10f*MathF.Sin(t*7+angle));
                             Vector2 Location(float u)
                             {
                                 float lane=u+.055f*MathF.Sin(u*MathF.PI)*MathF.Sin(t*5.4f+angle+u*8);
-                                float along=t+.035f*wave*MathF.Sin(u*7.2f+angle+t*4);
+                                // Unequal hanging lobes meet a raised tension
+                                // notch; the free lower contour cannot become
+                                // a straight rectangular hem across the mass.
+                                float notch=(.16f+.10f*MathF.Sin(angle*.71f))*MathF.Sin(u*MathF.PI);
+                                float along=t+.035f*wave*MathF.Sin(u*7.2f+angle+t*4)-notch*t*t;
                                 return new Vector2(x+(lane-.5f)*width+.08f*MathF.Sin(t*3.5f+angle)*t,
-                                    y-length*along+.12f*t*t*MathF.Cos(u*MathF.Tau+angle*.25f));
+                                    y-length*along+.055f*t*t*MathF.Cos(u*MathF.Tau+angle*.25f));
                             }
                             // Only the attachment rails require body hits.
                             // Interior points may bridge real gaps between
@@ -884,7 +888,8 @@ public partial class BlobOrganismPipeline
             if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Unsuitable web rails";return null;}
             Integrity.orient(mesh);Integrity.recompute_normals(mesh);
             var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();var ids=mesh["indices"].AsInt32Array();
-            if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>240||triangles+ids.Length/3>activeTriangleLimit)
+            int pieceLimit=B(feature,"network_broad_sheet")?296:240;
+            if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>pieceLimit||triangles+ids.Length/3>activeTriangleLimit)
             {feature["omitted"]=true;feature["omission_reason"]="Invalid or over-budget surface network";mesh.Dispose();return null;}
             // Smooth normals at the buried transition, and match material
             // at both ends of the connecting tendons.

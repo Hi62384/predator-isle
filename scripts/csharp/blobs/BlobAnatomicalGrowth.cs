@@ -136,10 +136,12 @@ internal sealed partial class BlobAnatomicalGrowth
             foreach(var value in g.features.Duplicate())
             {
                 var host=value.AsGodotDictionary();if(S(host,"feature_type")!="primary_mass"||!B(host,"load_bearing"))continue;
-                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.085f;
-                var p=V(host,"center")-frame.Y*mass.Y*.82f+frame.X*mass.X*(host["id"].AsInt32()%2==0?.08f:-.08f);
-                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*.23,height,mass.Z*.62),"belly");
-                F(pad)["fold_strength"]=.75;F(pad)["load_bearing"]=true;
+                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.14f;
+                var p=V(host,"center")-frame.Y*mass.Y*.78f+frame.X*mass.X*(host["id"].AsInt32()%2==0?.16f:-.11f);
+                // Loaded tissue pools into unequal fleshy feet. The earlier
+                // tiny contact discs left an otherwise heavy body on spindles.
+                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*.76,height,mass.Z*1.55),"belly");
+                F(pad)["fold_strength"]=.50;F(pad)["load_bearing"]=true;
                 F(pad)["face_roll"]=host["face_roll"];F(pad)["direction"]=V(host,"direction");g._orient(pad,V(host,"direction"));
             }
         }
@@ -186,7 +188,12 @@ internal sealed partial class BlobAnatomicalGrowth
         var sacSites=new List<(Vector3 Normal,Vector3 Center,Vector3 Radii,double Exposure)>();
         for(int i=0;i<sacs;i++)
         {
-            var normal=territories.Direction(Normal(0,.9),0,i,sacs);var site=g._surface(normal);
+            var normal=territories.Direction(Normal(0,.9),0,i,sacs);
+            // An occasional low, swollen organ weights the silhouette toward
+            // the floor instead of collecting every cyst around the crown.
+            bool basal=assimilated&&i==2;
+            if(basal)normal=new Vector3(normal.X,(float)(-.48-.18*Trait("collapse")),normal.Z).Normalized();
+            var site=g._surface(normal);
             double radius=size*R(.25,.51);if(territories.Active&&i>0)radius*=i%3==0?.63:.82;
             var shape=Vec(radius*R(.7,1.35),radius*R(.82,2.1),radius*R(.57,.95));
             var center=site-normal*(float)radius*(territories.Active?.11f:-.08f);
@@ -199,6 +206,11 @@ internal sealed partial class BlobAnatomicalGrowth
                 shape*=swollen?new Vector3(1.04f,(float)(.91+.16*cystic),(float)(.95+.14*cystic)):
                     new Vector3((float)(1.08+.12*collapse),(float)(.72+.17*cystic),(float)(.69+.18*cystic));
                 center=site-normal*(float)radius*(swollen?.18f:.36f)+Vector3.Down*(float)(radius*(.10+.14*collapse));
+                if(basal)
+                {
+                    shape.X*=1.14f;shape.Y*=.83f;shape.Z*=1.12f;
+                    center.Y=Math.Max(center.Y-(float)(radius*.28),-V(dna,"core_radii").Y+shape.Y*.88f);
+                }
             }
             sacSites.Add((normal,center,shape,R(.4,.95)));
             if(!territories.Active){int id=Feature("inflated_sac",0,3,center,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=sacSites[^1].Exposure;g._orient(id,normal);}
@@ -222,11 +234,16 @@ internal sealed partial class BlobAnatomicalGrowth
                 double elevation=B(dna,"canopy_raised")?(i%3==0?.72:i%3==1?.34:.22):(i%3==0?.58:i%3==1?.10:-.08);
                 normal=Vec(Math.Cos(angle),elevation,Math.Sin(angle)).Normalized();
             }
-            var site=g._surface(normal);double radius=size*(assimilated?R(.58,.86):R(.48,.79));
+            var site=g._surface(normal);double radius=size*(assimilated?R(.48,.72):R(.48,.79));
             if(B(dna,"canopy_raised"))radius*=i==0?.94:.76;
-            var shape=Vec(radius*(assimilated?1.22:1),radius*R(.88,1.17),radius*(assimilated?.46:.78));
-            int id=Feature("porous_mantle",0,3,site-normal*(float)radius*(assimilated?.20f:.30f),shape,"sponge");
-            F(id)["direction"]=normal;if(territories.Active)F(id)["regional_island"]=2;g._orient(id,normal);
+            var shape=Vec(radius*(assimilated?1.12:1),radius*R(.88,1.17)*(assimilated?(i%2==0?1.10:.87):1),radius*(assimilated?.40:.78));
+            // A porous territory is a shallow, uneven layer of the same
+            // organism. Deeply seat it so its outline cannot form a separate
+            // circular shield or a large head around the cavity cluster.
+            int id=Feature("porous_mantle",0,3,site-normal*(float)radius*(assimilated?.31f:.30f),shape,"sponge");
+            F(id)["direction"]=normal;if(territories.Active)F(id)["regional_island"]=2;
+            if(assimilated)F(id)["face_roll"]=.53*Math.Sin(i*2.31+N(dna,"seed")*.41);
+            g._orient(id,normal);
         }
         for(int i=0,n=Count("cavity",3);i<n;i++){var normal=territories.Direction(Normal(-.05,.9),1,i,n);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
         bool soft=S(dna,"locomotion")=="roll"&&Is(S(dna,"profile"),"swollen","porous","clustered","hollow")&&Is(S(dna,"body_plan"),"compact","multilobe","cluster")&&(B(dna,"explicit_roll")||unchecked((ulong)dna["seed"].AsInt64())%5==0);dna["soft_roller"]=soft;int limbs=soft?0:Count("limb",6);
@@ -280,7 +297,8 @@ internal sealed partial class BlobAnatomicalGrowth
         {
             var normal=Normal(-.3,assimilated?.50:.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);
             if(assimilated)start=g._surface(normal)-normal*(float)radius*.72f;
-            var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);
+            var end=start+normal*(float)size*(float)R(assimilated?.24:.5,assimilated?.62:1.1)+
+                Vector3.Down*(float)size*(float)R(assimilated?.78:.5,assimilated?1.32:1.1);
             end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));
             var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*(assimilated?.12f:.35f);
             int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,assimilated?.035f:.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);
