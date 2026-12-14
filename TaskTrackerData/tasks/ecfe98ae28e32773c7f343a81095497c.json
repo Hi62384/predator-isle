@@ -8,6 +8,6 @@
   "name": "liquids on terrain",
   "notes": "Existing terrain water meshes, clipped inland pools, river and waterfall paths, coastal integration and retained water are in C#. Native and Vulkan checks passed at this merged checkpoint. Test inland lakes/rivers, waterfalls and terrain boundaries; no full fluid simulation or visual approval claimed.",
   "order": "1797217022227106606",
-  "status": "working_on",
-  "updated_at": "2026-12-14T07:12:04.475523600Z"
+  "status": "not_started",
+  "updated_at": "2026-12-14T07:14:35.938261800Z"
 }
