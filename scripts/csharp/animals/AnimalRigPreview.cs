@@ -10,7 +10,11 @@ public sealed class AnimalRigPreview
 {
     private enum Role { None, Limb, Horn, Spine, Tail, Wing }
     private sealed record Bone(Skeleton3D Skeleton,int Index,Quaternion Rotation,Vector3 Scale,
-        Role Kind,bool Proximal,float Phase,Vector3 Swing,Vector3 Yaw,Vector3 Flap,int Sequence);
+        Role Kind,bool Proximal,bool Hind,float Phase,Vector3 Swing,Vector3 Yaw,Vector3 Flap,int Sequence);
+    private sealed record Pose(Skeleton3D Skeleton,int Index,Vector3 Position,Quaternion Rotation,Vector3 Scale);
+    private readonly List<Pose> restPoses=new();
+    private readonly List<(Skeleton3D Skeleton,int Index,float Y)> feet=new();
+    private readonly Node3D frame;
     private readonly List<Bone> bones=new();
     public int LimbCount {get;private set;}
     public int HornCount {get;private set;}
@@ -35,12 +39,17 @@ public sealed class AnimalRigPreview
 
     public AnimalRigPreview(Node3D modelFrame,IEnumerable<Skeleton3D> skeletons,AnimalMorph morph)
     {
+        frame=modelFrame;
         var inv=modelFrame.GlobalTransform.AffineInverse();
         foreach(var skeleton in skeletons)
         {
             var relative=inv*skeleton.GlobalTransform;
             var roles=new Role[skeleton.GetBoneCount()];
-            for(int i=0;i<roles.Length;i++)roles[i]=Classify(Normalize(skeleton.GetBoneName(i).ToString()),morph.Body);
+            for(int i=0;i<roles.Length;i++)
+            {
+                roles[i]=Classify(Normalize(skeleton.GetBoneName(i).ToString()),morph.Body);
+                restPoses.Add(new(skeleton,i,skeleton.GetBonePosePosition(i),skeleton.GetBonePoseRotation(i),skeleton.GetBonePoseScale(i)));
+            }
             int sequence=0;
             for(int i=0;i<roles.Length;i++)
             {
@@ -60,7 +69,7 @@ public sealed class AnimalRigPreview
                 bool hind=Has(name,"hind","back","rear","thigh","femur");
                 if(!hind&&!Has(name,"front","fore","arm","shoulder"))
                     hind=(morph.LongZ?rest.Origin.Z-morph.Bounds.GetCenter().Z:rest.Origin.X-morph.Bounds.GetCenter().X)>0;
-                float phase=(side>0?MathF.PI:0)+(hind&&morph.Body==AnimalBody.Quadruped?MathF.PI:0);
+                float phase=side>0?MathF.PI:0;
                 if(morph.Body==AnimalBody.Arthropod)
                 {
                     float axial=morph.LongZ?rest.Origin.Z:rest.Origin.X;
@@ -72,18 +81,33 @@ public sealed class AnimalRigPreview
                 if(kind==Role.Horn&&proximal)HornCount++;
                 if(kind!=Role.Horn)AnimatedCount++;
                 bones.Add(new(skeleton,i,skeleton.GetBonePoseRotation(i),skeleton.GetBonePoseScale(i),
-                    kind,proximal,phase,(invBasis*cross).Normalized(),(invBasis*Vector3.Up).Normalized(),
+                    kind,proximal,hind,phase,(invBasis*cross).Normalized(),(invBasis*Vector3.Up).Normalized(),
                     (invBasis*longitudinal).Normalized(),sequence++));
+                if(kind==Role.Limb&&Has(name,"paw","foot","ankle","toe","hoof"))
+                    feet.Add((skeleton,i,(relative*skeleton.GetBoneGlobalPose(i)).Origin.Y));
             }
         }
     }
     public void Restore()
     {
-        foreach(var b in bones)
+        foreach(var b in restPoses)
         {
+            b.Skeleton.SetBonePosePosition(b.Index,b.Position);
             b.Skeleton.SetBonePoseRotation(b.Index,b.Rotation);
             b.Skeleton.SetBonePoseScale(b.Index,b.Scale);
         }
+    }
+    public float RestGroundOffset()
+    {
+        if(feet.Count==0)return 0;
+        float before=float.PositiveInfinity,after=float.PositiveInfinity;
+        var inverse=frame.GlobalTransform.AffineInverse();
+        foreach(var foot in feet)
+        {
+            before=Math.Min(before,foot.Y);
+            after=Math.Min(after,(inverse*foot.Skeleton.GlobalTransform*foot.Skeleton.GetBoneGlobalPose(foot.Index)).Origin.Y);
+        }
+        return float.IsFinite(before)&&float.IsFinite(after)?before-after:0;
     }
     public void Apply(AnimalSpecies species,AnimalRecipe recipe,AnimalMotion motion,float seconds)
     {
@@ -108,8 +132,9 @@ public sealed class AnimalRigPreview
                 else if(b.Kind==Role.Limb&&motion is AnimalMotion.Walk or AnimalMotion.Run)
                 {
                     float amplitude=motion==AnimalMotion.Run?.42f:.23f;
-                    angle=b.Proximal?amplitude*MathF.Sin(cycle+b.Phase):
-                        .09f*MathF.Max(0,MathF.Sin(cycle+b.Phase-.7f));
+                    float phase=b.Phase+(b.Hind&&species.Body==AnimalBody.Quadruped?(motion==AnimalMotion.Run?MathF.PI:MathF.PI*.5f):0);
+                    angle=b.Proximal?amplitude*MathF.Sin(cycle+phase):
+                        .09f*MathF.Max(0,MathF.Sin(cycle+phase-.7f));
                 }
                 else if(b.Kind==Role.Tail)
                 {axis=b.Yaw;angle=.07f*MathF.Sin(seconds*2.7f-b.Sequence*.25f);}

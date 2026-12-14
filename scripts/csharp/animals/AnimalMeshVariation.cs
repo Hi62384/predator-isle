@@ -19,7 +19,7 @@ public static class AnimalMeshVariation
     }
 
     public static ArrayMesh? Deform(ArrayMesh source,Transform3D toModel,AnimalMorph morph,
-        bool namedAppendage,float appendageScale)
+        bool namedAppendage,float appendageScale,bool tusk=false)
     {
         // Morph-target deltas also need to be transformed to preserve expression animation.
         // Until that is supported, leave such meshes intact rather than destroying their keys.
@@ -40,14 +40,17 @@ public static class AnimalMeshVariation
             {
                 // Preserve the attachment plane. Paired antlers/horns expand about
                 // their own side, rather than pulling both roots away from the skull.
-                var anchor=new Vector3(center.X,partBounds.Position.Y,center.Z);
+                float baseY=tusk?partBounds.End.Y:partBounds.Position.Y;
+                var anchor=new Vector3(center.X,baseY,center.Z);
                 if(paired)
                 {
                     float side=morph.LongZ?p.X:p.Z;
-                    float sideCenter=side<middle?(low+middle)*.5f:(middle+low+sideExtent)*.5f;
+                    float w=Math.Clamp((side-middle)/Math.Max(sideExtent*.10f,.00001f)*.5f+.5f,0,1);
+                    w=w*w*(3-2*w);
+                    float sideCenter=Mathf.Lerp((low+middle)*.5f,(middle+low+sideExtent)*.5f,w);
                     if(morph.LongZ)anchor.X=sideCenter;else anchor.Z=sideCenter;
                 }
-                float t=Math.Clamp((p.Y-partBounds.Position.Y)/Math.Max(partBounds.Size.Y*.28f,.00001f),0,1);
+                float t=Math.Clamp(MathF.Abs(p.Y-baseY)/Math.Max(partBounds.Size.Y*.28f,.00001f),0,1);
                 float fade=t*t*(3-2*t);
                 p=AnimalMorph.Appendage(p,anchor,1+(appendageScale-1)*fade);
             }
@@ -62,8 +65,8 @@ public static class AnimalMeshVariation
         {
             var arrays=source.SurfaceGetArrays(s);
             var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-            var tangents=arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array();
+            var normals=arrays[(int)Mesh.ArrayType.Normal].VariantType==Variant.Type.Nil?Array.Empty<Vector3>():arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var tangents=arrays[(int)Mesh.ArrayType.Tangent].VariantType==Variant.Type.Nil?Array.Empty<float>():arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array();
             bool normalValid=normals.Length==points.Length,tangentValid=tangents.Length==points.Length*4;
             for(int i=0;i<points.Length;i++)
             {
@@ -117,8 +120,12 @@ public static class AnimalAppearance
 
     public static bool IsAppendage(string name)
     {
-        string s=Key(name);
-        return Any(s,"antler","horn","tusk")&&!Any(s,"body","coat","fur","skin","head");
+        foreach(string part in name.Split('/'))
+        {
+            string s=Key(part);
+            if(Any(s,"antler","horn","tusk")&&!Any(s,"body","coat","fur","skin","head"))return true;
+        }
+        return false;
     }
 
     public static bool IsCoat(AnimalSpecies species,string meshName,BaseMaterial3D material,out bool atlasCompatible)
@@ -129,7 +136,8 @@ public static class AnimalAppearance
         string identity=mat+" "+texture;
         atlasCompatible=false;
         if(Any(identity,"eye","teeth","tooth","tongue","mouth","gum","claw","hoof","horn","antler","tusk",
-            "fang","mandible","wingalpha","wingrgba","membrane","mane","furcard","tuft","accessory","whisker"))return false;
+            "fang","mandible","wingalpha","wingrgba","membrane","accessory","whisker"))return false;
+        if(Any(identity,"mane","furcard","tuft"))return true; // Tint only, keep alpha-bearing fur atlas.
         if(Any(mesh,"eye","teeth","tooth","tongue","mouth","claw","hoof","antler","tusk","fang","whisker")&&
             !Any(mesh,"body","coat","skin","main"))return false;
         if(IsAppendage(meshName))return false;
@@ -144,11 +152,12 @@ public static class AnimalAppearance
         // Embedded textures can be renamed by Blender's glTF exporter. A named,
         // opaque textured body/skin/coat is a candidate; do not guess on generic materials.
         bool tagged=Any(identity,"body","coat","hide","skin","shortfur","basecolor","albedo")||
-            Any(mat,"fur","pelt","carapace","shell","scales");
+            Any(mat,"fur","pelt","carapace","shell","scales")||Any(mesh,"body","coat","hide","skin","carapace");
         if(!tagged)return false;
         if(material.Transparency!=BaseMaterial3D.TransparencyEnum.Disabled)
             return Any(identity,"coat","fur","pelt","shortfur"); // Tint only; retain alpha texture.
-        atlasCompatible=material.AlbedoTexture!=null&&Any(identity,"body","coat","hide","skin","shortfur","carapace","shell","scales");
+        atlasCompatible=material.AlbedoTexture!=null&&(Any(identity,"body","coat","hide","skin","shortfur","carapace","shell","scales")||
+            Any(mesh,"body","coat","hide","skin","carapace"));
         return true;
     }
 

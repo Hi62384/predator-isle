@@ -112,6 +112,7 @@ public partial class AnimalLabChecks : Node
         Require(AnimalAppearance.IsCoat(wolf,"Body",material,out bool compatible)&&compatible,"Authored atlas not recognized.");
         var eye=new StandardMaterial3D{ResourceName="Wolf eye albedo",AlbedoTexture=material.AlbedoTexture};
         Require(!AnimalAppearance.IsCoat(wolf,"Eye",eye,out _),"Eye must never be recolored.");
+        Require(AnimalAppearance.IsAppendage("Head/Antler_L")&&!AnimalAppearance.IsAppendage("Head/HornedBody"),"Named appendage routing failed.");
         var variant=(BaseMaterial3D)AnimalAppearance.Variant(material,new Color(.6f,.6f,.6f),null);
         Require(variant!=material&&variant.AlbedoColor.R<material.AlbedoColor.R&&variant.AlbedoTexture==material.AlbedoTexture&&Close(variant.Roughness,material.Roughness),"Material clone lost source detail or altered original.");
 

@@ -56,7 +56,7 @@ public readonly struct AnimalMorph
         // not the entire animal. Fade to the original feet and upper torso.
         if(Body is AnimalBody.Quadruped or AnimalBody.Primate or AnimalBody.Bird)
         {
-            float mask=Smooth(.015f,.12f,y)*(1-Smooth(.30f,.54f,y))*Smooth(.15f,.38f,Math.Abs(s));
+            float mask=Smooth(.015f,.12f,y)*(1-Smooth(.30f,.54f,y))*Smooth(.15f,.38f,Math.Abs(s))*(1-Smooth(.75f,1f,Math.Abs(a)));
             float limbDelta=(LimbWidth-1)*mask;
             float column=MathF.Sign(s)*wide*.27f;
             side+=(side-column)*limbDelta;

@@ -277,7 +277,7 @@ public partial class ProceduralAnimalLab : Node3D
         {
             using var f=FileAccess.Open(SavePath,FileAccess.ModeFlags.Write);
             if(f==null){notice.Text="Could not open recipe for writing.";return;}
-            f.StoreString(JsonSerializer.Serialize(new SavedRecipe(species.Model,appliedRecipe,Math.Clamp(motion.Selected,0,4)),
+            f.StoreString(JsonSerializer.Serialize(new SavedRecipe(species.Model,appliedRecipe,(motion.Selected>=0&&motion.Selected<5?motion.Selected:0)),
                 new JsonSerializerOptions{WriteIndented=true}));
             notice.Text="Saved applied recipe: "+SavePath;
         }

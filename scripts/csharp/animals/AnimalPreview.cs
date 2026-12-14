@@ -123,7 +123,7 @@ public partial class AnimalPreview : Node3D
     {
         if(species==null||sources.Count==0)return;
         recipe=next.Constrained(species);
-        var morph=new AnimalMorph(SourceBounds,species.Body,recipe.Condition,recipe.Limbs);
+        var morph=new AnimalMorph(SourceBounds,species.Body,recipe.Condition,LimbBones>0?1:recipe.Limbs);
         bool reshape=!applied||previous.Condition!=recipe.Condition||previous.Limbs!=recipe.Limbs||previous.Horns!=recipe.Horns;
         if(reshape)
         {
@@ -138,7 +138,7 @@ public partial class AnimalPreview : Node3D
                 if(hornMorph||bodyMorph)
                 {
                     if(s.Original is ArrayMesh array)
-                        changed=AnimalMeshVariation.Deform(array,s.ToModel,morph,hornMorph,recipe.Horns);
+                        changed=AnimalMeshVariation.Deform(array,s.ToModel,morph,hornMorph,recipe.Horns,s.Name.Contains("tusk",StringComparison.OrdinalIgnoreCase));
                     if(changed==null)SkippedShapeMeshes++;else ModifiedMeshes++;
                 }
                 s.Node.Mesh=changed??s.Original;
@@ -162,7 +162,7 @@ public partial class AnimalPreview : Node3D
                     var replacement=compatible?pattern:null;
                     if(replacement!=null)PatternSurfaces++;
                     TintedSurfaces++;
-                    s.Node.SetSurfaceOverrideMaterial(i,AnimalAppearance.Variant(material,tint,replacement));
+                    s.Node.SetSurfaceOverrideMaterial(i,replacement==null&&tint==Colors.White?original:AnimalAppearance.Variant(material,tint,replacement));
                 }
                 else s.Node.SetSurfaceOverrideMaterial(i,original);
             }
@@ -181,7 +181,14 @@ public partial class AnimalPreview : Node3D
         float scale=recipe.Size/Math.Max(max,.00001f);
         Scale=Vector3.One*scale;
         var c=bounds.GetCenter();
-        Position=new Vector3(-c.X*scale,-bounds.Position.Y*scale,-c.Z*scale);
+        float groundOffset=0;
+        if(activeClip<0&&rig!=null)
+        {
+            rig.Apply(species,recipe,AnimalMotion.Rest,0);
+            groundOffset=rig.RestGroundOffset();
+            groundOffset=Math.Clamp(groundOffset,-SourceBounds.Size.Y*.2f,SourceBounds.Size.Y*.2f);
+        }
+        Position=new Vector3(-c.X*scale,(-bounds.Position.Y+groundOffset)*scale,-c.Z*scale);
         PreviewBounds=new Aabb(bounds.Position*scale+Position,bounds.Size*scale);
         previous=recipe;applied=true;
         var warnings=new List<string>();
@@ -190,8 +197,8 @@ public partial class AnimalPreview : Node3D
         if(species.Horns&&HornMeshes==0&&HornBones==0)warnings.Add("No independent horn/tusk part or bone found.");
         if(species.Body==AnimalBody.Serpent&&Math.Max(SourceBounds.Size.X,SourceBounds.Size.Z)<2.5f*Math.Min(SourceBounds.Size.X,SourceBounds.Size.Z))
             warnings.Add("Coiled rest shape retained; cross-section mapping is unsafe.");
-        if(LimbBones==0&&species.Body is AnimalBody.Arthropod or AnimalBody.Serpent)
-            warnings.Add("No named limb rig available; no limb-scale edit.");
+        if(LimbBones==0&&species.Body==AnimalBody.Arthropod)
+            warnings.Add("No named limb rig available; limb-scale edits are unavailable.");
         Warning=string.Join(" ",warnings);
         if(activeClip<0)rig?.Apply(species,recipe,motion,time);
     }
@@ -200,7 +207,7 @@ public partial class AnimalPreview : Node3D
     {
         foreach(var player in players)player.Stop();
         activeClip=-1;motion=next;time=0;rig?.Restore();
-        if(species!=null)rig?.Apply(species,recipe,motion,0);
+        if(species!=null)Apply(recipe);
     }
     public void PlayClip(int index)
     {

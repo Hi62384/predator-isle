@@ -117,7 +117,7 @@ public readonly record struct AnimalRecipe(int Seed,float Size,float Condition,f
         float min = s.Body is AnimalBody.Turtle or AnimalBody.Arthropod ? .9f : .8f;
         float max = s.Body is AnimalBody.Turtle or AnimalBody.Arthropod ? 1.12f : 1.25f;
         return new(Seed,Bound(Size,s.ReferenceSize,s.ReferenceSize*.5f,s.ReferenceSize*1.8f),
-            Bound(Condition,1,min,max),Bound(Limbs,1,.85f,1.15f),s.Horns?Bound(Horns,1,.7f,1.3f):1,
+            Bound(Condition,1,min,max),s.Body==AnimalBody.Serpent?1:Bound(Limbs,1,.85f,1.15f),s.Horns?Bound(Horns,1,.7f,1.3f):1,
             Math.Clamp(Pattern,0,s.Patterns.Length-1),Bound(Tone,0,-1,1),
             Bound(HealthMultiplier,1,.5f,2),Bound(SpeedMultiplier,1,.5f,2),Bound(StaminaMultiplier,1,.5f,2));
     }
