@@ -1,0 +1,125 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace PredatorIsle.Animals;
+
+public enum AnimalMotion { Rest, Idle, Walk, Run, Flight }
+public sealed class AnimalRigPreview
+{
+    private enum Role { None, Limb, Horn, Spine, Tail, Wing }
+    private sealed record Bone(Skeleton3D Skeleton,int Index,Quaternion Rotation,Vector3 Scale,
+        Role Kind,bool Proximal,float Phase,Vector3 Swing,Vector3 Yaw,Vector3 Flap,int Sequence);
+    private readonly List<Bone> bones=new();
+    public int LimbCount {get;private set;}
+    public int HornCount {get;private set;}
+    public int AnimatedCount {get;private set;}
+
+    private static string Normalize(string name)=>Regex.Replace(Regex.Replace(name,"([a-z0-9])([A-Z])","$1_$2")
+        .ToLowerInvariant(),"[^a-z0-9]+","_");
+    private static bool Has(string name,params string[] words)
+    {foreach(var word in words)if(name.Contains(word,StringComparison.Ordinal))return true;return false;}
+    private static Role Classify(string name,AnimalBody body)
+    {
+        if(Has(name,"target","pole","control","ctrl","socket","_ik","ik_","_end","_tip","helper"))return Role.None;
+        if(Has(name,"antler","horn","tusk"))return Role.Horn;
+        if(Has(name,"wing"))return Role.Wing;
+        if(Has(name,"tail"))return Role.Tail;
+        if(Has(name,"spine","chest","thorax","abdomen")||
+            (body==AnimalBody.Serpent&&Has(name,"body","segment","vertebra","snake")))return Role.Spine;
+        if(Has(name,"leg","thigh","femur","humerus","upper_arm","upperarm","forearm","fore_arm","shoulder","shin","tibia","coxa","metatars","calf","ankle","paw","foot","knee","elbow"))
+            return Role.Limb;
+        return Role.None;
+    }
+
+    public AnimalRigPreview(Node3D modelFrame,IEnumerable<Skeleton3D> skeletons,AnimalMorph morph)
+    {
+        var inv=modelFrame.GlobalTransform.AffineInverse();
+        foreach(var skeleton in skeletons)
+        {
+            var relative=inv*skeleton.GlobalTransform;
+            var roles=new Role[skeleton.GetBoneCount()];
+            for(int i=0;i<roles.Length;i++)roles[i]=Classify(Normalize(skeleton.GetBoneName(i).ToString()),morph.Body);
+            int sequence=0;
+            for(int i=0;i<roles.Length;i++)
+            {
+                Role kind=roles[i];if(kind==Role.None)continue;
+                var name=Normalize(skeleton.GetBoneName(i).ToString());
+                bool proximal=true;
+                for(int parent=skeleton.GetBoneParent(i);parent>=0;parent=skeleton.GetBoneParent(parent))
+                    if(roles[parent]==kind){proximal=false;break;}
+                var rest=relative*skeleton.GetBoneGlobalRest(i);
+                if(MathF.Abs(rest.Basis.Determinant())<1e-10f)continue;
+                var invBasis=rest.Basis.Inverse();
+                Vector3 cross=morph.LongZ?Vector3.Right:Vector3.Back;
+                Vector3 longitudinal=morph.LongZ?Vector3.Back:Vector3.Right;
+                float side=morph.LongZ?rest.Origin.X-morph.Bounds.GetCenter().X:rest.Origin.Z-morph.Bounds.GetCenter().Z;
+                if(Has(name,"left","_l_")||name.EndsWith("_l",StringComparison.Ordinal)||name.StartsWith("l_",StringComparison.Ordinal))side=-1;
+                if(Has(name,"right","_r_")||name.EndsWith("_r",StringComparison.Ordinal)||name.StartsWith("r_",StringComparison.Ordinal))side=1;
+                bool hind=Has(name,"hind","back","rear","thigh","femur");
+                if(!hind&&!Has(name,"front","fore","arm","shoulder"))
+                    hind=(morph.LongZ?rest.Origin.Z-morph.Bounds.GetCenter().Z:rest.Origin.X-morph.Bounds.GetCenter().X)>0;
+                float phase=(side>0?MathF.PI:0)+(hind&&morph.Body==AnimalBody.Quadruped?MathF.PI:0);
+                if(morph.Body==AnimalBody.Arthropod)
+                {
+                    float axial=morph.LongZ?rest.Origin.Z:rest.Origin.X;
+                    float min=morph.LongZ?morph.Bounds.Position.Z:morph.Bounds.Position.X;
+                    float length=morph.LongZ?morph.Bounds.Size.Z:morph.Bounds.Size.X;
+                    phase+=(int)Math.Clamp((axial-min)/Math.Max(length,.001f)*6,0,5)%2*MathF.PI;
+                }
+                if(kind==Role.Limb&&proximal)LimbCount++;
+                if(kind==Role.Horn&&proximal)HornCount++;
+                if(kind!=Role.Horn)AnimatedCount++;
+                bones.Add(new(skeleton,i,skeleton.GetBonePoseRotation(i),skeleton.GetBonePoseScale(i),
+                    kind,proximal,phase,(invBasis*cross).Normalized(),(invBasis*Vector3.Up).Normalized(),
+                    (invBasis*longitudinal).Normalized(),sequence++));
+            }
+        }
+    }
+    public void Restore()
+    {
+        foreach(var b in bones)
+        {
+            b.Skeleton.SetBonePoseRotation(b.Index,b.Rotation);
+            b.Skeleton.SetBonePoseScale(b.Index,b.Scale);
+        }
+    }
+    public void Apply(AnimalSpecies species,AnimalRecipe recipe,AnimalMotion motion,float seconds)
+    {
+        float sizeRate=Math.Clamp(MathF.Pow(recipe.Size/species.ReferenceSize,-.35f),.7f,1.4f);
+        float rate=(motion==AnimalMotion.Run?2.7f:motion==AnimalMotion.Flight?4.5f:1.25f)*sizeRate;
+        float cycle=seconds*rate*MathF.Tau;
+        foreach(var b in bones)
+        {
+            var scale=b.Scale;var rotation=b.Rotation;
+            if(b.Kind==Role.Limb&&b.Proximal)scale*=recipe.Limbs;
+            if(b.Kind==Role.Horn&&b.Proximal)scale*=recipe.Horns;
+            if(motion!=AnimalMotion.Rest)
+            {
+                float angle=0;Vector3 axis=b.Swing;
+                if(b.Kind==Role.Spine&&b.Proximal&&motion==AnimalMotion.Idle)
+                {
+                    float breath=1+.012f*MathF.Sin(seconds*2.5f);
+                    scale*=new Vector3(breath,breath,1);
+                }
+                else if(b.Kind==Role.Spine&&species.Body==AnimalBody.Serpent&&motion is AnimalMotion.Walk or AnimalMotion.Run)
+                {axis=b.Yaw;angle=.12f*MathF.Sin(cycle-b.Sequence*.42f);}
+                else if(b.Kind==Role.Limb&&motion is AnimalMotion.Walk or AnimalMotion.Run)
+                {
+                    float amplitude=motion==AnimalMotion.Run?.42f:.23f;
+                    angle=b.Proximal?amplitude*MathF.Sin(cycle+b.Phase):
+                        .09f*MathF.Max(0,MathF.Sin(cycle+b.Phase-.7f));
+                }
+                else if(b.Kind==Role.Tail)
+                {axis=b.Yaw;angle=.07f*MathF.Sin(seconds*2.7f-b.Sequence*.25f);}
+                else if(b.Kind==Role.Wing&&b.Proximal&&motion==AnimalMotion.Flight)
+                {axis=b.Flap;angle=(b.Phase>0?-1:1)*.65f*MathF.Sin(cycle);}
+                if(MathF.Abs(angle)>1e-6f&&axis.LengthSquared()>.5f)
+                    rotation=(rotation*new Quaternion(axis,angle)).Normalized();
+            }
+            b.Skeleton.SetBonePoseScale(b.Index,scale);
+            b.Skeleton.SetBonePoseRotation(b.Index,rotation);
+        }
+    }
+}
