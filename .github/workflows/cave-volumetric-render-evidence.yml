@@ -146,7 +146,20 @@ jobs:
             "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_mesh_evidence_render.tscn -- input="$connector" output="$connector" cases=1 >"$connector/render.log" 2>&1 || failed=1
             eye="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["camera_eye_world_metres"])))' "$connector/evidence.json")" || { failed=1; continue; }
             look="$(python3 -c 'import json,sys; print(",".join(map(str,json.load(open(sys.argv[1]))["cases"][0]["walking_view_direction"])))' "$connector/evidence.json")" || { failed=1; continue; }
-            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --resolution 960x540 --path . --audio-driver Dummy res://tools/csharp/cave_live_inspection.tscn -- capture-only seed="$seed" region="$region" eye="$eye" look="$look" capture-dir="$connector/live" >"$connector/live.log" 2>&1 || failed=1
+            report="data/csharp_check_live-inspection-${seed}_latest.json"
+            rm -f "$report"
+            if ! LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --resolution 960x540 --path . --audio-driver Dummy res://tools/csharp/cave_live_inspection.tscn -- capture-only seed="$seed" region="$region" eye="$eye" look="$look" capture-dir="$connector/live" >"$connector/live.log" 2>&1; then
+              failed=1
+              echo "Live cave inspection failed: seed=$seed region=$region"
+              tail -n 40 "$connector/live.log"
+            fi
+            if [ -s "$report" ]; then
+              mkdir -p "$connector/live"
+              cp "$report" "$connector/live/live-result.json" || failed=1
+            else
+              echo "No fresh live-capture receipt for seed=$seed region=$region"
+              failed=1
+            fi
           done
           exit "$failed"
       - uses: actions/upload-artifact@v4
@@ -186,8 +199,34 @@ jobs:
                   if not (connector / "evidence.json").is_file():
                       continue
                   cc = json.loads((connector / "evidence.json").read_text())["cases"][0]
-                  if cc.get("interior_camera_valid") and cc.get("triangles", 0) > 0 and list(connector.glob("*-depth-view-*.png")) and list((connector / "live").rglob("*.png")):
+                  live = connector / "live"
+                  receipt = live / "live-result.json"
+                  if not receipt.is_file():
+                      print("Missing live receipt", case["seed"], case["region"])
+                      continue
+                  result = json.loads(receipt.read_text())
+                  measurements = result.get("measurements", {})
+                  captures = measurements.get("captures", [])
+                  def settled(capture):
+                      state = capture.get("visible_neighborhood_readiness", {})
+                      return (state.get("ready") is True and state.get("bundle_complete") is True
+                              and state.get("required_visible_cells", 0) > 0
+                              and state.get("resident_visible_cells") == state.get("required_visible_cells")
+                              and not state.get("missing_visible_cells") and not state.get("invalid_visible_cells")
+                              and state.get("frontier_occluders_in_visible_radius") == 0
+                              and state.get("material_mismatches") == 0
+                              and (live / pathlib.Path(capture.get("file", "")).name).is_file())
+                  complete_live = (result.get("passed") is True
+                                   and measurements.get("seed") == case["seed"]
+                                   and len(captures) == 2
+                                   and {c.get("neutral_material") for c in captures} == {True, False}
+                                   and len({c.get("file") for c in captures}) == 2
+                                   and all(settled(c) for c in captures))
+                  if (cc.get("interior_camera_valid") and cc.get("triangles", 0) > 0
+                          and list(connector.glob("*-depth-view-*.png")) and complete_live):
                       admitted.append((case["seed"], tuple(case["region"])))
+                  else:
+                      print("Incomplete rendered system", case["seed"], case["region"], result.get("error", ""))
           print("Scheduled:", len(roots), "distinct measured and captured systems:", len(set(admitted)))
           assert len(roots) == 24, "Incomplete fixed cohort; do not hide missing results"
           assert len(set(admitted)) >= 16, "Fewer than sixteen actual cave systems with interior, connector and live evidence"

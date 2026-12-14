@@ -21,22 +21,33 @@ public partial class CaveLiveInspection : Node
     {
         internal readonly HashSet<Vector3I> Required=new();
         internal readonly List<Vector3I> Missing=new(),Invalid=new(),Unplanned=new();
+        internal readonly Dictionary<Vector3I,ulong> ResidentNodes=new();
         internal bool BundleComplete,PlanCurrent,TraversalReady;
-        internal long Generation;
+        internal long Generation,BundleId=-1;
+        internal Vector3 Eye;
         internal float Radius;
-        internal int Resident,RayHits,Frontiers,Loaded,Pending,Jobs;
+        internal int Resident,RayHits,Frontiers,Loaded,Pending,Jobs,MaterialMismatches;
         internal bool Ready=>BundleComplete&&PlanCurrent&&TraversalReady&&Required.Count>0&&
-            Missing.Count==0&&Invalid.Count==0&&Frontiers==0&&RayHits>=3;
+            Missing.Count==0&&Invalid.Count==0&&Frontiers==0&&RayHits>=3&&MaterialMismatches==0;
+        internal bool SameView(ViewReadiness other)
+        {
+            if(Generation!=other.Generation||BundleId!=other.BundleId||
+                Eye.DistanceSquaredTo(other.Eye)>=.0001f||!Required.SetEquals(other.Required)||
+                ResidentNodes.Count!=other.ResidentNodes.Count)return false;
+            foreach(var entry in ResidentNodes)
+                if(!other.ResidentNodes.TryGetValue(entry.Key,out ulong id)||id!=entry.Value)return false;
+            return true;
+        }
         internal D Report()
         {
             static A Keys(IEnumerable<Vector3I> values)
             {var result=new A();foreach(var value in values)result.Add(value);return result;}
-            return new D{["ready"]=Ready,["generation"]=Generation,["visible_radius_m"]=Radius,
+            return new D{["ready"]=Ready,["generation"]=Generation,["bundle_id"]=BundleId,["visible_radius_m"]=Radius,
                 ["bundle_complete"]=BundleComplete,["plan_current"]=PlanCurrent,["traversal_ready"]=TraversalReady,
                 ["required_visible_cells"]=Required.Count,["resident_visible_cells"]=Resident,
                 ["missing_visible_cells"]=Keys(Missing),["invalid_visible_cells"]=Keys(Invalid),
                 ["visible_cells_outside_current_plan"]=Keys(Unplanned),["cave_collision_ray_hits"]=RayHits,
-                ["frontier_occluders_in_visible_radius"]=Frontiers,
+                ["frontier_occluders_in_visible_radius"]=Frontiers,["material_mismatches"]=MaterialMismatches,
                 ["loaded_cells"]=Loaded,["pending_cells"]=Pending,["jobs"]=Jobs};
         }
     }
@@ -83,10 +94,14 @@ public partial class CaveLiveInspection : Node
             world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
             Mark("scene_resource_and_instance_ms");
             var terrain=world.GetNode<ChunkTerrain>("Terrain");terrain.world_seed=seed;
+            terrain.InitialFreeCameraEye=eye;
             AddChild(world);
             Mark("world_ready_ms");
             var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");
             var camera=world.GetNode<FreeCamera>("FreeCamera");
+            Require(camera.GlobalPosition.DistanceSquaredTo(eye)<.0001f,
+                "Inspection must prime the recorded eye, not an unrelated surface start");
+            evidence["initial_streaming_eye"]=camera.GlobalPosition;
             using var work=caves.worker()??throw new InvalidOperationException("Live cave worker is unavailable");
             Mark("inspection_worker_ms");
             var map=work.BuildLocalMap(region);
@@ -127,7 +142,8 @@ public partial class CaveLiveInspection : Node
                 foreach(var value in caves._cells.Values)
                 {
                     var mesh=value.As<MeshInstance3D>();
-                    if(GodotObject.IsInstanceValid(mesh))mesh.MaterialOverride=neutral?gray:null;
+                    if(GodotObject.IsInstanceValid(mesh)&&mesh!.MaterialOverride!=(neutral?gray:null))
+                        mesh.MaterialOverride=neutral?gray:null;
                 }
             }
             int RayHits()
@@ -165,9 +181,10 @@ public partial class CaveLiveInspection : Node
             {
                 var point=camera.GlobalPosition;
                 var currentRegion=new Vector2I(Mathf.FloorToInt(point.X/1536),Mathf.FloorToInt(point.Z/1536));
-                var state=new ViewReadiness{Generation=caves._generation,
+                long bundleId=caves._bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)?stamp.AsInt64():-1;
+                var state=new ViewReadiness{Generation=caves._generation,BundleId=bundleId,Eye=point,
                     Radius=(float)caves.configuration!.Get("visible_radius_metres").AsDouble(),
-                    BundleComplete=caves._region==currentRegion&&caves._bundle.Count>0&&
+                    BundleComplete=caves._region==currentRegion&&bundleId>=0&&
                         !caves._bundle.ContainsKey("local_only")&&!caves._discovery_pending,
                     PlanCurrent=caves._last_plan.IsFinite()&&caves._last_plan.DistanceTo(point)<16,
                     TraversalReady=caves.traversal_ready(point),RayHits=RayHits(),
@@ -184,10 +201,14 @@ public partial class CaveLiveInspection : Node
                     if(!caves._cells.TryGetValue(key,out var cell)){state.Missing.Add(key);continue;}
                     // Nil certifies a completed empty cell. A detached, hidden
                     // or retiring native mesh cannot certify live geometry.
-                    if(cell.VariantType==Variant.Type.Nil){state.Resident++;continue;}
-                    if(cell.VariantType==Variant.Type.Object&&cell.AsGodotObject() is Node3D node&&
+                    if(cell.VariantType==Variant.Type.Nil)
+                    {state.Resident++;state.ResidentNodes[key]=0;continue;}
+                    if(cell.VariantType==Variant.Type.Object&&cell.AsGodotObject() is MeshInstance3D node&&
                         GodotObject.IsInstanceValid(node)&&node.IsInsideTree()&&!node.IsQueuedForDeletion()&&node.IsVisibleInTree())
-                        state.Resident++;
+                    {
+                        state.Resident++;state.ResidentNodes[key]=node.GetInstanceId();
+                        if(node.MaterialOverride!=(neutral?gray:null))state.MaterialMismatches++;
+                    }
                     else state.Invalid.Add(key);
                 }
                 foreach(var value in caves._cells.Values)
@@ -213,7 +234,7 @@ public partial class CaveLiveInspection : Node
             async Task<ViewReadiness> WaitForVisibleNeighborhood()
             {
                 ulong began=Time.GetTicksMsec(),lastWaitingLog=began;int stable=0;
-                ViewReadiness? previous=null;var previousEye=Vector3.Inf;
+                ViewReadiness? previous=null;int drawInvalidations=0;
                 while(true)
                 {
                     await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);MaterialMode();
@@ -222,8 +243,7 @@ public partial class CaveLiveInspection : Node
                     var state=Readiness();ulong elapsed=Time.GetTicksMsec()-began;
                     if(state.RayHits>=3&&!evidence.ContainsKey("initial_collision_ready_ms"))
                         evidence["initial_collision_ready_ms"]=(long)elapsed;
-                    bool unchanged=previous is not null&&previous.Generation==state.Generation&&
-                        previous.Required.SetEquals(state.Required)&&previousEye.DistanceSquaredTo(camera.GlobalPosition)<.0001f;
+                    bool unchanged=previous is not null&&previous.SameView(state);
                     stable=state.Ready?(unchanged?stable+1:1):0;
                     if(elapsed>=120000)
                     {
@@ -234,10 +254,29 @@ public partial class CaveLiveInspection : Node
                     }
                     if(stable>=3)
                     {
-                        evidence["last_visible_neighborhood"]=state.Report();
-                        if(!evidence.ContainsKey("initial_visible_neighborhood_ready_ms"))
-                            evidence["initial_visible_neighborhood_ready_ms"]=(long)elapsed;
-                        return state;
+                        // A surface cut can replace nodes or the canonical
+                        // bundle between the physics sample and FramePostDraw.
+                        // Require a stable rendered frame within the same
+                        // original deadline, rather than accept an early image
+                        // or restart the timeout when a publication races us.
+                        MaterialMode();
+                        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                        var rendered=Readiness();
+                        elapsed=Time.GetTicksMsec()-began;
+                        Require(terrain.last_error.Length==0&&caves.last_error.Length==0,
+                            "Live streaming error: "+terrain.last_error+" "+caves.last_error);
+                        if(rendered.Ready&&state.SameView(rendered)&&elapsed<120000)
+                        {
+                            evidence["last_visible_neighborhood"]=rendered.Report();
+                            if(!evidence.ContainsKey("initial_visible_neighborhood_ready_ms"))
+                                evidence["initial_visible_neighborhood_ready_ms"]=(long)elapsed;
+                            evidence["last_capture_draw_invalidations"]=drawInvalidations;
+                            return rendered;
+                        }
+                        drawInvalidations++;
+                        evidence["last_render_invalidated_neighborhood"]=rendered.Report();
+                        evidence["last_capture_draw_invalidations"]=drawInvalidations;
+                        stable=0;state=rendered;
                     }
                     if(Time.GetTicksMsec()-lastWaitingLog>=10000)
                     {
@@ -246,7 +285,7 @@ public partial class CaveLiveInspection : Node
                             $"missing={state.Missing.Count} invalid={state.Invalid.Count} close_frontiers={state.Frontiers} "+
                             $"bundle_complete={state.BundleComplete} plan_current={state.PlanCurrent} "+caves.debug_text());
                     }
-                    previous=state;previousEye=camera.GlobalPosition;
+                    previous=state;
                 }
             }
             async Task Capture()
@@ -254,11 +293,8 @@ public partial class CaveLiveInspection : Node
                 // Three collision rays can all hit one resident cell. Wait for
                 // the complete bounded visible neighborhood at every camera
                 // stop, not unrelated forecast jobs or the infinite world.
-                await WaitForVisibleNeighborhood();
+                var readiness=await WaitForVisibleNeighborhood();
                 evidence["terrain_startup_phases_ms"]=terrain.startup_timings.Duplicate();
-                MaterialMode();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                var readiness=Readiness();
-                Require(readiness.Ready,"Cave visible neighborhood changed before the capture was rendered");
                 string file=Path.Combine(folder,$"cave-{seed}-{region.X}-{region.Y}-{captures.Count:00}-{(neutral?"neutral":"game")}.png");
                 using var frame=GetViewport().GetTexture().GetImage();
                 Require(frame.SavePng(file)==Error.Ok,"Could not save the actual game viewport");
@@ -290,6 +326,7 @@ public partial class CaveLiveInspection : Node
                     ["cave_only_scalar"]=CaveOnly(camera.GlobalPosition),
                     ["loaded_cells"]=caves._cells.Count,["pending_cells"]=caves._pending.Count,["jobs"]=caves.job_count(),
                     ["visible_neighborhood_readiness"]=readiness.Report(),
+                    ["draw_invalidations"]=evidence["last_capture_draw_invalidations"],
                     ["visible_frontier_occluders"]=visibleFrontiers,["closed_collision_frontiers"]=closedFrontiers,
                     ["viewport_size"]=frame.GetSize()});
                 GD.Print($"LIVE_CAVE_CAPTURE {file} eye={camera.GlobalPosition}");

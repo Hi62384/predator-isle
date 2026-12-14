@@ -282,6 +282,10 @@ public partial class ChunkTerrain : Node3D
     private static A Keys(D d) => new(d.Keys);
     private static T Obj<T>(Variant v) where T:GodotObject => (T)v.AsGodotObject();
     private static Variant Get(D d,string key,Variant fallback) => d.TryGetValue(key,out var v)?v:fallback;
+    // A recorded free-camera inspection can start at its actual eye rather
+    // than prime an unrelated surface plan and immediately teleport. Ordinary
+    // player spawns, previews and authority worlds keep their existing policy.
+    internal Vector3? InitialFreeCameraEye { get; set; }
     public override void _Ready()
     {
         TerrainStartupDiagnostics.Mark("terrain initialization starting");
@@ -310,12 +314,18 @@ public partial class ChunkTerrain : Node3D
         }
         if(!primeCpu)SurfaceResources();
         target ??= GetViewport().GetCamera3D();
-        if (target is Camera3D)
+        if(!authority_only&&target is PredatorIsle.Player.FreeCamera {start_in_player_mode:false} inspection&&
+            InitialFreeCameraEye is Vector3 initialEye&&initialEye.IsFinite())
+            inspection.GlobalPosition=initialEye;
+        else
         {
-            double floor = get_height_at(target.GlobalPosition); if (B("water_enabled")) floor = Math.Max(floor, water_level);
-            var p = target.GlobalPosition; p.Y = (float)Math.Max(p.Y, floor + 40); target.GlobalPosition = p;
+            if (target is Camera3D)
+            {
+                double floor = get_height_at(target.GlobalPosition); if (B("water_enabled")) floor = Math.Max(floor, water_level);
+                var p = target.GlobalPosition; p.Y = (float)Math.Max(p.Y, floor + 40); target.GlobalPosition = p;
+            }
+            if(!authority_only)PositionInitialTarget();
         }
-        if(!authority_only)PositionInitialTarget();
         if (!authority_only && target is PredatorIsle.Player.FreeCamera { start_in_player_mode: true } player)
             PrepareInitialPlayerSpawn(player);
         Mark("initial_position_ms");
