@@ -26,10 +26,14 @@ The unchanged focused Godot suite passed 324,173 assertions with zero failures, 
 | Actual world 1747082241, region (-5,6) | 23 | 166 | 13,155 | 13,155 | 0 |
 | Actual world 39636828, region (-4,8) | 18 | 138 | 10,290 | 10,290 | 0 |
 
-The route suite also passed 1,220 assertions. The final revision still requires the full 32+8 survey, startup bake and independent verification, and exact-checkpoint renderer/native CI before completion.
+The route suite also passed 1,220 assertions. The final revision 49 assembly subsequently passed the complete 32-case synthetic cohort (1,333,665 assertions) and eight-case actual-world cohort (236,286 assertions), within the unchanged 360-second/2GiB process bounds. Their sampled private peaks were 381.8MiB and 551.9MiB. It also passed cave authority (3,664 assertions), actual procedural entrance traversal (9,484), deep-start traversal (9,500), and streaming repair (201,162). All owned processes exited cleanly.
+
+All nine startup regions were rebuilt and independently verified with 490 checks. The twenty published cache resources total approximately 20.45MiB; the largest is 3.43MiB. The verifier compares the canonical graph bytes, signatures, mesh payloads and collision sources. Per-mode results and asset SHA-256/Git hashes are recorded in [HILLSIDE_RECOVERY_VALIDATION.json](HILLSIDE_RECOVERY_VALIDATION.json). These results apply to assembly SHA-256 `c8a893346e066515617ab9da1d35ecabfff774e45fb1772ca1d00e9b58fa8c1b`, built from the runtime sources in `998a850`.
 
 ## Live visual evidence
 
 The former three-ray capture gate could succeed with one resident cell and photograph temporary dark frontier seals. The capture now waits for the complete configured visible neighborhood, a current canonical bundle and plan, traversal collision, no nearby frontier seals, and three stable physics frames. It retains the existing 120-second deadline and records missing cells and readiness on failure. Each connector/gallery report is retained separately in CI artifacts.
 
 A local software-rendered connector diagnostic for 2092322397 reached 33/33 visible cells, six cave collision ray hits and zero frontier seals inside 160m after 89.9s. The previous nearby flat black cutoff disappeared. This is a diagnostic using a recorded assembly MVID during concurrent development, not exact-checkpoint or physical-GPU performance certification; final CI captures remain required.
+
+The final revision 49 gallery capture used the matching assembly hash recorded above and passed 1,638 checks. It reached 35/35 visible cells, six collision ray hits and no nearby frontier seals after 47.1s. Both the previous black cutoff and bright floor gap disappeared in the loaded game and neutral-material views. The software-rendered process used a sampled private peak of 1,755.1MiB within the established 5,120MiB renderer allowance and shut down cleanly. These are visual and runtime checks; hardware frame rate and the wider GitHub platform matrix remain separate verification.
