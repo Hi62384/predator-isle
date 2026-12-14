@@ -60,7 +60,7 @@ static func _read_image(tex:Texture2D)->Image:
 	if img.is_compressed() and img.decompress()!=OK:return null
 	return img
 
-static func bake_surface(arrays:Array,mat:StandardMaterial3D,budget:Dictionary)->Dictionary:
+static func bake_surface(arrays:Array,mat:StandardMaterial3D,budget:Dictionary,surface_limit:int=SURFACE_PIXELS)->Dictionary:
 	if arrays.size()!=Mesh.ARRAY_MAX or not _eligible(mat,arrays):return {}
 	var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 	var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
@@ -70,11 +70,21 @@ static func bake_surface(arrays:Array,mat:StandardMaterial3D,budget:Dictionary)-
 		indices.resize(vertices.size())
 		for i in vertices.size():indices[i]=i
 	if indices.size()%3!=0:return {}
+	# Zero-area source triangles cannot contribute any visible texels. Do
+	# not abandon an entire portable surface because of one such face.
+	var usable:=PackedInt32Array()
+	for j in range(0,indices.size(),3):
+		var ia:int=indices[j];var ib:int=indices[j+1];var ic:int=indices[j+2]
+		if mini(ia,mini(ib,ic))<0 or maxi(ia,maxi(ib,ic))>=vertices.size():return {}
+		if (vertices[ib]-vertices[ia]).cross(vertices[ic]-vertices[ia]).length_squared()>=1e-20:
+			usable.append_array(PackedInt32Array([ia,ib,ic]))
+	var skipped:int=(indices.size()-usable.size())/3
+	indices=usable
 	var count:int=indices.size()/3
 	if count==0:return {}
 	var cols:int=ceili(sqrt(float(count)))
 	var rows:int=ceili(float(count)/cols)
-	var available:int=mini(int(budget.get("remaining",MAX_PIXELS)),SURFACE_PIXELS)
+	var available:int=mini(int(budget.get("remaining",MAX_PIXELS)),surface_limit)
 	var tile:int=mini(32,mini(MAX_SIDE/maxi(cols,rows),floori(sqrt(float(available)/maxi(1,cols*rows)))))
 	if tile<PADDING*2+6:return {}
 	var width:int=cols*tile;var height:int=rows*tile
@@ -166,7 +176,7 @@ static func bake_surface(arrays:Array,mat:StandardMaterial3D,budget:Dictionary)-
 	if not out_uv2.is_empty():output[Mesh.ARRAY_TEX_UV2]=out_uv2
 	if not out_colors.is_empty():output[Mesh.ARRAY_COLOR]=out_colors
 	budget.remaining=int(budget.get("remaining",MAX_PIXELS))-width*height
-	return {"arrays":output,"material":baked,"pixels":width*height}
+	return {"arrays":output,"material":baked,"pixels":width*height,"degenerate_skipped":skipped}
 
 static func _fallback(mat:StandardMaterial3D,cache:Dictionary)->StandardMaterial3D:
 	var key:int=mat.get_instance_id()
@@ -176,16 +186,55 @@ static func _fallback(mat:StandardMaterial3D,cache:Dictionary)->StandardMaterial
 		cache[key]=copy
 	return cache[key]
 
+static func _surface_key(source:Mesh,index:int,material:Material)->String:
+	return "%s/%s/%s"%[source.get_instance_id(),index,material.get_instance_id()]
+
+static func _mesh_eligible(node:MeshInstance3D)->bool:
+	return (node.mesh is PrimitiveMesh or node.mesh is ArrayMesh) and not node.skin and (not node.mesh is ArrayMesh or node.mesh.get_blend_shape_count()==0)
+
+# Preflight unique local-space surfaces. Reserve the minimum viable atlas
+# for later candidates before granting spare resolution to an earlier one.
+static func _estimate(node:Node,plan:Dictionary)->void:
+	if node is MeshInstance3D and node.mesh and _mesh_eligible(node):
+		var source:Mesh=node.mesh
+		for i in source.get_surface_count():
+			var mat:Material=node.get_active_material(i)
+			if not mat is StandardMaterial3D or not mat.uv1_triplanar:continue
+			if source is ArrayMesh and source.surface_get_primitive_type(i)!=Mesh.PRIMITIVE_TRIANGLES:continue
+			var key:String=_surface_key(source,i,mat)
+			if plan.has(key):continue
+			var arrays:Array=source.surface_get_arrays(i)
+			if arrays.size()!=Mesh.ARRAY_MAX or not _eligible(mat,arrays):continue
+			var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+			var count:int=(indices.size() if not indices.is_empty() else arrays[Mesh.ARRAY_VERTEX].size())/3
+			if count<1:continue
+			var cols:int=ceili(sqrt(float(count)));var rows:int=ceili(float(count)/cols)
+			var minimum:int=cols*rows*int(pow(PADDING*2+6,2))
+			if minimum<=MAX_PIXELS and maxi(cols,rows)*(PADDING*2+6)<=MAX_SIDE:plan[key]=minimum
+	for child in node.get_children():_estimate(child,plan)
+
+static func _next_limit(key:String,state:Dictionary)->int:
+	var plan:Dictionary=state.plan
+	if not plan.has(key):return 0
+	var minimum:int=int(plan[key]);plan.erase(key)
+	state.minimum_remaining-=minimum
+	var spare:int=maxi(0,int(state.remaining)-minimum-int(state.minimum_remaining))
+	var share:int=spare/maxi(1,plan.size()+1)
+	return mini(int(state.remaining),mini(maxi(SURFACE_PIXELS,minimum),minimum+share))
+
 static func prepare(root:Node)->Dictionary:
-	var state:Dictionary={"remaining":MAX_PIXELS,"baked":0,"fallback":0,"pixels":0}
-	_walk(root,state,{})
+	var plan:Dictionary={};_estimate(root,plan)
+	var minimum:int=0
+	for value in plan.values():minimum+=int(value)
+	var state:Dictionary={"remaining":MAX_PIXELS,"baked":0,"fallback":0,"pixels":0,"reused":0,"unique_baked":0,"degenerate_skipped":0,"fallback_reasons":{},"plan":plan,"minimum_remaining":minimum}
+	_walk(root,state,{}, {})
+	state.erase("plan");state.erase("minimum_remaining")
 	return state
 
-static func _walk(node:Node,state:Dictionary,cache:Dictionary)->void:
+static func _walk(node:Node,state:Dictionary,fallback_cache:Dictionary,bake_cache:Dictionary)->void:
 	if node is MeshInstance3D and node.mesh:
 		var source:Mesh=node.mesh
-		var eligible_mesh:bool=(source is PrimitiveMesh or source is ArrayMesh) and not node.skin
-		if source is ArrayMesh and source.get_blend_shape_count()>0:eligible_mesh=false
+		var eligible_mesh:bool=_mesh_eligible(node)
 		var surfaces:Array=[];var changed:bool=false;var rebuilt:bool=false
 		for i in source.get_surface_count():
 			var material:Material=node.get_active_material(i)
@@ -194,12 +243,31 @@ static func _walk(node:Node,state:Dictionary,cache:Dictionary)->void:
 			if source is ArrayMesh:topology=source.surface_get_primitive_type(i)
 			var surface_name:String=source.surface_get_name(i) if source is ArrayMesh else ""
 			if material is StandardMaterial3D and material.uv1_triplanar:
-				var result:Dictionary=bake_surface(arrays,material,state) if eligible_mesh and topology==Mesh.PRIMITIVE_TRIANGLES else {}
+				var result:Dictionary={}
+				var reason:String="unsupported_mesh_or_material"
+				if eligible_mesh and topology==Mesh.PRIMITIVE_TRIANGLES and arrays.size()==Mesh.ARRAY_MAX and _eligible(material,arrays):
+					var key:String=_surface_key(source,i,material)
+					if bake_cache.has(key):
+						result=bake_cache[key]
+						if not result.is_empty():state.reused+=1
+						reason="previous_identical_surface_fallback"
+					else:
+						var limit:int=_next_limit(key,state)
+						reason="budget_or_atlas_limits"
+						if limit>0:
+							result=bake_surface(arrays,material,state,limit)
+							reason="unsupported_surface_or_texture" if result.is_empty() else ""
+						bake_cache[key]=result
+						if not result.is_empty():
+							state.unique_baked+=1;state.pixels+=int(result.pixels)
+							state.degenerate_skipped+=int(result.get("degenerate_skipped",0))
 				changed=true
 				if result.is_empty():
-					material=_fallback(material,cache);state.fallback+=1
+					material=_fallback(material,fallback_cache);state.fallback+=1
+					var reasons:Dictionary=state.fallback_reasons
+					reasons[reason]=int(reasons.get(reason,0))+1
 				else:
-					arrays=result.arrays;material=result.material;rebuilt=true;state.baked+=1;state.pixels+=int(result.pixels)
+					arrays=result.arrays;material=result.material;rebuilt=true;state.baked+=1
 			surfaces.append({"arrays":arrays,"material":material,"topology":topology,"name":surface_name})
 		if changed:
 			if rebuilt:
@@ -211,4 +279,4 @@ static func _walk(node:Node,state:Dictionary,cache:Dictionary)->void:
 				node.mesh=mesh
 			node.material_override=null
 			for i in surfaces.size():node.set_surface_override_material(i,surfaces[i].material)
-	for child in node.get_children():_walk(child,state,cache)
+	for child in node.get_children():_walk(child,state,fallback_cache,bake_cache)

@@ -62,7 +62,7 @@ static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 	var note:String=""
 	if int(projection.fallback)>0:note="Some GLB surfaces exceeded the projection bake budget or used unsupported features and retain UV fallback. Native Godot scenes retain exact projection."
 	elif int(projection.baked)>0:note="Triplanar PBR sampled into portable UV atlases; native shader filtering remains exclusive to native Godot scenes."
-	return {"ok":true,"path":path,"bytes":FileAccess.get_file_as_bytes(path).size(),"projection_fallback":int(projection.fallback)>0,"projection_baked_surfaces":int(projection.baked),"projection_fallback_surfaces":int(projection.fallback),"projection_baked_pixels":int(projection.pixels),"note":note}
+	return {"ok":true,"path":path,"bytes":FileAccess.get_file_as_bytes(path).size(),"projection_fallback":int(projection.fallback)>0,"projection_baked_surfaces":int(projection.baked),"projection_fallback_surfaces":int(projection.fallback),"projection_baked_pixels":int(projection.pixels),"projection_reused_surfaces":int(projection.get("reused",0)),"projection_unique_bakes":int(projection.get("unique_baked",0)),"projection_fallback_reasons":projection.get("fallback_reasons",{}),"note":note}
 static func _portable_uv_fallback(node:Node,cache:Dictionary)->bool:
 	var changed:bool=false
 	if node is MeshInstance3D and node.mesh:

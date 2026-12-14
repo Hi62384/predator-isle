@@ -49,6 +49,7 @@ func run()->void:
  if G.normalize(old).components.lower_shelf.material_id!="granite":errors.append("Explicit shelf selection was overwritten")
  check_cordage_and_timber()
  check_mesh_repair()
+ check_vessel_profiles()
  print("MODEL_SURFACE_CONSISTENCY ",errors)
  quit(0 if errors.is_empty() else 1)
 
@@ -126,3 +127,37 @@ func check_mesh_repair()->void:
  if audit.degenerate_triangles!=0 or audit.opposed_normal_triangles!=0:errors.append("Repaired mesh still has visual defects "+str(audit))
  if not Repair.repair_mesh(mesh).is_empty():errors.append("Static mesh repair is not idempotent")
  root.free()
+
+func check_vessel_profiles()->void:
+ var contacts=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ContactValidator.gd")
+ var shapes:Dictionary={}
+ for id in ["waterskin","bottle","canteen","flask","jug","large_carrier"]:
+  var rings:=C.water_rings(id,.30,.08,.50,.015,.5,false)
+  var signature:Array=[]
+  for y:float in [.10,.25,.50,.65,.75]:signature.append(C.sample_ring(rings,y).y)
+  shapes[JSON.stringify(signature)]=true
+  var mouth:Vector3=C.sample_ring(rings,1.0)
+  if absf(mouth.y-mouth.z)>.000001 or absf(C.ring_power(mouth.x,rings,5.0,true)-2.0)>.001:errors.append(id+" noncircular neck")
+  for quality:float in [.25,1.0]:
+   var cfg:=R.default_config("water_container",id);cfg.quality=quality
+   if cfg.components.has("strap"):cfg.components.strap.enabled=true
+   if not cfg.components.seal.enabled or id!="waterskin":cfg.components.seal.enabled=false
+   if id=="waterskin":cfg.components.seal.enabled=true
+   var result:=G.generate(cfg)
+   if result.root==null or result.status!="ready":errors.append(id+" revised vessel failed")
+   else:
+    if not contacts.validate(result.root).passed:errors.append(id+" revised vessel fitting gap "+str(contacts.validate(result.root).failures))
+    if not A.inspect(result.root).errors.is_empty():errors.append(id+" revised vessel mesh invalid")
+    if id!="waterskin" and result.root.has_node("ClosureSeal"):errors.append(id+" disabled seal generated geometry")
+    result.root.free()
+   G.clear_cache()
+ if shapes.size()!=6:errors.append("Water vessel profiles have identical section silhouettes")
+ for id in ["pot","pan","kettle","large_vessel"]:
+  var cfg:=R.default_config("cooking_vessel",id);cfg.quality=1.0
+  var result:=G.generate(cfg)
+  if result.root==null or result.status!="ready":errors.append(id+" cooking vessel failed")
+  else:
+   var validated:Dictionary=contacts.validate(result.root)
+   if not validated.passed:errors.append(id+" cookware fittings "+str(validated.failures))
+   result.root.free()
+  G.clear_cache()

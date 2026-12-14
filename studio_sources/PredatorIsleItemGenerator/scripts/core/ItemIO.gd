@@ -50,6 +50,7 @@ static func export_item(result: Dictionary, path: String) -> Dictionary:
 	var exported: Dictionary = MeshExport.export_mesh(root,path)
 	root.free()
 	if exported.has("error"): return exported
+	metadata["portable_projection"]={"baked_surfaces":exported.get("projection_baked_surfaces",0),"unique_bakes":exported.get("projection_unique_bakes",0),"reused_surfaces":exported.get("projection_reused_surfaces",0),"fallback_surfaces":exported.get("projection_fallback_surfaces",0),"fallback_reasons":exported.get("projection_fallback_reasons",{}),"baked_pixels":exported.get("projection_baked_pixels",0),"note":exported.get("note","")}
 	var sidecar = path.get_basename()+".item.json"
 	var file = FileAccess.open(sidecar,FileAccess.WRITE)
 	if file == null: return {"error":"Mesh exported, but cannot write item metadata: "+sidecar,"partial":true,"path":path}

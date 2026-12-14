@@ -28,5 +28,21 @@ func run()->void:
 		if not mat.uv1_triplanar:failures.append("Source material was mutated")
 	var fallback:=B.bake_surface(original,mat,{"remaining":1})
 	if not fallback.is_empty():failures.append("Budget limit ignored")
+	# Repeated identical local meshes must share one atlas even when their
+	# instance transforms differ. Source materials stay untouched.
+	var root:=Node3D.new()
+	for i in range(3):
+		var instance:=MeshInstance3D.new();instance.mesh=mesh;instance.material_override=mat
+		instance.position.x=float(i);root.add_child(instance)
+	var planned:=B.prepare(root)
+	if planned.baked!=3 or planned.unique_baked!=1 or planned.reused!=2 or planned.fallback!=0:failures.append("Identical surface bake reuse failed: "+str(planned))
+	if planned.pixels>B.MAX_PIXELS or planned.remaining+planned.pixels!=B.MAX_PIXELS:failures.append("Shared atlas budget accounting incorrect")
+	if not mat.uv1_triplanar:failures.append("Shared original material changed")
+	root.free()
+	# A zero-area face should not discard otherwise useful atlas geometry.
+	var dirty:Array=original.duplicate(true)
+	var faces:PackedInt32Array=dirty[Mesh.ARRAY_INDEX];faces.append_array(PackedInt32Array([0,0,0]));dirty[Mesh.ARRAY_INDEX]=faces
+	var cleaned:=B.bake_surface(dirty,mat,{"remaining":B.MAX_PIXELS})
+	if cleaned.is_empty() or cleaned.get("degenerate_skipped",0)!=1:failures.append("Degenerate face caused avoidable atlas fallback")
 	print("PROJECTION_BAKE ",failures)
 	quit(0 if failures.is_empty() else 1)
