@@ -174,7 +174,18 @@ public partial class AnimalLabChecks : Node
         preview.Apply(recipe with{Condition=.88f});
         preview.Apply(recipe);
         Require(model.GetNode<MeshInstance3D>("Body_LOD0").Mesh!.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(firstVerts),"Repeated edits accumulated deformation.");
+        Require(preview.SupportsMotion(AnimalMotion.Walk)&&!preview.SupportsMotion(AnimalMotion.Flight),"Rig motion options are not appropriate.");
         preview.SetMotion(AnimalMotion.Walk);
+        preview.SetMotionParameters(1.3f,.85f);
+        var animation=preview.BakeMotion();
+        Require(animation!=null&&animation.GetTrackCount()==2&&animation.LoopMode==Animation.LoopModeEnum.Linear,"Walk baking failed.");
+        Require(Close(animation!.Length,1/AnimalRigPreview.CycleRate(wolf,recipe,AnimalMotion.Walk,1.3f)),"Baked length diverges from preview.");
+        for(int track=0;track<animation.GetTrackCount();track++)
+        {
+            int keys=animation.TrackGetKeyCount(track);
+            Require(keys>=9&&animation.TrackGetKeyTime(track,0)==0&&Close((float)animation.TrackGetKeyTime(track,keys-1),animation.Length),"Baked loop timing invalid.");
+            Require(animation.TrackGetKeyValue(track,0).AsQuaternion().IsEqualApprox(animation.TrackGetKeyValue(track,keys-1).AsQuaternion()),"Animation loop does not close.");
+        }
         preview._Process(.2);
         Require(skeleton.GetBonePoseRotation(1)!=skeleton.GetBonePoseRotation(2),"Walk limbs do not alternate.");
         preview.SetMotion(AnimalMotion.Rest);

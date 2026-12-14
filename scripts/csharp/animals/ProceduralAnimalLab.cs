@@ -7,13 +7,13 @@ namespace PredatorIsle.Animals;
 /// <summary>Standalone, isolated studio for authored animal models and reproducible variants.</summary>
 public partial class ProceduralAnimalLab : Node3D
 {
-    private sealed record SavedRecipe(string Model,AnimalRecipe Recipe,int Motion);
+    private sealed record SavedRecipe(string Model,AnimalRecipe Recipe,int Motion,float MotionRate=1,float MotionIntensity=1);
     private const string SavePath="user://procedural_animal_lab_recipe.json";
     private Node3D stage=null!;
     private Camera3D camera=null!;
     private PlaneMesh floor=null!;
     private OptionButton speciesField=null!,pattern=null!,motion=null!;
-    private SpinBox seed=null!,size=null!,condition=null!,limbs=null!,horns=null!,tone=null!,health=null!,speed=null!,stamina=null!;
+    private SpinBox seed=null!,size=null!,condition=null!,limbs=null!,horns=null!,tone=null!,health=null!,speed=null!,stamina=null!,motionRate=null!,motionIntensity=null!;
     private Label stats=null!,status=null!,notice=null!;
     private AnimalPreview? preview;
     private AnimalSpecies species=AnimalCatalog.All[0];
@@ -128,6 +128,11 @@ public partial class ProceduralAnimalLab : Node3D
         motion=new OptionButton{FitToLongestItem=false,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
         fields.AddChild(motion);
         motion.ItemSelected+=index=>SetMotion((int)index);
+        motionRate=Numeric(fields,"Cycle speed",.25,3,.05,1);
+        motionIntensity=Numeric(fields,"Motion intensity",0,1.5,.05,1);
+        motionRate.ValueChanged+=_=>ApplyMotionParameters();
+        motionIntensity.ValueChanged+=_=>ApplyMotionParameters();
+        ActionButton(fields,"Bake loop animation",SaveMotion);
         ActionButton(fields,"Fit view",FitView);
         Heading(fields,"Recipe");
         var save=Row(fields);ActionButton(save,"Save recipe",SaveRecipe);ActionButton(save,"Load recipe",LoadRecipe);
@@ -179,7 +184,9 @@ public partial class ProceduralAnimalLab : Node3D
         limbs.Editable=species.Body!=AnimalBody.Serpent;
         pattern.Clear();foreach(var p in species.Patterns)pattern.AddItem(p.Name);
         motion.Clear();foreach(var m in Enum.GetValues<AnimalMotion>())motion.AddItem(m.ToString());
-        if(species.Body is not (AnimalBody.Bird or AnimalBody.Arthropod))motion.SetItemDisabled((int)AnimalMotion.Flight,true);
+        foreach(var m in Enum.GetValues<AnimalMotion>())
+            if(m!=AnimalMotion.Rest&&preview?.SupportsMotion(m)!=true)motion.SetItemDisabled((int)m,true);
+        ApplyMotionParameters();
         if(preview!=null)for(int i=0;i<preview.ClipCount;i++)motion.AddItem("Imported: "+preview.ClipLabel(i));
         motion.Select(0);
         SetRecipe(AnimalRecipe.Default(species),true);
@@ -241,6 +248,21 @@ public partial class ProceduralAnimalLab : Node3D
         UpdateStatus();
     }
 
+    private void ApplyMotionParameters()=>preview?.SetMotionParameters((float)motionRate.Value,(float)motionIntensity.Value);
+
+    private void SaveMotion()
+    {
+        try
+        {
+            var animation=preview?.BakeMotion();
+            if(animation==null){notice.Text="Select a supported procedural motion before baking.";return;}
+            string path=$"user://animal_{species.Model}_{motion.GetItemText(motion.Selected)}.tres";
+            var error=ResourceSaver.Save(animation,path);
+            notice.Text=error==Error.Ok?"Saved loop: "+ProjectSettings.GlobalizePath(path):"Animation save failed: "+error;
+        }
+        catch(Exception error){notice.Text="Animation save failed: "+error.Message;}
+    }
+
     private void FitView()
     {
         var bounds=preview?.PreviewBounds??new Aabb(new Vector3(-.5f,0,-.5f),Vector3.One);
@@ -277,7 +299,8 @@ public partial class ProceduralAnimalLab : Node3D
         {
             using var f=FileAccess.Open(SavePath,FileAccess.ModeFlags.Write);
             if(f==null){notice.Text="Could not open recipe for writing.";return;}
-            f.StoreString(JsonSerializer.Serialize(new SavedRecipe(species.Model,appliedRecipe,(motion.Selected>=0&&motion.Selected<5?motion.Selected:0)),
+            f.StoreString(JsonSerializer.Serialize(new SavedRecipe(species.Model,appliedRecipe,(motion.Selected>=0&&motion.Selected<5?motion.Selected:0),
+                (float)motionRate.Value,(float)motionIntensity.Value),
                 new JsonSerializerOptions{WriteIndented=true}));
             notice.Text="Saved applied recipe: "+SavePath;
         }
@@ -297,6 +320,9 @@ public partial class ProceduralAnimalLab : Node3D
             SetRecipe(saved.Recipe,true);
             int choice=Math.Clamp(saved.Motion,0,4);
             if(motion.IsItemDisabled(choice))choice=0;
+            motionRate.SetValueNoSignal(saved.MotionRate>0?saved.MotionRate:1);
+            motionIntensity.SetValueNoSignal(saved.MotionIntensity);
+            ApplyMotionParameters();
             motion.Select(choice);SetMotion(choice);
             notice.Text="Loaded recipe: "+SavePath;
         }

@@ -24,6 +24,17 @@ public partial class AnimalPreview : Node3D
     private float time;
     private int activeClip=-1;
     private AnimalMotion motion;
+    private float motionRate=1,motionIntensity=1;
+    public bool SupportsMotion(AnimalMotion value)=>value==AnimalMotion.Rest||
+        (species!=null&&rig?.Supports(species,value)==true);
+    public Animation? BakeMotion(int fps=30)=>activeClip<0&&species!=null&&imported!=null?
+        rig?.Bake(imported,species,recipe,motion,motionRate,motionIntensity,fps):null;
+    public void SetMotionParameters(float rate,float intensity)
+    {
+        motionRate=float.IsFinite(rate)?Math.Clamp(rate,.25f,3):1;
+        motionIntensity=float.IsFinite(intensity)?Math.Clamp(intensity,0,1.5f):1;
+        if(species!=null&&activeClip<0)rig?.Apply(species,recipe,motion,time,motionRate,motionIntensity);
+    }
     public Aabb SourceBounds {get;private set;}
     public Aabb PreviewBounds {get;private set;}
     public int MeshCount=>sources.Count;
@@ -212,13 +223,13 @@ public partial class AnimalPreview : Node3D
         if(LimbBones==0&&species.Body==AnimalBody.Arthropod)
             warnings.Add("No named limb rig available; limb-scale edits are unavailable.");
         Warning=string.Join(" ",warnings);
-        if(activeClip<0)rig?.Apply(species,recipe,motion,time);
+        if(activeClip<0)rig?.Apply(species,recipe,motion,time,motionRate,motionIntensity);
     }
 
     public void SetMotion(AnimalMotion next)
     {
         foreach(var player in players)player.Stop();
-        activeClip=-1;motion=next;time=0;rig?.Restore();
+        activeClip=-1;motion=SupportsMotion(next)?next:AnimalMotion.Rest;time=0;rig?.Restore();
         if(species!=null)Apply(recipe);
     }
     public void PlayClip(int index)
@@ -231,7 +242,9 @@ public partial class AnimalPreview : Node3D
     public override void _Process(double delta)
     {
         if(species==null||activeClip>=0)return;
-        time=(time+(float)delta)%3600f;
-        rig?.Apply(species,recipe,motion,time);
+        if(motion==AnimalMotion.Rest)return; // No per-frame bone writes for a still animal.
+        float cycleLength=1/AnimalRigPreview.CycleRate(species,recipe,motion,motionRate);
+        time=(time+(float)Math.Max(0,delta))%cycleLength;
+        rig?.Apply(species,recipe,motion,time,motionRate,motionIntensity);
     }
 }

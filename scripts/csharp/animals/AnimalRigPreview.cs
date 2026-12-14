@@ -10,7 +10,7 @@ public sealed class AnimalRigPreview
 {
     private enum Role { None, Limb, Horn, Spine, Tail, Wing }
     private sealed record Bone(Skeleton3D Skeleton,int Index,Quaternion Rotation,Vector3 Scale,
-        Role Kind,bool Proximal,bool Hind,float Phase,Vector3 Swing,Vector3 Yaw,Vector3 Flap,int Sequence);
+        Role Kind,bool Proximal,bool Hind,bool Right,float Phase,Vector3 Swing,Vector3 Yaw,Vector3 Flap,int Sequence);
     private sealed record Pose(Skeleton3D Skeleton,int Index,Vector3 Position,Quaternion Rotation,Vector3 Scale);
     private readonly List<Pose> restPoses=new();
     private readonly List<(Skeleton3D Skeleton,int Index,float Y)> feet=new();
@@ -81,7 +81,7 @@ public sealed class AnimalRigPreview
                 if(kind==Role.Horn&&proximal)HornCount++;
                 if(kind!=Role.Horn)AnimatedCount++;
                 bones.Add(new(skeleton,i,skeleton.GetBonePoseRotation(i),skeleton.GetBonePoseScale(i),
-                    kind,proximal,hind,phase,(invBasis*cross).Normalized(),(invBasis*Vector3.Up).Normalized(),
+                    kind,proximal,hind,side>0,phase,(invBasis*cross).Normalized(),(invBasis*Vector3.Up).Normalized(),
                     (invBasis*longitudinal).Normalized(),sequence++));
                 if(kind==Role.Limb&&Has(name,"paw","foot","ankle","toe","hoof"))
                     feet.Add((skeleton,i,(relative*skeleton.GetBoneGlobalPose(i)).Origin.Y));
@@ -109,13 +109,29 @@ public sealed class AnimalRigPreview
         }
         return float.IsFinite(before)&&float.IsFinite(after)?before-after:0;
     }
-    public void Apply(AnimalSpecies species,AnimalRecipe recipe,AnimalMotion motion,float seconds)
+    public bool Supports(AnimalSpecies species,AnimalMotion motion)
     {
-        float sizeRate=Math.Clamp(MathF.Pow(recipe.Size/species.ReferenceSize,-.35f),.7f,1.4f);
-        float rate=(motion==AnimalMotion.Run?2.7f:motion==AnimalMotion.Flight?4.5f:1.25f)*sizeRate;
-        float cycle=seconds*rate*MathF.Tau;
+        if(motion==AnimalMotion.Rest)return true;
         foreach(var b in bones)
         {
+            if(motion==AnimalMotion.Idle&&(b.Kind is Role.Spine or Role.Tail))return true;
+            if(motion==AnimalMotion.Flight&&b.Kind==Role.Wing&&b.Proximal)return true;
+            if(motion is AnimalMotion.Walk or AnimalMotion.Run &&
+                (b.Kind==Role.Limb||(species.Body==AnimalBody.Serpent&&b.Kind==Role.Spine)))return true;
+        }
+        return false;
+    }
+    public static float CycleRate(AnimalSpecies species,AnimalRecipe recipe,AnimalMotion motion,float rateMultiplier)
+    {
+        float sizeRate=Math.Clamp(MathF.Pow(recipe.Size/species.ReferenceSize,-.35f),.7f,1.4f);
+        float natural=motion switch{AnimalMotion.Idle=>.45f,AnimalMotion.Run=>2.7f,AnimalMotion.Flight=>4.5f,_=>1.25f};
+        return natural*sizeRate*Bound(rateMultiplier,1,.25f,3);
+    }
+    private static float Bound(float x,float fallback,float min,float max)=>
+        float.IsFinite(x)?Math.Clamp(x,min,max):fallback;
+    private static (Quaternion Rotation,Vector3 Scale) Sample(Bone b,AnimalSpecies species,AnimalRecipe recipe,
+        AnimalMotion motion,float cycle,float intensity)
+    {
             var scale=b.Scale;var rotation=b.Rotation;
             if(b.Kind==Role.Limb&&b.Proximal)scale*=recipe.Limbs;
             if(b.Kind==Role.Horn&&b.Proximal)scale*=recipe.Horns;
@@ -124,7 +140,7 @@ public sealed class AnimalRigPreview
                 float angle=0;Vector3 axis=b.Swing;
                 if(b.Kind==Role.Spine&&b.Proximal&&motion==AnimalMotion.Idle)
                 {
-                    float breath=1+.012f*MathF.Sin(seconds*2.5f);
+                    float breath=1+.012f*intensity*MathF.Sin(cycle);
                     scale*=new Vector3(breath,breath,1);
                 }
                 else if(b.Kind==Role.Spine&&species.Body==AnimalBody.Serpent&&motion is AnimalMotion.Walk or AnimalMotion.Run)
@@ -137,14 +153,61 @@ public sealed class AnimalRigPreview
                         .09f*MathF.Max(0,MathF.Sin(cycle+phase-.7f));
                 }
                 else if(b.Kind==Role.Tail)
-                {axis=b.Yaw;angle=.07f*MathF.Sin(seconds*2.7f-b.Sequence*.25f);}
+                {axis=b.Yaw;angle=.07f*MathF.Sin(cycle-b.Sequence*.25f);}
                 else if(b.Kind==Role.Wing&&b.Proximal&&motion==AnimalMotion.Flight)
-                {axis=b.Flap;angle=(b.Phase>0?-1:1)*.65f*MathF.Sin(cycle);}
+                {axis=b.Flap;angle=(b.Right?-1:1)*.65f*MathF.Sin(cycle);}
+                angle*=intensity;
                 if(MathF.Abs(angle)>1e-6f&&axis.LengthSquared()>.5f)
                     rotation=(rotation*new Quaternion(axis,angle)).Normalized();
             }
-            b.Skeleton.SetBonePoseScale(b.Index,scale);
-            b.Skeleton.SetBonePoseRotation(b.Index,rotation);
+        return (rotation,scale);
+    }
+
+    public void Apply(AnimalSpecies species,AnimalRecipe recipe,AnimalMotion motion,float seconds,
+        float rateMultiplier=1,float intensity=1)
+    {
+        float cycle=seconds*CycleRate(species,recipe,motion,rateMultiplier)*MathF.Tau;
+        intensity=Bound(intensity,1,0,1.5f);
+        foreach(var b in bones)
+        {
+            var pose=Sample(b,species,recipe,motion,cycle,intensity);
+            b.Skeleton.SetBonePoseScale(b.Index,pose.Scale);
+            b.Skeleton.SetBonePoseRotation(b.Index,pose.Rotation);
         }
+    }
+
+    /// <summary>Bake exactly one seamless in-place cycle. Paths are relative to the
+    /// imported model root, so the resulting resource can be used by its AnimationPlayer.</summary>
+    public Animation? Bake(Node3D importedRoot,AnimalSpecies species,AnimalRecipe recipe,AnimalMotion motion,
+        float rateMultiplier,float intensity,int fps=30)
+    {
+        if(motion==AnimalMotion.Rest||!Supports(species,motion))return null;
+        float length=1/CycleRate(species,recipe,motion,rateMultiplier);
+        int steps=Math.Clamp((int)MathF.Ceiling(length*Math.Clamp(fps,12,120)),8,240);
+        var animation=new Animation{ResourceName=species.Name+" "+motion,Length=length,
+            LoopMode=Animation.LoopModeEnum.Linear,Step=length/steps};
+        intensity=Bound(intensity,1,0,1.5f);
+        foreach(var b in bones)
+        {
+            if(b.Kind==Role.Horn)continue;
+            string target=importedRoot.GetPathTo(b.Skeleton).ToString()+":"+b.Skeleton.GetBoneName(b.Index);
+            var path=new NodePath(target);
+            int rotation=animation.AddTrack(Animation.TrackType.Rotation3D);
+            animation.TrackSetPath(rotation,path);
+            // Keep procedural motion separate from the individual recipe's static
+            // limb/horn scales. The imported model/recipe remains the base pose.
+            bool breath=motion==AnimalMotion.Idle&&b.Kind==Role.Spine&&b.Proximal;
+            int scale=breath?animation.AddTrack(Animation.TrackType.Scale3D):-1;
+            if(breath)animation.TrackSetPath(scale,path);
+            var first=Sample(b,species,recipe,motion,0,intensity);
+            for(int i=0;i<=steps;i++)
+            {
+                float t=length*i/steps;
+                var pose=i==steps?first:Sample(b,species,recipe,motion,MathF.Tau*i/steps,intensity);
+                animation.RotationTrackInsertKey(rotation,t,pose.Rotation);
+                if(breath)animation.ScaleTrackInsertKey(scale,t,pose.Scale);
+            }
+        }
+        return animation.GetTrackCount()>0?animation:null;
     }
 }
