@@ -20,7 +20,7 @@ public partial class AnimalLabChecks : Node
         {
             Recipes();
             MeshAndRig();
-            if(OS.GetCmdlineUserArgs().Contains("real-assets"))RealAssets(false);
+            if(OS.GetCmdlineUserArgs().Contains("real-assets")){RealAssets(false);LabIntegration();}
             if(OS.GetCmdlineUserArgs().Contains("all-assets"))RealAssets(true);
             GD.Print($"ANIMAL_LAB_PASS {count} checks");
             GetTree().CallDeferred(SceneTree.MethodName.Quit,0);
@@ -146,6 +146,20 @@ public partial class AnimalLabChecks : Node
         Require(model.GetNode<MeshInstance3D>("Body_LOD0").Mesh==original,"Reset does not restore original mesh.");
         Require(Close(preview.PreviewBounds.Position.Y,0,.001f)&&Close(preview.PreviewBounds.Size.Z,wolf.ReferenceSize,.001f),"Preview grounding/size normalization failed.");
         RemoveChild(preview);preview.Free();
+    }
+
+    private void LabIntegration()
+    {
+        var packed=ResourceLoader.Load<PackedScene>("res://scenes/labs/procedural_animal_lab.tscn");
+        Require(packed!=null,"Standalone lab scene is missing.");
+        var lab=packed!.Instantiate<ProceduralAnimalLab>();AddChild(lab);
+        Require(lab.ActivePreview!=null,"Default lab failed to import the forest wolf.");
+        var r=AnimalRecipe.Randomized(AnimalCatalog.All[0],42);
+        lab.SetRecipe(r,true);
+        Require(lab.CurrentRecipe==r&&lab.ActivePreview!.MeshCount>0,"Lab seed controls did not reach the preview.");
+        lab.SelectSpecies(4);
+        Require(lab.ActivePreview!=null&&Close(lab.CurrentRecipe.Size,AnimalCatalog.All[4].ReferenceSize),"Species selection failed to rebuild the lab preview.");
+        RemoveChild(lab);lab.Free();
     }
 
     private void RealAssets(bool all)
