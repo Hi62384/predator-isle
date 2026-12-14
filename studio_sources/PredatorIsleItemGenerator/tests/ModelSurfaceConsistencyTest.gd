@@ -141,10 +141,13 @@ func check_vessel_profiles()->void:
   for quality:float in [.25,1.0]:
    var cfg:=R.default_config("water_container",id);cfg.quality=quality
    if cfg.components.has("strap"):cfg.components.strap.enabled=true
-   if not cfg.components.seal.enabled or id!="waterskin":cfg.components.seal.enabled=false
-   if id=="waterskin":cfg.components.seal.enabled=true
+   # Non-waterskin seals are required when the closure is enabled.
+   # Test the supported open configuration instead of an invalid selection.
+   if id!="waterskin":
+    cfg.components.closure.enabled=false;cfg.components.seal.enabled=false
+   else:cfg.components.seal.enabled=true
    var result:=G.generate(cfg)
-   if result.root==null or result.status!="ready":errors.append(id+" revised vessel failed")
+   if result.root==null or result.status!="ready":errors.append(id+" revised vessel failed "+str(result.validation))
    else:
     if not contacts.validate(result.root).passed:errors.append(id+" revised vessel fitting gap "+str(contacts.validate(result.root).failures))
     if not A.inspect(result.root).errors.is_empty():errors.append(id+" revised vessel mesh invalid")

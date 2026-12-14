@@ -3,7 +3,8 @@ extends RefCounted
 ## Properties are game-balancing profiles, never engineering specifications.
 const Wear=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/materials/ConditionWear.gd")
 static var _definitions: Dictionary = {}
-const MAX_MATERIAL_TEMPLATES = 24
+const MAX_MATERIAL_TEMPLATES = 16
+const AmbientPalette=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/AmbientCGPalette.gd")
 static var _materials: Dictionary = {}
 static var _textures: Dictionary = {}
 static var _aliases:Dictionary={}
@@ -217,6 +218,10 @@ static func make(id: String, condition: float = 1.0, seed_value: int = 0, qualit
 		mat.roughness=.12 if key=="glass" else .16
 		mat.metallic=0
 	_calibrate_daylight_surface(mat,key)
+	# Complete local ambientCG maps take precedence over procedural defaults.
+	# Optics, fictional materials and exact authored artwork are not replaced
+	# with unrelated surfaces solely to satisfy a source-name requirement.
+	AmbientPalette.apply(mat,key)
 	mat.normal_enabled=mat.normal_texture!=null
 	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	# A small fabric tile keeps weave near millimetre scale on metric garment UVs.
@@ -510,11 +515,18 @@ static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dic
 	if metric and not triplanar:
 		if wrap>.0001:tile_uv.x=wrap/maxf(1.0,roundf(wrap/maxf(.0001,tile_uv.x)))
 		if loop>.0001:tile_uv.y=loop/maxf(1.0,roundf(loop/maxf(.0001,tile_uv.y)))
-	var key=str(material.get_instance_id())+":"+str(tile_uv)+":"+str(triplanar) if metric else str(material.get_instance_id())+":raw"
+	# A bounded set of coherent per-piece phases reduces conspicuous repeats.
+	# Never independently shift cylindrical seams, authored charts or loops.
+	var phase:=Vector3.ZERO
+	if metric and str(node.get_meta("uv_mapping",""))=="planar" and not material.get_meta("custom_surface",false) and wrap<=.0001 and loop<=.0001:
+		var bucket:int=posmod(hash(str(node.name)+":"+str(node.get_parent().name if node.get_parent() else "")),8)
+		phase=Vector3(float(bucket)*.137,float(posmod(bucket*3,8))*.119,float(posmod(bucket*5,8))*.113)
+	var key=str(material.get_instance_id())+":"+str(tile_uv)+":"+str(triplanar)+":"+str(phase) if metric else str(material.get_instance_id())+":raw"
 	if instances.has(key):return instances[key]
 	var instance:StandardMaterial3D=material.duplicate()
 	if metric:
 		instance.uv1_scale=Vector3(1.0/tile_uv.x,1.0/tile_uv.y,1)
+		instance.uv1_offset+=phase
 		instance.set_meta("uv_units","metres")
 		if triplanar:
 			instance.uv1_triplanar=true;instance.uv1_triplanar_sharpness=3.0

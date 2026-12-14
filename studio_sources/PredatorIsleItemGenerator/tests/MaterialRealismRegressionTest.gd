@@ -67,5 +67,13 @@ func run()->void:
 	if not completed.normal_texture or not completed.roughness_texture:failures.append("Station material fallback did not supply missing maps")
 	if completed.albedo_texture!=imported.albedo_texture or not completed.albedo_color.is_equal_approx(imported.albedo_color) or not completed.uv1_scale.is_equal_approx(imported.uv1_scale):failures.append("Authored station material identity was changed")
 	if imported.normal_texture or imported.roughness_texture:failures.append("Imported station source mutated")
+	var granite:=M.make("granite",1.0,731,1.0)
+	if str(granite.get_meta("ambientcg_asset","")).is_empty():failures.append("Bundled ambientCG granite/rock source not used")
+	if granite.normal_scale<.5 or not granite.normal_enabled:failures.append("Stone source relief disabled")
+	if float(granite.get_meta("physical_tile_m",0))<.5:failures.append("Stone source still repeats at tiny scale")
+	for role in [granite.albedo_texture,granite.normal_texture,granite.roughness_texture]:
+		if not role or role.get_width()<2048:failures.append("Stone PBR source lost 2K map resolution")
+	var worn_granite:=M.make("granite",.9,22,.65)
+	if worn_granite.normal_texture!=granite.normal_texture:failures.append("Workmanship replaced scanned stone normal map")
 	print("MATERIAL_REALISM_REGRESSION ",material_count," materials; ",failures)
 	quit(0 if failures.is_empty() else 1)

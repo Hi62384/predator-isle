@@ -55,6 +55,25 @@ jobs:
           <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+      - name: Install curated ambientCG source textures and HDRI
+        id: ambientcg
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil
+          python3 studio_sources/PredatorIsleItemGenerator/tools/fetch_ambientcg_palette.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: item-studio-ambientcg-palette
+          path: |
+            studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/**/*.jpg
+            studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/**/*.hdr
+            studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/palette.json
+            studio_sources/PredatorIsleItemGenerator/assets/materials/ambientcg/installation_report.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Import the actual project including both studios
         id: import
         run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/studio-validation/import.log
@@ -95,6 +114,10 @@ jobs:
           python3 studio_sources/PredatorIsleItemGenerator/tools/build_item_capture_sheets.py data/studio-validation/captures || result=1
           if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' data/studio-validation/native-capture.log | grep -v 'ERROR: Failed to read the root certificate store.'; then result=1; fi
           exit "$result"
+      - name: Require full ambientCG acquisition for visual acceptance
+        if: ${{ !cancelled() }}
+        run: |
+          python3 studio_sources/PredatorIsleItemGenerator/tools/fetch_ambientcg_palette.py --verify-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:

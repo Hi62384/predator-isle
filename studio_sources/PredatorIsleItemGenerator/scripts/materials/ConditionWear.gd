@@ -95,7 +95,7 @@ static func _oxide_surface(mat:StandardMaterial3D,metal_mask:Image,_condition:fl
 	var rough:=_prepared(mat.roughness_texture,size,size,Color.WHITE)
 	var normal:=_prepared(mat.normal_texture,size,size,Color(.5,.5,1))
 	var source_roughness:float=mat.roughness
-	var preserve:bool=bool(mat.get_meta("preserve_authored_surface_maps",false))
+	var preserve:bool=bool(mat.get_meta("preserve_authored_surface_maps",false)) or bool(mat.get_meta("preserve_scan_detail",false))
 	for y in range(size):
 		for x in range(size):
 			var oxidized:float=clampf(1.0-mask.get_pixel(x,y).r,0.0,1.0)
@@ -117,22 +117,26 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 	var craft:=clampi(roundi((1.0-quality)*20),0,20)
 	var surface:=family(id)
 	if wear==0 and craft==0:return
+	# Preserve the supplied PBR base at typical construction quality rather
+	# than repeatedly baking procedural craft noise into the scan.
+	var scan:bool=bool(mat.get_meta("preserve_scan_detail",false))
+	var apply_color:bool=not scan or wear>=3 or craft>=7
 	var base:Image=mat.albedo_texture.get_image() if mat.albedo_texture else Image.create(256,256,false,Image.FORMAT_RGBA8)
 	if base==null:return
-	if not mat.albedo_texture:base.fill(Color.WHITE)
-	if base.is_compressed():base.decompress()
-	base=base.duplicate();base.clear_mipmaps();base.convert(Image.FORMAT_RGBA8)
-	# Weathered plant fibres lose coloured oils and expose pale grey fibres.
-	# This changes the photographic grain itself, rather than overlaying large noise.
-	if surface in ["wood","bamboo"] and wear>0:
-		var amount:=float(wear)/20.0
-		base.adjust_bcs(1.0+amount*.28,1.0-amount*.08,1.0-amount*.68)
 	var variant:=posmod(731 if quality>=1.0 else seed_value,5)
-	if wear>0:_overlay(base,"%s_wear_%02d"%[surface,wear],variant)
-	if craft>0:
-		var kind:="metal" if mat.metallic>.5 else "organic" if surface in ["wood","bamboo","leather","bone"] else "cloth" if surface=="fiber" else "hard"
-		_overlay(base,"%s_craft_%02d"%[kind,craft],variant)
-	if craft>0 and mat.metallic>.5 and not bool(mat.get_meta("preserve_authored_surface_maps",false)):
+	if apply_color:
+		if not mat.albedo_texture:base.fill(Color.WHITE)
+		if base.is_compressed():base.decompress()
+		base=base.duplicate();base.clear_mipmaps();base.convert(Image.FORMAT_RGBA8)
+		# Weathered plant fibres retain their underlying grain.
+		if surface in ["wood","bamboo"] and wear>0:
+			var amount:=float(wear)/20.0
+			base.adjust_bcs(1.0+amount*.28,1.0-amount*.08,1.0-amount*.68)
+		if wear>0:_overlay(base,"%s_wear_%02d"%[surface,wear],variant)
+		if craft>0 and not scan:
+			var kind:="metal" if mat.metallic>.5 else "organic" if surface in ["wood","bamboo","leather","bone"] else "cloth" if surface=="fiber" else "hard"
+			_overlay(base,"%s_craft_%02d"%[kind,craft],variant)
+	if craft>0 and mat.metallic>.5 and not bool(mat.get_meta("preserve_authored_surface_maps",false)) and not bool(mat.get_meta("preserve_scan_detail",false)):
 		var craft_normal:Image=_image("metal_craft_normal_%02d"%craft)
 		var craft_rough:Image=_image("metal_craft_roughness_%02d"%craft)
 		if craft_normal!=null:
@@ -140,7 +144,8 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 			mat.normal_texture=ImageTexture.create_from_image(blended);mat.normal_enabled=true;mat.normal_scale=maxf(mat.normal_scale,.33)
 		if craft_rough!=null:
 			mat.roughness_texture=ImageTexture.create_from_image(_combined_roughness(mat.roughness_texture,craft_rough,float(craft)/20.0))
-	base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
+	if apply_color:
+		base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
 	if wear>0 and surface in ["ferrous","copper"]:
 		var source_metal:Image=_image("%s_metal_%02d"%[surface,wear])
 		if source_metal!=null:

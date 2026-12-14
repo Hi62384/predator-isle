@@ -1,0 +1,613 @@
+{
+  "license": "CC0 1.0",
+  "source": "https://docs.ambientcg.com/license/",
+  "format": "2K-JPG",
+  "assets": {
+    "Rock030": {
+      "bundled": true
+    },
+    "Rock034": {
+      "bundled": true
+    },
+    "Rock035": {
+      "bundled": true
+    },
+    "Granite001B": {},
+    "Metal037": {
+      "metal": true
+    },
+    "Metal035": {
+      "metal": true
+    },
+    "Wood049": {
+      "rotate_ccw": true
+    },
+    "Bark001": {},
+    "Leather002": {},
+    "Fabric030": {},
+    "Plastic001": {},
+    "Rubber001": {},
+    "Clay001": {}
+  },
+  "materials": {
+    "granite": {
+      "asset": "Granite001B",
+      "tile": [
+        0.78,
+        0.78
+      ],
+      "tint": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "normal": 0.72,
+      "rough": 0.94,
+      "fallback": "Rock030"
+    },
+    "basalt": {
+      "asset": "Rock035",
+      "tile": [
+        0.68,
+        0.68
+      ],
+      "tint": [
+        0.85,
+        0.88,
+        0.92
+      ],
+      "normal": 0.68,
+      "rough": 0.94
+    },
+    "sandstone": {
+      "asset": "Rock034",
+      "tile": [
+        0.78,
+        0.78
+      ],
+      "tint": [
+        1,
+        0.91,
+        0.76
+      ],
+      "normal": 0.65,
+      "rough": 0.95
+    },
+    "limestone": {
+      "asset": "Rock030",
+      "tile": [
+        0.78,
+        0.78
+      ],
+      "tint": [
+        1,
+        0.98,
+        0.9
+      ],
+      "normal": 0.65,
+      "rough": 0.95
+    },
+    "slate": {
+      "asset": "Rock034",
+      "tile": [
+        0.72,
+        0.72
+      ],
+      "tint": [
+        0.65,
+        0.72,
+        0.82
+      ],
+      "normal": 0.62,
+      "rough": 0.94
+    },
+    "quartzite": {
+      "asset": "Rock030",
+      "tile": [
+        0.56,
+        0.56
+      ],
+      "tint": [
+        0.94,
+        0.94,
+        0.97
+      ],
+      "normal": 0.64,
+      "rough": 0.92
+    },
+    "flint": {
+      "asset": "Rock035",
+      "tile": [
+        0.5,
+        0.5
+      ],
+      "tint": [
+        0.84,
+        0.8,
+        0.73
+      ],
+      "normal": 0.35,
+      "rough": 0.85
+    },
+    "iron": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.66,
+        0.68,
+        0.7
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "steel": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.87,
+        0.89,
+        0.91
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "spring_steel": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.56,
+        0.59,
+        0.62
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "tool_steel": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.72,
+        0.75,
+        0.77
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "stainless_steel": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "aluminum_alloy": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.95,
+        0.96,
+        0.98
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "titanium_alloy": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.76,
+        0.78,
+        0.82
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "tungsten": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.87,
+        0.89,
+        0.91
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "tungsten_carbide": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.87,
+        0.89,
+        0.91
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "nickel_superalloy": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.87,
+        0.89,
+        0.91
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "lead": {
+      "asset": "Metal037",
+      "tile": [
+        0.42,
+        0.42
+      ],
+      "tint": [
+        0.66,
+        0.67,
+        0.7
+      ],
+      "normal": 0.52,
+      "rough": 0.9
+    },
+    "copper": {
+      "asset": "Metal035",
+      "tile": [
+        0.38,
+        0.38
+      ],
+      "tint": [
+        1,
+        0.94,
+        0.88
+      ],
+      "normal": 0.42,
+      "rough": 0.85
+    },
+    "bronze": {
+      "asset": "Metal035",
+      "tile": [
+        0.38,
+        0.38
+      ],
+      "tint": [
+        0.82,
+        0.69,
+        0.52
+      ],
+      "normal": 0.42,
+      "rough": 0.85
+    },
+    "brass": {
+      "asset": "Metal035",
+      "tile": [
+        0.38,
+        0.38
+      ],
+      "tint": [
+        0.93,
+        0.85,
+        0.48
+      ],
+      "normal": 0.42,
+      "rough": 0.85
+    },
+    "gold": {
+      "asset": "Metal035",
+      "tile": [
+        0.38,
+        0.38
+      ],
+      "tint": [
+        1,
+        0.82,
+        0.42
+      ],
+      "normal": 0.42,
+      "rough": 0.85
+    },
+    "hardwood": {
+      "asset": "Wood049",
+      "tile": [
+        0.8,
+        0.8
+      ],
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.68,
+      "rough": 0.95
+    },
+    "softwood": {
+      "asset": "Wood049",
+      "tile": [
+        0.8,
+        0.8
+      ],
+      "tint": [
+        1,
+        0.98,
+        0.9
+      ],
+      "normal": 0.68,
+      "rough": 0.95
+    },
+    "dense_hardwood": {
+      "asset": "Wood049",
+      "tile": [
+        0.8,
+        0.8
+      ],
+      "tint": [
+        0.74,
+        0.7,
+        0.66
+      ],
+      "normal": 0.68,
+      "rough": 0.95
+    },
+    "flexible_wood": {
+      "asset": "Wood049",
+      "tile": [
+        0.8,
+        0.8
+      ],
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.68,
+      "rough": 0.95
+    },
+    "stick": {
+      "asset": "Bark001",
+      "tile": [
+        0.42,
+        0.56
+      ],
+      "tint": [
+        0.92,
+        0.91,
+        0.86
+      ],
+      "normal": 0.82,
+      "rough": 0.98
+    },
+    "leather": {
+      "asset": "Leather002",
+      "tile": [
+        0.32,
+        0.32
+      ],
+      "tint": [
+        0.91,
+        0.92,
+        0.94
+      ],
+      "normal": 0.66,
+      "rough": 0.96
+    },
+    "rawhide": {
+      "asset": "Leather002",
+      "tile": [
+        0.32,
+        0.32
+      ],
+      "tint": [
+        1,
+        0.97,
+        0.9
+      ],
+      "normal": 0.66,
+      "rough": 0.96
+    },
+    "cloth": {
+      "asset": "Fabric030",
+      "tile": [
+        0.22,
+        0.22
+      ],
+      "tint": [
+        0.8,
+        0.82,
+        0.76
+      ],
+      "normal": 0.72,
+      "rough": 0.96
+    },
+    "canvas": {
+      "asset": "Fabric030",
+      "tile": [
+        0.22,
+        0.22
+      ],
+      "tint": [
+        0.53,
+        0.61,
+        0.45
+      ],
+      "normal": 0.72,
+      "rough": 0.96
+    },
+    "waterproof_fabric": {
+      "asset": "Fabric030",
+      "tile": [
+        0.22,
+        0.22
+      ],
+      "tint": [
+        0.42,
+        0.5,
+        0.42
+      ],
+      "normal": 0.72,
+      "rough": 0.96
+    },
+    "aramid_fabric": {
+      "asset": "Fabric030",
+      "tile": [
+        0.22,
+        0.22
+      ],
+      "tint": [
+        0.78,
+        0.65,
+        0.42
+      ],
+      "normal": 0.72,
+      "rough": 0.96
+    },
+    "hard_polymer": {
+      "asset": "Plastic001",
+      "tile": [
+        0.35,
+        0.35
+      ],
+      "tint": [
+        0.85,
+        0.87,
+        0.9
+      ],
+      "normal": 0.48,
+      "rough": 0.92
+    },
+    "flexible_polymer": {
+      "asset": "Plastic001",
+      "tile": [
+        0.35,
+        0.35
+      ],
+      "tint": [
+        0.85,
+        0.87,
+        0.9
+      ],
+      "normal": 0.48,
+      "rough": 0.92
+    },
+    "resin": {
+      "asset": "Plastic001",
+      "tile": [
+        0.35,
+        0.35
+      ],
+      "tint": [
+        0.85,
+        0.87,
+        0.9
+      ],
+      "normal": 0.48,
+      "rough": 0.92
+    },
+    "natural_rubber": {
+      "asset": "Rubber001",
+      "tile": [
+        0.35,
+        0.35
+      ],
+      "tint": [
+        0.86,
+        0.87,
+        0.86
+      ],
+      "normal": 0.55,
+      "rough": 0.98
+    },
+    "synthetic_rubber": {
+      "asset": "Rubber001",
+      "tile": [
+        0.35,
+        0.35
+      ],
+      "tint": [
+        0.86,
+        0.87,
+        0.86
+      ],
+      "normal": 0.55,
+      "rough": 0.98
+    },
+    "fired_clay": {
+      "asset": "Clay001",
+      "tile": [
+        0.5,
+        0.5
+      ],
+      "tint": [
+        0.96,
+        0.87,
+        0.78
+      ],
+      "normal": 0.7,
+      "rough": 0.97
+    },
+    "structural_ceramic": {
+      "asset": "Clay001",
+      "tile": [
+        0.5,
+        0.5
+      ],
+      "tint": [
+        0.96,
+        0.87,
+        0.78
+      ],
+      "normal": 0.7,
+      "rough": 0.97
+    },
+    "protective_ceramic": {
+      "asset": "Clay001",
+      "tile": [
+        0.5,
+        0.5
+      ],
+      "tint": [
+        0.8,
+        0.82,
+        0.83
+      ],
+      "normal": 0.7,
+      "rough": 0.97
+    }
+  },
+  "hdri": {
+    "asset": "DayEnvironmentHDRI025",
+    "format": "2K"
+  }
+}
