@@ -49,7 +49,11 @@ public partial class AnimalPreview : Node3D
     public int ClipCount=>clips.Count;
     public string ClipLabel(int i)=>clips[i].Name;
     public string Warning {get;private set;}="";
-    private static readonly Regex Lod=new(@"(?:^|[^a-z0-9])lod[_ .-]?(\d+)(?!\d)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+    public string AssetDiagnostics()=>string.Join(" | ",sources.Select(s=>
+        s.Name+" ("+s.Original.GetType().Name+") ["+
+        string.Join(", ",s.Materials.Select(m=>m is BaseMaterial3D b?
+            b.ResourceName+":"+b.AlbedoTexture?.ResourceName+":"+b.AlbedoTexture?.ResourcePath:m?.ResourceName??"none"))+"]"));
+    private static readonly Regex Lod=new(@"lod[_ .-]?(\d+)(?!\d)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
 
     private static IEnumerable<Node> Descendants(Node root)
     {
@@ -60,7 +64,7 @@ public partial class AnimalPreview : Node3D
     {var match=Lod.Match(name);return match.Success&&int.TryParse(match.Groups[1].Value,out int level)?level:-1;}
     private static int ScaleGroup(string name)
     {
-        string s=name.ToLowerInvariant();
+        string s=Regex.Replace(name,"([a-z0-9])([A-Z])","$1_$2").ToLowerInvariant();
         if(Regex.IsMatch(s,@"(?:^|[/_. -])(giant|large|oversized)(?:$|[/_. -])"))return 1;
         if(Regex.IsMatch(s,@"(?:^|[/_. -])(small|normal|realistic|standard|regular|life[_ -]?size)(?:$|[/_. -])"))return 0;
         return -1;
@@ -101,8 +105,9 @@ public partial class AnimalPreview : Node3D
         }
         var candidates=nodes.OfType<MeshInstance3D>().Where(x=>x.Mesh!=null&&x.IsVisibleInTree())
             .Select(x=>(Node:x,Name:model.GetPathTo(x).ToString())).ToArray();
-        int best=candidates.Select(x=>LodLevel(x.Name)).Where(x=>x>=0).DefaultIfEmpty(-1).Min();
         bool multipleScales=candidates.Any(x=>ScaleGroup(x.Name)==0)&&candidates.Any(x=>ScaleGroup(x.Name)==1);
+        int best=candidates.Where(x=>!multipleScales||ScaleGroup(x.Name)!=0)
+            .Select(x=>LodLevel(x.Name)).Where(x=>x>=0).DefaultIfEmpty(-1).Min();
         var inverse=GlobalTransform.AffineInverse();
         foreach(var (node,name) in candidates)
         {
@@ -139,7 +144,11 @@ public partial class AnimalPreview : Node3D
         if(species==null||sources.Count==0)return;
         recipe=next.Constrained(species);
         var morph=new AnimalMorph(SourceBounds,species.Body,recipe.Condition,LimbBones>0?1:recipe.Limbs);
-        bool reshape=!applied||previous.Condition!=recipe.Condition||previous.Limbs!=recipe.Limbs||previous.Horns!=recipe.Horns;
+        var selectedPattern=species.Patterns[recipe.Pattern];
+        var region=selectedPattern.Region;
+        var oldRegion=applied?species.Patterns[previous.Pattern].Region:AnimalRegionPattern.None;
+        bool reshape=!applied||previous.Condition!=recipe.Condition||previous.Limbs!=recipe.Limbs||
+            previous.Horns!=recipe.Horns||oldRegion!=region;
         if(reshape)
         {
             ModifiedMeshes=0;SkippedShapeMeshes=0;
@@ -149,11 +158,18 @@ public partial class AnimalPreview : Node3D
                 // A recognized horn bone already scales its attached skinned geometry.
                 bool hornMorph=horn&&MathF.Abs(recipe.Horns-1)>.00001f&&(HornBones==0||s.Node.Skin==null);
                 bool bodyMorph=!horn&&morph.HasShape;
+                bool CanShade(int i)=>s.Materials[i] is BaseMaterial3D m&&AnimalAppearance.IsCoat(species,s.Name,m,out _);
+                bool hasRegion=region!=AnimalRegionPattern.None&&!horn&&Enumerable.Range(0,s.Materials.Length).Any(CanShade);
                 Mesh? changed=null;
-                if(hornMorph||bodyMorph)
+                if(hornMorph||bodyMorph||hasRegion)
                 {
                     if(s.Original is ArrayMesh array)
-                        changed=AnimalMeshVariation.Deform(array,s.ToModel,morph,hornMorph,recipe.Horns,s.Name.Contains("tusk",StringComparison.OrdinalIgnoreCase));
+                    {
+                        var mapping=horn?new AnimalMorph(SourceBounds,species.Body,1,1):morph;
+                        changed=AnimalMeshVariation.Deform(array,s.ToModel,mapping,hornMorph,recipe.Horns,
+                            s.Name.Contains("tusk",StringComparison.OrdinalIgnoreCase),hasRegion?region:AnimalRegionPattern.None,
+                            CanShade,i=>s.Materials[i] is BaseMaterial3D m&&m.VertexColorUseAsAlbedo);
+                    }
                     if(changed==null)SkippedShapeMeshes++;else ModifiedMeshes++;
                 }
                 var targetMesh=changed??s.Original;
@@ -170,7 +186,7 @@ public partial class AnimalPreview : Node3D
         if(reshape||!applied||previous.Pattern!=recipe.Pattern||previous.Tone!=recipe.Tone)
         {
             TintedSurfaces=0;PatternSurfaces=0;Texture2D? pattern=null;
-            if(recipe.Pattern>0)
+            if(recipe.Pattern>0&&selectedPattern.File.Length>0)
             {
                 string path=species.TexturePath(recipe.Pattern);
                 if(ResourceLoader.Exists(path,"Texture2D"))pattern=ResourceLoader.Load<Texture2D>(path);
@@ -183,9 +199,12 @@ public partial class AnimalPreview : Node3D
                 if(original is BaseMaterial3D material&&AnimalAppearance.IsCoat(species,s.Name,material,out bool compatible))
                 {
                     var replacement=compatible?pattern:null;
-                    if(replacement!=null)PatternSurfaces++;
+                    bool regional=region!=AnimalRegionPattern.None&&s.Node.Mesh!=s.Original&&
+                        !AnimalAppearance.IsAppendage(s.Name);
+                    if(replacement!=null||regional)PatternSurfaces++;
                     TintedSurfaces++;
-                    s.Node.SetSurfaceOverrideMaterial(i,replacement==null&&tint==Colors.White?original:AnimalAppearance.Variant(material,tint,replacement));
+                    s.Node.SetSurfaceOverrideMaterial(i,replacement==null&&!regional&&tint==Colors.White?
+                        original:AnimalAppearance.Variant(material,tint,replacement,regional));
                 }
                 else s.Node.SetSurfaceOverrideMaterial(i,original);
             }
@@ -216,7 +235,7 @@ public partial class AnimalPreview : Node3D
         previous=recipe;applied=true;
         var warnings=new List<string>();
         if(SkippedShapeMeshes>0)warnings.Add($"{SkippedShapeMeshes} mesh(es) retained (unsupported or invalid geometry).");
-        if(recipe.Pattern>0&&PatternSurfaces==0)warnings.Add("No matching opaque body atlas; original texture retained.");
+        if(recipe.Pattern>0&&PatternSurfaces==0)warnings.Add("No compatible coat surface for the selected pattern; original texture retained.");
         if(species.Horns&&HornMeshes==0&&HornBones==0)warnings.Add("No independent horn/tusk part or bone found.");
         if(species.Body==AnimalBody.Serpent&&Math.Max(SourceBounds.Size.X,SourceBounds.Size.Z)<2.5f*Math.Min(SourceBounds.Size.X,SourceBounds.Size.Z))
             warnings.Add("Coiled rest shape retained; cross-section mapping is unsafe.");

@@ -4,7 +4,8 @@ using System;
 namespace PredatorIsle.Animals;
 
 public enum AnimalBody { Quadruped, Primate, Bird, Serpent, Turtle, Arthropod }
-public sealed record AnimalPattern(string Name, string File);
+public enum AnimalRegionPattern { None, Saddle, DarkLegs, DorsalStripe, CrossBands }
+public sealed record AnimalPattern(string Name, string File, AnimalRegionPattern Region=AnimalRegionPattern.None);
 public sealed record AnimalSpecies(string Name, string Model, AnimalBody Body, float ReferenceSize,
     float ReferenceMass, float ReferenceSpeed, bool Horns, Color DarkTone, Color LightTone, AnimalPattern[] Patterns)
 {
@@ -21,8 +22,14 @@ public static class AnimalCatalog
     private static readonly Color Warm = new(1f,.96f,.89f);
     private static readonly Color Cool = new(.94f,.97f,1f);
     private static readonly Color Arctic = new(.82f,.80f,.74f);
-    private static AnimalPattern[] Patterns(params string[] filenames)
+    private static AnimalPattern[] Patterns(AnimalBody body,params string[] filenames)
     {
+        if(filenames.Length==0)
+            return body==AnimalBody.Arthropod?
+                new AnimalPattern[]{new("Imported original",""),new("Subtle dorsal stripe","",AnimalRegionPattern.DorsalStripe),
+                    new("Muted dorsal bands","",AnimalRegionPattern.CrossBands)}:
+                new AnimalPattern[]{new("Imported original",""),new("Dark back mantle","",AnimalRegionPattern.Saddle),
+                    new("Dark lower limbs","",AnimalRegionPattern.DarkLegs)};
         var result = new AnimalPattern[filenames.Length + 1];
         result[0] = new("Imported original", "");
         for (int i=0;i<filenames.Length;i++)
@@ -31,7 +38,7 @@ public static class AnimalCatalog
     }
     private static AnimalSpecies S(string name,string file,AnimalBody body,float size,float mass,float speed,
         bool horns=false,Color? dark=null,Color? light=null,params string[] patterns)
-        => new(name,file,body,size,mass,speed,horns,dark??Earth,light??Warm,Patterns(patterns));
+        => new(name,file,body,size,mass,speed,horns,dark??Earth,light??Warm,Patterns(body,patterns));
 
     public static readonly AnimalSpecies[] All =
     {
@@ -127,8 +134,12 @@ public readonly record struct AnimalRecipe(int Seed,float Size,float Condition,f
         uint state = unchecked((uint)seed) ^ 0xA2D39B7Fu;
         float Next()
         {
-            state = unchecked(state*1664525u + 1013904223u);
-            return (state >> 8) / 16777216f;
+            // Avalanche neighboring seeds before consuming high 24 bits.
+            uint z=state=unchecked(state+0x9E3779B9u);
+            z=unchecked((z^(z>>16))*0x85EBCA6Bu);
+            z=unchecked((z^(z>>13))*0xC2B2AE35u);
+            z^=z>>16;
+            return (z >> 8) / 16777216f;
         }
         return new AnimalRecipe(seed,s.ReferenceSize*(.85f+.30f*Next()),.87f+.29f*Next(),
             .89f+.22f*Next(),.78f+.44f*Next(),(int)(Next()*s.Patterns.Length),Next()*2-1,

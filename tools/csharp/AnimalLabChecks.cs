@@ -21,8 +21,9 @@ public partial class AnimalLabChecks : Node
             Recipes();
             MeshAndRig();
             BlendShapes();
+            RegionalCoat();
             if(OS.GetCmdlineUserArgs().Contains("real-assets")){RealAssets(false);LabIntegration();}
-            if(OS.GetCmdlineUserArgs().Contains("all-assets"))RealAssets(true);
+            if(OS.GetCmdlineUserArgs().Contains("all-assets")){RealAssets(true);LabIntegration();}
             GD.Print($"ANIMAL_LAB_PASS {count} checks");
             GetTree().CallDeferred(SceneTree.MethodName.Quit,0);
         }
@@ -127,6 +128,31 @@ public partial class AnimalLabChecks : Node
         }
     }
 
+    private void RegionalCoat()
+    {
+        var s=AnimalCatalog.All.Single(x=>x.Name=="Brown bear");
+        Require(s.Patterns.Count(p=>p.Region!=AnimalRegionPattern.None)>=2,"Missing fallback coat patterns.");
+        var original=FixtureMesh();
+        var morph=new AnimalMorph(original.GetAabb(),AnimalBody.Quadruped,1,1);
+        float shade=AnimalRegionalCoat.Shade(morph,AnimalRegionPattern.Saddle,new Vector3(0,1.75f,0));
+        Require(shade<.85f&&shade>=.7f,"Saddle has no meaningful bounded contrast.");
+        Require(AnimalRegionalCoat.Shade(morph,AnimalRegionPattern.Saddle,new Vector3(0,1.75f,2))==1,"Saddle shades head/tail boundary.");
+        var changed=AnimalMeshVariation.Deform(original,Transform3D.Identity,morph,false,1,false,
+            AnimalRegionPattern.Saddle,_=>true);
+        Require(changed!=null,"Regional coat failed to build.");
+        using var source=original.SurfaceGetArrays(0);
+        using var result=changed!.SurfaceGetArrays(0);
+        Require(source[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(result[(int)Mesh.ArrayType.Vertex].AsVector3Array()),
+            "Coat-only pattern displaced mesh.");
+        var colors=result[(int)Mesh.ArrayType.Color].AsColorArray();
+        Require(colors.Length==7&&colors.Any(c=>c.R<.99f)&&colors.All(c=>c.R>=.7f&&c.A==1),
+            "Coat-only pattern is missing or out of range.");
+        var mat=(BaseMaterial3D)original.SurfaceGetMaterial(0)!;
+        var variant=(BaseMaterial3D)AnimalAppearance.Variant(mat,Colors.White,null,true);
+        Require(variant.VertexColorUseAsAlbedo&&!mat.VertexColorUseAsAlbedo&&variant.AlbedoTexture==mat.AlbedoTexture,
+            "Regional coat altered original texture/material.");
+    }
+
     private void MeshAndRig()
     {
         var wolf=AnimalCatalog.All[0];
@@ -214,19 +240,45 @@ public partial class AnimalLabChecks : Node
     {
         var selected=all?AnimalCatalog.All:AnimalCatalog.All.Where(s=>s.Name is "Forest wolf" or "White-tailed deer" or "Corn snake" or "Wolf spider").ToArray();
         int animated=0;
+        var failures=new List<string>();
         foreach(var s in selected)
         {
             var preview=new AnimalPreview();AddChild(preview);
-            Require(preview.Load(s,out var error),s.Name+": "+error);
-            var r=AnimalRecipe.Default(s) with{Condition=1.1f,Limbs=1.08f,Horns=1.15f,Tone=-.5f,Pattern=s.Patterns.Length>1?1:0};
-            preview.Apply(r);
-            Require(preview.MeshCount>0&&preview.PreviewBounds.Size.IsFinite()&&preview.PreviewBounds.Size.Length()>0,"Invalid real preview: "+s.Name);
-            Require(preview.TintedSurfaces>0,"No coat surface recognized: "+s.Name);
-            if(s.Patterns.Length>1)Require(preview.PatternSurfaces>0,"Authored pattern did not reach a compatible surface: "+s.Name);
-            if(preview.AnimationBones>0){animated++;preview.SetMotion(AnimalMotion.Walk);preview._Process(.15);}
-            GD.Print($"ANIMAL_REAL {s.Name}: meshes={preview.MeshCount}; shaped={preview.ModifiedMeshes}; pattern={preview.PatternSurfaces}; rig={preview.AnimationBones}; {preview.Warning}");
-            RemoveChild(preview);preview.Free();
+            try
+            {
+                Require(preview.Load(s,out var error),s.Name+": "+error);
+                var r=AnimalRecipe.Default(s) with{Condition=1.1f,Limbs=1.08f,Horns=1.15f,Tone=-.5f};
+                preview.Apply(r);
+                Require(preview.MeshCount>0&&preview.PreviewBounds.Size.IsFinite()&&preview.PreviewBounds.Size.Length()>0,"Invalid real preview: "+s.Name);
+                Require(preview.TintedSurfaces>0,"No coat surface recognized: "+s.Name);
+                int covered=0;
+                for(int pattern=1;pattern<s.Patterns.Length;pattern++)
+                {
+                    preview.Apply(r with{Pattern=pattern});
+                    if(preview.PatternSurfaces==0)
+                        failures.Add(s.Name+" pattern "+s.Patterns[pattern].Name+" did not reach a compatible surface.");
+                    else covered++;
+                }
+                foreach(var motion in Enum.GetValues<AnimalMotion>())
+                {
+                    if(motion==AnimalMotion.Rest||!preview.SupportsMotion(motion))continue;
+                    animated++;
+                    preview.SetMotion(motion);preview._Process(.15);
+                    var clip=preview.BakeMotion();
+                    Require(clip!=null&&clip.GetTrackCount()>0,"Supported animation could not be baked: "+s.Name+" "+motion);
+                }
+                GD.Print($"ANIMAL_REAL {s.Name}: meshes={preview.MeshCount}; shaped={preview.ModifiedMeshes}; patterns={covered}/{s.Patterns.Length-1}; rig={preview.AnimationBones}; {preview.Warning}");
+                if(covered!=s.Patterns.Length-1||preview.ModifiedMeshes==0||preview.AnimationBones==0)
+                    GD.Print("ANIMAL_ASSET_DIAGNOSTICS "+s.Name+" "+preview.AssetDiagnostics());
+            }
+            catch(Exception error)
+            {
+                failures.Add(s.Name+": "+error.Message);
+                GD.Print("ANIMAL_ASSET_DIAGNOSTICS "+s.Name+" "+preview.AssetDiagnostics());
+            }
+            finally{RemoveChild(preview);preview.Free();}
         }
         Require(animated>0,"No real asset exposed a recognized animation rig.");
+        Require(failures.Count==0,string.Join("\n",failures));
     }
 }

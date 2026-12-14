@@ -21,7 +21,7 @@ concurrency:
 jobs:
   lab:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,18 +32,7 @@ jobs:
             /scenes/labs/procedural_animal_lab.tscn
             /tools/csharp/AnimalLabChecks.cs
             /tools/csharp/animal_lab_checks.tscn
-            /models/animals/Realistic_Wolf.blend*
-            /models/animals/White_Tailed_Deer.blend*
-            /models/animals/CornSnake_FIVE_PATTERNS.blend*
-            /models/animals/WolfSpider_Five_Patterns_All_LOD_Fangs.blend*
-            /models/animals/textures/Wolf*
-            /models/animals/textures/Deer_*
-            /models/animals/textures/Gray_Timber_Albedo.png*
-            /models/animals/textures/Charcoal_Albedo.png*
-            /models/animals/textures/Russet_Timber_Albedo.png*
-            /models/animals/textures/Silver_Guard_Albedo.png*
-            /models/animals/textures/CornSnake_*
-            /models/animals/textures/Game_Cornsnake_*
+            /models/animals/
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -112,14 +101,14 @@ jobs:
           tar -xf "$archive"
           sudo ln -sf "$RUNNER_TEMP/blender-$version-linux-x64/blender" /usr/local/bin/blender
           /usr/local/bin/blender --version
-      - name: Import and exercise four real animal models and the lab scene
+      - name: Import and exercise all 36 real animal models and the lab scene
         run: |
           set -euo pipefail
           cp -R models "$ANIMAL_LAB_PROJECT/"
           "$GODOT_BIN" --headless --editor --path "$ANIMAL_LAB_PROJECT" --import 2>&1 | tee "$RUNNER_TEMP/animal-logs/real-import.log"
-          "$GODOT_BIN" --headless --path "$ANIMAL_LAB_PROJECT" --audio-driver Dummy res://tools/csharp/animal_lab_checks.tscn -- real-assets 2>&1 | tee "$RUNNER_TEMP/animal-logs/real.log"
+          "$GODOT_BIN" --headless --path "$ANIMAL_LAB_PROJECT" --audio-driver Dummy res://tools/csharp/animal_lab_checks.tscn -- all-assets 2>&1 | tee "$RUNNER_TEMP/animal-logs/real.log"
           grep -q '^ANIMAL_LAB_PASS ' "$RUNNER_TEMP/animal-logs/real.log"
-          test "$(grep -c '^ANIMAL_REAL ' "$RUNNER_TEMP/animal-logs/real.log")" -eq 4
+          test "$(grep -c '^ANIMAL_REAL ' "$RUNNER_TEMP/animal-logs/real.log")" -eq 36
           if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$RUNNER_TEMP/animal-logs/real.log" | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()

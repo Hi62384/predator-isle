@@ -19,7 +19,9 @@ public static class AnimalMeshVariation
     }
 
     public static ArrayMesh? Deform(ArrayMesh source,Transform3D toModel,AnimalMorph morph,
-        bool namedAppendage,float appendageScale,bool tusk=false)
+        bool namedAppendage,float appendageScale,bool tusk=false,
+        AnimalRegionPattern region=AnimalRegionPattern.None,Func<int,bool>? regionSurface=null,
+        Func<int,bool>? retainVertexColors=null)
     {
         if(MathF.Abs(toModel.Basis.Determinant())<1e-10f)return null;
         var inverse=toModel.AffineInverse();
@@ -154,6 +156,20 @@ public static class AnimalMeshVariation
                 if(tangentValid)output[(int)Mesh.ArrayType.Tangent]=t;
                 shapes.Add(output);
             }
+            if(region!=AnimalRegionPattern.None&&regionSurface?.Invoke(s)==true)
+            {
+                var slot=(int)Mesh.ArrayType.Color;
+                var existing=arrays[slot].VariantType==Variant.Type.Nil?Array.Empty<Color>():arrays[slot].AsColorArray();
+                bool preserve=retainVertexColors?.Invoke(s)==true&&existing.Length==points.Length;
+                var colors=new Color[points.Length];
+                for(int i=0;i<points.Length;i++)
+                {
+                    Color c=preserve?existing[i]:Colors.White;
+                    float shade=AnimalRegionalCoat.Shade(morph,region,toModel*original[i]);
+                    colors[i]=new Color(c.R*shade,c.G*shade,c.B*shade,c.A);
+                }
+                arrays[slot]=colors;
+            }
             arrays[(int)Mesh.ArrayType.Vertex]=points;
             if(normalValid)arrays[(int)Mesh.ArrayType.Normal]=normals;
             if(tangentValid)arrays[(int)Mesh.ArrayType.Tangent]=tangents;
@@ -225,12 +241,13 @@ public static class AnimalAppearance
         return true;
     }
 
-    public static Material Variant(BaseMaterial3D original,Color tint,Texture2D? pattern)
+    public static Material Variant(BaseMaterial3D original,Color tint,Texture2D? pattern,bool regional=false)
     {
         var copy=(BaseMaterial3D)original.Duplicate();
         var c=original.AlbedoColor;
         copy.AlbedoColor=new Color(c.R*tint.R,c.G*tint.G,c.B*tint.B,c.A);
         if(pattern!=null)copy.AlbedoTexture=pattern;
+        if(regional)copy.VertexColorUseAsAlbedo=true;
         return copy;
     }
 }
