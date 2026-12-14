@@ -4,10 +4,10 @@
   "created_at": "2026-12-14T02:57:02.227106673Z",
   "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to proceduralize it, like random variations in the mesh (where changes are appropriate, dont do mesh changes where like theres random noise displacement, but do mesh change like different limb size, or fatness, or horn size for certain animals). also make the animals have a base size that can be changed, and other base stats (although most stats will be based off of base size). also make it so that animal textures can be changed so like different animals can have different skin/fur patterns, and of those patterns, different colors (colors that make sense, like for a forest wolf gray to black would make sense, but purple or fully white wouldnt work)",
   "id": "7ff87dd9291a3bb41316038eff80565a",
-  "latest_commit": "1e1c744c73ff2f97b68e6b570ad49af58489899f",
+  "latest_commit": "d0a45b72cbdbe0cd4627aeedcc0c183b2563c3d3",
   "name": "procedural animals",
-  "notes": "Pushed natural regional coat fallback for species lacking authored alternates, seed mixer, LOD/scale selection repair, all-model/all-pattern validation sweep with diagnostics, and documentation. All source checkpoints verified; actual C# build and Godot checks still required.",
+  "notes": "Earlier 835ede2 full C# build passed and synthetic lab passed 14,009 checks. Real asset check failed because headless Godot lacked a configured Blender executable; fixed via isolated 4.6 editor settings and exact catalog imports at d0a45b7. Independent latest source screening passed 3,600 deterministic seed cases, 196 pattern options and 37,044 regional shade samples; all 36 model and 154 authored atlas paths exist. Latest C# build, synthetic checks and complete real-model/pattern suite require CI results. Draft PR #36 remains unmerged.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T08:40:36.658Z"
+  "updated_at": "2026-12-14T08:42:27.638Z"
 }
