@@ -4,10 +4,10 @@
   "name": "optimization",
   "description": "",
   "order": "1797217022227106611",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106611Z",
-  "updated_at": "2026-12-14T02:57:02.227106611Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:22:04.771Z",
+  "branch": "dev/native-check-guard-forward-port",
+  "latest_commit": "6384e701829cf1f14874cdd198cd33f3258f7212",
+  "notes": "Multiple terrain streaming, GPU and lifecycle optimizations merged; latest guard forward-port #34 passed all six branch runs and merged at 527a239. Stable target-device FPS, full-world memory/throughput and cave performance remain unverified. Main native/Vulkan checks were unfinished; do not treat CI as hardware benchmark."
 }
