@@ -436,6 +436,7 @@ public partial class ChunkTerrain : Node3D
         // aliases rather than clearing a potentially borrowed publication map.
         _staged=new D();_active_chunks=new D();_chunk_pool.Clear();
         ReleaseConfiguredSampler();ReleaseConfigurationResources();
+        dynamicOceanSpectrum?.Dispose();dynamicOceanSpectrum=null;
         ReleaseGeneratedTerrainReferences();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");
     }
@@ -519,7 +520,7 @@ public partial class ChunkTerrain : Node3D
         if(_sampler._coast is not null){_sampler._get_height(p.X,p.Z);var c=_sampler._last_coast;if(c.X>.5)return c.W<0&&(((long)(-(double)c.W-1)&255)/255.0)>.5?"Coastal Dunes / Beaches":"Rocky Coast";}
         return BiomeNames[_get_biome(p.X,p.Z)];
     }
-    public void request_teleport(Vector3 destination){if(!destination.IsFinite())return;_teleport_pending=true;_teleport_destination=destination;_refresh_visible_chunks(destination);}
+    public void request_teleport(Vector3 destination){if(!destination.IsFinite())return;_teleport_pending=true;_teleport_destination=destination;if(nested_rings)RefreshRings(destination,true);else _refresh_visible_chunks(destination);}
     public string get_partition_debug()
     {
         if(nested_rings)return RingDebug();

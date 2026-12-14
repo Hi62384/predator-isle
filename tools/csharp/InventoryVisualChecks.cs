@@ -24,6 +24,7 @@ public partial class InventoryVisualChecks : Node
             Require(DirAccess.MakeDirRecursiveAbsolute(dir) == Error.Ok, "Cannot create screenshot directory.");
             await CaptureLayout(new Vector2I(1280, 720), dir);
             await CaptureLayout(new Vector2I(1536, 1024), dir);
+            await CaptureWorldResources(dir);
             GD.Print($"Inventory visual checks passed: {checks}");
             GetTree().Quit();
         }
@@ -64,6 +65,24 @@ public partial class InventoryVisualChecks : Node
         await WaitDraw();
         Save(viewport, $"{directory}/HUD-{suffix}.png");
         hud.SetOpen(true);
+        for(int i=0;i<120&&!hud.ResourceIconsReady;i++)await WaitDraw();
+        Require(hud.ResourceIconsReady,"Textured resource icon studio failed.");
+        foreach(var definition in InventoryResources.All)
+        {
+            using var image=hud.ResourceIcon(definition.Kind)!.GetImage();
+            int visible=0,clear=0;
+            var colors=new System.Collections.Generic.HashSet<int>();
+            for(int y=0;y<image.GetHeight();y+=2)for(int x=0;x<image.GetWidth();x+=2)
+            {
+                var pixel=image.GetPixel(x,y);
+                if(pixel.A>.65f){visible++;colors.Add((pixel.R8/8<<10)|(pixel.G8/8<<5)|pixel.B8/8);}
+                if(pixel.A<.05f)clear++;
+            }
+            Require(visible>250&&clear>250&&colors.Count>12,
+                "Resource thumbnail has no textured model or transparent background: "+definition.Kind);
+            Require(image.SavePng($"{directory}/Resource-{definition.Kind}-{suffix}.png")==Error.Ok,
+                "Could not retain resource icon evidence.");
+        }
         await WaitDraw();
         var bounds = new Rect2(Vector2.Zero, new Vector2(size.X, size.Y));
         Require(bounds.Encloses(panel.GetGlobalRect()), $"Inventory clipped at {suffix}.");
@@ -95,7 +114,56 @@ public partial class InventoryVisualChecks : Node
         await WaitDraw();
         Require(first.ButtonPressed && ((Label)root.FindChild("SelectionTitle", true, false)!).Text == "Wood",
             "Selected storage slot does not update the inspector.");
+        var slider=(HSlider)root.FindChild("ActionAmountSlider",true,false)!;
+        var number=(LineEdit)root.FindChild("ActionAmount",true,false)!;
+        var split=(Button)root.FindChild("ActionSplit",true,false)!;
+        var drop=(Button)root.FindChild("ActionDrop",true,false)!;
+        var max=(Button)root.FindChild("ActionMax",true,false)!;
+        Require(slider.Editable&&slider.MinValue==1&&slider.MaxValue==120&&
+            panel.GetGlobalRect().Encloses(slider.GetGlobalRect()),"Quantity slider is missing or clipped.");
+        slider.Value=27;
+        Require(number.Text=="27"&&!split.Disabled,"Slider did not synchronize the split quantity.");
+        number.Text="42";
+        number.EmitSignal(LineEdit.SignalName.TextChanged,number.Text);
+        Require(slider.Value==42,"Manual entry did not synchronize the slider.");
+        number.Text="999999";
+        number.EmitSignal(LineEdit.SignalName.TextChanged,number.Text);
+        Require(slider.Value==120&&split.Disabled,"Out-of-range manual edit escaped the stack bounds.");
+        number.Text="invalid";
+        number.EmitSignal(LineEdit.SignalName.TextChanged,number.Text);
+        number.EmitSignal(LineEdit.SignalName.TextSubmitted,number.Text);
+        Require(number.Text=="120"&&slider.Value==120,"Invalid manual edit changed the last valid quantity.");
+        max.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(slider.Value==120&&number.Text=="120"&&split.Disabled&&!drop.Disabled,
+            "MAX must permit a full drop but not a full-stack split.");
+        slider.Value=17;
+        split.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitDraw();
+        Require(hud.Inventory.At(InventoryAddress.Backpack(0)).Quantity==103&&hud.Inventory.Count(ResourceKind.Wood)==120,
+            "Slider split lost or duplicated resources.");
+        Require(slider.MaxValue==103&&number.Text=="17"&&slider.Value==17,
+            "Quantity controls did not clamp after a split.");
+        // Restore the test cohort for the existing drag/drop checks.
+        Require(hud.Inventory.Move(InventoryAddress.Backpack(7),InventoryAddress.Backpack(0),17),
+            "Could not merge the test split back into the original stack.");
+        await WaitDraw();
+        InventoryDropRequest? amountDrop=null;
+        void RecordAmountDrop(InventoryDropRequest request)
+        {amountDrop=request;hud.CompleteDrop(false,"Quantity-only fixture");}
+        hud.DropRequested+=RecordAmountDrop;
+        slider.Value=47;
+        drop.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(amountDrop is {Kind:ResourceKind.Wood,Quantity:47}&&hud.Inventory.Count(ResourceKind.Wood)==120,
+            "Immediate slider drop did not use the selected integer.");
+        amountDrop=null;
+        number.Text="19";
+        number.EmitSignal(LineEdit.SignalName.TextChanged,number.Text);
+        drop.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(amountDrop is {Kind:ResourceKind.Wood,Quantity:19},"Unsubmitted manual number was not used for dropping.");
+        hud.DropRequested-=RecordAmountDrop;
+        slider.Value=47;
         Save(viewport, $"{directory}/Selected-{suffix}.png");
+        slider.Value=1;
         var resourceMode = (Button)root.FindChild("ResourceViewMode", true, false)!;
         resourceMode.EmitSignal(BaseButton.SignalName.Pressed);
         await WaitDraw();
@@ -129,6 +197,44 @@ public partial class InventoryVisualChecks : Node
         Require(!first.ButtonPressed && hud.SelectedQuickSlot == 0, "Closing inventory lost quick slot selection.");
         viewport.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task CaptureWorldResources(string directory)
+    {
+        var viewport=new SubViewport{Size=new Vector2I(960,720),OwnWorld3D=true,
+            RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
+        AddChild(viewport);
+        using var env=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Color,
+            BackgroundColor=new Color(.22f,.29f,.35f),AmbientLightSource=Godot.Environment.AmbientSource.Color,
+            AmbientLightColor=new Color(.88f,.94f,1),AmbientLightEnergy=.65f};
+        viewport.AddChild(new WorldEnvironment{Environment=env});
+        viewport.AddChild(new DirectionalLight3D{RotationDegrees=new Vector3(-48,-28,0),
+            LightColor=new Color(1,.95f,.88f),LightEnergy=1.35f,ShadowEnabled=true});
+        using var groundMaterial=new StandardMaterial3D{AlbedoColor=new Color(.28f,.25f,.19f),Roughness=.94f};
+        using var groundMesh=new PlaneMesh{Size=new Vector2(14,14)};
+        viewport.AddChild(new MeshInstance3D{Mesh=groundMesh,MaterialOverride=groundMaterial});
+        var piles=new WorldResourcePiles();
+        viewport.AddChild(piles);
+        var inventory=SpaceInventory.WithTestResources();
+        int i=0;
+        foreach(var definition in InventoryResources.All)
+        {
+            var address=InventoryAddress.Backpack(i);
+            Require(inventory.At(address).Kind==definition.Kind,"Resource fixture no longer matches starting slots.");
+            Require(piles.TryDrop(inventory,new InventoryDropRequest(address,definition.Kind,1,inventory.Revision),
+                new Vector3((i%3-1)*.9f,0,(i/3-1)*.9f)),"Could not render real dropped "+definition.Kind);
+            i++;
+        }
+        Require(piles.PileCount==7,"Resource model fixture lost a resource.");
+        var camera=new Camera3D{Current=true,Position=new Vector3(2.4f,3.2f,3.4f),
+            Projection=Camera3D.ProjectionType.Orthogonal,Size=3.6f};
+        viewport.AddChild(camera);camera.LookAt(Vector3.Zero,Vector3.Up);
+        try
+        {
+            for(int frame=0;frame<6;frame++)await WaitDraw();
+            Save(viewport,directory+"/DroppedResources.png");
+        }
+        finally{viewport.QueueFree();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);}
     }
 
     private async Task Drag(SubViewport viewport, Vector2 from, Vector2 to)

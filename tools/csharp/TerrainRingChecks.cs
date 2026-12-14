@@ -34,6 +34,15 @@ internal static class TerrainRingChecks
             "A drained queue permanently lost an exact requested terrain owner");
         require(stream.ReconcileIdleCanonicalWork()==0&&pending.Count==1,
             "Idle canonical reconciliation duplicated pending work");
+        long priorGeneration=stream.Generation;
+        stream.AllowLocalPublication=false;
+        require(stream.Request(plan,16,1,forceAtomic:true)&&stream.Generation>priorGeneration&&
+            stream.ReadyPatches==1&&stream.PendingPatches==1,
+            "An atomic teleport on the same requested cut kept a local transaction or discarded reusable numerical work");
+        using var budgetSettings=new TerrainRingSettings{upload_budget_ms=1.5};
+        var budget=new TerrainRingBudget(budgetSettings);
+        require(budget.PublicationMilliseconds(false)==1.5&&budget.PublicationMilliseconds(true)==12,
+            "Teleport staging budget leaked into normal streaming or remained frame-starved");
     }
 
     private static void CheckPreviewKnotScratch(Action<bool,string> require)

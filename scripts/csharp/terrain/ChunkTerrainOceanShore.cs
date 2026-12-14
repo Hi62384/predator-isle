@@ -20,6 +20,15 @@ public partial class ChunkTerrain
         if(DisplayServer.GetName()=="headless"||authority_only||oceanBaseMaterial is null)return;
         oceanPresentationTime+=Math.Max(0,delta);
         RenderingServer.GlobalShaderParameterSet("predator_ocean_time",(float)oceanPresentationTime);
+        // Retain complete FFT snapshots while the sea is too distant
+        // for the opaque-ocean LOD to resolve them.
+        var camera=GetViewport().GetCamera3D();
+        bool resolvedSea=camera is null||Math.Abs(camera.GlobalPosition.Y-water_level)<11000;
+        if(_water is {Visible:true}&&dynamicOceanSpectrum is not null&&resolvedSea)
+        {
+            double speed=Math.Clamp((double)P("wave_speed"),0,5);
+            dynamicOceanSpectrum.Advance(delta*speed,oceanPresentationTime*speed);
+        }
     }
     private ulong oceanShoreNextScan;
     private Vector2 oceanShoreLastFocus=Vector2.Inf;
@@ -165,7 +174,10 @@ public partial class ChunkTerrain
         }
         Vector2 focus=new(eye.X,eye.Z);
         ulong now=Time.GetTicksUsec();
-        bool relocated=!oceanShoreLastFocus.IsFinite()||oceanShoreLastFocus.DistanceSquaredTo(focus)>12*12;
+        bool relocated=!oceanShoreLastFocus.IsFinite()||oceanShoreLastFocus.DistanceSquaredTo(focus)>55*55;
+        // Ordinary movement keeps the preceding valid lip/spray batch
+        // until its replacement is available. Large relocations and cave
+        // invalidations still discard the old geometry immediately.
         if(relocated)InvalidateOceanShoreEffects(false);
         if(now<oceanShoreNextScan)return;
         // At most two scans a second. Every height comes from immutable
@@ -175,7 +187,7 @@ public partial class ChunkTerrain
         oceanShorePlan??=new OceanShorePlan();
         oceanShorePlan.Rebuild(focus,(float)water_level,PublishedOceanHeight,BlockedOceanShore);
         if(oceanShorePlan.Count==0){oceanShoreRenderer?.Hide();return;}
-        oceanShoreRenderer??=new OceanShoreRenderer(this,oceanBaseMaterial,ocean_spray);
+        oceanShoreRenderer??=new OceanShoreRenderer(this,oceanBaseMaterial,ocean_spray,dynamicOceanSpectrum);
         oceanShoreRenderer.Publish(oceanShorePlan.Origin,oceanShorePlan.Anchors,(float)water_level);
         oceanShoreRenderer.SetSprayVisible(ocean_spray);
     }
