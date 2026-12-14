@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0y85ni8yn0pa"
-path="res://.godot/imported/Cold_charcoal_albedo.png-376838802d6090147069a04c3981e9f1.ctex"
+path.s3tc="res://.godot/imported/Cold_charcoal_albedo.png-376838802d6090147069a04c3981e9f1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/stations/textures/Cold_charcoal_albedo.png"
-dest_files=["res://.godot/imported/Cold_charcoal_albedo.png-376838802d6090147069a04c3981e9f1.ctex"]
+dest_files=["res://.godot/imported/Cold_charcoal_albedo.png-376838802d6090147069a04c3981e9f1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

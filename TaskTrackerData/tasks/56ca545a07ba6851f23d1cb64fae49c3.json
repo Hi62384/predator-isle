@@ -4,10 +4,10 @@
   "name": "basic resources",
   "description": "",
   "order": "1797217022227106634",
-  "status": "working_on",
+  "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106634Z",
-  "updated_at": "2026-12-14T02:57:02.227106634Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:21:07.886Z",
+  "branch": "dev/graphics-realism-gameplay-overhaul",
+  "latest_commit": "cc923580de58ca10788417058787080e22ba6cc3",
+  "notes": "Seven basic resources have textured meshes, matching icons and drop/pickup stacks. PR #27 and #31 merged; #31 passed eight workflows including player, native and visual regression. Test inventory, resource piles and stack split/drop; harvesting/crafting are separate tasks."
 }

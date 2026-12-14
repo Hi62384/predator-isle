@@ -1,13 +1,13 @@
 {
-  "id": "17784b69926b70f820e9590198ca8bd7",
+  "branch": "dev/terrain-repair-forward-port",
   "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
-  "name": "make terrain generation good",
+  "created_at": "2026-12-14T02:57:02.227106607Z",
   "description": "",
+  "id": "17784b69926b70f820e9590198ca8bd7",
+  "latest_commit": "c60d37cff94a052a3462c33a1830a2498a33497b",
+  "name": "make terrain generation good",
+  "notes": "PR #33 terrain curvature, island sampling and seam repairs merged at 7dae7a9. All six branch workflows and five main workflows passed. Test varied biomes, terrain generation, seams and streaming in F5. Cave quality and hardware optimization tracked separately.",
   "order": "1797217022227106607",
   "status": "not_started",
-  "created_at": "2026-12-14T02:57:02.227106607Z",
-  "updated_at": "2026-12-14T02:57:02.227106607Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T07:14:23.890323400Z"
 }

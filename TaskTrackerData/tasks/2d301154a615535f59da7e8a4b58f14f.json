@@ -1,13 +1,13 @@
 {
-  "id": "2d301154a615535f59da7e8a4b58f14f",
+  "branch": "dev/cave-natural-shape-regression",
   "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
-  "name": "make cave generation good",
+  "created_at": "2026-12-14T02:57:02.227106610Z",
   "description": "",
+  "id": "2d301154a615535f59da7e8a4b58f14f",
+  "latest_commit": "c21011085a1c6734dc57479440a55b7c25b1df1b",
+  "name": "make cave generation good",
+  "notes": "Walkable tunnel-first network merged earlier (PR #18); follow-up #23 restores irregular geology. Latest head still requires native geometry, frame pacing, live entrance and visual validation; not ready for manual acceptance.",
   "order": "1797217022227106610",
   "status": "not_started",
-  "created_at": "2026-12-14T02:57:02.227106610Z",
-  "updated_at": "2026-12-14T02:57:02.227106610Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T07:12:22.149172200Z"
 }

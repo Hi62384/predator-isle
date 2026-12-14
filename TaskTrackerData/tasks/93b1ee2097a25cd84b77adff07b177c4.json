@@ -4,10 +4,10 @@
   "name": "environmental object studio",
   "description": "",
   "order": "1797217022227106660",
-  "status": "not_started",
+  "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106660Z",
-  "updated_at": "2026-12-14T02:57:02.227106660Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:00.532Z",
+  "branch": "main",
+  "latest_commit": "329990d75c977c012b7d456c788f9ebf5079a7d1",
+  "notes": "Environment Prop Studio source embedded, upstream curated v0.9.7 (58 base forms, 174 grouped IDs). Main embedded-studio native smoke passed at 329990d (default geometry and catalogue, both scenes); open res://studio_sources/PredatorIsleEnvironmentGenerator/scenes/Main.tscn with F6. Full catalogue includes missing external assets, renderer/Windows visual review and gameplay spawning not established."
 }

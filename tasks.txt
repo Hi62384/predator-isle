@@ -3,7 +3,14 @@
 -biomesAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 -cavesCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
 -cave biomes
+-implement all terrain biomes
+-liquids on terrain
+-make terrain generation good
+-implement all cave biomes
+-liquids in caves
+-make cave generation good
 -optimization
+
 
 -------------------------------PLAYER MOVEMENT SYSTEM AROUND TERRAIN SYSTEM WITH MULTIPLAYER SYNC
 -player walking in 3d worldBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -26,7 +33,7 @@
 -inventoryAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 -first person handsCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 -basic resourcesCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
--procedural item maker
+-procedural item makerCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 -crafting menu and crafting items
 -holding and using items
 -projectile items, and reloading
@@ -46,12 +53,16 @@
 -------------------------------ALIEN GENERATOR
 -alien generator for blobsCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 -alien generator for humanoids
+-alien generator for creatures
 
 
 
 --------------------------------HARVESTING, MONUMENTS, AND ENVIRONMENTAL OBJECTS
+-environmental object studio
 -environmental objects spawning on terrain and caves
 -environmental object harvestable
+-terrain decorations
+-cave decorations
 -procedural monument maker
 -monuments spawning on terrain
 -monuments spawning in caves
@@ -68,9 +79,6 @@
 -animal spawn system
 -aliens spawning
 
-
-
---------------------------------TERRAIN AND CAVES OVERHAUL
 
 
 
@@ -103,8 +111,8 @@
 
 
 -------------------------------- CHARACTER CREATOR
--character creator menuCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
--custom character creation
+-custom character creationBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-character creator menu
 -saving characters
 -loading characters in the game
 -make characters work with multiplayer

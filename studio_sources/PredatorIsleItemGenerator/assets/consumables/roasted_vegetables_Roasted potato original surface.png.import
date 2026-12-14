@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kw3v255p88tw"
-path="res://.godot/imported/roasted_vegetables_Roasted potato original surface.png-a65be6076253d1d8fb8329ac74b08660.ctex"
+path.s3tc="res://.godot/imported/roasted_vegetables_Roasted potato original surface.png-a65be6076253d1d8fb8329ac74b08660.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "513afc687712e3518980ac9335c68fd2"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/consumables/roasted_vegetables_Roasted potato original surface.png"
-dest_files=["res://.godot/imported/roasted_vegetables_Roasted potato original surface.png-a65be6076253d1d8fb8329ac74b08660.ctex"]
+dest_files=["res://.godot/imported/roasted_vegetables_Roasted potato original surface.png-a65be6076253d1d8fb8329ac74b08660.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

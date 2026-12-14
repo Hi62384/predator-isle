@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8w15xeq3faej"
-path="res://.godot/imported/prepared_vegetable_meals_Carrot original surface.png-134c94b3b09134c2b91df0b6887d0679.ctex"
+path.s3tc="res://.godot/imported/prepared_vegetable_meals_Carrot original surface.png-134c94b3b09134c2b91df0b6887d0679.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d1ea6c1de5a594f485ec30f7c5ce2bc8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://studio_sources/PredatorIsleItemGenerator/assets/consumables/prepared_vegetable_meals_Carrot original surface.png"
-dest_files=["res://.godot/imported/prepared_vegetable_meals_Carrot original surface.png-134c94b3b09134c2b91df0b6887d0679.ctex"]
+dest_files=["res://.godot/imported/prepared_vegetable_meals_Carrot original surface.png-134c94b3b09134c2b91df0b6887d0679.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
