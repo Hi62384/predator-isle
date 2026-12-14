@@ -4,10 +4,10 @@
   "name": "terrain decorations",
   "description": "",
   "order": "1797217022227106663",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106663Z",
-  "updated_at": "2026-12-14T02:57:02.227106663Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:45.184Z",
+  "branch": "main",
+  "latest_commit": "7dae7a9b4e804c8aaf7c76310dd5f7d9a987ae00",
+  "notes": "Existing terrain biome feature geometry and structure placement cover natural formations, but full environmental-prop studio catalogue placement and all-biome decoration visual acceptance are not established. Native terrain validation passed at 7dae7a9."
 }
