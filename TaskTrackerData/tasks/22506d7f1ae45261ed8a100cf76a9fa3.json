@@ -4,10 +4,10 @@
   "name": "cave biomes",
   "description": "",
   "order": "1797217022227106604",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106604Z",
-  "updated_at": "2026-12-14T02:57:02.227106604Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:22:04.771Z",
+  "branch": "dev/cave-natural-shape-regression",
+  "latest_commit": "c21011085a1c6734dc57479440a55b7c25b1df1b",
+  "notes": "Cave biome definitions, regional selection, materials and formations exist; Default, Frozen, Crystal and Magma registered in config. Current cave morphology/entrance changes and broad native traversal/appearance checks still underway in #23."
 }
