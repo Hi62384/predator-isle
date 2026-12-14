@@ -4,10 +4,10 @@
   "name": "ocean terrain",
   "description": "",
   "order": "1797217022227106706",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106706Z",
-  "updated_at": "2026-12-14T02:57:02.227106706Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:45.184Z",
+  "branch": "main",
+  "latest_commit": "7dae7a9b4e804c8aaf7c76310dd5f7d9a987ae00",
+  "notes": "Basic submerged seabed exists in TerrainHeightField (ocean_depth, seabed_relief), together with validated coastal terrain. Dedicated underwater biome content, underwater exploration and visual acceptance remain open."
 }
