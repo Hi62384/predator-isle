@@ -22,18 +22,19 @@ static func rope(c:Dictionary)->Node3D:
  var length=p(c,"length",4);var diameter=p(c,"diameter",.010);var flex=p(c,"flexibility",.7);var core=p(c,"core_thickness",.25) if enabled(c,"core") else 0.0
  var strands=clampi(int(p(c,"strand_count",3)),2,8);var pattern=str(c.get("parameters",{}).get("pattern","laid"));var material_id=mid(c,"fibers","braided_natural_rope")
  var is_wire=material_id=="steel_cable";var is_sinew=material_id=="sinew_cord"
- var turns=maxi(2,int(ceil(length/(TAU*.15))));var radius=length/(TAU*turns);var samples_per_turn=[20,28,36][clampi(int(c.get("lod",1)),0,2)]
- var samples=turns*samples_per_turn;var pitch=diameter*1.22;var seed_value=int(c.get("seed",731));var phase=posmod(seed_value,107)*.038
- var path:Array=[];var outward:Array=[];var angular=[]
- for i in range(samples+1):
-  var t=float(i)/samples;var a=t*TAU*turns
-  var wobble=1.0+(.012+.018*flex)*sin(a*2.0+phase)+.009*sin(a*3.0-phase)
-  path.append(Vector3(cos(a)*radius*wobble,diameter*.65+t*turns*pitch,sin(a)*radius*wobble*(.94+.04*flex)))
-  outward.append(Vector3(cos(a),0,sin(a)));angular.append(a)
+ var turns=maxi(2,int(ceil(length/(TAU*.15))));var samples_per_turn:int=[36,48,64][clampi(int(c.get("lod",1)),0,2)]
+ var samples=turns*samples_per_turn;var seed_value=int(c.get("seed",731));var phase=posmod(seed_value,107)*.038
+ var path:=coil_centerline(length,diameter,flex,float(c.get("quality",1)),seed_value,samples,turns)
+ var outward:Array=[];var across:Array=[]
+ for i in range(path.size()):
+  var direction:Vector3=(path[mini(i+1,samples)]-path[maxi(i-1,0)]).normalized()
+  var radial:Vector3=Vector3(path[i].x,0,path[i].z).normalized()
+  radial=(radial-direction*radial.dot(direction)).normalized()
+  outward.append(radial);across.append(direction.cross(radial).normalized())
  var strand_radius=diameter*(.25 if strands<=3 else .18 if strands<=5 else .135)
  var orbit=diameter*.5-strand_radius
  if core>0:orbit=maxf(orbit,diameter*core*.5+strand_radius*.65)
- var twists=float(samples)/12.0
+ var twists=float(turns)*minf(float(samples_per_turn)/10.0,4.8)
  var assemblies={"fibers":[],"finished_ends":[]}
  for strand in range(strands):
   var points:Array=[]
@@ -41,7 +42,7 @@ static func rope(c:Dictionary)->Node3D:
    var t=float(i)/samples;var theta=t*TAU*twists+TAU*strand/strands
    if pattern=="braided":theta+=.36*sin(t*TAU*twists*.5+TAU*strand/strands)
    var radial=orbit*(1+.045*sin(theta*2+phase)) if not is_wire else orbit
-   points.append(path[i]+outward[i]*cos(theta)*radial+Vector3.UP*sin(theta)*radial*(.65 if is_sinew else 1.0))
+   points.append(path[i]+outward[i]*cos(theta)*radial+across[i]*sin(theta)*radial*(.65 if is_sinew else 1.0))
   var label="LaidStrand%02d"%strand
   var node=part(root,c,tube(points,strand_radius,[4,5,6][clampi(int(c.get("lod",1)),0,2)]),label,"fibers","braided_natural_rope",PI*strand_radius*strand_radius*length*1.08)
   node.set_meta("cordage_path",points);assemblies.fibers.append(label)
@@ -55,13 +56,47 @@ static func rope(c:Dictionary)->Node3D:
   else:
    var bind:Array=[]
    for j in range(49):
-    var t=float(j)/48;var center=endpath[0].lerp(endpath[-1],t);var angle=t*TAU*5
-    bind.append(center+outward[index]*cos(angle)*diameter*.52+Vector3.UP*sin(angle)*diameter*.52)
+    var t=float(j)/48;var u:float=t*3.0;var j0:int=mini(int(floor(u)),2);var blend:float=u-j0
+    var i0:int=index+direction*j0;var i1:int=i0+direction
+    var center:Vector3=path[i0].lerp(path[i1],blend);var angle=t*TAU*5
+    var axis:Vector3=outward[i0].lerp(outward[i1],blend).normalized()
+    var binormal:Vector3=across[i0].lerp(across[i1],blend).normalized()
+    bind.append(center+axis*cos(angle)*diameter*.52+binormal*sin(angle)*diameter*.52)
    part(root,c,tube(bind,diameter*.065,6),label,"finished_ends","sinew_cord",PI*pow(diameter*.065,2)*TAU*diameter*.52*5)
   assemblies.finished_ends.append(label)
  root.set_meta("assemblies",assemblies);root.set_meta("complete",true);root.set_meta("sockets",[])
- root.set_meta("cordage_length_m",length);root.set_meta("construction_family","wire_lay" if is_wire else "flat_sinew_lay" if is_sinew else pattern+"_fiber_lay")
+ root.set_meta("cordage_length_m",length);root.set_meta("cordage_centerline_length_m",path_length(path));root.set_meta("construction_family","wire_lay" if is_wire else "flat_sinew_lay" if is_sinew else pattern+"_fiber_lay")
  return root
+
+# A visible, seated loose tail at the bottom and a distinct final turn
+# replace the perfectly stacked circular hoops. Solve the actual sampled
+# centreline length rather than claiming length from the nominal radius.
+static func coil_centerline(length:float,diameter:float,flex:float,quality:float,seed_value:int,samples:int,turns:int)->Array:
+ var phase:float=posmod(731 if quality>=1.0 else seed_value,107)*.038
+ var winding:float=turns-.24
+ var path:Array=[]
+ var pitch:float=diameter*1.38
+ var radius:float=length/(TAU*winding)
+ for i in range(samples+1):
+  var t:float=float(i)/samples;var a:float=t*TAU*winding
+  var tail:float=pow(1.0-clampf(t*winding/.25,0,1),2)
+  var final_turn:float=pow(clampf((t*winding-winding+.23)/.23,0,1),2)
+  var variation:float=(.009+.018*flex)*(1.0-.55*quality)
+  var wobble:float=1.0+variation*sin(a*2.0+phase)+variation*.45*sin(a*3.0-phase)
+  var r:float=radius*wobble*(1.0+(.18+.14*flex)*tail+.05*final_turn)
+  path.append(Vector3(cos(a)*r,diameter*.65+t*winding*pitch,sin(a)*r*(.94+.04*flex)))
+ # Only scale the planar radius; the vertical turn spacing is never
+ # compressed. Four corrections converge to the target for valid profiles.
+ for iteration in range(4):
+  var factor:float=length/maxf(path_length(path),.001)
+  for i in path.size():
+   var point:Vector3=path[i];point.x*=factor;point.z*=factor;path[i]=point
+ return path
+
+static func path_length(path:Array)->float:
+ var length:float=0.0
+ for i in range(1,path.size()):length+=path[i-1].distance_to(path[i])
+ return length
 
 static func bag(c:Dictionary)->Node3D:
  var root=Node3D.new();root.name="TailoredBag";var profile=str(c.profile_id);var w=p(c,"width",.34);var h=p(c,"height",.48);var d=p(c,"depth",.18)

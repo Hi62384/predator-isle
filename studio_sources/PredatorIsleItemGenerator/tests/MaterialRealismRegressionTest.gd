@@ -60,5 +60,12 @@ func run()->void:
 	M.apply_workmanship(material_root,{"condition":.9,"quality":.8,"seed":12})
 	if not fixture.material_override.uv1_scale.is_equal_approx(Vector3(13,7,1)):failures.append("Generated surface UV scale was discarded")
 	material_root.free()
+	var imported:=StandardMaterial3D.new()
+	imported.albedo_color=Color(.31,.28,.24);imported.roughness=.72;imported.metallic=.45
+	imported.uv1_scale=Vector3(2,3,1);imported.albedo_texture=canvas.albedo_texture
+	var completed:=M.age_authored_station(imported,"iron",1.0,1.0,731)
+	if not completed.normal_texture or not completed.roughness_texture:failures.append("Station material fallback did not supply missing maps")
+	if completed.albedo_texture!=imported.albedo_texture or not completed.albedo_color.is_equal_approx(imported.albedo_color) or not completed.uv1_scale.is_equal_approx(imported.uv1_scale):failures.append("Authored station material identity was changed")
+	if imported.normal_texture or imported.roughness_texture:failures.append("Imported station source mutated")
 	print("MATERIAL_REALISM_REGRESSION ",material_count," materials; ",failures)
 	quit(0 if failures.is_empty() else 1)

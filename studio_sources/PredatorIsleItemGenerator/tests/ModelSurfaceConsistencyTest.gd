@@ -46,6 +46,7 @@ func run()->void:
  if normalized.components.lower_shelf.material_id!="steel":errors.append("Older partial shelf config did not inherit worktop")
  old.components.lower_shelf={"enabled":true,"material_id":"granite"}
  if G.normalize(old).components.lower_shelf.material_id!="granite":errors.append("Explicit shelf selection was overwritten")
+ check_cordage_and_timber()
  print("MODEL_SURFACE_CONSISTENCY ",errors)
  quit(0 if errors.is_empty() else 1)
 
@@ -75,3 +76,28 @@ func check_independent(cfg:Dictionary,role:String,parent_role:String,expected:St
  var audit:=A.inspect(result.root)
  if not audit.errors.is_empty():errors.append(label+" invalid geometry "+str(audit.errors))
  result.root.free();G.clear_cache()
+
+func check_cordage_and_timber()->void:
+ var fiber=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/SurvivalFiberProfiles.gd")
+ for length:float in [.65,2.0,4.0,8.0,12.0]:
+  for diameter:float in [.003,.012,.028]:
+   for flex:float in [.1,.9]:
+    var turns:int=maxi(2,int(ceil(length/(TAU*.15))))
+    var points:Array=fiber.coil_centerline(length,diameter,flex,.6,19,turns*48,turns)
+    if absf(fiber.path_length(points)-length)>length*.002:errors.append("Cordage sampled length inaccurate")
+    if points[0].distance_to(points[-1])<diameter:errors.append("Cordage loose ends overlap")
+    for i in range(1,points.size()):
+     if not points[i].is_finite() or points[i].y<=points[i-1].y:errors.append("Cordage path invalid");break
+ var a:=C.timber_offset({"seed":12,"quality":1.0},"Board1")
+ var b:=C.timber_offset({"seed":42,"quality":1.0},"Board1")
+ if a!=b or a==C.timber_offset({"seed":12,"quality":1.0},"Board2"):errors.append("Timber grain is not distinct and canonical")
+ var cfg:=R.default_config("storage_container","box")
+ var result:=G.generate(cfg)
+ if result.root==null or result.status!="ready":errors.append("Storage timber generation failed")
+ else:
+  var offsets:Dictionary={}
+  for node in result.root.find_children("*","MeshInstance3D",true,false):
+   if node.has_meta("timber_grain_offset_m"):offsets[node.get_meta("timber_grain_offset_m")]=true
+  if offsets.size()<4:errors.append("Storage planks reuse a single grain sample")
+  result.root.free()
+ G.clear_cache()

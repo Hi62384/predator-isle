@@ -135,6 +135,18 @@ internal static class OceanSurfaceChecks
                 "Directional spectral cascade missing: "+name);
             using var image=spectrum!.GetImage();
             require(image.HasMipmaps(),"Spectral cascade has no filtered coverage mip chain: "+name);
+            image.ClearMipmaps();
+            image.Convert(Image.Format.Rgba8);
+            byte[] channels=image.GetData();
+            int positive=0;double coverageSum=0;
+            for(int j=3;j<channels.Length;j+=4)
+            {
+                if(channels[j]>6)positive++;
+                coverageSum+=channels[j]/255.0;
+            }
+            int texels=image.GetWidth()*image.GetHeight();
+            require(positive>0&&positive<texels*.14&&coverageSum/texels<.055,
+                "Baked whitecap source still contains broad, weak coverage: "+name);
         }
         var openDetail=ChunkTerrain.BindOceanDetail(open);
         require(coastDetail is not null&&openDetail==coastDetail,
@@ -493,8 +505,58 @@ internal static class OceanSurfaceChecks
                 }
                 GD.Print($"OCEAN_WHITECAP_COVERAGE {capPixels}/{capSamples}");
                 SaveCapture(noWhitecaps,"high-altitude-without-whitecaps");
+                // Freeze time and move the actual presentation mesh. The
+                // coverage debug view isolates foam from specular/reflection.
+                coast.SetShaderParameter("ocean_debug_foam",true);
+                using var foamBefore=await Capture();
+                var oldOceanPosition=ocean.Position;
+                ocean.Position+=new Vector3(2,0,-2);
+                using var foamAfter=await Capture();
+                ocean.Position=oldOceanPosition;
+                coast.SetShaderParameter("ocean_debug_foam",false);
+                double foamError=0;int foamCount=0;
+                for(int y=12;y<foamBefore.GetHeight()-12;y+=3)for(int x=12;x<foamBefore.GetWidth()-12;x+=3){
+                    foamError+=Math.Abs(foamBefore.GetPixel(x,y).R-foamAfter.GetPixel(x,y).R);foamCount++;
+                }
+                double meanFoamError=foamError/Math.Max(1,foamCount);
+                GD.Print($"OCEAN_FOAM_RECENTER_MAE {meanFoamError:F6}");
+                require(meanFoamError<.035,$"Frozen-time foam shifts with the mesh origin: {meanFoamError:F6}.");
                 require(capPixels>0&&capPixels<capSamples*.28,
                     $"Offshore whitewater is absent or spreads over too much of the surface: {capPixels}/{capSamples}.");
+                // Apply the same native image gate to the evolving FFT.
+                using(var evolution=new OceanSpectrumPlayback())
+                {
+                    try
+                    {
+                        evolution.Seek(1.4);evolution.Attach(coast);
+                        using var liveCaps=await Capture();
+                        coast.SetShaderParameter("ocean_whitecaps_enabled",false);
+                        using var liveClear=await Capture();
+                        coast.SetShaderParameter("ocean_whitecaps_enabled",true);
+                        int livePixels=0;
+                        for(int y=8;y<liveCaps.GetHeight()-8;y+=2)for(int x=8;x<liveCaps.GetWidth()-8;x+=2)
+                        {
+                            var cap=liveCaps.GetPixel(x,y);var clear=liveClear.GetPixel(x,y);
+                            if((cap.R+cap.G+cap.B-clear.R-clear.G-clear.B)/3f>.012f)livePixels++;
+                        }
+                        SaveCapture(liveCaps,"fft-high-altitude-open");
+                        SaveCapture(liveClear,"fft-high-altitude-without-whitecaps");
+                        GD.Print($"OCEAN_FFT_WHITECAP_COVERAGE {livePixels}/{capSamples}");
+                        require(livePixels>0&&livePixels<capSamples*.28,
+                            $"FFT offshore foam is absent or excessive: {livePixels}/{capSamples}.");
+                        evolution.Seek(2.15);
+                        using var next=await Capture();
+                        int moving=0;
+                        for(int y=8;y<next.GetHeight()-8;y+=2)for(int x=8;x<next.GetWidth()-8;x+=2)
+                            if(Difference(liveCaps.GetPixel(x,y),next.GetPixel(x,y))>.003f)moving++;
+                        require(moving>capSamples/20,"The rendered FFT snapshot did not evolve.");
+                    }
+                    finally
+                    {
+                        coast.SetShaderParameter("ocean_whitecaps_enabled",true);
+                        ChunkTerrain.BindOceanSpectrum(coast);
+                    }
+                }
                 coast.SetShaderParameter("ocean_detail_enabled",false);
                 using var aerialFlat=await Capture();
                 coast.SetShaderParameter("ocean_detail_enabled",true);

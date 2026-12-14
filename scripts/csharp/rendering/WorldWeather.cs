@@ -30,6 +30,9 @@ public partial class WorldWeather : Node
     private DayNightClock clock = null!;
     private MeteorTimeline meteors = null!;
     private ShaderMaterial? material;
+    private MeshInstance3D? depthCloudQuad;
+    private bool depthCloudsVisible;
+    internal bool DepthCloudsVisible => depthCloudsVisible;
     private WorldEnvironmentResource environment = null!;
     private DirectionalLight3D sun = null!;
     private float baseSun, baseAmbient, baseFogDensity;
@@ -155,6 +158,37 @@ public partial class WorldWeather : Node
         var camera = GetViewport().GetCamera3D();
         viewPosition = camera?.GlobalPosition ?? Vector3.Zero;
         RenderingServer.GlobalShaderParameterSet("predator_sky_camera", viewPosition);
+        // Activate before entering the cloud deck, with hysteresis so a
+        // hovering aircraft does not rebuild/toggle the pass every frame.
+        float altitude=CloudOpticalField.AltitudeKm(viewPosition);
+        SetDepthCloudsVisible(camera is not null && altitude > (depthCloudsVisible ? .78f : .90f));
+    }
+
+    internal void SetDepthCloudsVisible(bool visible)
+    {
+        if(material is null||depthCloudsVisible==visible)return;
+        if(visible&&depthCloudQuad is null)
+        {
+            var shader=GD.Load<Shader>("res://shaders/cloud_scene_composite.gdshader")
+                ?? throw new InvalidOperationException("Missing depth-aware cloud shader.");
+            using var cloudMaterial=new ShaderMaterial { Shader=shader,RenderPriority=120 };
+            // Share the existing imported noise/volume/LUT resources. This
+            // pass does not allocate a second cloud volume or read it back.
+            foreach(string parameter in new[]{"cloud_volume_filtered","cloud_weather_map","cloud_jitter_map",
+                "cloud_noise","atmosphere_transmittance","atmosphere_rayleigh","atmosphere_mie","cloud_volume_atlas"})
+                cloudMaterial.SetShaderParameter(parameter,material.GetShaderParameter(parameter));
+            using var mesh=new QuadMesh { Size=new Vector2(2,2) };
+            depthCloudQuad=new MeshInstance3D {
+                Name="DepthAwareClouds",Mesh=mesh,MaterialOverride=cloudMaterial,
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
+                GIMode=GeometryInstance3D.GIModeEnum.Disabled,
+                ExtraCullMargin=100000f,IgnoreOcclusionCulling=true
+            };
+            AddChild(depthCloudQuad);
+        }
+        if(depthCloudQuad is not null)depthCloudQuad.Visible=visible;
+        depthCloudsVisible=visible;
+        material.SetShaderParameter("sky_depth_clouds",visible);
     }
 
     private static Vector4 ShaderValues(SkyWeatherSample sample) =>
@@ -258,6 +292,8 @@ public partial class WorldWeather : Node
         // renderer update; never destroy a queued GLES3 sky prematurely.
         if (material is not null) RenderingServer.GlobalShaderParameterSet("predator_cloud_shadows_enabled", false);
         if (GodotObject.IsInstanceValid(environment)) environment.Sky = null;
+        depthCloudQuad=null;
+        depthCloudsVisible=false;
         material = null;
         cloudField = null;
         environment = null!;

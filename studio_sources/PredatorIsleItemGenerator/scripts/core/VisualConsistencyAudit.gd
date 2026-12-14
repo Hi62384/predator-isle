@@ -65,6 +65,7 @@ static func _walk(node:Node,report:Dictionary,parent_visible:bool)->void:
     if index<0 or index>=vertices.size():invalid_index=true;break
    if invalid_index:report.errors.append(label+": index outside vertex array");continue
    report.triangles+=count/3
+   var degenerate_before:int=report.degenerate_triangles;var opposed_before:int=report.opposed_normal_triangles
    for j in range(0,count,3):
     var a:int=indices[j] if not indices.is_empty() else j
     var b:int=indices[j+1] if not indices.is_empty() else j+1
@@ -72,4 +73,6 @@ static func _walk(node:Node,report:Dictionary,parent_visible:bool)->void:
     var cross:Vector3=(vertices[b]-vertices[a]).cross(vertices[c]-vertices[a])
     if cross.length_squared()<1e-20:report.degenerate_triangles+=1;continue
     if normals.size()==vertices.size() and cross.dot(normals[a]+normals[b]+normals[c])>1e-10:report.opposed_normal_triangles+=1
+   var degenerate:int=report.degenerate_triangles-degenerate_before;var opposed:int=report.opposed_normal_triangles-opposed_before
+   if degenerate>0 or opposed>0:_review(report,label+": "+str(degenerate)+" degenerate, "+str(opposed)+" opposed-normal triangles")
  for child in node.get_children():_walk(child,report,visible)

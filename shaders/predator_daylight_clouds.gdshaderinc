@@ -110,17 +110,17 @@ float cloud_density(vec3 p,vec4 weather,float lod,float detail,float footprint) 
 
 float cloud_light_depth(vec3 p,vec3 sun_dir,vec4 weather,float quality) {
     float optical=0.0;
-    int taps=quality>=2.5?5:(quality>=1.5?4:3);
+    int taps=quality>=2.5?4:(quality>=1.5?3:2);
     // Near taps resolve the lit edges; longer taps account for shadowing
     // deep inside the billow without an unbounded second ray march.
     float distance_along=0.0;
-    float ds=quality>=1.5?0.15:0.21;
+    float ds=quality>=1.5?0.20:0.30;
     for(int i=0;i<5;i++) {
         if(i>=taps)break;
         vec3 q=p+sun_dir*(distance_along+0.5*ds);
         optical+=cloud_density(q,weather,0.48+float(i)*0.39,0.0,ds*0.43)*ds*4.6;
         distance_along+=ds;
-        ds*=1.93;
+        ds*=2.15;
     }
     return optical;
 }
@@ -177,110 +177,72 @@ vec3 cloud_source(float optical,float density,float height,float alignment,vec4 
 // Keep the existing maximum ray budget. Filtering and analytic vertical
 // integration allow one density field to cover the entire sky without a
 // separate eight-slice far-cloud renderer or a visible near/far morph.
+// Fixed quality budgets prevent neighboring rays from acquiring different
+// interval counts when their path lengths cross an integer threshold.
+// Jittered stratified integration follows Beer-Lambert transmittance at each
+// sample instead of shading a whole thick interval at its density centroid.
 int cloud_step_budget(float quality) {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-    return quality<0.5?16:(quality<1.5?40:(quality<2.5?56:72));
+    return quality<0.5?28:(quality<1.5?64:(quality<2.5?88:112));
 #else
-    return quality<0.5?16:(quality<1.5?32:(quality<2.5?48:72));
+    return quality<0.5?28:(quality<1.5?56:(quality<2.5?80:112));
 #endif
 }
 
 vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
                    vec3 solar_t,float day,float moon,float quality,float jitter,float pixel_cone) {
     float span=interval.y-interval.x;
-    // Grazing rays viewed from within/above the cloud deck formerly shared
-    // the same long sampling strata as ground views. Spend a bounded extra
-    // budget there only; short vertical rays and normal ground views retain
-    // their original interval count.
-    float flight=smoothstep(.85,1.55,cloud_altitude(origin));
-    float extra=flight*smoothstep(2.0,8.0,span)*(quality<0.5?8.0:24.0);
-    int max_steps=int(clamp(ceil(span/0.075),1.0,float(cloud_step_budget(quality))+extra));
-    // Front-load only long paths. Near billows remain resolved while the
-    // increasingly broad distant segments use the actual volume mip chain.
-    float curve=clamp(log2(max(span/(float(max_steps)*0.075),1.0))*mix(.75,.48,flight),0.001,3.2);
+    if(span<=0.0)return vec4(0.0);
+    float camera_altitude=cloud_altitude(origin);
+    // The stratosphere cannot resolve the close voxel erosion scale.
+    // Keep the analytic density envelope but reduce its integration budget.
+    float far_deck=smoothstep(8.5,14.0,camera_altitude);
+    int max_steps=int(mix(float(cloud_step_budget(quality)),12.0,far_deck));
+    float flight=smoothstep(.85,1.55,camera_altitude);
+    float curve=clamp(log2(max(span/(float(max_steps)*.065),1.0))*mix(.62,.46,flight),.001,2.8);
     float inverse_curve=1.0/(exp(curve)-1.0);
     vec3 accum=vec3(0.0);
-    float transmission=1.0,visible_alpha=0.0;
+    float transmission=1.0;
     float alignment=clamp(dot(dir,light),-1.0,1.0);
     float start=interval.x;
     float start_altitude=cloud_altitude(origin+dir*start);
-    for(int i=0;i<96;i++) {
-        if(i>=max_steps || transmission<0.012)break;
+    for(int i=0;i<128;i++) {
+        if(i>=max_steps || transmission<.008)break;
         float u=float(i+1)/float(max_steps);
         float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
         float ds=finish-start;
-        // Small, decorrelated offsets avoid a noisy random whole-cell shift.
-        // Integral endpoints remain fixed regardless of the sample offset.
-        float sample_jitter=fract(jitter+float(i)*0.618033989)-0.5;
-        float offset=0.5+sample_jitter*0.14;
-        float t=mix(start,finish,offset);
+        float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
+        float sample_offset=.5+.76*sample_jitter;
+        float t=mix(start,finish,sample_offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
-        float footprint=max(ds*mix(.65,1.18,flight),pixel_span*mix(1.0,1.25,flight));
-        // The weather map lies on a curved horizontal shell. Near the
-        // horizon a pixel covers much more of that map than its transverse
-        // ray cone: account for the grazing projection as well. A fixed
-        // angular constant underfiltered wide-FOV and reduced-res views.
-        float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),0.06);
-        float weather_footprint=max(ds*length(dir.xz)*mix(.65,1.02,flight),pixel_span/shell_slope);
+        float footprint=max(ds*mix(.82,1.06,flight),pixel_span*1.15);
+        float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),.06);
+        float weather_footprint=max(ds*length(dir.xz),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
-        float detail=(quality<0.5?0.0:1.0)*(1.0-smoothstep(0.075,0.25,footprint));
+        float detail=(quality<.5?0.0:1.0)*(1.0-far_deck)*(1.0-smoothstep(.075,.28,footprint));
         float end_altitude=cloud_altitude(origin+dir*finish);
-        float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*0.5));
-        // Integrate the nonlinear weather/height density, not just its
-        // vertical envelope. Two Gauss nodes remove the coherent radial
-        // comb left by one point per interval, without another shadow ray.
-        // Interpolate from two-node Gaussian quadrature to the actual
-        // three-node rule, preserving symmetric sample positions and weights.
-        float three=flight*smoothstep(.12,.36,ds);
-        float mid_weight=three*(4.0/9.0);
-        float node=mix(.2113248654,.1127016654,three)+
-            sample_jitter*mix(.055,mix(.22,.30,flight),smoothstep(.15,1.0,ds));
-        vec3 near_point=origin+dir*(start+ds*node);
-        vec3 far_point=origin+dir*(start+ds*(1.0-node));
-        float near_density=cloud_density_interval(near_point,weather,lod,detail,footprint,
+        float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*.5));
+        float density=cloud_density_interval(p,weather,lod,detail,footprint,
             start_altitude,midpoint_altitude,end_altitude);
-        float far_density=cloud_density_interval(far_point,weather,lod,detail,footprint,
-            start_altitude,midpoint_altitude,end_altitude);
-        float density=0.5*(near_density+far_density);
-        float far_weight=far_density/max(near_density+far_density,0.000001);
-        float source_density=mix(near_density,far_density,far_weight);
-        t=mix(start+ds*node,start+ds*(1.0-node),far_weight);
-        // Broad strata in grazing flight views get a third quadrature node.
-        // A symmetric blend of the two-point and three-point integrals avoids
-        // popping at altitude/footprint boundaries; lighting still runs once.
-        if(mid_weight>.001){
-            float mid_t=mix(start,finish,.5);
-            float mid_density=cloud_density_interval(origin+dir*mid_t,weather,lod,detail,footprint,
-                start_altitude,midpoint_altitude,end_altitude);
-            float mixed=mix(density,mid_density,mid_weight);
-            float w=mid_density*mid_weight/max(mixed,.000001);
-            t=mix(t,mid_t,w);
-            source_density=mix(source_density,mid_density,w);
-            density=mixed;
-        }
-        p=origin+dir*t;
         start=finish;
         start_altitude=end_altitude;
-        if(density<0.0002)continue;
-        float broad_light=max(smoothstep(mix(.24,.18,flight),mix(.58,.42,flight),footprint),smoothstep(10.0,20.0,t));
+        if(density<.00015)continue;
+        // Use filtered column lighting for distant/wide samples, avoiding
+        // an expensive secondary ray per unresolved density stratum.
+        float broad_light=max(far_deck,max(smoothstep(.16,.52,footprint),smoothstep(4.0,12.0,t)));
         float optical=0.0;
-        if(broad_light<0.999)optical=cloud_light_depth(p,light,weather,quality);
-        if(broad_light>0.001)optical=mix(optical,
-            column_optical_depth(p.xz+light.xz*0.8,weather,lod)*0.65,broad_light);
-        // One illumination query follows the integrated density centroid;
-        // an empty midpoint must not shade a cloud on either interval side.
-        vec3 color=cloud_source(optical,source_density,cloud_altitude(p),alignment,weather,solar_t,day,moon);
+        if(broad_light<.999)optical=cloud_light_depth(p,light,weather,quality);
+        if(broad_light>.001)optical=mix(optical,
+            column_optical_depth(p.xz+light.xz*.8,weather,lod)*.65,broad_light);
+        vec3 color=cloud_source(optical,density,cloud_altitude(p),alignment,weather,solar_t,day,moon);
         float alpha=1.0-exp(-density*4.5*ds);
-        float visibility=exp(-t*(0.018+weather.y*0.012));
-        float weight=transmission*alpha*visibility;
+        float visibility=exp(-t*(.018+weather.y*.012));
         vec3 distant_air=mix(vec3(.014,.023,.045),vec3(.30,.43,.58)*weather.w,day);
-        accum+=weight*color+transmission*alpha*(1.0-visibility)*distant_air;
-        // Optical occlusion is independent of aerial perspective.
-        visible_alpha+=transmission*alpha;
+        accum+=transmission*alpha*mix(distant_air,color,visibility);
         transmission*=1.0-alpha;
     }
-    return vec4(accum,visible_alpha);
+    return vec4(accum,1.0-transmission);
 }
 
 vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
@@ -341,49 +303,46 @@ float shaft_sun_visibility(vec3 p,vec3 light,vec4 weather,float lod){
 // distance. No arbitrary radial image, curtain, or horizon projection clamp.
 vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float quality,float day) {
     float align=dot(dir,sun_dir);
-    if(!sky_cloud_shafts||quality<0.5||sun_dir.y<0.045||dir.y<0.105||align<0.52||weather.z<0.20||cloud_altitude(origin)>CLOUD_BASE)return vec4(0.0);
+    float altitude=cloud_altitude(origin);
+    float angular_gate=smoothstep(.10,.34,dir.y)*smoothstep(.43,.90,align);
+    float sun_gate=smoothstep(.035,.16,sun_dir.y);
+    float below_cloud=1.0-smoothstep(CLOUD_BASE-.25,CLOUD_BASE+.10,altitude);
+    float gate=angular_gate*angular_gate*sun_gate*below_cloud*day;
+    if(!sky_cloud_shafts||quality<.5||gate<.0001||weather.z<.12)return vec4(0.0);
     vec2 base_hit=cloud_sphere(origin,dir,CLOUD_BASE);
-    float length_ray=min(base_hit.y,15.0);
+    float length_ray=min(max(base_hit.y,0.0),15.0);
     if(length_ray<=0.0)return vec4(0.0);
-    // Weighted shadowed-air integration retains the variation of the
-    // actual sunlight visibility along the ray, including penumbrae.
-    float visibility=0.0,weight_sum=0.0,minimum=1.0,maximum=0.0;
-    int taps=quality>=2.5?12:(quality>=1.5?10:8);
-    for(int i=0;i<12;i++) {
+    // Integrate illuminated aerosol density along the ray. A smooth
+    // weighted variance replaces unstable min/max shadow samples.
+    float first=0.0,second=0.0,weight_sum=0.0;
+    int taps=quality>=2.5?16:(quality>=1.5?12:10);
+    for(int i=0;i<16;i++) {
         if(i>=taps)break;
-        float t=(float(i)+0.5)/float(taps)*length_ray;
+        float t=(float(i)+.5)/float(taps)*length_ray;
         vec3 p=origin+dir*t;
-        float v=shaft_sun_visibility(p,sun_dir,weather,mix(.35,1.1,smoothstep(2.0,12.0,t)));
-        float weight=exp(-max(cloud_altitude(p),0.0)/1.8)*exp(-t*0.04);
-        visibility+=v*weight;weight_sum+=weight;
-        minimum=min(minimum,v);maximum=max(maximum,v);
+        float v=shaft_sun_visibility(p,sun_dir,weather,mix(.7,1.7,smoothstep(1.0,12.0,t)));
+        float weight=exp(-max(cloud_altitude(p),0.0)/1.8)*exp(-t*.04);
+        first+=v*weight;second+=v*v*weight;weight_sum+=weight;
     }
-    visibility/=max(weight_sum,0.0001);
-    float edge_contrast=smoothstep(0.025,0.38,maximum-minimum);
-    float contrast=edge_contrast*smoothstep(0.035,0.58,visibility)*
-        (1.0-smoothstep(0.96,1.0,visibility));
-    // A uniform column of lit or shadowed air must never become a ray.
-    // Concentrate the boost in bright channels adjacent to opaque shadows.
-    contrast*=mix(.55,1.0,smoothstep(.13,.64,maximum-minimum));
-    // Only rays crossing cloud-shadow edges can produce shafts. Uniform
-    // clear or overcast columns cannot turn the horizon into a curtain.
-    // Keep the near-horizontal ray free of shaft radiance; the long grazing
-    // path is dominated by the existing atmospheric haze. The cubic angular
-    // transition avoids a hard sheet at the lower boundary.
-    float horizon_gate=smoothstep(.12,.32,dir.y);
-    float strength=horizon_gate*horizon_gate*smoothstep(0.52,0.90,align)*
-        pow(max(align,0.0),1.7)*contrast*(1.0-smoothstep(0.90,1.0,weather.x))*day*
-        smoothstep(.045,.12,sun_dir.y);
-    float alpha=(1.0-exp(-length_ray*0.25))*strength*1.8;
-    vec3 solar_t=atmosphere_transmission(max(cloud_altitude(origin),0.0),sun_dir.y);
-    vec3 scattering=mix(vec3(0.025,0.047,0.085),vec3(0.39,0.43,0.48)+solar_t*0.32,visibility);
+    float visibility=first/max(weight_sum,.0001);
+    float deviation=sqrt(max(0.0,second/max(weight_sum,.0001)-visibility*visibility));
+    float contrast=smoothstep(.015,.24,deviation)*smoothstep(.025,.42,visibility)*
+        (1.0-smoothstep(.86,1.0,visibility));
+    // Bounded forward scattering, no hard angular cone or bright sheet.
+    float phase=clamp(.25/pow(max(.20,1.36-1.2*align),1.5),0.0,1.0);
+    float strength=gate*contrast*phase*(1.0-smoothstep(.90,1.0,weather.x));
+    float alpha=min(.48,(1.0-exp(-length_ray*.25))*strength*2.0);
+    vec3 solar_t=atmosphere_transmission(max(altitude,0.0),sun_dir.y);
+    vec3 scattering=mix(vec3(.04,.06,.09),vec3(.39,.43,.48)+solar_t*.32,visibility);
     return vec4(scattering*alpha,alpha);
 }
 
-vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv) {
-    // Evaluate derivatives outside varying ray/coverage control flow.
+vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv,bool depth_owns_downward) {
+    // Derivatives must precede the varying early-out. Do not integrate
+    // downward sky rays a second time when the depth-aware pass owns them.
     float pixel_cone=max(length(dFdx(dir)),length(dFdy(dir)));
-    if(weather.x<=0.001)return vec4(0.0);
+    vec2 pixel=pixel_uv/max(fwidth(pixel_uv),vec2(0.000001));
+    if(weather.x<=0.001||(depth_owns_downward&&dir.y<0.0))return vec4(0.0);
     vec3 origin=predator_sky_camera*0.001;
     origin.y=max(origin.y,0.01);
     float day=smoothstep(-0.19,0.16,sun_dir.y);
@@ -397,7 +356,6 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     if(interval.y>interval.x) {
         // Native pixel coordinates keep the stable blue-noise pattern at
         // one sample per pixel at every viewport size and quality tier.
-        vec2 pixel=pixel_uv/max(fwidth(pixel_uv),vec2(0.000001));
         float jitter=textureLod(cloud_jitter_map,(floor(pixel)+0.5)/64.0,0.0).r;
         low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone);
     }
@@ -407,7 +365,7 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     if(cloud_altitude(origin)>9.0 && dir.y<0.0)result=high+low*(1.0-high.a);
     vec4 shafts=atmospheric_shafts(origin,dir,weather,sun_dir,quality,day);
     // Scattered light is additive and cannot change cloud optical alpha.
-    return vec4(result.rgb+shafts.rgb*(0.85+0.15*(1.0-result.a)),result.a);
+    return vec4(result.rgb+shafts.rgb*mix(1.0,.18,result.a),result.a);
 }
 
 vec3 composite_predator_clouds(vec3 air,vec3 dir,vec4 weather,vec3 sun_dir,vec4 clouds) {

@@ -479,6 +479,22 @@ static func age_authored(source:StandardMaterial3D,id:String,condition:float,qua
 	Wear.apply(material,id,condition,quality,seed_value)
 	return material
 
+## Complete missing maps on known workshop materials only. Preserve authored
+## colors, UV transforms, existing textures and all imported geometry.
+static func age_authored_station(source:StandardMaterial3D,id:String,condition:float,quality:float,seed_value:int=0)->StandardMaterial3D:
+	var material:StandardMaterial3D=source.duplicate()
+	if material.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED:
+		var template:=make(id,1.0,731,1.0)
+		var supplemented:Array[String]=[]
+		if not material.albedo_texture and template.albedo_texture:
+			material.albedo_texture=template.albedo_texture;supplemented.append("albedo")
+		if not material.normal_texture and template.normal_texture:
+			material.normal_texture=template.normal_texture;material.normal_enabled=true;material.normal_scale=minf(template.normal_scale,.23);supplemented.append("normal")
+		if not material.roughness_texture and template.roughness_texture:
+			material.roughness_texture=template.roughness_texture;material.roughness_texture_channel=template.roughness_texture_channel;supplemented.append("roughness")
+		material.set_meta("supplemented_station_maps",supplemented)
+	return age_authored(material,id,condition,quality,seed_value)
+
 static func _metric_instance(material:StandardMaterial3D,node:Node,instances:Dictionary={})->StandardMaterial3D:
 	# Reuse identical material instances within one generated root, never between roots.
 	# This avoids duplicate glTF packed textures while preserving editable-instance isolation.

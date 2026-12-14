@@ -241,7 +241,7 @@ static func add_authored_module(r:Node3D,id:String,pos:Vector3,c:Dictionary={})-
     if not material_instances.has(key):
      var original_name=str(mat.resource_name).replace("_"," ")
      var material_id=str(identity.get(original_name,""))
-     var finish=M.age_authored(mat,material_id,float(c.get("condition",1)),float(c.get("quality",1)),int(c.get("seed",731))) if not material_id.is_empty() else mat.duplicate()
+     var finish=M.age_authored_station(mat,material_id,float(c.get("condition",1)),float(c.get("quality",1)),int(c.get("seed",731))) if not material_id.is_empty() else mat.duplicate()
      finish.set_meta("custom_surface",true);finish.set_meta("authored_source_name",original_name)
      if not material_id.is_empty():finish.set_meta("material_id",material_id)
      else:finish.set_meta("fixed_authored_finish",true)

@@ -20,5 +20,13 @@ func run()->void:
 					max_extent=maxf(max_extent,maxf(absf(offset.dot(right))/(depth*tangent*aspect),absf(offset.dot(up))/(depth*tangent)))
 				if max_extent>.93 or max_extent<.20:failures.append("Bad frame "+str([size,aspect,angles,max_extent]))
 				cases+=1
+	for profile in ["roof","ramp","stairs"]:
+		var angles:=V.overview_angles(Vector3(2,1.3,2),0,"building_module",profile)
+		var direction:=Vector3(sin(angles.x)*cos(angles.y),sin(angles.y),cos(angles.x)*cos(angles.y))
+		for slope:float in [.2,.7,1.4]:
+			if direction.dot(Vector3(0,1,-slope).normalized())<.65:failures.append("Rising deck viewed from underside: "+profile)
+			cases+=1
+	var rope_angles:=V.overview_angles(Vector3(.3,.09,.3),0,"rope_cordage","braided")
+	if rope_angles.y<.65:failures.append("Coil overview hides its winding")
 	print("PREVIEW_FRAMING ",cases," cases; failures=",failures)
 	quit(0 if failures.is_empty() else 1)

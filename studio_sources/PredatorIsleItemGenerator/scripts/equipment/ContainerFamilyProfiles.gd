@@ -19,7 +19,22 @@ static func metric(mesh:ArrayMesh,grain_axis:int=-1)->ArrayMesh:
  return G.metric_face_uv(mesh,grain_axis)
 static func box(r:Node3D,c:Dictionary,name:String,size:Vector3,position:Vector3,key:String="body",bevel:float=.002)->MeshInstance3D:
  var grain_axis=size.max_axis_index() if M.material_family(mid(c,key,"hardwood"))=="wood_plants" else -1
- var n=part(r,c,metric(G.rounded_box(size,minf(bevel,minf(size.x,minf(size.y,size.z))*.2)),grain_axis),name,key,"hardwood");n.position=position;return n
+ var offset:=Vector2.ZERO
+ if grain_axis>=0 and c.get("public_family_id","")=="storage_container":offset=timber_offset(c,name)
+ var n=part(r,c,G.metric_face_uv(G.rounded_box(size,minf(bevel,minf(size.x,minf(size.y,size.z))*.2)),grain_axis,offset),name,key,"hardwood");n.position=position
+ if offset!=Vector2.ZERO:timber_finish(n,c,name,offset)
+ return n
+
+static func timber_offset(c:Dictionary,label:String)->Vector2:
+ var seed_value:int=731 if float(c.get("quality",1))>=1.0 else int(c.get("seed",731))
+ var rng:=RandomNumberGenerator.new();rng.seed=hash(str(seed_value)+":"+label)
+ return Vector2(rng.randf_range(.03,1.2),rng.randf_range(.03,2.4))
+
+static func timber_finish(n:MeshInstance3D,c:Dictionary,label:String,offset:Vector2)->void:
+ var seed_value:int=731 if float(c.get("quality",1))>=1.0 else int(c.get("seed",731))
+ var shade:float=.93+float(posmod(hash(str(seed_value)+":"+label),15))*.01
+ n.set_meta("timber_grain_offset_m",offset)
+ n.set_meta("surface_finish_settings",[{"zone":"individual_timber","albedo_scale":shade}])
 static func metric_reused(node:MeshInstance3D)->void:
  if "Weave" in str(node.name) or "Stake" in str(node.name) or "Rib" in str(node.name):
   var out=ArrayMesh.new()

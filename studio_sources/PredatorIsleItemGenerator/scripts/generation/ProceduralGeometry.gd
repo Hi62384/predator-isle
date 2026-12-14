@@ -37,7 +37,7 @@ static func _quad(v: Array, uv: Array, a: Vector3, b: Vector3, c: Vector3, d: Ve
 ## from the actual triangle, so a smooth normal crossing an axis boundary
 ## cannot assign incompatible coordinates to vertices of the same triangle.
 ## Existing explicit metric unwraps are retained by the caller.
-static func metric_face_uv(mesh:Mesh,grain_axis:int=-1)->ArrayMesh:
+static func metric_face_uv(mesh:Mesh,grain_axis:int=-1,offset:Vector2=Vector2.ZERO)->ArrayMesh:
 	var output:=ArrayMesh.new()
 	for surface in mesh.get_surface_count():
 		var arrays:=mesh.surface_get_arrays(surface)
@@ -67,7 +67,7 @@ static func metric_face_uv(mesh:Mesh,grain_axis:int=-1)->ArrayMesh:
 				var v:Vector3=vertices[index]
 				var uv:=Vector2(v.z,v.y) if axis==0 else Vector2(v.x,v.z) if axis==1 else Vector2(v.x,v.y)
 				if grain:uv=Vector2(v[3-axis-grain_axis],v[grain_axis])
-				st.set_uv(uv)
+				st.set_uv(uv+offset)
 				st.set_normal(normals[index] if normals.size()==vertices.size() else -cross.normalized())
 				if uv2.size()==vertices.size():st.set_uv2(uv2[index])
 				if colors.size()==vertices.size():st.set_color(colors[index])

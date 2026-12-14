@@ -9,6 +9,7 @@ uniform vec3 deep_color : source_color = vec3(0.026, 0.105, 0.18);
 #include "res://shaders/ocean_foam_structure.gdshaderinc"
 uniform float water_roughness = 0.20;
 uniform bool ocean_whitecaps_enabled=true;
+uniform bool ocean_debug_foam=false;
 uniform float ocean_span = 0.0;
 uniform float ocean_grid_intervals = 256.0;
 uniform sampler2D ocean_detail_map : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -104,14 +105,9 @@ void vertex(){
             ocean_geometry_weight=fade*mix(shore.a,1.0,aerial);
             if(!ocean_shore_enabled&&!ocean_shore_required)ocean_geometry_weight=fade;
             ocean_geometry=swell*amp*fade*attenuation;
-            // Modest Gerstner-like crest compression, bounded below half
-            // a core grid interval so adjacent vertices cannot fold over.
-            // Use the rendered horizontal position for cave/shore lookup,
-            // but keep the canonical sea level in world_position.y.
-            // Clamp crest compression on the dense lattice; no folding of adjacent vertices.
-            float horizontal_limit=ocean_grid_intervals>192.0?.105:mix(.24,.48,aerial);
-            VERTEX.xz+=clamp(ocean_geometry.yz*.60,vec2(-horizontal_limit),vec2(horizontal_limit));
-            world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+            // Height displacement retains fixed horizontal sampling coordinates.
+            // Camera-dependent grid/slope offsets previously shifted the
+            // foam itself at every grid snap. Keep foam attached to world XZ.
             VERTEX.y+=ocean_geometry.x;
         }
     }
@@ -151,7 +147,7 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
         const float fine_scale=1.0/2.13;
         vec4 fine=textureGrad(ocean_detail_map,rotation*p*fine_scale+vec2(-.036,.023)*time,
             rotation*dx*fine_scale,rotation*dy*fine_scale);
-        slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.054*fine_fade;
+        slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.025*fine_fade;
         // Fine foam breaks up broad patches without exposing a tiled web.
         lace=clamp(lace+(fine.b-.5)*.40*fine_fade,0.0,1.0);
     }
@@ -172,14 +168,16 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         // Shade the actual world spectrum, never a rectangular region of
         // interpolated zero normals caused by missing near-geometry samples.
         vec4 swell=ocean_swell_low(p,t,footprint);
+        float whitewater=swell.w;
         swell+=ocean_deep_swell(p,t,footprint,safe_depth,amp);
-        float blend=ocean_coast_blend(offshore,depth,offshore_gradient)*(1.0-smoothstep(2.5,6.0,footprint));
+        float blend=shore_field.a*ocean_coast_blend(offshore,depth,offshore_gradient)*(1.0-smoothstep(2.5,6.0,footprint));
         if(blend>.001){
             vec4 coast=ocean_coast_wave(p,t,offshore,depth,offshore_gradient);
             float safe=min(attenuation,max(depth,0.0)*.68/max(amp*1.2,.001));
             swell=mix(swell*attenuation,coast*safe,blend*.83);
         }else swell*=attenuation;
         surface=swell*amp;
+        if(ocean_spectrum_enabled)surface.w=whitewater*amp;
         // Actual resolved crest geometry supplies height near the player;
         // its shading follows the same spectral field at pixel resolution.
         float geometry_resolved=ocean_geometry_weight*(1.0-smoothstep(1.5,6.0,footprint));
@@ -191,7 +189,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         }
     }
     // Resolved sub-metre ripples are slope, not a white noise overlay.
-    surface.yz+=(detail.xy+ocean_capillary_slope(p,t,footprint)*smoothstep(.015,.30,amp))
+    surface.yz+=(detail.xy+ocean_capillary_slope(p,t,footprint)*.38*smoothstep(.015,.30,amp))
         *min(amp,2.0)*mix(.28,1.0,attenuation);
     return surface;
 }
@@ -199,32 +197,20 @@ float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footp
     if(wave_height<=0.0||!ocean_whitecaps_enabled)return 0.0;
     float amp=max(wave_height,.001),energy;
     if(ocean_spectrum_enabled){
-        // Alpha is area-weighted crest/wake coverage, not signed curvature.
-        // Preserve distant whitecap coverage through the filtered spectrum.
-        float raw=max(surface.w/amp,0.0);
-        float resolved=1.0-smoothstep(.85,4.8,footprint);
-        // Compression from the actual directional spectrum, concentrated
-        // at elevated crests. Do not whiten broad low-amplitude patches.
-        float crest=smoothstep(.14,.48,surface.x/amp);
-        float young=smoothstep(.23,.58,raw);
-        float wake=raw*smoothstep(.13,.36,raw)*(.16+.20*crest);
-        // Mip-integrated wake coverage remains visible at flight altitude,
-        // but low-energy texels cannot turn into a pervasive pale sheen.
-        float distant=raw*smoothstep(.065,.24,raw)*.38;
-        energy=mix(distant,clamp(young*crest*.92+wake*.26,0.0,1.0),resolved);
+        // Coverage has already been evaluated before mip filtering. Treat
+        // it linearly (Dupuy/Bruneton prefiltered whitecap principle):
+        // thresholding averaged height/curvature causes apparent popping.
+        // The baked fallback combines independently filtered legacy wakes.
+        // Reduce their integrated brightness, retaining the physically evolved
+        // FFT's gain and linear prefiltered coverage at every distance.
+        float coverage_gain=ocean_spectrum_dynamic?.44:.20;
+        energy=clamp(max(surface.w/amp,0.0)*coverage_gain,0.0,coverage_gain);
     }else{
-        energy=smoothstep(.032,.094,surface.w/amp)*smoothstep(.16,.34,surface.x/amp)*
+        energy=.44*smoothstep(.032,.094,surface.w/amp)*smoothstep(.16,.34,surface.x/amp)*
             smoothstep(.28,.69,detail.w);
     }
     float fade=(1.0-smoothstep(4200.0,11000.0,distance_to_eye))*(1.0-smoothstep(30.0,95.0,footprint));
-    energy*=fade;
-    if(energy<.002)return 0.0;
-    // The crest/wake texture contains positive coverage. Do not multiply
-    // offshore whitecaps by Voronoi cell walls (isolated white blobs).
-    // Only resolved bubble-scale turbulence modulates already-aerated water.
-    float resolved=1.0-smoothstep(.15,.65,footprint);
-    float froth=mix(.82,1.0,smoothstep(.20,.77,detail.z));
-    return clamp(energy*mix(.92,froth,resolved),0.0,1.0);
+    return clamp(energy*fade,0.0,1.0);
 }
 float ocean_fresnel(vec3 normal,vec3 view){
     float f=1.0-clamp(dot(normal,view),0.0,1.0);
@@ -242,6 +228,6 @@ float ocean_surface_roughness(float foam,float footprint,float distance_to_eye){
     // Gradually broaden highlights as the unresolved normal distribution
     // becomes subpixel; avoid a hard shiny/matte ring around the player.
     float unresolved=max(smoothstep(.08,1.8,footprint),smoothstep(240.0,1800.0,distance_to_eye));
-    float base=clamp(water_roughness*.82+unresolved*.22,.115,.85);
+    float base=clamp(water_roughness*.94+unresolved*.25,.175,.85);
     return mix(base,.77,foam);
 }

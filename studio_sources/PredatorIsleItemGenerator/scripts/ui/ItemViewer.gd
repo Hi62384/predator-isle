@@ -131,19 +131,23 @@ func clear() -> void:
 	mesh_states.clear()
 
 func reset_camera() -> void:
-	yaw=front_yaw+.48
-	pitch=.19
-	var s:Vector3=bounds.size
-	if s.z>maxf(s.x,s.y)*1.35:
-		yaw=front_yaw+1.16
-		pitch=.29
-	elif s.x>maxf(s.y,s.z)*1.35:
-		yaw=front_yaw+.30
-		pitch=.29
-	elif s.y<maxf(s.x,s.z)*.45:
-		yaw=front_yaw+.72
-		pitch=.50
+	var family:String=str(current.get_meta("blueprint_id","")) if is_instance_valid(current) else ""
+	var profile:String=str(current.get_meta("profile_id","")) if is_instance_valid(current) else ""
+	var angles:=overview_angles(bounds.size,front_yaw,family,profile)
+	yaw=angles.x;pitch=angles.y
 	frame()
+
+static func overview_angles(s:Vector3,front:float,family:String,profile:String)->Vector2:
+	# A rising deck slopes toward +Z; inspect it from the low side, not
+	# beneath its roof/deck. Keep the full-object fit and manual views.
+	if family=="building_module":
+		if profile in ["roof","ramp","stairs"]:return Vector2(front+PI-.72,.70)
+		if profile in ["floor","foundation","platform","bridge"]:return Vector2(front+.72,.64)
+	if family=="rope_cordage":return Vector2(front+.60,.80)
+	if s.z>maxf(s.x,s.y)*1.35:return Vector2(front+1.16,.29)
+	if s.x>maxf(s.y,s.z)*1.35:return Vector2(front+.30,.29)
+	if s.y<maxf(s.x,s.z)*.45:return Vector2(front+.72,.50)
+	return Vector2(front+.48,.19)
 
 # Fit all corners in the current perspective frustum. Respect the actual
 # viewport aspect so resizing or inspecting a long horizontal object does
@@ -181,6 +185,8 @@ func focus_detail()->bool:
 	elif family.begins_with("armor_"):words=["torso","chest","breast","cuirass"]
 	elif family in ["shelter","bedroll"]:words=["cover","fabric","canvas","mat","quilt"]
 	elif family in ["water_container","cooking_vessel","storage_container"]:words=["vessel","shell","body","rim","stave"]
+	elif family=="rope_cordage":words=["finishedend0"]
+	elif family=="fishing_rod":words=["handle","reel","grip"]
 	else:return false
 	var found:bool=false
 	var detail_bounds:=AABB()

@@ -127,15 +127,9 @@ public partial class CaveStreamer : Node3D
         ResetPartitionReadiness();
         interestBundleId=-1;confirmedUnderground=false;groundSamplePosition=Vector2.Inf;lastInterestFrame=ulong.MaxValue;
         configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
-        void PreparePalette()
-        {
-            if(Flag("enabled") && terrain_node is not ChunkTerrain { authority_only:true })
-            {
-                _palette.PrepareStandard();
-                defaultMaterialTemplate ??= new ShaderMaterial { Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader") };
-            }
-        }
-        if(primePoint is null)PreparePalette();
+        // Cave discovery is numerical. Load the immutable material palette
+        // only when a real cave mesh requests it, not on the surface startup
+        // critical path. The first material still uses the complete banks.
         // Automatic mode samples full cave mesh latency; explicit GPU mode
         // still exercises the backend on a software graphics device for tests.
         var args=OS.GetCmdlineUserArgs();partitionReadinessTrace=args.Contains("trace");bool forced=args.Contains("terrain-cave-gpu=on");
@@ -151,7 +145,6 @@ public partial class CaveStreamer : Node3D
         // Launch the numerical probe before loading the cave material bank.
         // The job stays private until the regular scene tick collects it.
         int primed=primePoint is {} point?PrimeInitialDiscovery(point):0;
-        if(primePoint is not null)PreparePalette();
         configure_biome_runtime();
         return primed;
     }
@@ -1279,6 +1272,8 @@ public partial class CaveStreamer : Node3D
         Variant cacheKey=biome_ids.Count==0?Variant.From(region):Variant.From(region.ToString()+"/"+biome_ids.ToString());if(_materials.ContainsKey(cacheKey))return _materials[cacheKey].As<ShaderMaterial>();if(_materials.Count>=16)_materials.Remove(_materials.Keys.First());
         bool trace=OS.GetCmdlineUserArgs().Contains("trace");
         ulong materialPhase=Time.GetTicksUsec();
+        if(style!=7&&configuration is not null&&Flag("enabled")&&host is not ChunkTerrain { authority_only:true })
+            defaultMaterialTemplate??=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader")};
         var material=style==7||defaultMaterialTemplate==null
             ? new ShaderMaterial()
             : (ShaderMaterial)defaultMaterialTemplate.Duplicate();

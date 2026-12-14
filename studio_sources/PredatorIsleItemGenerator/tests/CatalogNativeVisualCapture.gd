@@ -160,6 +160,12 @@ func run()->void:
 			var cfg:Dictionary=R.default_config(str(family.id),str(profile.id))
 			var label:String=str(family.id)+"_"+str(profile.id)
 			await capture(cfg,label+"_default",["perspective","detail"] if str(profile.id)==str(family.default_profile) else ["perspective"])
+			if material_review and str(family.id)=="building_module" and str(profile.id)=="wall":
+				var window:Dictionary=cfg.duplicate(true);window.components.window_section.enabled=true;window.components.window_section.material_id="steel"
+				await capture(window,label+"_independent_window",["perspective"])
+			if material_review and str(family.id)=="crafting_station" and cfg.components.has("lower_shelf"):
+				var shelf:Dictionary=cfg.duplicate(true);shelf.components.lower_shelf.enabled=true;shelf.components.lower_shelf.material_id="steel";shelf.components.work_surface.material_id="hardwood"
+				await capture(shelf,label+"_independent_shelf",["perspective"])
 			if str(profile.id)!=str(family.default_profile):continue
 			if variants and str(profile.get("generation_method",family.get("method","")))!="premade":
 				var refined:Dictionary=cfg.duplicate(true);refined.quality=1.0
