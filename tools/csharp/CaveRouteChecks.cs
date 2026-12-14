@@ -99,6 +99,28 @@ internal static class CaveRouteChecks
             roundoffPoints[^1].Y<=32.41&&roundoffPoints.Zip(roundoffPoints.Skip(1)).All(pair=>
             Math.Abs(pair.First.Y-pair.Second.Y)<=.14*Math.Abs(pair.First.X-pair.Second.X)+.001),
             "Roundoff recovery escaped the original room or grade bounds");
+        // A shallow coastal saddle cannot satisfy an early artificial roof
+        // ramp. An uphill second reach can close naturally without a wet
+        // mouth or reopening the buried passage.
+        var saddle=Enumerable.Range(0,81).Select(i=>new Vector2(i*3,0)).ToArray();
+        double SaddleHeight(double x,double z)=>20-6*Math.Clamp(x/48,0,1)+
+            30*Math.Clamp((x-48)/72,0,1);
+        var saddleSurface=Callable.From<double,double,double>(SaddleHeight);
+        var forced=saddle.Select(p=>(float)Math.Clamp(p.X/48.0,0,1)).ToArray();
+        using var forcedClosure=candidate.SolveDryWalkingToLanding(saddle,saddleSurface,_=>8,4,8,10,-1000,.14,
+            19.95,12,forced,0,26,0,16);
+        require(!forcedClosure["valid"].AsBool(),"Premature coastal roof requirement unexpectedly passed");
+        using var naturalClosure=candidate.SolveNaturalDryWalkingToLanding(saddle,saddleSurface,_=>8,4,8,10,-1000,.14,
+            19.95,12,26,0,16,170);
+        require(naturalClosure["valid"].AsBool(),"Terrain-driven dry closure rejected a feasible hillside route: "+naturalClosure["reason"]);
+        var saddlePoints=naturalClosure["points"].AsVector3Array();
+        require(saddlePoints.Length==saddle.Length&&saddlePoints.All(p=>SaddleHeight(p.X,p.Z)-p.Y>=10||p.Y>10)&&
+            saddlePoints.Where(p=>p.X>=171).All(p=>SaddleHeight(p.X,p.Z)-p.Y>=20-.001)&&
+            saddlePoints.Zip(saddlePoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=
+                .14*Math.Abs(pair.First.X-pair.Second.X)+.001),"Natural closure escaped dry, grade or closed roof bounds");
+        using var wetClosure=candidate.SolveNaturalDryWalkingToLanding(saddle,saddleSurface,_=>20,4,8,10,-1000,.14,
+            19.95,12,26,0,16,170);
+        require(!wetClosure["valid"].AsBool(),"Terrain-driven closure admitted a flooded mouth");
         var bad = candidate.solve(path, default, 4, 8, 10, 400, .2, 0, -30);
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");

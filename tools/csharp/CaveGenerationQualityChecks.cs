@@ -18,15 +18,21 @@ internal static class CaveGenerationQualityChecks
     // These are immutable indexes in the original 32+8 schedule, not newly
     // searched seeds. The focused diagnostic cannot certify the full cohort.
     private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7,WeatheredWorldFacetCase=3;
-    internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
+    internal enum Cohort { All,Synthetic,World }
+    internal static void Run(Action<bool, string> require, bool extended, bool focused=false,Cohort cohort=Cohort.All)
     {
+        if(focused&&cohort!=Cohort.All)throw new ArgumentException("Focused evidence cannot be sharded.");
         // Pin the production script bindings before GC-heavy standalone tests.
         PredatorIsle.Terrain.TerrainWorkerScripts.Prepare();
-        if(!focused)CaveWalkableNetworkChecks.Run(require);
-        CaveErosionPlanChecks.Run(require);
-        CaveSupportClearanceChecks.Run(require);
-        CaveGeologicalNavigationChecks.Run(require);
-        int scheduled=extended?128:32, requested=focused?1:scheduled, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
+        bool synthetic=cohort!=Cohort.World,world=cohort!=Cohort.Synthetic;
+        if(synthetic)
+        {
+            if(!focused)CaveWalkableNetworkChecks.Run(require);
+            CaveErosionPlanChecks.Run(require);
+            CaveSupportClearanceChecks.Run(require);
+            CaveGeologicalNavigationChecks.Run(require);
+        }
+        int scheduled=synthetic?(extended?128:32):0, requested=focused?1:scheduled, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
         int probes=0,air=0,geologicalAir=0,collisionRays=0;
         int bedAir=0,bedVertices=0,bedRays=0;var bedCases=new A();
         double minimumY=double.PositiveInfinity,maximumY=double.NegativeInfinity;
@@ -117,13 +123,13 @@ internal static class CaveGenerationQualityChecks
             }
             GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} routes={edges.Length} air_probes={localAir} bed_air={bed["air_witnesses"]}");
         }
-        collisionRays+=CheckWorldRouteCollision(collisionCases,coverCases,require,focused);
+        if(world)collisionRays+=CheckWorldRouteCollision(collisionCases,coverCases,require,focused);
         if(focused)
         {
             require(cases.Count==1&&admitted==1&&routes>0,"Focused synthetic case no longer provides an admitted walking route");
             require(collisionCases.Count==3,"Focused diagnostic did not preserve all three scheduled cases");
         }
-        else
+        else if(synthetic)
         {
             require(admitted>=requested/3,"Representative survey admitted too few geological regions");
             require(air>100,"Representative survey measured insufficient actual void");
@@ -134,7 +140,8 @@ internal static class CaveGenerationQualityChecks
         require(collisionRays>0,"No mandatory route checked against extracted collision-source triangles");
         Measurements=new D
         {
-            ["schema"]="geology-first-architecture-v1",["focused_known_facets"]=focused,["geological_plan_checks"]=CaveErosionPlanChecks.Measurements,
+            ["schema"]="geology-first-architecture-v1",["cohort"]=cohort.ToString(),["focused_known_facets"]=focused,
+            ["geological_plan_checks"]=synthetic?CaveErosionPlanChecks.Measurements:new D(),
             ["requested"]=requested,["admitted"]=admitted,["rejected"]=rejected,
             ["surface_entrances"]=mouthsTotal,["regions_without_surface_entrances"]=noMouths,["mandatory_anchors"]=mandatory,
             ["traversal_edges"]=routes,["actual_field_probes"]=probes,["actual_air_probes"]=air,

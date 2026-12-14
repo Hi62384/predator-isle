@@ -42,6 +42,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
 {
     ["network-routes"]=(migrationScene,"network-routes",new[]{"network-routes-only"},false,false,360),
     ["network-quality"]=(migrationScene,"network-quality",new[]{"network-quality-only"},false,false,360),
+    ["network-quality-synthetic"]=(migrationScene,"network-quality-synthetic",new[]{"network-quality-synthetic-only"},false,false,360),
+    ["network-quality-world"]=(migrationScene,"network-quality-world",new[]{"network-quality-world-only"},false,false,360),
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
     ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
     ["cave-lifetime"]=(migrationScene,"cave-lifetime",new[]{"cave-lifetime-only"},false,false,180),
@@ -95,6 +97,12 @@ if(long.TryParse(Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_MEMORY_M
 if(modes.Any(mode=>sceneModes.TryGetValue(mode,out var scene)&&scene.Rendered)&&
     testRenderer is not ("gl_compatibility" or "forward_plus" or "mobile"))
     throw new ArgumentException("Rendered scene modes require PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility, forward_plus, or mobile.");
+// Preserve the complete 32+8 survey while running its two independent
+// cohorts in separate owned processes with the unchanged 360s/2GiB bounds.
+// Both must pass; the world cohort retains its multiple-network requirement,
+// and synthetic retains all aggregate depth, coverage and admission gates.
+modes=modes.SelectMany(mode=>mode=="network-quality"?
+    new[]{"network-quality-synthetic","network-quality-world"}:new[]{mode}).ToArray();
 // Godot workers often exit between WaitForExit(500) and a memory probe.
 // A process lifetime race is not a failed terrain assertion; the runner must
 // still collect the child exit code and its semantic report.

@@ -876,9 +876,13 @@ public partial class MigrationChecks : Node
                 _mode="network-routes";CaveRouteChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);
                 GD.Print($"C# cave route checks passed: {_checks}");await Finish();return;
             }
-            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-only")>=0)
+            bool syntheticQuality=Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-synthetic-only")>=0;
+            bool worldQuality=Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-world-only")>=0;
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-only")>=0||syntheticQuality||worldQuality)
             {
-                _mode="network-quality";CaveGenerationQualityChecks.Run(Require,false);
+                _mode=syntheticQuality?"network-quality-synthetic":worldQuality?"network-quality-world":"network-quality";
+                CaveGenerationQualityChecks.Run(Require,false,cohort:syntheticQuality?CaveGenerationQualityChecks.Cohort.Synthetic:
+                    worldQuality?CaveGenerationQualityChecks.Cohort.World:CaveGenerationQualityChecks.Cohort.All);
                 MigrationEvidence.Write(_mode,_checks,true,CaveGenerationQualityChecks.Measurements);
                 GD.Print($"C# full cave quality checks passed: {_checks}");await Finish();return;
             }

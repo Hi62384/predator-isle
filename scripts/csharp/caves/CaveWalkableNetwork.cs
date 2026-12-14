@@ -176,7 +176,7 @@ public partial class CaveNetwork
             if(entrance){accessRejections.TryGetValue(reason,out int count);accessRejections[reason]=count+1;}
             return new D();
         }
-        D Solve(D from,D to,Vector2[] control,bool entrance,bool wander=false,bool dryRecovery=false,bool flexibleLanding=false)
+        D Solve(D from,D to,Vector2[] control,bool entrance,bool wander=false,bool dryRecovery=false,bool flexibleLanding=false,bool naturalClosure=false)
         {
             var a=from["point"].AsVector3();var b=to["point"].AsVector3();
             bool natural=!entrance&&geological_morphology;
@@ -250,8 +250,11 @@ public partial class CaveNetwork
             if(flexibleLanding&&(!entrance||!dryRecovery||Solver is not RouteSolver||
                 !TryNodeFloorBounds(Xz(b),out roomLow,out roomHigh)))
                 return RejectAccess(entrance,"invalid_flexible_landing");
+            double maximumOpen=roofTransition*1.75;
             var solved=fault??(Solver is RouteSolver native?
-                (flexibleLanding?native.SolveDryWalkingToLanding(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
+                (naturalClosure?native.SolveNaturalDryWalkingToLanding(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
+                    CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,endFlat,roomLow,roomHigh,maximumOpen):
+                flexibleLanding?native.SolveDryWalkingToLanding(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
                     CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat,roomLow,roomHigh):
                 entrance&&dryRecovery?native.SolveDryWalking(path,cachedHeight,p=>Math.Max(W(p),OceanLevel),routeWidth,routeRoom,minimum_roof,
                     CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,startFlat,endFlat):
@@ -300,6 +303,20 @@ public partial class CaveNetwork
                             if(H(q)-p.Y<headroom+minimum_roof+2)last=i;
                         }
                     }
+                }
+                if(naturalClosure)
+                {
+                    double exposedRun=0,totalRun=0;
+                    for(int i=0;i<points.Length-1;i++)
+                    {
+                        double run=Xz(points[i]).DistanceTo(Xz(points[i+1]));
+                        totalRun+=run;if(i<=last)exposedRun+=run;
+                    }
+                    // Station interpolation and the actual compiler's
+                    // daylight classification, not the planning label,
+                    // decide whether the entrance really closes in time.
+                    if(exposedRun>maximumOpen+3.001||exposedRun>totalRun-endFlat+3.001)
+                        return RejectAccess(entrance,"natural_closure_exceeds_access_run");
                 }
                 edge["natural_entry_station"]=last+1;
                 if(!Access(edge))return RejectAccess(entrance,"external_access_admission");
@@ -447,8 +464,9 @@ public partial class CaveNetwork
             // Only after the established cohorts fail, search high dry ridges
             // with compact uphill landings instead of ranking low flat coastal
             // ground first. Keep this final cohort bounded and deterministic.
-            // A fourth cohort searches reachable room-floor intervals rather
-            // than imposing the highest preferred landing on every route.
+            // A fourth cohort searches reachable room-floor intervals and
+            // a terrain-driven, irreversible dry-to-buried transition rather
+            // than imposing a normalized roof ramp on coastal land.
             // Existing successful cohorts keep their exact geometry.
             for(int pass=0;pass<4;pass++)
             {
@@ -493,7 +511,7 @@ public partial class CaveNetwork
                     if(!MouthLip(p,axis,out double ground,out double lip))continue;
                     recoveryLips++;
                     double depth=Math.Max(minimum_roof+18,25+R(85300+site.Index)*8);
-                    var runs=pass==3?new[]{150f,220f,300f,400f,500f}:
+                    var runs=pass==3?new[]{100f,140f,180f,220f,300f,400f,500f}:
                         pass<2?new[]{AccessRun(depth,0),(float)Math.Max(140,roofTransition+flat_radius+12),
                         AccessRun(depth,96)}:new[]{(float)Math.Max(90,flat_radius+65),
                         (float)Math.Max(125,flat_radius+100),(float)Math.Max(165,flat_radius+140),AccessRun(depth,0),AccessRun(depth,96)};
@@ -513,7 +531,7 @@ public partial class CaveNetwork
                             ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
                             ["entrance_type"]="walkable_tunnel"};
                         if(pass==3)flexibleLandingAttempts++;
-                        var access=Solve(entry,target,new[]{p,q},true,dryRecovery:pass>=2,flexibleLanding:pass==3);
+                        var access=Solve(entry,target,new[]{p,q},true,dryRecovery:pass>=2,flexibleLanding:pass==3,naturalClosure:pass==3);
                         if(access.Count==0)continue;
                         if(pass==3)flexibleLandingAccess++;
                         recoveryAccess++;
