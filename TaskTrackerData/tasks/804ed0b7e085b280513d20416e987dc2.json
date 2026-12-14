@@ -6,8 +6,8 @@
   "order": "1797217022227106713",
   "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106713Z",
-  "updated_at": "2026-12-14T02:57:02.227106713Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:45.184Z",
+  "branch": "main",
+  "latest_commit": "d56a02174c66fa6924d7b150443ca8180e6a85c2",
+  "notes": "Existing human-imported Needs testing status preserved. Character Lab v0.81 with body/face/sculpt/clothing/material editing is present; upstream scoped checks and static integration checks exist. F6 res://scenes/labs/character_lab.tscn; integrated native launch, visual quality, outfit fit and real-time performance remain unverified."
 }
