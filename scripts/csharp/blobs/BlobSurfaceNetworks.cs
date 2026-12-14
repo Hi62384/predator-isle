@@ -14,7 +14,7 @@ namespace PredatorIsle.Blobs;
 /// None of these details enlarge the global extraction grid.</summary>
 public partial class BlobOrganismPipeline
 {
-    internal const int NetworkLimit=104,NetworkTriangleLimit=16500,VeilLimit=10,NetworkBroadSheetLimit=328;
+    internal const int NetworkLimit=104,NetworkTriangleLimit=16500,VeilLimit=10,NetworkBroadSheetLimit=344,NetworkSmallSheetLimit=248;
     internal const int DraftFringeLimit=16,DetailedFringeLimit=20,DraftLaceLimit=5,DetailedLaceLimit=8;
     private const int FineTubeRings=9,FineTubeTriangles=FineTubeRings*12;
     private const int NetworkSheetRows=4,NetworkSheetColumns=2;
@@ -1047,10 +1047,10 @@ public partial class BlobOrganismPipeline
             var mesh=otherRail is null?Tube(curve,feature,materials):BuildNetworkWeb(points,otherRail,feature,materials,size,ground);
             if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Unsuitable web rails";return null;}
             Integrity.orient(mesh);Integrity.recompute_normals(mesh);
-            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString() is "rounded_openwork_v4" or "rounded_openwork_v5")
+            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString() is "rounded_openwork_v4" or "rounded_openwork_v5" or "rounded_openwork_v6")
                 SmoothNetworkRimNormals(mesh,feature["network_aperture_count"].AsInt32(),feature["network_aperture_sides"].AsInt32());
             var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();var ids=mesh["indices"].AsInt32Array();
-            int pieceLimit=B(feature,"network_broad_sheet")?NetworkBroadSheetLimit:240;
+            int pieceLimit=B(feature,"network_broad_sheet")?NetworkBroadSheetLimit:feature.ContainsKey("network_topology")?NetworkSmallSheetLimit:240;
             if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>pieceLimit||triangles+ids.Length/3>activeTriangleLimit)
             {feature["omitted"]=true;feature["omission_reason"]="Invalid or over-budget surface network";mesh.Dispose();return null;}
             // Smooth normals at the buried transition, and match material

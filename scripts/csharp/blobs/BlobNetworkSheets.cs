@@ -95,8 +95,9 @@ public partial class BlobOrganismPipeline
     /// A seeded mixture of long pores and smaller windows breaks the repeated
     /// four-pane frame. The outer samples remain on their actual supports;
     /// only internal junctions drift across the tension surface. Closed,
-    /// paired layers cost at most 240 triangles for five pores or 328
-    /// for six, concentrating the extra rim vertices on visible broad webs.
+    /// paired layers cost at most 248 triangles for five pores or 344
+    /// for six. A few reserved free-edge samples remove straight cut hems;
+    /// the per-organism network budget is unchanged.
     /// </summary>
     private D? BuildPerforatedNetworkSheet(List<NetworkSheetPoint> surface,D feature,bool materials,float size)
     {
@@ -112,7 +113,7 @@ public partial class BlobOrganismPipeline
         }
         bool broad=area>size*size*.20f;
         int apertureSides=broad?10:8;
-        int bulgeCount=broad?2:1,pieceLimit=broad?NetworkBroadSheetLimit:240;
+        int bulgeCount=broad?2:1,pieceLimit=broad?NetworkBroadSheetLimit:NetworkSmallSheetLimit;
         uint seed=unchecked((uint)feature["id"].AsInt32()*747796405U+(uint)dna["seed"].AsInt64()*2891336453U);
         var source=surface.ToArray();var parameters=new List<Vector2>();
         static Vector3 Curve(Vector3 p0,Vector3 p1,Vector3 p2,Vector3 p3,float t)
@@ -286,12 +287,97 @@ public partial class BlobOrganismPipeline
             roundedFaces.Add((face.A,face.B,middle));roundedFaces.Add((face.B,face.C,middle));roundedFaces.Add((face.C,face.A,middle));
         }
         faces=roundedFaces;
-        var mesh=new MeshBuffer();int layerSize=surface.Count;
-        for(int layer=0;layer<2;layer++)foreach(var point in surface)
+        // The two free cross-edges previously used just two chords each.
+        // Split selected boundary faces, NOT the supported side rails or the
+        // actual pore rings. The extra samples follow the curved surface
+        // while the original endpoints and their deformation remain intact.
+        var edgeSplits=new List<int>(broad?12:6);
+        void RefineFreeEdge(int a,int b)
         {
+            int faceIndex=-1,from=0,to=0,opposite=0;
+            for(int i=0;i<faces.Count&&faceIndex<0;i++)
+            {
+                var face=faces[i];int[] corners={face.A,face.B,face.C};
+                for(int k=0;k<3;k++)
+                {
+                    int x=corners[k],y=corners[(k+1)%3];
+                    if((x!=a||y!=b)&&(x!=b||y!=a))continue;
+                    faceIndex=i;from=x;to=y;opposite=corners[(k+2)%3];break;
+                }
+            }
+            if(faceIndex<0)return;
+            var p=surface[from];var q=surface[to];var r=surface[opposite].Position;
+            var chord=(p.Position+q.Position)*.5f;
+            var sample=Sample((parameters[from]+parameters[to])*.5f);
+            var originalNormal=(q.Position-p.Position).Cross(r-p.Position);
+            bool Valid(Vector3 m)
+            {
+                var firstNormal=(m-p.Position).Cross(r-p.Position);
+                var secondNormal=(q.Position-m).Cross(r-m);
+                float minimum=originalNormal.LengthSquared()*.12f;
+                return firstNormal.LengthSquared()>1e-16f&&secondNormal.LengthSquared()>1e-16f&&
+                    firstNormal.Dot(originalNormal)>minimum&&secondNormal.Dot(originalNormal)>minimum;
+            }
+            float radius=Math.Min(size*.020f,p.Position.DistanceTo(q.Position)*.18f);
+            var curved=chord+(sample.Position-chord).LimitLength(radius);
+            if(!Valid(curved))curved=chord;
+            if(!Valid(curved))return;
+            int middle=surface.Count;
+            surface.Add(sample with {Position=curved,Normal=(p.Normal+q.Normal).Normalized(),
+                Thickness=(p.Thickness+q.Thickness)*.5f,Along=(p.Along+q.Along)*.5f,Rim=(p.Rim+q.Rim)*.5f});
+            faces[faceIndex]=(from,middle,opposite);faces.Add((middle,to,opposite));
+            edgeSplits.Add(from);edgeSplits.Add(to);edgeSplits.Add(middle);
+        }
+        foreach(int row in new[]{0,rows})
+        {
+            int first=row*stride;
+            if(broad){RefineFreeEdge(first,first+1);RefineFreeEdge(first+1,first+2);}
+            else if(surface[first].Position.DistanceSquaredTo(surface[first+1].Position)>=
+                surface[first+1].Position.DistanceSquaredTo(surface[first+2].Position))RefineFreeEdge(first,first+1);
+            else RefineFreeEdge(first+1,first+2);
+        }
+
+        // Extrude the curved midsurface rather than blindly using the normals
+        // of the host tissue. On a draped pore those directions can disagree.
+        // A narrow ligament also cannot sustain the same thickness as a wide
+        // junction: taper it against its shortest actual midsurface edge.
+        int layerSize=surface.Count,grid=(rows+1)*stride,tapered=0;
+        var axes=new Vector3[layerSize];var shortest=new float[layerSize];Array.Fill(shortest,float.PositiveInfinity);
+        foreach(var face in faces)
+        {
+            var a=surface[face.A].Position;var b=surface[face.B].Position;var c=surface[face.C].Position;
+            var n=-(b-a).Cross(c-a);
+            axes[face.A]+=n;axes[face.B]+=n;axes[face.C]+=n;
+            void Measure(int i,int j)
+            {
+                float length=surface[i].Position.DistanceTo(surface[j].Position);
+                shortest[i]=Math.Min(shortest[i],length);shortest[j]=Math.Min(shortest[j],length);
+            }
+            Measure(face.A,face.B);Measure(face.B,face.C);Measure(face.C,face.A);
+        }
+        var halfThicknesses=new float[layerSize];
+        for(int i=0;i<layerSize;i++)
+        {
+            var point=surface[i];var axis=point.Normal;
             float halfThickness=size*(.0017f+.0020f*point.Thickness+point.Rim);
-            var p=point.Position+point.Normal*(halfThickness*(layer==0?1:-1));
-            AppendVertex(mesh,p,point.Normal*(layer==0?1:-1),feature,point.Along,materials);
+            // The original grid owns the seated side rails; leave its
+            // attachment thickness and normal untouched.
+            if(i>=grid)
+            {
+                var geometric=axes[i].Normalized();
+                if(geometric.Dot(axis)<0)geometric=-geometric;
+                if(geometric.IsFinite()&&geometric.Dot(axis)>.42f)axis=axis.Lerp(geometric,.55f).Normalized();
+                float limit=Math.Max(size*.0006f,shortest[i]*.27f);
+                if(halfThickness>limit){halfThickness=limit;tapered++;}
+            }
+            axes[i]=axis;halfThicknesses[i]=halfThickness;
+        }
+        var mesh=new MeshBuffer();
+        for(int layer=0;layer<2;layer++)for(int i=0;i<layerSize;i++)
+        {
+            var point=surface[i];var axis=axes[i];
+            var p=point.Position+axis*(halfThicknesses[i]*(layer==0?1:-1));
+            AppendVertex(mesh,p,axis*(layer==0?1:-1),feature,point.Along,materials);
             mesh.Colors[^1]=materials?point.Color:new Color(.36f,.32f,.26f);
             mesh.Uvs[^1]=new Vector2(5,point.Thickness);mesh.Uvs2[^1]=new Vector2(5,0);
         }
@@ -326,7 +412,9 @@ public partial class BlobOrganismPipeline
             }
             if(!exposed){data.Dispose();return null;}
         }
-        feature["network_topology"]="rounded_openwork_v5";
+        feature["network_topology"]="rounded_openwork_v6";
+        feature["network_edge_splits"]=edgeSplits.ToArray();
+        feature["network_tapered_vertices"]=tapered;
         feature["network_broad_sheet"]=broad;feature["network_triangle_limit"]=pieceLimit;
         feature["network_ligament_bulges"]=bulgeCount;
         feature["network_sheet_rows"]=rows;feature["network_sheet_columns"]=cols;

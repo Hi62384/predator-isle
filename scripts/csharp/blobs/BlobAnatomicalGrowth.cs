@@ -136,13 +136,21 @@ internal sealed partial class BlobAnatomicalGrowth
             foreach(var value in g.features.Duplicate())
             {
                 var host=value.AsGodotDictionary();if(S(host,"feature_type")!="primary_mass"||!B(host,"load_bearing"))continue;
-                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.20f;
+                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.22f;
                 var p=V(host,"center")-frame.Y*mass.Y*.78f+frame.X*mass.X*(host["id"].AsInt32()%2==0?.16f:-.11f);
-                // Loaded tissue pools into unequal fleshy feet. The earlier
-                // tiny contact discs left an otherwise heavy body on spindles.
-                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*.94,height,mass.Z*1.10),"belly");
+                // Weight spreads outward at the base, not into the reserved
+                // central opening. Orient the pad to the ground rather than
+                // copying the tilted host (which left a corner as the foot).
+                var outward=V(host,"center");outward.Y=0;outward=outward.Normalized();
+                p+=outward*(Math.Min(r.X,r.Z)*.07f);
+                // Bring unequal load paths toward a common low datum, but
+                // never drag a foot far enough to detach from its parent.
+                p.Y=Math.Clamp(-r.Y*.94f+height,p.Y-r.Y*.12f,p.Y+r.Y*.12f);
+                var yaw=V(host,"direction");yaw.Y=0;yaw=yaw.Normalized();
+                if(yaw.LengthSquared()<.5f)yaw=outward.LengthSquared()>.5f?outward:Vector3.Forward;
+                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*1.03,height,mass.Z*1.16),"belly");
                 F(pad)["fold_strength"]=.50;F(pad)["load_bearing"]=true;
-                F(pad)["face_roll"]=host["face_roll"];F(pad)["direction"]=V(host,"direction");g._orient(pad,V(host,"direction"));
+                F(pad)["face_roll"]=0f;F(pad)["direction"]=yaw;g._orient(pad,yaw);
             }
         }
         else if(B(dna,"amorphous_body"))

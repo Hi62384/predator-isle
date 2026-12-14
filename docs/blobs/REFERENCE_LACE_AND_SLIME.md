@@ -116,3 +116,10 @@ The full 40-seed gallery is requested again. The correction is not yet
 certified by a fresh engine run; the failed run's successful stages apply to
 its original revision only. Desktop GPU performance and visual comparison
 against the supplied reference still require real rendered evidence.
+
+
+## Free-edge and basal contact refinement
+
+The actual engine artifact from [49200834490](https://github.com/Hi62384/predator-isle/actions/runs/49200834490) was reviewed. Its geometry log reports 71,563 passing assertions, Compatibility 34,700, Forward+ 6,098, Mobile 6,098 and the 40-seed gallery 94,859. The studio close-up of seed 28 still shows straight membrane hems, narrow folded-looking ligaments and a perched silhouette.
+
+This follow-up subdivides the free cross-edges of each sheet (up to two small/four broad), without changing its supported side rails or physical aperture rings. The new samples follow the curved midsurface, with bounded deviation and an orientation-preserving fallback. Interior extrusion axes follow the local sheet surface, while the paired thickness tapers against the shortest midsurface edge. The per-piece limits are now 248/344 triangles; the global 104-piece / 16,500-triangle reservation is unchanged. Raised body pads have a horizontal load plane, slightly wider outward footprints and a bounded adjustment toward a common low datum. Reserved central passages remain independently checked. Pure liquid fragments skip skin microtexture and fiber atlas reads that cannot contribute to their final shading. All ordinary render captures now record actual body/appendage floor clearance and near-floor vertex count by renderer. Regression checks inspect the real closed split edges, paired thickness, and authored gravity-aligned support pads. Fresh C# compilation, engine renders, full gallery and regression gates must pass before this revision is approved. No desktop GPU performance or new visual quality result is claimed.

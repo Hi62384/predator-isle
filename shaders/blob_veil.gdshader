@@ -25,15 +25,21 @@ void fragment(){
 	vec3 w=tissue_weights(tissue_rest_normal);
 	vec3 p=tissue_position*clamp(surface_scale,.65,1.55)+surface_phase*tissue_unit*.38;
 	vec3 px=dFdx(p),py=dFdy(p);
+	float liquid=1.0-smoothstep(3.3,4.7,UV.x);
 	TissueSample vascular=tissue_sample(p,w,2.0,1.18,px,py);
 	TissueSample film=tissue_liquid_field(p,w,px,py,detail_quality);
-	TissueSample micro=micro_tissue_sample(p,w,px,py,2.5,detail_quality);
+	TissueSample micro=vascular;micro.pigment=.5;micro.slope=vec3(0.0);micro.pattern=0.0;
 	TissueSample fibers=vascular;fibers.pattern=0.0;
-	if(detail_quality>.18)fibers=tissue_sample(p,w,1.0,1.10,px,py);
+	// A pure liquid strand uses the film slope and liquid roughness.
+	// Neither skin microstructure nor fibrous shading contributes to
+	// its final color/normal. Avoid their extra atlas reads on these pixels.
+	if(liquid<1.0){
+		micro=micro_tissue_sample(p,w,px,py,2.5,detail_quality);
+		if(detail_quality>.18)fibers=tissue_sample(p,w,1.0,1.10,px,py);
+	}
 	float vein=clamp(vascular.pattern*(.64+.36*regional_fields.x)*vein_visibility,0.0,1.0);
 	float rim=pow(1.0-clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0),3.5);
 	float thick=clamp(UV.y,0.0,1.0);
-	float liquid=1.0-smoothstep(3.3,4.7,UV.x);
 	float ligament=smoothstep(.28,.88,thick);
 	float fascicle=smoothstep(.28,.78,fibers.pattern)*(.22+.78*ligament)*(1.0-liquid);
 	TissueCoat coat=tissue_coat(film,thick*.28,regional_fields.w*.42,liquid*.75);

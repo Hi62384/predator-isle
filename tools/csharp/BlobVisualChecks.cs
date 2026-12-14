@@ -285,10 +285,12 @@ public partial class BlobVisualChecks : Node
                     Require(anatomical["feature_type"].AsString() is "surface_veil" or "network_web"&&
                         (topology=="rounded_openwork_v3"&&holes==4&&sides==12&&anatomical["network_triangle_limit"].AsInt32()==296||
                          topology=="rounded_openwork_v4"&&holes==6&&sides==8&&anatomical["network_triangle_limit"].AsInt32()==296||
-                         topology=="rounded_openwork_v5"&&holes==6&&sides==10&&anatomical["network_triangle_limit"].AsInt32()==BlobOrganismPipeline.NetworkBroadSheetLimit),
+                         topology=="rounded_openwork_v5"&&holes==6&&sides==10&&anatomical["network_triangle_limit"].AsInt32()==328||
+                         topology=="rounded_openwork_v6"&&holes==6&&sides==10&&anatomical["network_triangle_limit"].AsInt32()==BlobOrganismPipeline.NetworkBroadSheetLimit),
                         "The broader connective budget was applied outside a supported marked sheet layout");
                 }
-                Require(mesh["indices"].AsInt32Array().Length/3<=(broadSheet?anatomical["network_triangle_limit"].AsInt32():240),"Connective anatomy exceeds its local detail budget");
+                int localLimit=anatomical.TryGetValue("network_triangle_limit",out var sheetLimit)?sheetLimit.AsInt32():240;
+                Require(mesh["indices"].AsInt32Array().Length/3<=localLimit,"Connective anatomy exceeds its local detail budget");
                 if(anatomical["network_bridge"].AsBool())Require(anatomical.ContainsKey("end_attachment")&&anatomical["flexibility"].AsSingle()==0,"Bridge has an independently moving attached end");
                 if(anatomical.TryGetValue("network_motion_owner",out var motion))
                 {
@@ -422,6 +424,11 @@ public partial class BlobVisualChecks : Node
         if(!dna.TryGetValue("canopy_corridors",out var authored))return;
         var corridors=authored.AsGodotArray();
         Require(corridors.Count is >=1 and <=4,"Raised body lost its bounded negative-space layout");
+        var pads=data["features"].AsGodotArray().Select(x=>x.AsGodotDictionary())
+            .Where(x=>x["feature_type"].AsString()=="belly_contact"&&x.TryGetValue("load_bearing",out var support)&&support.AsBool()).ToArray();
+        Require(pads.Length>0&&pads.All(p=>p["direction"].AsVector3().IsFinite()&&Math.Abs(p["direction"].AsVector3().Y)<.001f&&
+            (p["inverse_basis"].AsBasis()*Vector3.Up).Dot(Vector3.Up)>.999f),
+            "A raised organism has tilted rather than gravity-aligned basal contact tissue");
         var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);
         var patches=new List<(Vector3[] Vertices,int[] Indices)>();
         var allLevels=new List<(Vector3[] Vertices,int[] Indices)>();
@@ -1197,6 +1204,8 @@ public partial class BlobVisualChecks : Node
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
                     await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||review||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:review?ordinarySpecimens-1:(int)item.Item1-23,background);
+                    if(item.Item3<0)RecordReviewState(viewport,actor,camera,lab.GetNode<MeshInstance3D>("Floor"),
+                        RenderingServer.GetCurrentRenderingMethod()+"-"+item.Item2+"-neutral");
                     if(review)await CaptureReferenceStudio(viewport,lab,actor,camera,item.Item2,sheet,ordinarySpecimens+reviewSeeds.Length-1);
                     if(!wide&&!review&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
                     if(!wide&&item.Item3<0&&(review||item.Item1 is 23 or 28 or 31))

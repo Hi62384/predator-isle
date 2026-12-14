@@ -110,9 +110,9 @@ internal static class BlobNetworkChecks
             if(feature.TryGetValue("network_topology",out var topology))
             {
                 string layout=topology.AsString();
-                require(layout is "rounded_openwork_v2" or "rounded_openwork_v3" or "rounded_openwork_v4" or "rounded_openwork_v5",
+                require(layout is "rounded_openwork_v2" or "rounded_openwork_v3" or "rounded_openwork_v4" or "rounded_openwork_v5" or "rounded_openwork_v6",
                     $"{label} has an unrecognized connective topology");
-                bool refined=layout=="rounded_openwork_v5",tiled=refined||layout=="rounded_openwork_v4";
+                bool curved=layout=="rounded_openwork_v6",refined=curved||layout=="rounded_openwork_v5",tiled=refined||layout=="rounded_openwork_v4";
                 var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
                 int holes=feature["network_aperture_count"].AsInt32();
                 var used=new HashSet<int>(indices);var edges=new Dictionary<long,(int Count,int Direction)>();var parent=Enumerable.Range(0,vertices.Length).ToArray();
@@ -137,13 +137,47 @@ internal static class BlobNetworkChecks
                 {
                     bool broad=Flag(feature,"network_broad_sheet");
                     require(feature.ContainsKey("network_broad_sheet")&&holes==(broad?6:5)&&
-                        feature["network_triangle_limit"].AsInt32()==(broad?(refined?BlobOrganismPipeline.NetworkBroadSheetLimit:296):240)&&
+                        feature["network_triangle_limit"].AsInt32()==(broad?(curved?BlobOrganismPipeline.NetworkBroadSheetLimit:refined?328:296):curved?BlobOrganismPipeline.NetworkSmallSheetLimit:240)&&
                         feature["network_ligament_bulges"].AsInt32()==(broad?(refined?2:6):1),
                         $"{label} does not describe its bounded mixed-size aperture layout");
                 }
                 int half=vertices.Length/2;
                 require(vertices.Length%2==0,$"{label} lost its paired thin layers");
                 var middle=Enumerable.Range(0,half).Select(i=>(vertices[i]+vertices[i+half])*.5f).ToArray();
+                if(curved)
+                {
+                    int rows=feature["network_sheet_rows"].AsInt32(),columns=feature["network_sheet_columns"].AsInt32(),stride=columns+1,grid=(rows+1)*stride;
+                    var splits=feature["network_edge_splits"].AsInt32Array();
+                    require(splits.Length%3==0&&splits.Length<=(Flag(feature,"network_broad_sheet")?12:6),
+                        $"{label} exceeds its free-edge refinement reservation");
+                    var newVertices=new HashSet<int>();
+                    bool HasEdge(int a,int b)=>edges.ContainsKey(((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b));
+                    for(int i=0;i<splits.Length;i+=3)
+                    {
+                        int a=splits[i],b=splits[i+1],m=splits[i+2];
+                        require(a>=0&&a<grid&&b>=0&&b<grid&&m>=grid&&m<half&&newVertices.Add(m)&&
+                            a/stride==b/stride&&(a/stride==0||a/stride==rows)&&Math.Abs(a-b)==1,
+                            $"{label} moved a rail or pore instead of splitting a free boundary edge");
+                        require(middle[m].DistanceTo((middle[a]+middle[b])*.5f)<=
+                            Math.Min(size*.020f,middle[a].DistanceTo(middle[b])*.18f)+epsilon&&
+                            !HasEdge(a,b)&&HasEdge(a,m)&&HasEdge(m,b)&&
+                            !HasEdge(a+half,b+half)&&HasEdge(a+half,m+half)&&HasEdge(m+half,b+half),
+                            $"{label} did not publish a bounded closed free-edge split");
+                    }
+                    var shortest=Enumerable.Repeat(float.PositiveInfinity,half).ToArray();
+                    foreach(long key in edges.Keys)
+                    {
+                        int a=(int)(key>>32),b=(int)(key&0xffffffffL);
+                        if(a>=half||b>=half)continue;
+                        float length=middle[a].DistanceTo(middle[b]);
+                        shortest[a]=Math.Min(shortest[a],length);shortest[b]=Math.Min(shortest[b],length);
+                    }
+                    require(feature["network_tapered_vertices"].AsInt32()>=0&&
+                        feature["network_tapered_vertices"].AsInt32()<=half-grid&&
+                        Enumerable.Range(grid,half-grid).All(i=>vertices[i].DistanceTo(vertices[i+half])<=
+                            2*Math.Max(size*.0006f,shortest[i]*.27f)+epsilon),
+                        $"{label} has a membrane thickness wider than its local narrow ligament");
+                }
                 for(int aperture=0;aperture<rings.Count;aperture++)
                 {
                     var ring=rings[aperture].AsVector3Array();
