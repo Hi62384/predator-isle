@@ -4,10 +4,10 @@
   "created_at": "2026-12-14T02:57:02.227106673Z",
   "description": "create a lab scene for procedural animation creation, where it takes the base mesh of a animal model, and allows you to proceduralize it, like random variations in the mesh (where changes are appropriate, dont do mesh changes where like theres random noise displacement, but do mesh change like different limb size, or fatness, or horn size for certain animals). also make the animals have a base size that can be changed, and other base stats (although most stats will be based off of base size). also make it so that animal textures can be changed so like different animals can have different skin/fur patterns, and of those patterns, different colors (colors that make sense, like for a forest wolf gray to black would make sense, but purple or fully white wouldnt work)",
   "id": "7ff87dd9291a3bb41316038eff80565a",
-  "latest_commit": "d0a45b72cbdbe0cd4627aeedcc0c183b2563c3d3",
+  "latest_commit": "ecb2e4affbf24cf2ce47ff2973a05d4266b9f5fc",
   "name": "procedural animals",
-  "notes": "Resuming d0a45b7. Full C# build and focused animal build failed with five CS1674 diagnostics: typed Godot Array<Array> does not implement IDisposable. Earlier 835ede2 passed 14,009 synthetic checks; real asset verification remains pending after Blender configuration repair. Fixing confirmed compilation regression and checking related shape-target lifetime issues.",
+  "notes": "Fixed all five confirmed CS1674 errors by removing invalid using declarations on Godot typed blend-shape arrays in implementation and tests. Pushed and verified ecb2e4a. Latest full build and focused Godot checks must pass, including complete imported model/pattern validation. Earlier baseline passed 14,009 synthetic checks. PR #36 remains draft and unmerged.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T09:07:47.224Z"
+  "updated_at": "2026-12-14T09:08:11.553Z"
 }
