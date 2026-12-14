@@ -4,10 +4,10 @@
   "name": "saving characters",
   "description": "",
   "order": "1797217022227106715",
-  "status": "not_started",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106715Z",
-  "updated_at": "2026-12-14T02:57:02.227106715Z",
-  "branch": "",
-  "latest_commit": "",
-  "notes": ""
+  "updated_at": "2026-12-14T03:23:45.184Z",
+  "branch": "main",
+  "latest_commit": "d56a02174c66fa6924d7b150443ca8180e6a85c2",
+  "notes": "Character Lab includes saved configuration, load and export formats with isolated user paths. Upstream scoped save/load checks exist but native integrated roundtrip and gameplay save integration are not established."
 }
