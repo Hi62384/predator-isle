@@ -6,8 +6,8 @@
   "id": "7ff87dd9291a3bb41316038eff80565a",
   "latest_commit": "ecb2e4affbf24cf2ce47ff2973a05d4266b9f5fc",
   "name": "procedural animals",
-  "notes": "Fixed all five confirmed CS1674 errors by removing invalid using declarations on Godot typed blend-shape arrays in implementation and tests. Pushed and verified ecb2e4a. Latest full build and focused Godot checks must pass, including complete imported model/pattern validation. Earlier baseline passed 14,009 synthetic checks. PR #36 remains draft and unmerged.",
+  "notes": "All five CS1674 errors fixed at ecb2e4a. Latest focused Godot workflow 49250972508 completed the isolated C# build and synthetic regression step successfully. Blender install/complete 36-model runtime validation and full project C# build 49250972301 still in progress. Keep working_on until required checks pass; PR #36 remains unmerged.",
   "order": "1797217022227106673",
   "status": "working_on",
-  "updated_at": "2026-12-14T09:08:11.553Z"
+  "updated_at": "2026-12-14T09:09:41.608Z"
 }
