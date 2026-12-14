@@ -28,6 +28,7 @@ func run():
      if not contacts.passed:errors.append([family.id,profile.id,"contacts",contacts.failures])
      var audit:=A.inspect(result.root)
      row["visual_consistency"]=audit
+     row["visual_mesh_cleanup"]=result.root.get_meta("visual_mesh_cleanup",{})
      if not audit.errors.is_empty():errors.append([family.id,profile.id,"invalid visual geometry",audit.errors])
    elif result.root!=null:errors.append([family.id,profile.id,"unavailable profile silently substituted"])
    if result.root!=null:result.root.free()

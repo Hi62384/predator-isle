@@ -4,6 +4,7 @@ const Materials = preload("res://studio_sources/PredatorIsleItemGenerator/script
 const Premade = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PremadeAssetLoader.gd")
 const Stats = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ItemStatCalculator.gd")
 const SeedStructure = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/SeedStructure.gd")
+const MeshRepair = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/StaticVisualMeshRepair.gd")
 const VERSION = 1
 
 static func normalize(input: Dictionary) -> Dictionary:
@@ -152,6 +153,12 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 		if not bool(decoration.get("applied",false)) and str(render_config.get("visual_form","classic"))!="classic":
 			node.free();output.root=null;output.triangles=0;output.stats={};output.status="invalid_geometry";checked.valid=false
 			checked.errors.append(str(decoration.get("reason","Requested decorative form was not applied."))+": "+str(decoration.get("errors",[])));return output
+		# Imported visual assets and the tailored armor batches account for the
+		# remaining catalog normal/degenerate warnings. Repair only these paths
+		# to avoid extra triangle scans on interactive procedural sliders.
+		if family=="armor" or str(bp.get("method",""))=="premade":
+			MeshRepair.apply(node)
+			output.triangles=triangle_count(node)
 		output.status = "ready" if bool(node.get_meta("complete", true)) else "incomplete"
 		checked.warnings.append_array(node.get_meta("warnings", []))
 		if output.status == "incomplete": checked.warnings.append("Required assemblies are incomplete; do not treat this preview as a completed item.")

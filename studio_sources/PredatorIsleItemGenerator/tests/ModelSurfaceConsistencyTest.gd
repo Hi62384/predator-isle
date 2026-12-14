@@ -4,6 +4,7 @@ const G=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/Ite
 const P=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/generation/ProceduralGeometry.gd")
 const A=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/VisualConsistencyAudit.gd")
 const C=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/equipment/ContainerFamilyProfiles.gd")
+const Repair=preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/StaticVisualMeshRepair.gd")
 var errors:Array[String]=[]
 func _init()->void:call_deferred("run")
 
@@ -47,6 +48,7 @@ func run()->void:
  old.components.lower_shelf={"enabled":true,"material_id":"granite"}
  if G.normalize(old).components.lower_shelf.material_id!="granite":errors.append("Explicit shelf selection was overwritten")
  check_cordage_and_timber()
+ check_mesh_repair()
  print("MODEL_SURFACE_CONSISTENCY ",errors)
  quit(0 if errors.is_empty() else 1)
 
@@ -101,3 +103,26 @@ func check_cordage_and_timber()->void:
   if offsets.size()<4:errors.append("Storage planks reuse a single grain sample")
   result.root.free()
  G.clear_cache()
+
+func check_mesh_repair()->void:
+ var arrays:Array=[];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=PackedVector3Array([Vector3(0,0,0),Vector3(1,0,0),Vector3(0,1,0),Vector3(0,0,1),Vector3(1,0,1),Vector3(0,1,1),Vector3(0,0,2),Vector3(1,0,2),Vector3(0,1,2)])
+ arrays[Mesh.ARRAY_NORMAL]=PackedVector3Array([Vector3(0,0,-1),Vector3(0,0,-1),Vector3(0,0,-1),Vector3(0,0,1),Vector3(0,0,1),Vector3(0,0,1),Vector3(0,0,1),Vector3(0,0,1),Vector3(0,0,-1)])
+ arrays[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN])
+ arrays[Mesh.ARRAY_INDEX]=PackedInt32Array([0,1,2,3,4,5,6,7,8,0,0,1])
+ var original:=ArrayMesh.new();original.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var material:=StandardMaterial3D.new();original.surface_set_material(0,material);original.surface_set_name(0,"Source")
+ var repaired:=Repair.repair_mesh(original)
+ if not repaired.has("mesh"):errors.append("Static mesh repair did not rebuild defective fixture");return
+ if repaired.degenerate_removed!=1 or repaired.winding_corrected!=1 or repaired.normal_corners_repaired!=3:errors.append("Static mesh repair counts incorrect: "+str(repaired))
+ var mesh:ArrayMesh=repaired.mesh
+ if mesh.surface_get_material(0)!=material or mesh.surface_get_name(0)!="Source":errors.append("Static mesh repair lost source surface identity")
+ var original_indices:PackedInt32Array=original.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+ if original_indices.size()!=12:errors.append("Static mesh repair modified source")
+ var result:=mesh.surface_get_arrays(0)
+ if result[Mesh.ARRAY_INDEX].size()!=9 or result[Mesh.ARRAY_VERTEX].size()!=12:errors.append("Static mesh repair lost usable geometry")
+ var root:=Node3D.new();var node:=MeshInstance3D.new();node.mesh=mesh;root.add_child(node)
+ var audit:=A.inspect(root)
+ if audit.degenerate_triangles!=0 or audit.opposed_normal_triangles!=0:errors.append("Repaired mesh still has visual defects "+str(audit))
+ if not Repair.repair_mesh(mesh).is_empty():errors.append("Static mesh repair is not idempotent")
+ root.free()
