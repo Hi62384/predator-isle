@@ -344,7 +344,7 @@
     "hardwood": {
       "asset": "Wood049",
       "tile": [
-        0.8,
+        0.32,
         0.8
       ],
       "tint": [
@@ -358,7 +358,7 @@
     "softwood": {
       "asset": "Wood049",
       "tile": [
-        0.8,
+        0.32,
         0.8
       ],
       "tint": [
@@ -372,7 +372,7 @@
     "dense_hardwood": {
       "asset": "Wood049",
       "tile": [
-        0.8,
+        0.32,
         0.8
       ],
       "tint": [
@@ -386,7 +386,7 @@
     "flexible_wood": {
       "asset": "Wood049",
       "tile": [
-        0.8,
+        0.32,
         0.8
       ],
       "tint": [

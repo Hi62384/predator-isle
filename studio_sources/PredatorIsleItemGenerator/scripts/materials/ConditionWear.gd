@@ -42,12 +42,20 @@ static func _blend_periodic_edges(image:Image)->void:
 			var a:Color=image.get_pixel(x,i);var b:Color=image.get_pixel(x,h-1-i)
 			var mix:float=.5*(1.0-smoothstep(0.0,float(band),float(i)))
 			image.set_pixel(x,i,a.lerp(b,mix));image.set_pixel(x,h-1-i,b.lerp(a,mix))
-static func _overlay(base:Image,name:String,variant:int)->void:
+static func _overlay(base:Image,name:String,variant:int,strength:float=1.0)->void:
 	var original=_image(name)
 	if original==null:return
 	var overlay:Image=original.duplicate()
 	if variant%2==1:overlay.flip_x()
 	if variant%3==1:overlay.flip_y()
+	# Attenuate the small source mask before scaling to the photographic map.
+	# The unmodified scan retains its native resolution and high-frequency detail.
+	if strength<1.0:
+		for y in range(overlay.get_height()):
+			for x in range(overlay.get_width()):
+				var pixel:Color=overlay.get_pixel(x,y)
+				pixel.a*=clampf(strength,0.0,1.0)
+				overlay.set_pixel(x,y,pixel)
 	overlay.resize(base.get_width(),base.get_height(),Image.INTERPOLATE_BILINEAR)
 	base.blend_rect(overlay,Rect2i(Vector2i.ZERO,overlay.get_size()),Vector2i.ZERO)
 # Bound generated finish maps to a small cached PBR working size. Reconstruct
@@ -117,25 +125,26 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 	var craft:=clampi(roundi((1.0-quality)*20),0,20)
 	var surface:=family(id)
 	if wear==0 and craft==0:return
-	# Preserve the supplied PBR base at typical construction quality rather
-	# than repeatedly baking procedural craft noise into the scan.
+	# Every nonzero wear/quality bucket remains visible. Photo sources use
+	# attenuated overlays rather than skipping the first buckets or replacing
+	# their detailed normal maps with low-resolution workmanship noise.
 	var scan:bool=bool(mat.get_meta("preserve_scan_detail",false))
-	var apply_color:bool=not scan or wear>=3 or craft>=7
+	var wear_strength:float=lerpf(.40,1.0,smoothstep(.10,.70,float(wear)/20.0)) if scan else 1.0
+	var craft_strength:float=.30 if scan else 1.0
 	var base:Image=mat.albedo_texture.get_image() if mat.albedo_texture else Image.create(256,256,false,Image.FORMAT_RGBA8)
 	if base==null:return
 	var variant:=posmod(731 if quality>=1.0 else seed_value,5)
-	if apply_color:
-		if not mat.albedo_texture:base.fill(Color.WHITE)
-		if base.is_compressed():base.decompress()
-		base=base.duplicate();base.clear_mipmaps();base.convert(Image.FORMAT_RGBA8)
-		# Weathered plant fibres retain their underlying grain.
-		if surface in ["wood","bamboo"] and wear>0:
-			var amount:=float(wear)/20.0
-			base.adjust_bcs(1.0+amount*.28,1.0-amount*.08,1.0-amount*.68)
-		if wear>0:_overlay(base,"%s_wear_%02d"%[surface,wear],variant)
-		if craft>0 and not scan:
-			var kind:="metal" if mat.metallic>.5 else "organic" if surface in ["wood","bamboo","leather","bone"] else "cloth" if surface=="fiber" else "hard"
-			_overlay(base,"%s_craft_%02d"%[kind,craft],variant)
+	if not mat.albedo_texture:base.fill(Color.WHITE)
+	if base.is_compressed() and base.decompress()!=OK:return
+	base=base.duplicate();base.clear_mipmaps();base.convert(Image.FORMAT_RGBA8)
+	# Weathered plant fibres retain their underlying grain.
+	if surface in ["wood","bamboo"] and wear>0:
+		var amount:=float(wear)/20.0
+		base.adjust_bcs(1.0+amount*.28,1.0-amount*.08,1.0-amount*.68)
+	if wear>0:_overlay(base,"%s_wear_%02d"%[surface,wear],variant,wear_strength)
+	if craft>0:
+		var kind:="metal" if mat.metallic>.5 else "organic" if surface in ["wood","bamboo","leather","bone"] else "cloth" if surface=="fiber" else "hard"
+		_overlay(base,"%s_craft_%02d"%[kind,craft],variant,craft_strength)
 	if craft>0 and mat.metallic>.5 and not bool(mat.get_meta("preserve_authored_surface_maps",false)) and not bool(mat.get_meta("preserve_scan_detail",false)):
 		var craft_normal:Image=_image("metal_craft_normal_%02d"%craft)
 		var craft_rough:Image=_image("metal_craft_roughness_%02d"%craft)
@@ -144,8 +153,7 @@ static func apply(mat:StandardMaterial3D,id:String,condition:float,quality:float
 			mat.normal_texture=ImageTexture.create_from_image(blended);mat.normal_enabled=true;mat.normal_scale=maxf(mat.normal_scale,.33)
 		if craft_rough!=null:
 			mat.roughness_texture=ImageTexture.create_from_image(_combined_roughness(mat.roughness_texture,craft_rough,float(craft)/20.0))
-	if apply_color:
-		base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
+	base.generate_mipmaps();mat.albedo_texture=ImageTexture.create_from_image(base)
 	if wear>0 and surface in ["ferrous","copper"]:
 		var source_metal:Image=_image("%s_metal_%02d"%[surface,wear])
 		if source_metal!=null:
