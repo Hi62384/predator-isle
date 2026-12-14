@@ -411,15 +411,19 @@ public partial class CaveStreamer : Node3D
     // numerical lane; a hidden upload can overlap one ground cut/cache read
     // with its native collision lane, while a multi-part extraction may
     // genuinely use more. Waiting for a rim is not a four-worker workload.
+    // The selected hidden upload is immutable and has a real publication
+    // dependency, even when a forecast selected it or another mouth has
+    // already committed. Keep its exact rim demand separate from lookahead.
+    internal D? PreparedEntranceRimColumns=>initialUpload is {RequireRim:true} upload?upload.Columns:null;
+
+    internal static D? SelectForegroundRimColumns(D? prepared,D detail,bool committed,bool nearby)
+        =>prepared is {Count:>0}?prepared:!committed&&nearby&&detail.Count>0?detail:null;
+
     internal D? ForegroundEntranceRimColumns(Vector3 point)
     {
-        // Only a nearby, first unpublished mouth gets this extra ordering
-        // hint. Do not preempt a player's traversal or promote distant
-        // speculative mouths after a visible cut already exists.
-        if(stopped||Teleport||_surface_transaction?.committed==true||
-            host is not ChunkTerrain {nested_rings:true,authority_only:false})return null;
-        var columns=initialUpload?.Columns??_detail_columns;
-        return columns.Count>0&&EntranceInStreamingRange(point,128)?columns:null;
+        if(stopped||Teleport||host is not ChunkTerrain {nested_rings:true,authority_only:false})return null;
+        return SelectForegroundRimColumns(PreparedEntranceRimColumns,_detail_columns,
+            _surface_transaction?.committed==true,EntranceInStreamingRange(point,128));
     }
 
     internal int EntranceLaneDemand
@@ -613,7 +617,7 @@ public partial class CaveStreamer : Node3D
             (underground||!firstMouthPreparing))
         {
             if(!_last_plan.IsFinite()||_last_plan.DistanceTo(point)>=16)plan(point,protected_point);
-            else if(_pending.Count==0)refill_pending();
+            else if(_pending.Count<Number("pending_job_limit"))refill_pending();
             ReprioritizePending(point);
         }
         Mark("interior planning");
@@ -679,7 +683,10 @@ public partial class CaveStreamer : Node3D
             }
         }
         if(parentCollision.Dispatch(allowance))allowance--;
-        if(allowance>0&&!entranceBuildUrgent&&!interestPending&&NeedsInterestCompilation)
+        // Canonical membership is required to recognize an underground actor
+        // and admit its visible interior. Do not make it depend on a hidden
+        // entrance finishing first; that entrance may be waiting on terrain.
+        if(allowance>0&&!interestPending&&NeedsInterestCompilation)
         {
             var work=worker();
             if(work!=null)
@@ -848,6 +855,8 @@ public partial class CaveStreamer : Node3D
                 if(kind=="prefetch"){prefetchPending=false;forecastRegion=null;}
                 if(kind=="location")locationPending=false;
                 if(kind=="entrance-preview"){previewPending=false;deferredEntrancePreview=null;}
+                if(kind=="mesh"&&generation==_generation&&wasUnderground)
+                    _last_plan=Vector3.Inf; // A cancelled visible cell must regain its queue position.
                 if(kind=="discovery"&&generation==_generation)_discovery_pending=true;
                 if(kind=="discovery-region"&&generation==_generation)discoveryRegionsStarted.Remove(job["region"].AsVector2I());
                 if(kind=="provisional-map")provisionalRegionMapsBuilding.Remove(job["region"].AsVector2I());
@@ -1238,10 +1247,23 @@ public partial class CaveStreamer : Node3D
     }
     public void refill_pending()
     {
-        var queued=new HashSet<Vector3I>(_pending.Select(value=>value.AsVector3I()));
+        // _wanted was ordered by the planner (visible first underground).
+        // Rebuild the bounded dispatch queue from that order, not from a
+        // stale tail of distant work. A cancelled or newly released cell can
+        // otherwise sit outside a nonempty queue indefinitely.
         var completed=new HashSet<Vector3I>();foreach(var value in _ready)completed.Add(value.AsGodotDictionary()["key"].AsVector3I());
         if(cellUpload!=null)completed.Add(cellUploadKey);
-        foreach(var value in _wanted.Keys){if(_pending.Count>=Number("pending_job_limit"))break;var key=value.AsVector3I();if(initialUpload?.CellKeys.Contains(key)==true)continue;if(!_cells.ContainsKey(key)&&!_inflight.ContainsKey(key)&&!completed.Contains(key)&&queued.Add(key))_pending.Add(key);}
+        int limit=(int)Number("pending_job_limit");
+        var next=new List<Vector3I>(limit);
+        foreach(var value in _wanted.Keys)
+        {
+            if(next.Count>=limit)break;
+            var key=value.AsVector3I();
+            if(initialUpload?.CellKeys.Contains(key)==true||_cells.ContainsKey(key)||_inflight.ContainsKey(key)||completed.Contains(key))continue;
+            next.Add(key);
+        }
+        if(_pending.Count==next.Count&&_pending.Select(value=>value.AsVector3I()).SequenceEqual(next))return;
+        _pending.Clear();foreach(var key in next)_pending.Add(key);
     }
     public bool position_ready()=>position_ready(Vector3.Inf);
     public bool position_ready(Vector3 point)
@@ -2662,6 +2684,9 @@ public partial class CaveStreamer : Node3D
         initialUpload.Transaction?.Abandon();
         foreach(var item in initialUpload.Nodes)item.As<Node>().QueueFree();
         initialUpload=null;
+        // The discarded transaction no longer owns these cells. Re-admit
+        // them even if the previous bounded queue was completely full.
+        _last_plan=Vector3.Inf;
     }
 
     // Capture the identical touching parent set for both early numerical work

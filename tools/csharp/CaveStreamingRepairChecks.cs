@@ -96,6 +96,23 @@ internal static class CaveStreamingRepairChecks
                 "A single-worker surface deficit can be blocked by speculative cave work");
             stream._wanted[Vector3I.Zero]=true;stream.refill_pending();stream.refill_pending();
             require(stream._pending.Count==1,"Repeated refill queued the same cave cell twice");
+            // A nonempty speculative tail must not prevent a newly eligible
+            // visible cell from returning to the bounded dispatch queue.
+            stream._wanted.Clear();stream._pending.Clear();
+            var regained=new Vector3I(1,0,0);
+            stream._wanted[regained]=true;
+            for(int i=0;i<12;i++){var tail=new Vector3I(10+i,0,0);stream._wanted[tail]=true;stream._pending.Add(tail);}
+            stream.refill_pending();
+            require(stream._pending.Count==12&&stream._pending[0].AsVector3I()==regained,
+                "A stale full pending tail displaced newly eligible visible work.");
+            var preparedRim=new D{[new Vector2I(4,0)]=true};
+            var forecastRim=new D{[Vector2I.Zero]=true};
+            require(ReferenceEquals(CaveStreamer.SelectForegroundRimColumns(preparedRim,forecastRim,true,false),preparedRim)&&
+                ReferenceEquals(CaveStreamer.SelectForegroundRimColumns(preparedRim,forecastRim,false,false),preparedRim)&&
+                ReferenceEquals(CaveStreamer.SelectForegroundRimColumns(null,forecastRim,false,true),forecastRim)&&
+                CaveStreamer.SelectForegroundRimColumns(null,forecastRim,true,true)==null&&
+                CaveStreamer.SelectForegroundRimColumns(null,forecastRim,false,false)==null,
+                "An active prepared rim was confused with speculative or already published entrance demand.");
             var eye=new Vector3(32,32,32);
             var visible=new Vector3I(2,0,0);var distant=new Vector3I(4,0,0);
             stream._pending.Clear();stream._pending.Add(distant);stream._pending.Add(visible);

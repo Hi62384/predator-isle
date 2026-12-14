@@ -250,7 +250,10 @@ public partial class CaveLiveInspection : Node
                         evidence["failed_visible_neighborhood"]=state.Report();
                         throw new InvalidOperationException($"Recorded cave visible neighborhood did not settle within 120 seconds: "+
                             $"{state.Resident}/{state.Required.Count} visible cells, {state.Missing.Count} missing, "+
-                            $"{state.Invalid.Count} invalid, {state.Frontiers} close frontiers; "+caves.debug_text());
+                            $"{state.Invalid.Count} invalid, {state.Frontiers} close frontiers; "+
+                            $"bundle={state.BundleComplete} plan={state.PlanCurrent} traversal={state.TraversalReady} "+
+                            $"rays={state.RayHits} materials={state.MaterialMismatches} unplanned={state.Unplanned.Count} "+
+                            $"pending={state.Pending} jobs={state.Jobs}; "+caves.debug_text());
                     }
                     if(stable>=3)
                     {
@@ -283,7 +286,9 @@ public partial class CaveLiveInspection : Node
                         lastWaitingLog=Time.GetTicksMsec();
                         GD.Print($"LIVE_CAVE_WAIT elapsed_ms={elapsed} visible_cells={state.Resident}/{state.Required.Count} "+
                             $"missing={state.Missing.Count} invalid={state.Invalid.Count} close_frontiers={state.Frontiers} "+
-                            $"bundle_complete={state.BundleComplete} plan_current={state.PlanCurrent} "+caves.debug_text());
+                            $"bundle_complete={state.BundleComplete} plan_current={state.PlanCurrent} "+
+                            $"traversal={state.TraversalReady} rays={state.RayHits} materials={state.MaterialMismatches} "+
+                            $"unplanned={state.Unplanned.Count} pending={state.Pending} jobs={state.Jobs} "+caves.debug_text());
                     }
                     previous=state;
                 }

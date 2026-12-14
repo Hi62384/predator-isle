@@ -29,7 +29,7 @@ jobs:
   verify:
     needs: prepare-caves
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -84,9 +84,15 @@ jobs:
         # geometry cohort compete with unrelated route parity in one process.
         timeout-minutes: 9
         run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery network-routes
-      - name: Verify all 40 cave geometry and collision cases
+      # Preserve both complete cohorts and each owned process's existing
+      # 360-second limit. A single seven-minute CI step could terminate the
+      # second cohort even though both independent native runs were healthy.
+      - name: Verify all 32 synthetic cave geometry and collision cases
         timeout-minutes: 7
-        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- network-quality
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- network-quality-synthetic
+      - name: Verify all 8 actual-world cave geometry and collision cases
+        timeout-minutes: 7
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- network-quality-world
       - name: Verify renderer queues and sample parity
         timeout-minutes: 6
         env:
