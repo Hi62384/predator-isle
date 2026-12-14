@@ -411,8 +411,8 @@ public partial class BlobOrganismPipeline
     {
         int rows=quality==0?18:quality==1?25:32,columns=quality==0?10:14;
         int id=host["id"].AsInt32(),style=host["graft_style"].AsInt32();
-        var mesh=new MeshBuffer();var front=new List<Vector3>();var edge=new List<int>();
-        var color=TissueColor(S(host,"tissue"));float low=float.PositiveInfinity;
+        var mesh=new MeshBuffer();var edge=new List<int>();
+        var color=TissueColor(S(host,"tissue"));
         for(int row=0;row<=rows;row++)
         {
             float t=(float)row/rows;float y=Mix(-.94f,.94f,t);
@@ -429,7 +429,6 @@ public partial class BlobOrganismPipeline
                 float profile=(.065f+ridge)*arch;
                 float z=seat.Z+Mix(profile,-.045f,collar);
                 var local=new Vector3(q.X,q.Y,z);
-                front.Add(local);low=Math.Min(low,z);
                 AppendVertex(mesh,projection.World(local),seat.Normal,host,1,materials);
                 mesh.Colors[^1]=materials?color.Lerp(seat.Color,.27f+collar*.73f):new Color(.36f,.32f,.26f);
                 mesh.Uvs2[^1]=new Vector2(seat.Tissue,collar);mesh.Mechanics[^1]=collar;
@@ -442,20 +441,10 @@ public partial class BlobOrganismPipeline
         for(int i=0;i<rows;i++)edge.Add(i*stride+columns);
         for(int j=columns;j>0;j--)edge.Add(rows*stride+j);
         for(int i=rows;i>0;i--)edge.Add(i*stride);
-        // Follow the shell on the buried back, not a flat triangle fan that
-        // could extend outside concave tissue. Duplicate the full lattice.
-        int offset=mesh.Vertices.Count;
-        for(int i=0;i<front.Count;i++)
-        {
-            var p=front[i];var q=new Vector2(p.X,p.Y);if(!projection.Sample(q,out var seat))return null;
-            p.Z=seat.Z-.12f;
-            AppendVertex(mesh,projection.World(p),-seat.Normal,host,1,materials);
-            mesh.Colors[^1]=materials?seat.Color:new Color(.36f,.32f,.26f);
-            mesh.Uvs2[^1]=new Vector2(seat.Tissue,1);mesh.Mechanics[^1]=0;
-        }
-        for(int i=0;i<rows;i++)for(int j=0;j<columns;j++)
-        {int a=offset+i*stride+j,b=a+1,c=a+stride,d=c+1;mesh.Tri(a,b,c,b,d,c);}
-        for(int i=0;i<edge.Count;i++){int a=edge[i],b=edge[(i+1)%edge.Count];mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}
+        // A fixed offset below the supporting front could cross the back of
+        // a thin host. Use the same conforming tissue closure and occupied
+        // interval collar seating as cavities and faces.
+        if(!CloseModuleBack(mesh,projection,edge.ToArray(),host,materials))return null;
         var result=CompleteModule(mesh,projection,materials);
         if(result is not null)host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;

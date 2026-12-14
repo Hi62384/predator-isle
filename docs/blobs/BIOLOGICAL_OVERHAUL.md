@@ -1,5 +1,8 @@
 # Biological blob reference overhaul
 
+This report records the `ea9879a` checkpoint. The subsequent refinement is
+documented in [Reference lace and contact slime](REFERENCE_LACE_AND_SLIME.md).
+
 This pass implements the gray/mauve organic direction in the user's
 forty-specimen reference: swollen connected tissue, irregular cavities, porous
 webs, dependent strands and selective wet highlights. It also addresses the

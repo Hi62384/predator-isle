@@ -69,18 +69,18 @@ TissueCoat tissue_coat(TissueSample film,float local_wet,float sheltered,float i
 	float hydration=clamp(hydration_level,0.0,1.0);
 	// Monotonic across the entire control range, including .63 to 1.
 	float wetness=1.0-pow(1.0-hydration,2.65);
-	float river=smoothstep(.12,.78,film.pattern);
-	float basin=smoothstep(.29,.78,film.pigment);
-	// Continuous thin film with much thicker irregular rivulets and menisci.
-	// At zero hydration, no exterior coating is authored.
-	c.pooling=wetness*clamp(.08+.62*river+.22*basin+.27*sheltered+.27*local_wet,0.0,1.0);
-	c.coverage=max(interior*.78,wetness*clamp(.46+.30*river+.15*basin+.13*sheltered,0.0,.99));
-	// The thin film and its deeper menisci have distinct reflection widths.
-	// Preserve the quieter substrate between wet channels instead of giving
-	// every fold the same bright plastic reflection. Both responses remain
-	// monotonic with hydration, including the last third of the slider.
-	c.roughness=clamp(.255-.15*c.pooling-.045*c.coverage+length(film.slope)*.025,.085,.30);
-	c.tint=1.0-.085*c.coverage-.22*c.pooling;
+	float river=smoothstep(.18,.82,film.pattern);
+	float basin=smoothstep(.48,.79,film.pigment);
+	// Surface tension concentrates mucus in connected channels and basins.
+	// A small residual film leaves the connective substrate visible between
+	// them; smooth sacs supply their own hydrated skin response in the body
+	// shader. Every exterior term still vanishes at zero hydration.
+	c.pooling=wetness*clamp(.015+.69*river+.28*basin+.18*local_wet+.14*sheltered*river,0.0,1.0);
+	c.coverage=max(interior*.88,wetness*clamp(.16+.56*river+.16*basin+.12*local_wet+.08*sheltered,0.0,.98));
+	// The sparse menisci remain sharp while the thin film has a wider,
+	// quieter reflection. All responses are monotonic with hydration.
+	c.roughness=clamp(.34-.20*c.pooling-.055*c.coverage+length(film.slope)*.015,.085,.36);
+	c.tint=1.0-.035*c.coverage-.18*c.pooling;
 	return c;
 }
 TissueSample micro_tissue_sample(vec3 p,vec3 w,vec3 px,vec3 py,float scale,float quality){

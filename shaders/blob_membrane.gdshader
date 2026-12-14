@@ -31,16 +31,24 @@ void fragment(){
 	TissueCoat coat=tissue_coat(film,0.0,regional_fields.w*.42,0.0);
 	float tension=.25+.45*regional_fields.w;
 	float vein=clamp(membrane.pattern*max(.48,regional_fields.x)*vein_visibility,0.0,1.0);
-	float stretched=.78+.40*membrane.pigment;
-	vec3 color=mix(tissue_substrate_color(COLOR.rgb),vec3(.048,.036,.043),.35)*stretched;
-	color=mix(color,vec3(.076,.052,.066),fibers.pattern*tension*.23);
-	ALBEDO=color*(1.0-vein*.48)*coat.tint*(1.0+(micro.pigment-.5)*.25*microdetail);
-	ROUGHNESS=clamp(mix((.57+fibers.pattern*.13-vein*.06)*roughness_scale,.30-coat.pooling*.14+length(micro.slope)*.04,coat.coverage*.89),.13,.88);
-	METALLIC=0.0;CLEARCOAT=coat.coverage*(.64+.30*coat.pooling);CLEARCOAT_ROUGHNESS=coat.roughness;SPECULAR=.26+coat.coverage*.10;
-	BACKLIGHT=ALBEDO*vec3(1.12,.72,.91)*(.76+film.pattern*.28)*translucency;
+	float stretched=.86+.29*membrane.pigment;
+	vec3 color=mix(tissue_substrate_color(COLOR.rgb),vec3(.056,.043,.048),.31)*stretched;
+	color=mix(color,color*vec3(1.13,.96,.84),fibers.pattern*tension*.32);
+	color=mix(color,color*vec3(.56,.40,.57),vein*.35);
+	ALBEDO=color*coat.tint*(1.0+(micro.pigment-.5)*.18*microdetail);
+	float hydrated=1.0-pow(1.0-clamp(hydration_level,0.0,1.0),2.65);
+	float surface_film=max(coat.coverage,hydrated*(1.0-tension)*.52);
+	float substrate=(.58+fibers.pattern*.09-vein*.035)*roughness_scale;
+	float wet_rough=min(substrate,.29-coat.pooling*.14+length(micro.slope)*.03);
+	ROUGHNESS=clamp(mix(substrate,wet_rough,surface_film),.13,.88);
+	METALLIC=0.0;
+	CLEARCOAT=clamp(coat.coverage*(.24+.68*coat.pooling)+hydrated*(1.0-tension)*.23,0.0,1.0);
+	CLEARCOAT_ROUGHNESS=max(.085,coat.roughness-(1.0-tension)*.05);
+	SPECULAR=.25+surface_film*.07+coat.pooling*.06;
+	BACKLIGHT=ALBEDO*vec3(1.19,.72,.82)*(.78+film.pattern*.22)*translucency;
 	AO=clamp(1.0-fibers.pattern*tension*.16,.78,1.0);
-	vec3 slope=mix(membrane.slope*.25,fibers.slope*.84,tension);
-	slope=mix(slope+micro.slope*.29,film.slope*.14,coat.pooling*.31);
+	vec3 slope=mix(membrane.slope*.18,fibers.slope*.63,tension);
+	slope=mix(slope+micro.slope*.20,film.slope*.10,coat.pooling*.38);
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail);
 	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.86;SPECULAR=.24;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);AO=1.0;}

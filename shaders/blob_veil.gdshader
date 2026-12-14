@@ -35,27 +35,30 @@ void fragment(){
 	float thick=clamp(UV.y,0.0,1.0);
 	float liquid=1.0-smoothstep(3.3,4.7,UV.x);
 	float ligament=smoothstep(.28,.88,thick);
-	float fascicle=smoothstep(.28,.78,fibers.pattern)*(.35+.65*thick)*(1.0-liquid);
+	float fascicle=smoothstep(.28,.78,fibers.pattern)*(.22+.78*ligament)*(1.0-liquid);
 	TissueCoat coat=tissue_coat(film,thick*.28,regional_fields.w*.42,liquid*.75);
-	vec3 tint=mix(tissue_substrate_color(COLOR.rgb),vec3(.035,.019,.032),.25);
-	tint*=.78+.37*vascular.pigment;
-	tint=mix(tint,vec3(.073,.047,.061),fascicle*.24);
-	tint=mix(tint,vec3(.014,.006,.017),vein*.50);
+	float hydrated=1.0-pow(1.0-clamp(hydration_level,0.0,1.0),2.65);
+	vec3 tint=mix(tissue_substrate_color(COLOR.rgb),vec3(.048,.041,.044),.27);
+	tint*=.86+.27*vascular.pigment;
+	tint=mix(tint,tint*vec3(1.13,.95,.84),fascicle*.31);
+	tint=mix(tint,tint*vec3(.55,.39,.55),vein*(.24+.21*ligament));
 	tint=mix(tint,vec3(.023,.024,.027),liquid*.65);
-	ALBEDO=tint*coat.tint*(1.0+(micro.pigment-.5)*.23*microdetail*ligament*(1.0-liquid));
-	float wet_rough=mix(.30,.13,coat.pooling);
-	ROUGHNESS=clamp(mix(mix((.48+ligament*.17+fibers.pattern*.06)*roughness_scale,wet_rough,coat.coverage*.88),.105+rim*.06,liquid),.09,.87);
+	ALBEDO=tint*coat.tint*(1.0+(micro.pigment-.5)*.17*microdetail*ligament*(1.0-liquid));
+	float wet_rough=mix(.29,.13,coat.pooling);
+	float thin_film=max(coat.coverage,hydrated*(1.0-ligament)*.58);
+	float substrate=(.48+ligament*.19+fibers.pattern*.045)*roughness_scale;
+	ROUGHNESS=clamp(mix(mix(substrate,min(substrate,wet_rough),thin_film),.105+rim*.06,liquid),.09,.87);
 	METALLIC=0.0;
-	SPECULAR=mix(.26+coat.coverage*.10,.36,liquid);
-	CLEARCOAT=mix(coat.coverage*(.64+.30*coat.pooling),.94,liquid);
-	CLEARCOAT_ROUGHNESS=mix(coat.roughness,.11,liquid);
-	BACKLIGHT=ALBEDO*vec3(1.14,.72,.91)*(.42+.62*(1.0-thick))*translucency;
+	SPECULAR=mix(.25+thin_film*.07+coat.pooling*.06,.36,liquid);
+	CLEARCOAT=mix(clamp(coat.coverage*(.24+.68*coat.pooling)+hydrated*(1.0-ligament)*.26,0.0,1.0),.94,liquid);
+	CLEARCOAT_ROUGHNESS=mix(max(.085,coat.roughness-(1.0-ligament)*.065),.11,liquid);
+	BACKLIGHT=ALBEDO*vec3(1.19,.74,.82)*(.36+.80*(1.0-thick))*translucency;
 	// Dense rims and bundles remain legible while thin centers transmit.
 	// Holes are geometric openings; alpha never cuts fake holes in a sheet.
-	ALPHA=mix(clamp(.14+ligament*.54+vein*.20+fascicle*.10+rim*.30+coat.pooling*.05-translucency*.10,.095,.94),clamp(.065+rim*.63+thick*.20,.09,.88),liquid);
+	ALPHA=mix(clamp(.12+ligament*.62+vein*(.055+.13*ligament)+fascicle*.07+rim*.23+coat.pooling*.035-translucency*.10,.075,.94),clamp(.065+rim*.63+thick*.20,.09,.88),liquid);
 	// The center of a stretched film stays optically smooth; only the
 	// thicker vascular ligaments carry bundled fibers and microstructure.
-	vec3 slope=mix(vascular.slope*.15+fibers.slope*(.23+.48*ligament)+micro.slope*.20*ligament+film.slope*.09,film.slope*.075,liquid);
+	vec3 slope=mix(vascular.slope*.12+fibers.slope*(.08+.46*ligament)+micro.slope*.15*ligament+film.slope*.07,film.slope*.065,liquid);
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail);
 	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.85;SPECULAR=.24;ALPHA=.82;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);}

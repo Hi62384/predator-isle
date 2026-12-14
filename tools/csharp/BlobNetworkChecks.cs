@@ -100,23 +100,40 @@ internal static class BlobNetworkChecks
                         $"{label} exposes a flat tube cap beyond its supporting tangent plane");
                 }
             }
-            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString() is "rounded_openwork_v2" or "rounded_openwork_v3")
+            if(feature.TryGetValue("network_topology",out var topology))
             {
+                string layout=topology.AsString();
+                require(layout is "rounded_openwork_v2" or "rounded_openwork_v3" or "rounded_openwork_v4",
+                    $"{label} has an unrecognized connective topology");
+                bool tiled=layout=="rounded_openwork_v4";
                 var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
                 int holes=feature["network_aperture_count"].AsInt32();
-                var used=new HashSet<int>(indices);var edges=new HashSet<long>();var parent=Enumerable.Range(0,vertices.Length).ToArray();
+                var used=new HashSet<int>(indices);var edges=new Dictionary<long,(int Count,int Direction)>();var parent=Enumerable.Range(0,vertices.Length).ToArray();
                 int Root(int id){while(parent[id]!=id){parent[id]=parent[parent[id]];id=parent[id];}return id;}
-                void Edge(int a,int b){edges.Add(((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b));parent[Root(b)]=Root(a);}
+                void Edge(int a,int b)
+                {
+                    long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);edges.TryGetValue(key,out var previous);
+                    edges[key]=(previous.Count+1,previous.Direction+(a<b?1:-1));parent[Root(b)]=Root(a);
+                }
                 for(int i=0;i<indices.Length;i+=3){Edge(indices[i],indices[i+1]);Edge(indices[i+1],indices[i+2]);Edge(indices[i+2],indices[i]);}
+                require(edges.Values.All(edge=>edge.Count==2&&edge.Direction==0),$"{label} is not an oriented closed membrane surface");
                 require(used.Select(Root).Distinct().Count()==1,$"{label} is disconnected membrane geometry");
                 require(used.Count-edges.Count+indices.Length/3==2-2*holes,$"{label} does not contain its reported through-openings");
                 var centers=feature["network_aperture_centers"].AsVector3Array();var radii=feature["network_aperture_radii"].AsFloat32Array();
                 var rings=feature["network_aperture_rings"].AsGodotArray();
                 int apertureSides=feature.TryGetValue("network_aperture_sides",out var sidesValue)?sidesValue.AsInt32():8;
-                require(apertureSides is 8 or 10 or 12 or 14,$"{label} has an unsupported physical aperture resolution");
-                require(topology.AsString()!="rounded_openwork_v3"||feature.ContainsKey("network_aperture_sides"),
+                require(tiled?apertureSides==8:apertureSides is 8 or 10 or 12 or 14,$"{label} has an unsupported physical aperture resolution");
+                require(layout=="rounded_openwork_v2"||feature.ContainsKey("network_aperture_sides"),
                     $"{label} omitted the resolution of its rounded aperture geometry");
-                require(holes is 3 or 4&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
+                require((tiled?holes is 5 or 6:holes is 3 or 4)&&centers.Length==holes&&radii.Length==holes&&rings.Count==holes,$"{label} has invalid aperture measurements");
+                if(tiled)
+                {
+                    bool broad=Flag(feature,"network_broad_sheet");
+                    require(feature.ContainsKey("network_broad_sheet")&&holes==(broad?6:5)&&
+                        feature["network_triangle_limit"].AsInt32()==(broad?296:240)&&
+                        feature["network_ligament_bulges"].AsInt32()==(broad?6:1),
+                        $"{label} does not describe its bounded mixed-size aperture layout");
+                }
                 int half=vertices.Length/2;
                 require(vertices.Length%2==0,$"{label} lost its paired thin layers");
                 var middle=Enumerable.Range(0,half).Select(i=>(vertices[i]+vertices[i+half])*.5f).ToArray();

@@ -230,10 +230,12 @@ internal static class BlobTissueLibrary
                 {
                     float veins=vascular[y*n+x];
                     float puckers=Fold(Noise(u+dx,v+dy,6,19,seed+37),.19f)*(1-S(.45f,.77f,broad));
-                    // Subdermal vessels retain their pigment while their
-                    // relief is subdued beneath the taut outer membrane.
+                    float cloud=Noise(u+dx*.6f,v+dy*.8f,3,4,seed+71);
+                    // The vessel mask remains a connected branching graph.
+                    // Keep its pigment mostly out of the cloudy fluid channel:
+                    // darkening it twice made vessels resemble surface ink.
                     h=.17f*broad+.048f*medium+.030f*veins+.032f*puckers+.005f*fine;
-                    shade=.40f+broad*.31f-veins*.19f+puckers*.065f;mask=veins;
+                    shade=.35f+broad*.27f+cloud*.17f-veins*.045f+puckers*.030f;mask=veins;
                 }
                 else if(family==3) // raised pustule islands with collars
                 {
@@ -295,20 +297,30 @@ internal static class BlobTissueLibrary
                 {
                     float bend=(Noise(u,v,5,5,seed+7)-.5f)*.11f;
                     float channel=Noise(u+bend,v,variant==0?21:13,4,seed+41);
-                    float trails=Fold(channel,.145f)*S(.17f,.63f,Noise(u,v,6,8,seed+73));
-                    float pools=S(.53f,.81f,broad);
-                    float film=Sat(Math.Max(trails*.96f,pools*.84f));
+                    float trails=Fold(channel,.10f+.06f*broad)*S(.28f,.68f,Noise(u,v,6,8,seed+73));
+                    float pools=S(.49f,.77f,broad)*S(.20f,.64f,medium);
+                    float film=Sat(Math.Max(trails*.96f,pools*.92f));
                     // Thin liquid follows the substrate; it should not
                     // contribute another inflated bump layer of its own.
-                    h=.045f*medium+.085f*film+.010f*fine;
-                    shade=.23f+.35f*broad+.34f*film;mask=film;
+                    // Broken rivulets join irregular pools, leaving exposed
+                    // tissue between them rather than a uniform lacquer.
+                    h=.022f*medium+.045f*film+.003f*fine;
+                    shade=.22f+.27f*broad+.39f*film;mask=film;
                 }
                 else // large irregular bruises and cloudy subdermal pigmentation
                 {
                     float islands=Noise(u+dx*2,v+dy*2,variant==0?5:8,variant==0?7:5,seed+17);
-                    float bruise=S(.29f,.74f,islands);
-                    h=.11f*broad+.05f*medium;
-                    shade=.22f+.55f*islands+.17f*medium;mask=bruise;
+                    float cloud=Noise(u+dx*3.4f,v+dy*2.3f,3,4,seed+23);
+                    float clusters=S(.39f,.73f,cloud);
+                    var granules=Cells(u+dx*1.7f,v+dy*1.5f,variant==0?13:17,variant==0?19:15,seed+43);
+                    float mottle=(1-S(.14f,.52f,granules.Near))*(.30f+.70f*medium)*clusters;
+                    float bruise=S(.45f,.78f,islands)*(.38f+.62f*clusters);
+                    // Diffuse clustered inclusions belong below the surface.
+                    // They change pigment, never the surface height, so the
+                    // mottling remains soft beneath smooth wet highlights.
+                    h=.08f*broad+.025f*medium;
+                    shade=.27f+.47f*islands+.15f*cloud+.13f*mottle-.08f*bruise;
+                    mask=Sat(bruise+mottle*.20f);
                 }
                 int k=y*n+x;heights[k]=h;shades[k]=Sat(shade);masks[k]=Sat(mask);
             }

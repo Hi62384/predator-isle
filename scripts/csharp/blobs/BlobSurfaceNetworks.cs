@@ -468,7 +468,7 @@ public partial class BlobOrganismPipeline
                 var upper=new Vector3[20];var lower=new Vector3[20];var upperWidths=new float[20];var lowerWidths=new float[20];
                 for(int i=0;i<upper.Length;i++)
                 {
-                    float t=i/19f,sine=Math.Max(0,MathF.Sin(t*MathF.PI)),flat=MathF.Pow(sine,.72f);
+                    float t=i/19f,sine=Math.Max(0,MathF.Sin(t*MathF.PI)),flat=sine*(.84f+.16f*sine);
                     // A broad soft shoulder, unequal roots and off-center
                     // sag replace the sharp synchronized sinusoidal crests.
                     float drift=size*.055f*MathF.Sin(t*4.4f+phase)*sine;
@@ -584,7 +584,7 @@ public partial class BlobOrganismPipeline
             var bounds=new Aabb(shell.Vertices[0],Vector3.Zero);foreach(var p in shell.Vertices)bounds=bounds.Expand(p);
             var center=bounds.GetCenter();var extents=bounds.Size*.5f;
             float angle0=R(0,MathF.Tau);
-            int count=Math.Clamp((int)Math.Round((quality==0?6:9)*Math.Min(1,N(Controls,"membranes"))),0,VeilLimit);
+            int count=Math.Clamp((int)Math.Round((quality==0?6:10)*Math.Min(1,N(Controls,"membranes"))),0,VeilLimit);
             int sectors=10,veils=0,coverLimit=Math.Min(target*3/4,72);
             for(int sector=0;sector<sectors&&total<coverLimit&&triangles<activeTriangleLimit;sector++)
             {
@@ -608,9 +608,9 @@ public partial class BlobOrganismPipeline
                 {
                     for(int attempt=0;attempt<6&&veils<count;attempt++)
                     {
-                        bool fine=sector%3==1;
-                        float scale=fine?.68f:1;
-                        float x=R(-.25f,.25f),y=R(.23f,.62f),span=R(.73f,1.18f)*scale*(1-attempt*.075f),length=R(.78f,1.30f)*(fine?.80f:1)*(1-attempt*.075f);
+                        bool fine=sector%3!=0;
+                        float scale=fine?.52f+.12f*webbed:1;
+                        float x=R(-.25f,.25f),y=R(.23f,.62f),span=R(.73f,1.18f)*scale*(1-attempt*.075f),length=R(.78f,1.30f)*(fine?.64f+.12f*collapse:1)*(1-attempt*.075f);
                         // If a wide sheet cannot be seated on a concave or
                         // very small mass, retain a supported smaller flap.
                         if(attempt>=4){x=attempt==4?0:.10f;y=attempt==4?.32f:.23f;span=attempt==4?.54f:.43f;length=attempt==4?.64f:.50f;}
@@ -694,25 +694,27 @@ public partial class BlobOrganismPipeline
                         var box=new Aabb(vertices[0],Vector3.Zero);foreach(var p in vertices)box=box.Expand(p);
                         feature["bounds"]=box;feature["network_triangles"]=ids.Length/3;
                         output.Add(new D{["feature"]=feature,["mesh"]=mesh});triangles+=ids.Length/3;total++;veils++;
-                        // Raise an actual narrow cord along the sheet's
-                        // tension lanes. It seats on the final membrane mesh,
-                        // and inherits exactly the same body deformation.
+                        // A few broad patches reinforce one buried border.
+                        // Continuous middle cords would cross the merged
+                        // pores and restore the old two-column wire frame.
                         var veilNormals=mesh["normals"].AsVector3Array();var veilColors=mesh["colors"].AsColorArray();
-                        for(int lane=0;lane<2&&total<coverLimit;lane++)
+                        int ribCount=!fine&&sector%2==0?1:0;
+                        for(int lane=0;lane<ribCount&&total<coverLimit;lane++)
                         {
-                            int ribColumn=1+lane;float ribRadius=size*R(.009f,.016f);
+                            int ribColumn=sector%4==0?0:cols;float ribRadius=size*R(.010f,.020f);
                             var controlPoints=new Vector3[rows+1];
                             for(int row=0;row<=rows;row++)
                             {
                                 int index=row*stride+ribColumn;
-                                controlPoints[row]=vertices[index]+veilNormals[index]*ribRadius*.50f;
+                                controlPoints[row]=vertices[index]+veilNormals[index]*ribRadius*.20f;
                             }
                             var rib=new Vector3[14];var ribWidths=new float[rib.Length];
                             for(int row=0;row<rib.Length;row++)
                             {
                                 float t=(float)row/(rib.Length-1);
                                 rib[row]=SmoothRail(controlPoints,t);rib[row].Y=Math.Max(rib[row].Y,ground+size*.025f);
-                                ribWidths[row]=ribRadius*(.75f+.25f*MathF.Sin(t*MathF.PI));
+                                ribWidths[row]=ribRadius*(.47f+.53f*MathF.Pow(MathF.Abs(2*t-1),.85f))*
+                                    (1+.25f*MathF.Sin(t*MathF.PI)*MathF.Sin(t*8+angle));
                             }
                             int firstRib=ribColumn,lastRib=rows*stride+ribColumn;
                             var ribStart=new NetworkSeat(vertices[firstRib],veilNormals[firstRib],veilColors[firstRib],5,-1,id);
@@ -763,16 +765,17 @@ public partial class BlobOrganismPipeline
                     float x=R(-.38f,.38f),y=R(.12f,.58f),length=R(.47f,.90f);
                     var path=new Vector3[18];var profile=new float[path.Length];var locations=new Vector2[path.Length];
                     var a=default(NetworkSeat);var b=default(NetworkSeat);
-                    float r=size*R(.012f,.023f);bool valid=true;
+                    float r=size*R(.014f,.027f);bool valid=true;
                     for(int j=0;j<path.Length;j++)
                     {
                         float t=(float)j/(path.Length-1);var q=new Vector2(x+.14f*MathF.Sin(t*4.2f+angle)*MathF.Sin(t*MathF.PI),y-length*t);
                         locations[j]=q;
                         if(!SeatAt(q,out var site)||site.Tissue==8){valid=false;break;}
                         if(j==0)a=site;if(j==path.Length-1)b=site;
-                        float bury=j==0||j==path.Length-1?-.88f:.65f+.40f*MathF.Sin(t*8+angle);
+                        float wave=MathF.Sin(t*8+angle);
+                        float bury=j==0||j==path.Length-1?-.88f:.05f+.28f*wave*wave;
                         path[j]=site.Point+site.Normal*r*bury;
-                        profile[j]=r*(.70f+.30f*MathF.Sin(t*MathF.PI));
+                        profile[j]=r*(.58f+.42f*MathF.Abs(2*t-1))*(1+.28f*MathF.Sin(t*MathF.PI)*wave);
                     }
                     if(!valid||!ValidPath(path,r))continue;
                     // Match root/end burial to authored endpoint radii.
@@ -796,7 +799,8 @@ public partial class BlobOrganismPipeline
                             float t=(float)j/(branch.Length-1);var q=locations[ring]+new Vector2(sign*reach*t,.04f*MathF.Sin(t*MathF.PI)-length*.28f*t);
                             if(!SeatAt(q,out var seat)||seat.Tissue==8){branchValid=false;break;}
                             branchWidths[j]=branchRadius*(1-.49f*t);
-                            branch[j]=seat.Point+seat.Normal*branchWidths[j]*(.45f+.20f*MathF.Sin(t*8+angle));
+                            float wave=MathF.Sin(t*8+angle);
+                            branch[j]=seat.Point+seat.Normal*branchWidths[j]*(.08f+.20f*wave*wave);
                             if(j==branch.Length-1)endSeat=seat;
                         }
                         branch[0]=startSeat.Point-startSeat.Normal*branchWidths[0]*.88f;
@@ -887,6 +891,8 @@ public partial class BlobOrganismPipeline
             var mesh=otherRail is null?Tube(curve,feature,materials):BuildNetworkWeb(points,otherRail,feature,materials,size,ground);
             if(mesh is null){feature["omitted"]=true;feature["omission_reason"]="Unsuitable web rails";return null;}
             Integrity.orient(mesh);Integrity.recompute_normals(mesh);
+            if(feature.TryGetValue("network_topology",out var topology)&&topology.AsString()=="rounded_openwork_v4")
+                SmoothNetworkRimNormals(mesh,feature["network_aperture_count"].AsInt32(),feature["network_aperture_sides"].AsInt32());
             var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();var ids=mesh["indices"].AsInt32Array();
             int pieceLimit=B(feature,"network_broad_sheet")?296:240;
             if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||ids.Length/3>pieceLimit||triangles+ids.Length/3>activeTriangleLimit)
