@@ -1,13 +1,13 @@
 {
-  "id": "5cbfe1881d2d9a93801ec55d6bf0211e",
-  "category_id": "ec95104e79f2b42ec8c7b8c40fdc9932",
-  "name": "ocean terrain",
-  "description": "",
-  "order": "1797217022227106706",
-  "status": "working_on",
-  "created_at": "2026-12-14T02:57:02.227106706Z",
-  "updated_at": "2026-12-14T03:23:45.184Z",
   "branch": "main",
+  "category_id": "ec95104e79f2b42ec8c7b8c40fdc9932",
+  "created_at": "2026-12-14T02:57:02.227106706Z",
+  "description": "",
+  "id": "5cbfe1881d2d9a93801ec55d6bf0211e",
   "latest_commit": "7dae7a9b4e804c8aaf7c76310dd5f7d9a987ae00",
-  "notes": "Basic submerged seabed exists in TerrainHeightField (ocean_depth, seabed_relief), together with validated coastal terrain. Dedicated underwater biome content, underwater exploration and visual acceptance remain open."
+  "name": "ocean terrain",
+  "notes": "Basic submerged seabed exists in TerrainHeightField (ocean_depth, seabed_relief), together with validated coastal terrain. Dedicated underwater biome content, underwater exploration and visual acceptance remain open.",
+  "order": "1797217022227106706",
+  "status": "not_started",
+  "updated_at": "2026-12-14T07:15:37.419523700Z"
 }
