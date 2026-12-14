@@ -86,6 +86,19 @@ internal static class CaveRouteChecks
         using var wetTerrace=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>50,4,8,10,-1000,.14,
             49.95,0,terraceCover,0,26,0,22);
         require(!wetTerrace["valid"].AsBool(),"Alternate landing admitted a flooded mouth");
+        // Non-integer station spacing exercises forward/backward additions
+        // that touch a slope bound with differing double rounding.
+        var roundoffPath=Enumerable.Range(0,41).Select(i=>new Vector2((float)(i*2.3),0)).ToArray();
+        var roundoffSurface=Callable.From<double,double,double>((x,z)=>40+x*.03);
+        var roundoffCover=roundoffPath.Select(p=>(float)Math.Clamp(p.X/160.0,0,1)).ToArray();
+        using var roundoff=candidate.SolveDryWalkingToLanding(roundoffPath,roundoffSurface,_=>0,
+            4,8,10,-1000,.14,39.95,0,roundoffCover,0,26,-20,32.41);
+        require(roundoff["valid"].AsBool(),"Touching dry slope bounds were lost to roundoff: "+roundoff["reason"]);
+        var roundoffPoints=roundoff["points"].AsVector3Array();
+        require(roundoffPoints.Length==roundoffPath.Length&&roundoffPoints[^1].Y>=-20&&
+            roundoffPoints[^1].Y<=32.41&&roundoffPoints.Zip(roundoffPoints.Skip(1)).All(pair=>
+            Math.Abs(pair.First.Y-pair.Second.Y)<=.14*Math.Abs(pair.First.X-pair.Second.X)+.001),
+            "Roundoff recovery escaped the original room or grade bounds");
         var bad = candidate.solve(path, default, 4, 8, 10, 400, .2, 0, -30);
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");

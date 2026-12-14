@@ -136,8 +136,19 @@ internal static class CaveDryFloorBands
             foreach(var band in reachable[i])
             {
                 double lo=Math.Max(band.Low,previous-rise),hi=Math.Min(band.High,previous+rise);
-                if(lo>hi)continue;
-                double candidate=Math.Clamp(desired,lo,hi),error=Math.Abs(candidate-desired);
+                double candidate;
+                if(lo<=hi)candidate=Math.Clamp(desired,lo,hi);
+                else
+                {
+                    // Forward and backward additions can differ by a few
+                    // double ULPs at a touching slope bound. Keep the exact
+                    // permitted dry/roof band; recover only a sub-nanometre
+                    // arithmetic discrepancy in the reachability interval.
+                    if(lo-hi>1e-9)continue;
+                    candidate=Math.Clamp(previous,band.Low,band.High);
+                    if(Math.Abs(candidate-previous)>rise+1e-9)continue;
+                }
+                double error=Math.Abs(candidate-desired);
                 if(error<nearest){best=candidate;nearest=error;}
             }
             if(!double.IsFinite(nearest))return false;
