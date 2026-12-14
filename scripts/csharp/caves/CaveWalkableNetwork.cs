@@ -555,6 +555,55 @@ public partial class CaveNetwork
                 }
             }
             }
+            // A low coastal plain can offer many easy lips while the only
+            // covering hillside occupies a narrow edge of the region. Start
+            // this final bounded search at buried landing opportunities and
+            // look outward for a nearby dry approach, instead of spending the
+            // entrance's open-run budget crossing the entire coastal plain.
+            // Earlier admitted layouts retain their exact candidate order.
+            var hillsides=new List<(Vector2 Point,double FloorCap,int Index)>();
+            const int hillsideGrid=24;
+            const float hillsideMargin=60;
+            for(int z=0;z<hillsideGrid;z++)for(int x=0;x<hillsideGrid;x++)
+            {
+                yield return "walkable-hillside-landing";
+                var q=origin+new Vector2(hillsideMargin+(float)(x*(REGION_METRES-2*hillsideMargin)/(hillsideGrid-1)),
+                    hillsideMargin+(float)(z*(REGION_METRES-2*hillsideMargin)/(hillsideGrid-1)));
+                if(!Dry(q,minimum_roof+headroom+4)||!TryNodeFloorBounds(q,out _,out double cap))continue;
+                hillsides.Add((q,cap,z*hillsideGrid+x));
+            }
+            foreach(var site in hillsides.OrderByDescending(s=>s.FloorCap).ThenBy(s=>s.Index).Take(16))
+            {
+                var q=site.Point;
+                var directions=Enumerable.Range(0,16).Select(i=>i*Math.Tau/16)
+                    .OrderBy(angle=>H(q-Dir(angle)*96)).ToArray();
+                foreach(double angle in directions)
+                foreach(float run in new[]{96f,128f,160f,200f,250f,300f})
+                {
+                    yield return "walkable-hillside-approach";
+                    var axis=Dir(angle);var p=q-axis*run;
+                    if(!Inside(p,64)||!Dry(p,8)||!MouthLip(p,axis,out double ground,out double lip))continue;
+                    recoveryLips++;
+                    double depth=Math.Max(minimum_roof+18,25+R(86300+site.Index)*8);
+                    var target=Room(q,lip-depth,1);if(target.Count==0)continue;
+                    recoveryRooms++;flexibleLandingAttempts++;
+                    var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
+                        ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
+                        ["entrance_type"]="walkable_tunnel"};
+                    var access=Solve(entry,target,new[]{p,q},true,dryRecovery:true,flexibleLanding:true,naturalClosure:true);
+                    if(access.Count==0)continue;
+                    flexibleLandingAccess++;recoveryAccess++;
+                    access["entrance_type"]="walkable_tunnel";
+                    nodes.Add(entry);Add(target,access);entrances.Add(entry["id"]);
+                    var next=Extend(target,angle,nodes.Count,8,false);
+                    if(next.Count==0)next=Extend(target,angle+Math.PI*.5,nodes.Count,8,false);
+                    if(next.Count==0){nodes.Clear();edges.Clear();entrances.Clear();continue;}
+                    recoveryInterior++;landing=target;recoveredNext=next;
+                    var delta=next["point"].AsVector3()-target["point"].AsVector3();
+                    heading=Math.Atan2(delta.Z,delta.X);
+                    yield break;
+                }
+            }
         }
         if(landing.Count==0)
             foreach(var stage in RecoverLanding())yield return stage;
