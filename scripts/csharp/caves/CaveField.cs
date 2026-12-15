@@ -320,7 +320,7 @@ public partial class CaveField : RefCounted, ICaveField
             out bool large,out long indexReferences)||SpatialReferences+indexReferences>2097152)return false;
         SpatialReferences+=indexReferences;
         var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind is 4 or 5 or 7?size.Y:size.Y * .6); ArchCenter.Add(kind is 4 or 5 or 7?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind is 4 or 5 or 7?size.Y:size.Y * .6));
-        int feature = Begins.Count; GeologicalSections.Add(default); Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 15));
+        int feature = Begins.Count; GeologicalSections.Add(default); Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)(style==CavePassageProfile.RockStyle&&kind is 0 or 2 or 4?style:Math.Clamp(style,0,15)));
         if (continuous_route_floors) { EndpointGrades.Add(double.PositiveInfinity); EndpointGrades.Add(double.PositiveInfinity); }
         foreach (var weights in BiomeFields.Values) weights.Add(Vector2.Zero);
 
@@ -345,7 +345,8 @@ public partial class CaveField : RefCounted, ICaveField
     }
     internal bool SetGeologicalSection(int feature,CaveErosionPlan.CrossSection section)
     {
-        if(feature<0 || feature>=Begins.Count || Kinds[feature] is not (4 or 5 or 7) || Styles[feature]<8)return false;
+        if(feature<0 || feature>=Begins.Count || Kinds[feature] is not (4 or 5 or 7) ||
+            Styles[feature]<8||CavePassageProfile.RockVolume(Kinds[feature],Styles[feature]))return false;
         if(!section.BedNormal.IsFinite() || !section.FaultNormal.IsFinite() || !section.Limits.IsFinite() || !section.Aperture.IsFinite())return false;
         if(!section.Enabled && (section.BedNormal!=Vector3.Zero || section.FaultNormal!=Vector3.Zero || section.Limits!=Vector4.Zero))return false;
         if(section.Enabled && (Math.Abs(section.BedNormal.LengthSquared()-1)>.002 || Math.Abs(section.FaultNormal.LengthSquared()-1)>.002 ||
@@ -362,6 +363,14 @@ public partial class CaveField : RefCounted, ICaveField
     internal static float IndexPadding(Vector2 size,int kind,int style)
     {
         float archHeight=kind is 4 or 5 or 7?size.Y:size.Y*.6f;
+        if(CavePassageProfile.Applies(kind,style))
+            return (float)Far+Math.Max(CavePassageProfile.MaximumWidthExpansion,CavePassageProfile.MaximumHeightExpansion)+.1f;
+        if(CavePassageProfile.RockArch(kind,style))
+            return (float)(Far+2*CaveFieldEvaluation.NaturalFilletWidth)+
+                1.5f*Math.Max(CavePassageProfile.MaximumWidthExpansion,CavePassageProfile.MaximumHeightExpansion)+.2f;
+        if(CavePassageProfile.RockVolume(kind,style))
+            return (float)(Far+2*CaveFieldEvaluation.NaturalFilletWidth+.2)*Math.Max(size.X,size.Y)/Math.Min(size.X,size.Y)
+                +CavePassageProfile.VolumeNoiseBound*Math.Max(size.X,size.Y);
         if(kind==6)
         {
             float aspect=Math.Max(size.X,archHeight)/Math.Min(size.X,archHeight);
@@ -397,12 +406,23 @@ public partial class CaveField : RefCounted, ICaveField
         {
             double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();
             double grade=Math.Max(.5,Math.Abs((double)b.Y-a.Y)/Math.Max(run,.001));
-            double extension=(size.X+Far)*grade;
+            bool naturalPassage=CavePassageProfile.Applies(kind,style);
+            double extension=(size.X+Far+(naturalPassage?CavePassageProfile.MaximumWidthExpansion:0))*grade;
             // Endpoint grades from supported route solvers are <=.5. Reserve
             // their extrapolated floors plus the complete negative CSG band,
             // even when this segment itself is locally level.
             lowerPad=(float)(pad+SupportThickness+extension);
-            upperPad=Math.Max(upperPad,(float)(Far+extension));
+            upperPad=naturalPassage?upperPad+(float)extension:Math.Max(upperPad,(float)(Far+extension));
+        }
+        // A sculpted arch can have an inclined independent erosion axis.
+        // Its floor projection extrapolates outside the endpoint, so reserve
+        // the same positive-distance band vertically as horizontally.
+        if(CavePassageProfile.RockArch(kind,style)&&kind==0)
+        {
+            double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();
+            double slope=Math.Abs((double)b.Y-a.Y)/Math.Max(run,.001);
+            float extension=(float)((size.X+pad)*slope);
+            lowerPad+=extension;upperPad+=extension;
         }
         var low = a.Min(b) - new Vector3(size.X + pad, lowerPad, size.X + pad);
         var high = a.Max(b) + new Vector3(size.X + pad, upperPad, size.X + pad);

@@ -163,6 +163,14 @@ internal static class TerrainSchedulingRepairChecks
             int forecast=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,false,true);
             require(forecast==1&&capacity-forecast>=1,
                 "A single predictive forecast consumed more than its bounded lane during urgent terrain work.");
+            int visible=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,true,true,true,
+                runnableEntranceLanes:1,foregroundInterior:true);
+            require(visible==Math.Max(1,Math.Min(4,capacity-2))&&capacity-visible>=Math.Min(2,capacity-1),
+                "An underground visible neighborhood did not receive bounded lanes alongside urgent ground.");
+            int visibleAndEntrance=TerrainWorkerAllocation.CaveReservation(capacity,true,false,true,true,true,true,
+                runnableEntranceLanes:1,foregroundInterior:true);
+            require(visibleAndEntrance==Math.Min(Math.Min(4,capacity-1),Math.Max(1,capacity/2)),
+                "A single pending entrance monopolized an underground interior reservation.");
             int parallel=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,false,false,true);
             require(parallel==Math.Max(1,Math.Min(4,capacity-2))&&capacity-parallel>=1,
                 "Parallel canonical discovery failed to use bounded cave lanes while preserving terrain workers.");

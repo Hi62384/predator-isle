@@ -85,7 +85,14 @@ public partial class MagmaCaveFeatures : RefCounted
             if(changed)result[table]=rooms;
         }
         var final=Tubes.decorate(result,height,seed_id,configuration,maximum_depth,minimum_roof);
-        if(Flag(configuration,"cooled_deposits")&&(changed||!final.RecursiveEqual(region))){final=final.Duplicate();var relief=Get(final,"cave_floor_relief",new D()).AsGodotDictionary().Duplicate();final["cave_floor_relief"]=relief;relief["magma"]=Setting(configuration,"deposit_height",.45);}
+        // Narrow natural networks do not always admit a larger volcanic
+        // chamber or tube. Deposits are a property of admitted magma rock,
+        // not proof that an optional enlargement succeeded. The existing
+        // biome-weight and protected-route floor masks still apply.
+        bool assignedNaturalMagma=Flag(region,"tunnel_first")&&
+            Items(Get(region,"cave_biome_regions",new D()).AsGodotDictionary(),"candidates")
+                .Any(raw=>Get(raw.AsGodotDictionary(),"biome_id","").AsString()=="magma");
+        if(Flag(configuration,"cooled_deposits")&&(assignedNaturalMagma||changed||!final.RecursiveEqual(region))){final=final.Duplicate();var relief=Get(final,"cave_floor_relief",new D()).AsGodotDictionary().Duplicate();final["cave_floor_relief"]=relief;relief["magma"]=Setting(configuration,"deposit_height",.45);}
         return final;
     }
     public D build(GodotObject field,Vector3I key,long seed_id,A regions,D configuration,D _water)

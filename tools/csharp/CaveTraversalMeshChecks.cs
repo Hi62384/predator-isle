@@ -210,7 +210,7 @@ internal static class CaveTraversalMeshChecks
             ["collision_floor_facet_grade"]=CaveGeometryMetrics.Distribution(facetGrades),
             ["failed_facet_count"]=failedFacets,["focused_facet_diagnostics_enabled"]=diagnoseFacets,
             ["focused_facet_diagnostics"]=facetDiagnostics,["focused_facet_diagnostics_truncated"]=diagnoseFacets&&failedFacets>facetDiagnostics.Count,
-            ["extracted_chunks"]=cache.Extractions,["maximum_cached_chunks"]=cache.PeakCount,
+            ["extracted_chunks"]=cache.Extractions,["triangle_cache_hits"]=cache.CacheHits,["maximum_cached_chunks"]=cache.PeakCount,
             ["maximum_cached_numeric_bytes"]=cache.PeakBytes,["mesh_generation_ms"]=cache.MeshMilliseconds,
             ["elapsed_ms"]=timer.Elapsed.TotalMilliseconds,
             ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. This does not replace live character/physics or composite terrain-entrance acceptance."};
@@ -349,25 +349,41 @@ internal static class CaveTraversalMeshChecks
 
     internal sealed class TriangleCache:IDisposable
     {
-        private const int Capacity=16;
+        // Complete-route validation often returns to shared junctions.
+        // Retain recent immutable triangle arrays rather than re-extracting
+        // the same adaptive collision mesh at every branch. Bound both
+        // entries and numeric bytes independently of the survey size.
+        private const int Capacity=64;
+        private const long MaxCachedNumericBytes=32L*1024*1024;
         private readonly CaveField field;
         private readonly CaveMesher mesher;
-        private readonly Dictionary<Vector3I,Cell> cells=new();
-        private readonly Queue<Vector3I> order=new();
+        private readonly Dictionary<Vector3I,(Cell Cell,LinkedListNode<Vector3I> Node)> cells=new();
+        private readonly LinkedList<Vector3I> order=new();
         private long bytes;
-        internal int Extractions,PeakCount;
+        internal int Extractions,PeakCount,CacheHits;
         internal long PeakBytes;
         internal double MeshMilliseconds;
         internal TriangleCache(CaveField source,bool smoothSurface){field=source;mesher=new CaveMesher{SmoothSurface=smoothSurface};}
         private Cell Get(Vector3I key)
         {
-            if(cells.TryGetValue(key,out var cell))return cell;
-            if(cells.Count==Capacity){var oldest=order.Dequeue();bytes-=cells[oldest].Bytes;cells.Remove(oldest);}
+            if(cells.TryGetValue(key,out var cached))
+            {
+                CacheHits++;order.Remove(cached.Node);order.AddLast(cached.Node);return cached.Cell;
+            }
             var watch=System.Diagnostics.Stopwatch.StartNew();
             using var arrays=mesher.build(field,key,2);
             var vertices=arrays.Count==0?Array.Empty<Vector3>():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             MeshMilliseconds+=watch.Elapsed.TotalMilliseconds;Extractions++;
-            cell=new Cell(vertices);cells.Add(key,cell);order.Enqueue(key);bytes+=cell.Bytes;
+            var cell=new Cell(vertices);
+            // Exceptional dense chunks still use every extracted triangle,
+            // but do not violate the retention budget.
+            if(cell.Bytes>MaxCachedNumericBytes)return cell;
+            while(cells.Count>=Capacity||bytes+cell.Bytes>MaxCachedNumericBytes)
+            {
+                var oldest=order.First!.Value;
+                bytes-=cells[oldest].Cell.Bytes;cells.Remove(oldest);order.RemoveFirst();
+            }
+            cells.Add(key,(cell,order.AddLast(key)));bytes+=cell.Bytes;
             PeakCount=Math.Max(PeakCount,cells.Count);PeakBytes=Math.Max(PeakBytes,bytes);return cell;
         }
         internal bool Raycast(Vector3 start,Vector3 end,out float distance)=>Raycast(start,end,out distance,out _);

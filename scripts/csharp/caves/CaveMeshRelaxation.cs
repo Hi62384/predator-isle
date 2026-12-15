@@ -21,6 +21,7 @@ internal sealed class CaveMeshRelaxation
     private readonly Dictionary<(int, int, int), int> _flatFaces = new();
     private readonly HashSet<int> _discardedFaces = new();
 
+    internal bool DeduplicateAllFaces {get;set;}
     public void Clear()
     {
         _byPosition.Clear();
@@ -46,7 +47,7 @@ internal sealed class CaveMeshRelaxation
         int first = Index(a), second = Index(b), third = Index(c);
         // Zeros on a lattice face can emit the same triangle from both sides.
         // Opposite winding here encloses no rock, so discard both copies.
-        if ((a.X == b.X && b.X == c.X && a.X % 2 == 0) ||
+        if (DeduplicateAllFaces || (a.X == b.X && b.X == c.X && a.X % 2 == 0) ||
             (a.Y == b.Y && b.Y == c.Y && a.Y % 2 == 0) ||
             (a.Z == b.Z && b.Z == c.Z && a.Z % 2 == 0))
         {
@@ -646,7 +647,11 @@ internal sealed class CaveMeshRelaxation
                 else if(along>1&&double.IsFinite(field.EndpointGrades[feature*2+1]))
                     floor=b.Y+(along-1)*field.SpanLength[feature]*field.EndpointGrades[feature*2+1];
             }
-            if(Math.Abs(point.Y-floor)>tolerance)continue;
+            // Keep support-adjacent vertices at their extracted roots
+            // rather than relaxing them into steep collision facets.
+            double floorTolerance=CavePassageProfile.Applies(6,field.Styles[feature])?
+                Math.Max(tolerance,.14):tolerance;
+            if(Math.Abs(point.Y-floor)>floorTolerance)continue;
             double radiusSquared=(q-direction*(float)Math.Clamp(along,0,1)).LengthSquared();
             double width=field.Dimensions[feature].X;
             if(radiusSquared<=width*width+.002)return true;
