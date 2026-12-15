@@ -107,6 +107,169 @@ internal static class SurfaceBatchChecks
             require(first.Count==1&&first.ContainsKey(Vector2I.Zero),
                 "The nearest entrance part must not wait for an extra distant column");
         }
+        using(var reordered=new SurfaceBatch())
+        {
+            var columns=new D();for(int i=0;i<5;i++)columns[new Vector2I(i,0)]=true;
+            require(reordered.configure(54,8,new D{["columns"]=columns,["max_parts"]=5,["bundle"]=new D()}),
+                "Mouth priority fixture failed to configure");
+            var first=reordered.take();var firstOwned=first["columns"].AsGodotDictionary();
+            var mouthColumn=new Vector2I(4,0);
+            require(reordered.PrioritizePendingColumn(mouthColumn),"Undispatched mouth could not be prioritized");
+            var second=reordered.take();
+            require(second["columns"].AsGodotDictionary().ContainsKey(mouthColumn),"Mouth did not become the next dispatched part");
+            require(!reordered.PrioritizePendingColumn(mouthColumn),"Already dispatched mouth part could move");
+            require(reordered.accept(54,8,0,new D{["valid"]=true,["owned_columns"]=firstOwned,
+                ["columns"]=columns,["cells"]=new A()}),"Reprioritization invalidated an in-flight part index");
+        }
+        // Live products must own their actual cell keys, not just echo the
+        // requested columns. Preserve the legacy synthetic parity fixtures.
+        using(var production=new SurfaceBatch())
+        {
+            var columns=new D{[new Vector2I(-1,0)]=true,[Vector2I.Zero]=true};
+            var request=new D{["columns"]=columns,["bundle"]=new D(),["max_parts"]=2};
+            D Product(D part,A cells)=>new D{["valid"]=true,["owned_columns"]=part["columns"],
+                ["columns"]=columns,["cells"]=cells,["ground"]=new D{["original"]=true}};
+            Vector3I Key(D part)
+            {
+                var column=part["columns"].AsGodotDictionary().Keys.First().AsVector2I();
+                return new Vector3I(column.X,-1,column.Y);
+            }
+            D Cell(Vector3I key)=>new D{["key"]=key};
+            require(production.configure(44,8,request),"Production batch rejected its footprint");
+            var first=production.take();var second=production.take();
+            var firstData=Product(first,new A{Cell(Key(first))});
+            var secondData=Product(second,new A{Cell(Key(second))});
+            require(!production.accept(44,7,0,firstData),"Stale production result was accepted");
+            require(production.accept(44,8,1,secondData)&&!production.assemble()["valid"].AsBool(),
+                "Incomplete production batch bypassed the current publication gate");
+            require(production.accept(44,8,0,firstData)&&production.assemble()["valid"].AsBool(),
+                "Valid out-of-order production extraction was rejected");
+            require(production.configure(45,8,request),"Production batch reset failed");
+            first=production.take();second=production.take();
+            require(!production.accept(45,8,0,Product(first,new A{Cell(Key(second))})),
+                "Cell owned by another part was accepted");
+            require(!production.complete(),"Foreign cell poisoned a complete batch");
+            require(production.configure(46,8,request),"Duplicate-cell fixture reset failed");
+            first=production.take();var key=Key(first);
+            require(!production.accept(46,8,0,Product(first,new A{Cell(key),Cell(key)})),
+                "Duplicate production cell was accepted");
+            require(production.configure(47,8,request),"Missing-key fixture reset failed");
+            first=production.take();
+            require(!production.accept(47,8,0,Product(first,new A{new D()})),
+                "Production cell without a key was accepted");
+            require(production.configure(48,8,request),"Undispatched fixture reset failed");
+            require(!production.accept(48,8,0,Product(first,new A{Cell(Key(first))})),
+                "Undispatched production result was accepted");
+        }
+        using(var live=new SurfaceBatch())
+        {
+            var many=new D();for(int i=0;i<17;i++)many[new Vector2I(i,0)]=true;
+            var request=new D{["columns"]=many,["source_columns"]=many.Duplicate(),["bundle"]=new D(),
+                ["focus"]=Vector3.Zero,["max_parts"]=8,["live_sections"]=true};
+            require(live.configure(55,8,request)&&live.LiveSectionMode&&!live.RequiresGroundPreparation&&live.groups.Count==17,
+                "Live batch grouped unrelated columns or required a redundant canonical ground cut.");
+            require(live.PrioritizePendingColumn(new Vector2I(16,0)),"Live mouth priority could not select its exact column.");
+            var first=live.take();
+            require(first["columns"].AsGodotDictionary().Count==1&&first["columns"].AsGodotDictionary().ContainsKey(new Vector2I(16,0)),
+                "Prioritized live part included unrelated columns.");
+            bool Accept(D part)=>live.accept(55,8,part["part"].AsInt32(),new D{["valid"]=true,
+                ["owned_columns"]=part["columns"],["columns"]=many,["cells"]=new A(),["ground"]=new D()});
+            require(Accept(first)&&!live.complete(),"Live batch certified an incomplete extraction.");
+            while(live.pending())require(Accept(live.take()),"Live batch rejected a disjoint column.");
+            require(live.complete()&&live.assemble()["valid"].AsBool(),
+                "Live canonical batch could not use its actual-parent ground transaction.");
+            request.Remove("live_sections");
+            require(live.configure(56,8,request)&&live.RequiresGroundPreparation&&live.groups.Count==8,
+                "Legacy ground-preparation or partition contract changed.");
+        }
+        foreach(bool strict in new[]{false,true})
+        foreach(bool complete in new[]{false,true})
+        foreach(bool ready in new[]{false,true})
+            require(CaveStreamer.PromoteCompleteLocalBatch(strict,complete,ready)==(strict&&complete&&!ready),
+                "Local publication promotion failed to remove an obsolete temporary rim dependency.");
+        // The live section path accepts a complete column while its unrelated
+        // sibling is absent. The full assembly contract remains unavailable
+        // once the local coordinator owns the batch, even after all jobs finish.
+        using(var sections=new SurfaceBatch())
+        {
+            var firstColumn=new Vector2I(-91,7);var secondColumn=firstColumn+Vector2I.Right;
+            var columns=new D{[firstColumn]=true,[secondColumn]=true};
+            var request=new D{["columns"]=columns,["source_columns"]=columns.Duplicate(),
+                ["bundle"]=new D(),["max_parts"]=2,["focus"]=new Vector3(-5800,35,485)};
+            D Product(D part,A cells)=>new D{["valid"]=true,["owned_columns"]=part["columns"],
+                ["columns"]=columns,["cells"]=cells,["ground"]=new D{["original"]=true},
+                ["surface_y_ranges"]=new D{[Column(part)]=new Vector2I(-1,0)}};
+            Vector2I Column(D part)=>part["columns"].AsGodotDictionary().Keys.First().AsVector2I();
+            D Cell(Vector2I column,int y)=>new D{["key"]=new Vector3I(column.X,y,column.Y),["valid"]=true,
+                ["groups"]=new D{["ground"]=new D()},["collision_faces"]=new[]{Vector3.Zero,Vector3.Right,Vector3.Forward},
+                ["water"]=new D(),["frontiers"]=new D()};
+            require(sections.configure(49,8,request),"Local section batch rejected its footprint");
+            var first=sections.take();var second=sections.take();var a=Column(first);var b=Column(second);
+            var onlyA=new D{[a]=true};var onlyB=new D{[b]=true};
+            require(!sections.TrySection(onlyA,out _),"Missing local column was certified");
+            require(sections.accept(49,8,0,Product(first,new A{Cell(a,-1),Cell(a,0)})),"Complete local column rejected");
+            require(sections.TrySection(onlyA,out var localCells)&&localCells.Count==2&&!sections.TrySection(onlyB,out _),
+                "Unrelated missing extraction delayed the complete local section or certified missing cells");
+            require(!sections.TrySection(columns,out _),"Incomplete union was certified");
+            require(sections.BeginSectionPublication()&&!sections.BeginSectionPublication(),"Section ownership was not exclusive");
+            require(sections.accept(49,8,1,Product(second,new A{Cell(b,-1),Cell(b,0)})),"Remaining section was rejected");
+            require(sections.ExtractionComplete&&!sections.complete()&&!sections.assemble()["valid"].AsBool(),
+                "Full assembly stole a locally owned batch");
+            require(sections.TrySection(onlyB,out var remainder)&&remainder.Count==2&&
+                remainder.All(raw=>raw.AsGodotDictionary()["key"].AsVector3I().X==b.X),
+                "Remaining product repeated or lost an already-published column");
+            require(sections.configure(50,8,request)&&!sections.SectionPublicationOwned,"Reconfiguration retained stale local ownership");
+            first=sections.take();a=Column(first);onlyA=new D{[a]=true};
+            require(sections.accept(50,8,0,Product(first,new A{Cell(a,-2),Cell(a,0)}))&&!sections.TrySection(onlyA,out _),
+                "Local section accepted a missing vertical cell");
+            require(sections.configure(51,8,request),"Missing payload fixture could not reset");
+            first=sections.take();a=Column(first);onlyA=new D{[a]=true};var incomplete=Cell(a,0);incomplete.Remove("frontiers");
+            require(sections.accept(51,8,0,Product(first,new A{incomplete}))&&!sections.TrySection(onlyA,out _),
+                "Local section accepted a missing frontier product");
+            require(sections.configure(52,8,request),"Truncated endpoint fixture could not reset");
+            first=sections.take();a=Column(first);onlyA=new D{[a]=true};
+            require(sections.accept(52,8,0,Product(first,new A{Cell(a,0)}))&&!sections.TrySection(onlyA,out _),
+                "Contiguous product without its measured lower endpoint was certified.");
+            require(sections.configure(53,8,request),"Truncated upper endpoint fixture could not reset");
+            first=sections.take();a=Column(first);onlyA=new D{[a]=true};
+            require(sections.accept(53,8,0,Product(first,new A{Cell(a,-1)}))&&!sections.TrySection(onlyA,out _),
+                "Contiguous product without its measured upper endpoint was certified.");
+            require(!CaveStreamer.LocalTargetCovered(columns,new D{[firstColumn]=true},new D()),
+                "Local transaction accepted a missing retained predecessor");
+            require(CaveStreamer.LocalTargetCovered(columns,new D{[firstColumn]=true},new D{[secondColumn]=true}),
+                "Local transaction rejected a retained predecessor");
+            var owned=new D{[new Vector3I(firstColumn.X,0,firstColumn.Y)]=true};
+            var from=new Vector3I(firstColumn.X,0,firstColumn.Y);var to=from+Vector3I.Right;
+            var pending=new System.Collections.Generic.HashSet<Vector2I>{secondColumn};
+            require(CaveStreamFrontiers.HoldPortalBoundary(from,to,pending,owned)&&CaveStreamFrontiers.HoldPortalBoundary(to,from,pending,owned),
+                "An ordinary neighbour could open an unfinished portal boundary");
+            owned[to]=true;
+            require(!CaveStreamFrontiers.HoldPortalBoundary(from,to,pending,owned),"A matching committed portal neighbour retained a temporary seal");
+            require(!CaveStreamFrontiers.HoldPortalBoundary(from,from+Vector3I.Down,pending,owned),"Local guard blocked an ordinary vertical traversal boundary");
+        }
+        // A negative-world 64m column has eight independent 32m rim tiles.
+        // The shared side disappears only when the adjacent column owns
+        // committed cave ground, not merely when it is requested.
+        using(var proposed=new D{[new Vector2I(-2,-1)]=true})
+        {
+            var column=new Vector2I(-2,-1);
+            var rim=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column},32);
+            require(rim.Length==8&&rim.Contains(new Vector2I(-5,-2))&&rim.Contains(new Vector2I(-2,-1))&&
+                !rim.Contains(new Vector2I(-4,-2)),"Local rim generation lost negative-coordinate edge ownership.");
+            proposed[column+Vector2I.Right]=true;
+            var joined=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column},32);
+            require(joined.Length==6&&!joined.Contains(new Vector2I(-2,-1)),
+                "An already-owned adjoining column still requested a terrain rim.");
+            var union=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column,column+Vector2I.Right},32);
+            require(union.Length==12&&union.Distinct().Count()==union.Length,
+                "Local rim union duplicated or omitted exterior fine tiles.");
+            require(PredatorIsle.Terrain.ChunkTerrain.LocalRimFitsPreviewWindow(rim,new Vector2I(-4,-2),new Vector2I(-4,-2))&&
+                !PredatorIsle.Terrain.ChunkTerrain.LocalRimFitsPreviewWindow(rim,Vector2I.Zero,Vector2I.Zero),
+                "Hidden local upload admitted support outside the bounded preview window.");
+        }
+        var ticket=new CaveParentCollisionPreparation.Ticket(Array.Empty<Shape3D>());
+        ticket.Cancel();ticket.Finish(false);ticket.Finish(true);
+        require(ticket.Complete&&!ticket.Ready,"Collision ticket's terminal state changed during repeated retirement");
         using var policy = new SurfaceStreamingPolicy(); var oldPolicy = GD.Load<GDScript>("res://scripts/caves/surface_streaming_policy.gd");
         foreach (double depth in new[] { 95.999, 96, 96.001, double.NaN })
         foreach (bool entrance in new[] { false, true })

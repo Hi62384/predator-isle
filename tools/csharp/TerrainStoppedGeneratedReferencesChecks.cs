@@ -87,7 +87,7 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
         KeepNodeDictionary("published owners", terrain._active_chunks, require);
         KeepDictionary("ocean pending columns", (D)Read("oceanCavePending")!);
         foreach (DictionaryEntry entry in (IDictionary)Read("previousEntranceSupports")!)
-            if (entry.Value is ValueTuple<D, D> support)
+            if (entry.Value is ValueTuple<D, D, long> support)
             { KeepDictionary("borrowed detail columns", support.Item1); KeepDictionary("borrowed rim columns", support.Item2); }
         if (terrain._water?.Mesh is Mesh water) Borrow("actual water mesh", water);
         // Initial cancellation may precede the first uploaded terrain owner.

@@ -55,22 +55,23 @@ public partial class CaveWorkload : RefCounted
         internal Vector2I RowMajorAt(int index)=>Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
         internal int RowMajorSlot(Vector2I key)=>(key.Y-Cell.Y+Halo)*Width+key.X-Cell.X+Halo;
         internal D? Bundle;
-        internal Vector2I At(int index)
+        internal Vector2I CanonicalAt(int index)=>Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+        internal Vector2I AcquisitionAt(int index)=>DiscoveryRegionAt(Cell,Halo,index);
+    }
+
+    // Acquisition order affects latency, never canonical serialized order.
+    internal static Vector2I DiscoveryRegionAt(Vector2I cell,int halo,int index)
+    {
+        if(index==0)return cell;
+        int remaining=index-1;
+        for(int radius=1;radius<=halo;radius++)
+        for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
         {
-            // The local region owns the entrance and immediate interior. Make
-            // it the first regional product for both canonical discovery and
-            // directional forecasts; row-major order used to spend several
-            // expensive region builds on remote halo corners first.
-            if(index==0)return Cell;
-            int remaining=index-1;
-            for(int radius=1;radius<=Halo;radius++)
-            for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
-            {
-                if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
-                if(remaining--==0)return Cell+new Vector2I(x,z);
-            }
-            return RowMajorAt(index);
+            if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
+            if(remaining--==0)return cell+new Vector2I(x,z);
         }
+        int width=halo*2+1;
+        return cell+new Vector2I(index%width-halo,index/width-halo);
     }
     private Discovery? discovery;
     internal long DiscoveryBytes{get;private set;}
@@ -81,7 +82,7 @@ public partial class CaveWorkload : RefCounted
     {network?.CancelPendingRegion();discovery=null;}
     private void ReleaseConfiguredResources()
     {
-        CancelDiscovery();
+        CancelDiscovery();unstampedBundle=null;
         if(!ownsConfiguredResources)return;ownsConfiguredResources=false;
         // All consumers have joined before this owner is released. Drop the
         // scope's native references while its borrowed managed wrappers and
@@ -136,7 +137,7 @@ public partial class CaveWorkload : RefCounted
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
         field = new PortalCaveField { RoundEntrance = true, maximum_depth = CaveDepthLimit.FromSettings(configuration), minimum_roof = Number("minimum_rock_cover_metres") };
-        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; return true;
+        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1;unstampedBundle=null;return true;
     }
     public D discover(Vector2I cell)
     {
@@ -422,6 +423,12 @@ public partial class CaveWorkload : RefCounted
     /// </summary>
     public D discover_step(Vector2I cell,int maxOperations,double maxMilliseconds)
         => DiscoverStep(cell,maxOperations,maxMilliseconds,null);
+    // The cold center is one mandatory, cancellable worker product. Repeated
+    // main-thread lease/dispatch handoffs cannot make it available sooner.
+    // The remaining halo keeps its original small numerical slices.
+    internal static double DiscoveryRegionBudget(bool live,int completed,double remaining)
+        =>live&&completed==0?0:remaining;
+
     internal D DiscoverStep(Vector2I cell,int maxOperations,double maxMilliseconds,System.Collections.Generic.HashSet<Vector2I>? regionsInFlight)
     {
         if(network is null)return new D{["error"]="Cave network is not configured"};
@@ -453,13 +460,14 @@ public partial class CaveWorkload : RefCounted
                     discovery=null;
                     return cached;
                 }
-                // Continue bounded canonical discovery without a speculative
-                // local field. The terrain remains intact until publication.
+                // Acquire the complete local region first. Its immutable
+                // provisional representation is not a full-halo solid-ground
+                // certificate. The terrain stays intact until a cut commits.
                 continue;
             }
             if(cursor.RegionIndex<total)
             {
-                var nextRegion=cursor.At(cursor.RegionIndex);
+                var nextRegion=cursor.AcquisitionAt(cursor.RegionIndex);
                 // Another worker owns this region. Do not start a second,
                 // expensive copy just because the coordinator reached it
                 // during the same batch. The caller imports the completed
@@ -470,9 +478,20 @@ public partial class CaveWorkload : RefCounted
                     var waiting=Pending();waiting["awaiting_region"]=nextRegion;return waiting;
                 }
                 double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
-                if(!network.TryRegion(nextRegion,remaining,out var region))return Pending();
+                double budget=DiscoveryRegionBudget(PublishLocalEntrances,cursor.RegionIndex,remaining);
+                if(!network.TryRegion(nextRegion,budget,out var region))return Pending();
                 cursor.RegionIndex++;
                 cursor.OrderedRegions[cursor.RowMajorSlot(nextRegion)]=region;
+                // Hand off this worker's own completed center product. The
+                // same provisional representation already exists for parallel
+                // regional workers; no duplicate center generation is needed.
+                if(cursor.RegionIndex==1&&PublishLocalEntrances)
+                {
+                    var partial=BuildProvisionalMap(cell,region);
+                    var pending=Pending();
+                    if(!partial.ContainsKey("error"))pending["local_bundle"]=partial;
+                    return pending;
+                }
                 continue;
             }
             if(cursor.ConnectionIndex<total)
@@ -529,13 +548,18 @@ public partial class CaveWorkload : RefCounted
     internal CaveCompiledFields? CompiledFields{get;set;}
     private long compiledBundleId=-1;
     private bool localBundle;
+    private D? unstampedBundle;
     private D Stamp(D bundle)=>CompiledFields?.Stamp(bundle)??bundle;
     public bool use_bundle(D bundle)
     {
         if (field == null || !bundle.ContainsKey("cell") || !bundle.ContainsKey("regions") || !bundle.ContainsKey("connections")) return false;
         bool local = bundle.ContainsKey("local_only");
         long id=CompiledFields is not null&&bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)?stamp.AsInt64():-1;
-        if(id>=0?compiledBundleId==id:bundle_key==bundle["cell"].AsVector2I()&&localBundle==local&&compiledBundleId<0)return true;
+        // Two unstamped bundles can describe the same coordinates but a
+        // different set of regions/connections (e.g. local -> full halo).
+        // Coordinates alone are not a compiled-field identity.
+        if(id>=0?compiledBundleId==id:ReferenceEquals(unstampedBundle,bundle)&&
+            bundle_key==bundle["cell"].AsVector2I()&&localBundle==local&&compiledBundleId<0)return true;
         var regions=bundle["regions"].AsGodotArray();var connections=bundle["connections"].AsGodotArray();
         bool Compile()
         {
@@ -549,8 +573,9 @@ public partial class CaveWorkload : RefCounted
                 field.Call("compile",regions,Height,connections,assignment).AsBool();
         }
         bool valid=id>=0&&field is CaveField target?CompiledFields!.Use(id,target,Height,Compile):Compile();
-        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;return false;}
-        compiledBundleId=id;localBundle=local;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
+        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;unstampedBundle=null;return false;}
+        compiledBundleId=id;localBundle=local;unstampedBundle=id<0?bundle:null;
+        _regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
     }
     internal bool PrepareMembership(D bundle)
     {
@@ -733,12 +758,18 @@ public partial class CaveWorkload : RefCounted
             if (!field.Call("measure_surface",extraction).AsBool()) return Failure("Invalid measured surface bounds");
             if(trace)GD.Print($"CAVE_PORTAL_MEASURE ms={(Time.GetTicksUsec()-measureStart)/1000.0:F1} columns={extraction.Count}");
             field.Set("surface_columns",columns.Duplicate());
-            var result = new A();
+            var result = new A();var surfaceRanges=new D();
             foreach (var item in extraction.Keys)
             {
                 CaveJobCancellation.Checkpoint();
                 var column = item.AsVector2I(); var limits = field.Get("surface_limits").AsGodotDictionary()[column].AsVector2();
-                for (int y = (int)Math.Floor((double)limits.X/64)-1; y <= (int)Math.Floor((double)limits.Y/64); y++)
+                // Record the measured endpoints, independently of the
+                // number of meshes emitted. A contiguous but truncated
+                // product must never certify a local entrance section.
+                int firstY=(int)Math.Floor((double)limits.X/64)-1;
+                int lastY=(int)Math.Floor((double)limits.Y/64);
+                surfaceRanges[column]=new Vector2I(firstY,lastY);
+                for (int y = firstY; y <= lastY; y++)
                 {
                     CaveJobCancellation.Checkpoint();
                     var key = new Vector3I(column.X,y,column.Y);ulong phase=trace?Time.GetTicksUsec():0;

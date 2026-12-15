@@ -117,7 +117,7 @@ public partial class ChunkTerrain
     private int ringCaveCursor;
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
-    private readonly Dictionary<CaveStreamer,(D Detail,D Rim,D? Prepared)> previousEntranceSupports=new();
+    private readonly Dictionary<CaveStreamer,(D Detail,D Rim,D? Prepared,long LocalRevision)> previousEntranceSupports=new();
     private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
     private bool preferCaveLane=true;
     private string ringPublicationWait="";
@@ -493,8 +493,8 @@ public partial class ChunkTerrain
         {
             if(!previousEntranceSupports.TryGetValue(cave,out var priorSupport)||
                 !ReferenceEquals(priorSupport.Detail,cave._detail_columns)||!ReferenceEquals(priorSupport.Rim,cave.PendingRimColumns)||
-                !ReferenceEquals(priorSupport.Prepared,cave.PreparedEntranceRimColumns))supportChanged=true;
-            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns,cave.PreparedEntranceRimColumns);
+                !ReferenceEquals(priorSupport.Prepared,cave.PreparedEntranceRimColumns)||priorSupport.LocalRevision!=cave.LocalRimRevision)supportChanged=true;
+            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns,cave.PreparedEntranceRimColumns,cave.LocalRimRevision);
         }
         if(supportChanged)
         {
@@ -539,7 +539,9 @@ public partial class ChunkTerrain
             ringStream.RequireSurfaceRegions(CaveRimSupportRegions(
                 caves.SelectMany(stream=>stream.PendingRimColumns.Keys.Concat((stream.PreparedEntranceRimColumns??stream._detail_columns).Keys)).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
-                (float)chunk_size));
+                (float)chunk_size).Concat(caves.SelectMany(stream=>stream.LocalRimCells).Distinct()
+                    .OrderBy(cell=>cell.X).ThenBy(cell=>cell.Y)
+                    .Select(cell=>new Rect2((Vector2)cell*(float)chunk_size,Vector2.One*(float)chunk_size))).ToArray());
             // Long tunnel mouths straddle fine and middle rings. The
             // canonical owners needed by the current uncommitted mouth
             // must not wait behind every unrelated middle/outer tile.

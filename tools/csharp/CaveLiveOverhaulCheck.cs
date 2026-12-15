@@ -112,6 +112,21 @@ internal static class CaveLiveOverhaulCheck
         double selectedMouthDistance=new Vector2(mouth.X-deep.X,mouth.Z-deep.Z).Length();
         GD.Print($"LIVE_CAVE_FIXTURE region={fixtureRegion}, mouth={mouth}, deep={deep}, cover={terrain.get_height_at(deep)-deep.Y:0.0}m, selected_exit_distance={selectedMouthDistance:0.0}m, nearest_exit_distance={nearestMouthDistance:0.0}m, columns={columns.Count}, from_deep={fromDeep}");
         bool Open()=>stream._surface_transaction?.committed==true&&columns.Keys.All(k=>stream._surface_columns.ContainsKey(k));
+        var mouthColumn=new Vector2I(Mathf.FloorToInt(mouth.X/64),Mathf.FloorToInt(mouth.Z/64));
+        bool LocalOpening()
+        {
+            if(stream._surface_transaction is not {committed:true} cut||!stream._surface_columns.ContainsKey(mouthColumn))return false;
+            foreach(var raw in cut.patches)
+            {
+                if(raw.AsGodotObject() is not MeshInstance3D node||!GodotObject.IsInstanceValid(node)||
+                    node.IsQueuedForDeletion()||!node.IsVisibleInTree())continue;
+                var key=node.GetMeta("cave_cell").AsVector3I();
+                if(key.X!=mouthColumn.X||key.Z!=mouthColumn.Y)continue;
+                if(node.GetNodeOrNull<StaticBody3D>("CaveCollision") is {} body&&(body.CollisionLayer&1)!=0&&
+                    body.GetChildren().Any(child=>child is CollisionShape3D {Disabled:false,Shape:not null}))return true;
+            }
+            return false;
+        }
         bool initialOceanVisibility=terrain._water?.Visible??false;
         void Healthy()
         {
@@ -172,11 +187,12 @@ internal static class CaveLiveOverhaulCheck
         while(!Open())
         {
             Healthy();
-            if(firstPartial==0&&stream._surface_transaction?.committed==true&&stream._surface_columns.Count>0)
+            if(firstPartial==0&&LocalOpening())
             {
                 firstPartial=Time.GetTicksMsec();
-                GD.Print($"LIVE_CAVE_PARTIAL elapsed_ms={firstPartial-started} columns={stream._surface_columns.Count} uncovered={terrain.UncoveredCaveBorderSegments}");
+                GD.Print($"LIVE_CAVE_PARTIAL elapsed_ms={firstPartial-started} mouth_column={mouthColumn} columns={stream._surface_columns.Count} uncovered={terrain.UncoveredCaveBorderSegments}");
                 AuditFrontiers();
+                if(capture)await Capture("first-local");
             }
             if(capture&&captureStage<2&&Time.GetTicksMsec()-started>=(captureStage==0?2000UL:10000UL))
             {await Capture(captureStage++==0?"early":"waiting");}
@@ -230,6 +246,8 @@ internal static class CaveLiveOverhaulCheck
             await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.PhysicsFrame);
         }
         ulong opened=Time.GetTicksMsec();
+        if(firstPartial==0&&LocalOpening())firstPartial=opened;
+        require(firstPartial!=0,"No visible collision-ready replacement was observed in the selected mouth column.");
         GD.Print($"LIVE_CAVE_OPENING elapsed_ms={opened-started}, first_ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}");
         if(capture)
         {
@@ -303,7 +321,9 @@ internal static class CaveLiveOverhaulCheck
             ["fixture_regions"]=searchedPairs,["deep_rock_cover_m"]=terrain.get_height_at(deep)-deep.Y,
             ["fixture_region"]=fixtureRegion,["selected_exit_horizontal_m"]=selectedMouthDistance,
             ["nearest_eligible_exit_horizontal_m"]=nearestMouthDistance,["entrance_cache"]=stream.EntranceCacheProfile,
-            ["entrance_open_ms"]=(long)(opened-started),["stable_lod_frames"]=frames,
+            ["entrance_open_ms"]=(long)(opened-started),["first_local_mouth_ms"]=(long)(firstPartial-started),
+            ["first_local_mouth_after_visible_ground_ms"]=firstGround==0?-1L:(long)firstPartial-(long)firstGround,
+            ["stable_lod_frames"]=frames,
             ["first_fine_ground_ms"]=firstFine==0?-1L:(long)(firstFine-started),["solid_ground_before_open_checks"]=solidGroundChecks,
             ["ground_observed_before_entrance"]=firstGround!=0,
             ["entrance_after_visible_ground_ms"]=firstGround==0?-1L:(long)(opened-firstGround),

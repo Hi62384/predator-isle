@@ -2,6 +2,7 @@ using Godot;
 using PredatorIsle.Terrain;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -26,9 +27,12 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         private CaveSurfaceTransaction? retiredTransaction;
         internal CancellationToken Token=>cancellation.Token;
         internal bool Cancelled=>!Complete&&cancellation.IsCancellationRequested;
+        internal readonly long EnqueuedAt=Stopwatch.GetTimestamp();
+        internal long DispatchedAt,NativeStartedAt,NativeFinishedAt;
+        internal readonly int ShapeCount;
         // Parent and retirement tickets remain non-batchable unless a
         // detached-cell owner explicitly opts into the bounded native batch.
-        internal Ticket(Shape3D[] shapes,bool batchable=false){Shapes=shapes;Batchable=batchable;}
+        internal Ticket(Shape3D[] shapes,bool batchable=false){Shapes=shapes;Batchable=batchable;ShapeCount=shapes.Length;}
         internal void Cancel(){if(!Complete)cancellation.Cancel();}
         internal void RetireNode(Node node)
         {
@@ -54,14 +58,32 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         }
         internal void Finish(bool ready,string error="")
         {
+            // A ticket has one terminal state, including cancellation and
+            // retirement. Never finalize the same native owner twice.
+            if(Complete)return;
             Ready=ready;Error=error;Complete=true;Shapes=Array.Empty<Shape3D>();cancellation.Dispose();
             // Removing a detached CollisionShape still changes its native body
             // ownership. Keep the entire node alive until the query has joined,
             // then release it on this main-thread collection/shutdown path.
             var node=retiredNode;retiredNode=null;
-            if(node!=null&&GodotObject.IsInstanceValid(node))node.Free();
             var transaction=retiredTransaction;retiredTransaction=null;
-            transaction?.ReleaseOwnedReferences();
+            // Cleanup failure is not a native-query failure and must never
+            // cause the collector to enter Finish a second time. Attempt both
+            // independent retirements and propagate a diagnostic to the owner.
+            try { if(node!=null&&GodotObject.IsInstanceValid(node))node.Free(); }
+            catch(Exception failure){Ready=false;Error=JoinError(Error,"Cell retirement: "+failure);}
+            try { transaction?.ReleaseOwnedReferences(); }
+            catch(Exception failure){Ready=false;Error=JoinError(Error,"Transaction retirement: "+failure);}
+        }
+        private static string JoinError(string original,string error)=>original.Length==0?error:original+"\n"+error;
+        internal string Trace()
+        {
+            long collected=Stopwatch.GetTimestamp();
+            double queue=DispatchedAt==0?Stopwatch.GetElapsedTime(EnqueuedAt,collected).TotalMilliseconds:Stopwatch.GetElapsedTime(EnqueuedAt,DispatchedAt).TotalMilliseconds;
+            double startDelay=NativeStartedAt==0||DispatchedAt==0?0:Stopwatch.GetElapsedTime(DispatchedAt,NativeStartedAt).TotalMilliseconds;
+            double native=NativeStartedAt==0||NativeFinishedAt==0?0:Stopwatch.GetElapsedTime(NativeStartedAt,NativeFinishedAt).TotalMilliseconds;
+            double collectDelay=NativeFinishedAt==0?0:Stopwatch.GetElapsedTime(NativeFinishedAt,collected).TotalMilliseconds;
+            return $"CAVE_NATIVE_TICKET shapes={ShapeCount} ready={Ready} queue_ms={queue:F2} task_start_ms={startDelay:F2} native_ms={native:F2} collect_ms={collectDelay:F2} error={Error}";
         }
     }
 
@@ -70,6 +92,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     private Task<(bool Ready,string Error)[]>? task;
     private TerrainPhysicsPreparation? preparation;
     private bool disposed;
+    private readonly bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;
     internal int Running=>task is null?0:1;
     internal bool HasPending=>task is not null||pending.Count>0;
     internal long Completed=>preparation?.Completed??0;
@@ -119,12 +142,15 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         var tickets=batch.ToArray();
         active=tickets;
         var service=preparation;
+        long dispatched=Stopwatch.GetTimestamp();
+        foreach(var ticket in tickets)ticket.DispatchedAt=dispatched;
         task=Task.Run(()=>
         {
             var outcomes=new (bool Ready,string Error)[tickets.Length];
             for(int i=0;i<tickets.Length;i++)
             {
                 var ticket=tickets[i];
+                ticket.NativeStartedAt=Stopwatch.GetTimestamp();
                 try
                 {
                     ticket.Token.ThrowIfCancellationRequested();
@@ -133,6 +159,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
                 }
                 catch(OperationCanceledException){outcomes[i]=(false,"");}
                 catch(Exception error){outcomes[i]=(false,error.ToString());}
+                finally { ticket.NativeFinishedAt=Stopwatch.GetTimestamp(); }
             }
             return outcomes;
         });
@@ -145,9 +172,16 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         for(int i=0;i<count;i++)
         {
             var ticket=pending.Dequeue();
-            if(ticket.Cancelled)ticket.Finish(false);
+            if(ticket.Cancelled)FinishTicket(ticket,false);
             else pending.Enqueue(ticket);
         }
+    }
+
+    private void FinishTicket(Ticket ticket,bool ready,string error="")
+    {
+        ticket.Finish(ready,error);
+        if(ticket.Error.Length>0)LastError=ticket.Error;
+        if(trace)GD.Print(ticket.Trace());
     }
 
     private void FinishActive()
@@ -160,7 +194,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
             catch(Exception error)
             {
                 LastError=error.ToString();
-                foreach(var ticket in tickets)ticket.Finish(false,LastError);
+                foreach(var ticket in tickets)FinishTicket(ticket,false,LastError);
                 return;
             }
             for(int i=0;i<tickets.Length;i++)
@@ -169,7 +203,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
                 if(outcome.Error.Length>0)LastError=outcome.Error;
                 // A cancellation between the last native query and this
                 // main-thread collection must still prevent publication.
-                tickets[i].Finish(outcome.Ready&&!tickets[i].Cancelled,outcome.Error);
+                FinishTicket(tickets[i],outcome.Ready&&!tickets[i].Cancelled,outcome.Error);
             }
         }
         finally{task=null;active=null;}
