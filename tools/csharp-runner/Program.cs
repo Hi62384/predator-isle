@@ -35,6 +35,9 @@ string[] caveInterestArguments=string.IsNullOrWhiteSpace(caveInterestBaseline)
 string? caveFitBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_CAVE_FIT_BASELINE");
 string[] caveFitArguments=string.IsNullOrWhiteSpace(caveFitBaseline)
     ?new[]{"cave-border-fit-only"}:new[]{"cave-border-fit-only","cave-fit-baseline="+Path.GetFullPath(caveFitBaseline)};
+string? islandBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_ISLAND_BASELINE");
+string[] islandArguments=string.IsNullOrWhiteSpace(islandBaseline)
+    ?new[]{"terrain-island-invariants-only"}:new[]{"terrain-island-invariants-only","island-baseline="+Path.GetFullPath(islandBaseline)};
 // These formerly direct CI invocations retain their scene arguments and
 // workflow deadlines, while using the same error/report checks as older modes.
 // The workflow's shared step deadline still bounds a sequence of modes.
@@ -57,6 +60,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cliff-refresh-lifetime"]=("res://tools/csharp/collision_preparation_check.tscn","cliff-refresh-lifetime",new[]{"cliff-refresh-lifetime-only"},false,false,180),
     ["cave-saved-configuration"]=(migrationScene,"cave-saved-configuration",new[]{"cave-saved-configuration-only"},false,false,360),
     ["terrain-saved-configuration-owner"]=(migrationScene,"terrain-saved-configuration-owner",new[]{"terrain-saved-configuration-owner-only"},false,false,360),
+    ["terrain-worker-settings"]=(migrationScene,"terrain-worker-settings",new[]{"terrain-worker-settings-only"},false,false,180),
+    ["terrain-island-invariants"]=(migrationScene,"terrain-island-invariants",islandArguments,false,false,180),
     ["terrain-transition-allocation"]=("res://tools/csharp/collision_preparation_check.tscn","transition-allocation",allocationArguments,false,false,360),
     ["terrain-stopped-flight-references"]=(migrationScene,"terrain-stopped-flight-references",new[]{"terrain-stopped-flight-references-only"},false,false,360),
     ["cave-integration"]=(migrationScene,"cave-integration",new[]{"cave-integration-only"},false,false,360),
@@ -66,6 +71,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["player-movement"]=("res://tools/csharp/player_movement_check.tscn","player-movement",Array.Empty<string>(),false,true,90),
     ["player-world-startup"]=("res://tools/csharp/player_movement_check.tscn","player-world-startup",new[]{"player-world-startup"},false,true,210),
     ["player-world-visual"]=("res://tools/csharp/player_movement_check.tscn","player-world-visual",new[]{"player-world-visual"},true,true,360),
+    ["live-cave-stop-settlement"]=(migrationScene,"live-cave-stop-settlement",new[]{"live-cave-stop-settlement"},false,true,360),
     ["terrain-restart"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),false,true,360),
     ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
     // Includes the production terrain/beach material and four connected-shore
