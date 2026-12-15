@@ -2755,12 +2755,18 @@ public partial class CaveStreamer : Node3D
         foreach(var value in parents)
         {
             var node=value.As<MeshInstance3D>();var tile=node.GetMeta("tile").AsVector3I();
-            if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape||shape.Shape is null)continue;
+            if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape)continue;
             using var inherited=_surface_transaction?.baseline(node)??new D();
-            // An inherited collider can be reused only for the same mask.
-            // Appending a mouth changes the cut even if its parent has not moved.
-            if(inherited.Count>0&&_surface_transaction!.columns.RecursiveEqual(upload.Columns)&&
-                inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
+            // An owned cut may have replaced the live shape with null. The
+            // saved original still needs clipping if the next cut expands.
+            if(inherited.Count>0)
+            {
+                using var originalShape=inherited["original_shape"];
+                if(originalShape.As<Shape3D>() is null)continue;
+                if(_surface_transaction!.columns.RecursiveEqual(upload.Columns)&&
+                    inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
+            }
+            else if(shape.Shape is null)continue;
             var data=node.Mesh.GetMeta("collision_data",new D()).AsGodotDictionary();
             var faces=Get(data,"ground_faces",Array.Empty<Vector3>()).AsVector3Array();
             if(faces.Length>0)inputs.Add(new(tile,node.GlobalPosition,faces));

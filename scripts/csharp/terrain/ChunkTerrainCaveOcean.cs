@@ -280,6 +280,7 @@ public partial class ChunkTerrain
             oceanPublishedCells.SetEquals(cells)&&(cells.Count>0?oceanLookupTexture is not null&&oceanLandTexture is not null:oceanMaskLookupSize==0))return;
         // Prewarm one missing sample column per call, preserving the previous
         // bound mask until the whole requested replacement is actually ready.
-        oceanCavePendingReady=PublishCaveOceanMask(cells,material);
+        oceanCavePendingReady=PublishCaveOceanMask(cells,material,
+            allowSampling:!_cave_streamer.PreparingEntranceOceanSamples(oceanCavePending));
     }
 }
