@@ -12,7 +12,7 @@ vec3 tissue_substrate_color(vec3 pigment){
 	// Preserve the seed palette and collar blending, while reducing the
 	// saturated purple cast shared by otherwise unrelated tissues.
 	float luminance=dot(pigment,vec3(.2126,.7152,.0722));
-	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.48)*.78;
+	return mix(pigment,vec3(luminance)*vec3(1.02,.98,1.04),.38)*.84;
 }
 vec3 tissue_output_color(vec3 linear_color,bool srgb){
 	vec3 c=max(linear_color,vec3(0.0));
@@ -69,14 +69,18 @@ TissueCoat tissue_coat(TissueSample film,float local_wet,float sheltered,float i
 	float hydration=clamp(hydration_level,0.0,1.0);
 	// Monotonic across the entire control range, including .63 to 1.
 	float wetness=1.0-pow(1.0-hydration,2.65);
-	float river=smoothstep(.12,.78,film.pattern);
-	float basin=smoothstep(.29,.78,film.pigment);
-	// Continuous thin film with much thicker irregular rivulets and menisci.
-	// At zero hydration, no exterior coating is authored.
-	c.pooling=wetness*clamp(.12+.60*river+.19*basin+.22*sheltered+.24*local_wet,0.0,1.0);
-	c.coverage=max(interior*.78,wetness*clamp(.68+.24*river+.12*basin+.18*sheltered,0.0,.98));
-	c.roughness=clamp(.26-.13*c.pooling-.065*c.coverage+length(film.slope)*.055,.095,.31);
-	c.tint=1.0-.17*c.coverage-.15*c.pooling;
+	float river=smoothstep(.18,.82,film.pattern);
+	float basin=smoothstep(.48,.79,film.pigment);
+	// Surface tension concentrates mucus in connected channels and basins.
+	// A small residual film leaves the connective substrate visible between
+	// them; smooth sacs supply their own hydrated skin response in the body
+	// shader. Every exterior term still vanishes at zero hydration.
+	c.pooling=wetness*clamp(.015+.69*river+.28*basin+.18*local_wet+.14*sheltered*river,0.0,1.0);
+	c.coverage=max(interior*.88,wetness*clamp(.16+.56*river+.16*basin+.12*local_wet+.08*sheltered,0.0,.98));
+	// The sparse menisci remain sharp while the thin film has a wider,
+	// quieter reflection. All responses are monotonic with hydration.
+	c.roughness=clamp(.34-.20*c.pooling-.055*c.coverage+length(film.slope)*.015,.085,.36);
+	c.tint=1.0-.035*c.coverage-.18*c.pooling;
 	return c;
 }
 TissueSample micro_tissue_sample(vec3 p,vec3 w,vec3 px,vec3 py,float scale,float quality){

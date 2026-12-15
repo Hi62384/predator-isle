@@ -29,9 +29,25 @@ public partial class BlobVisualChecks : Node
             {
                 if(!args.Contains("render-only"))
                 {
-                    CheckBlueprintsAndFields();
-                    CheckGeneratedMeshes();
-                    BlobRuntimeChecks.Run(this,Require);
+                    var focused=args.FirstOrDefault(value=>value.StartsWith("geometry-seed=",StringComparison.Ordinal));
+                    if(args.Contains("highest-quality-modules"))
+                    {
+                        Require(args.Contains("geometry-only"),"highest-quality-modules requires geometry-only");
+                        CheckHighestQualityModules();
+                    }
+                    else if(focused is not null)
+                    {
+                        if(!args.Contains("geometry-only")||!long.TryParse(focused["geometry-seed=".Length..],out var seed)||seed<0)
+                            throw new InvalidOperationException("geometry-seed requires geometry-only and a nonnegative integer seed");
+                        using var options=new D();using var data=Generate(seed,1,options,"auto");
+                        GD.Print($"BLOB_FOCUSED_GEOMETRY seed={seed} quality=1");
+                    }
+                    else
+                    {
+                        CheckBlueprintsAndFields();
+                        CheckGeneratedMeshes();
+                        BlobRuntimeChecks.Run(this,Require);
+                    }
                 }
                 if(!args.Contains("geometry-only"))await CheckRendered();
             }
@@ -52,6 +68,7 @@ public partial class BlobVisualChecks : Node
         BlobMaterialChecks.Run(Require,patterns);
         BlobMaterialChecks.CheckRegionalFolds(Require);
         BlobAnatomyChecks.Run(Require);
+        CheckPassageReservation();
         // Deterministic, non-silent, bounded PCM for every biological sound.
         foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
         {
@@ -162,6 +179,38 @@ public partial class BlobVisualChecks : Node
             Edge(a,b);Edge(b,c);Edge(c,a);
         }
         Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
+        if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))
+        {
+            var geometric=new Vector3[vertices.Length];
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                int a=indices[i],b=indices[i+1],c=indices[i+2];
+                var face=-(vertices[b]-vertices[a]).Cross(vertices[c]-vertices[a]);
+                geometric[a]+=face;geometric[b]+=face;geometric[c]+=face;
+            }
+            int bad=0,opposing=0;double angleSum=0,maximumAngle=0;
+            for(int i=0;i<vertices.Length;i++)
+            {
+                if(!normals[i].IsFinite()||normals[i].LengthSquared()<.90f||normals[i].LengthSquared()>1.10f)bad++;
+                float dot=Math.Clamp(normals[i].Normalized().Dot(geometric[i].Normalized()),-1,1);
+                if(dot<0)opposing++;
+                double angle=Math.Acos(dot)*180/Math.PI;angleSum+=angle;maximumAngle=Math.Max(maximumAngle,angle);
+            }
+            GD.Print($"BLOB_NORMAL_DIAGNOSTIC seed={seed} vertices={vertices.Length} invalid_or_nonunit={bad} opposing_geometric={opposing} mean_geometric_angle={angleSum/vertices.Length:F3} max_geometric_angle={maximumAngle:F3}");
+            if(body.TryGetValue("shell_conditioning",out var conditioning))
+                GD.Print($"BLOB_SHELL_CONDITIONING seed={seed} {conditioning}");
+            if(body.TryGetValue("field_bounds_probe",out var boundsProbe))
+                GD.Print($"BLOB_FIELD_BOUNDS_PROBE seed={seed} {Json.Stringify(boundsProbe)}");
+            var lobules=data["features"].AsGodotArray().Select(value=>value.AsGodotDictionary())
+                .Where(feature=>feature.TryGetValue("loaded_lobule",out var flag)&&flag.AsBool()).ToArray();
+            var owners=body["feature_ids"].AsInt32Array();using var lobuleRecords=new Godot.Collections.Array();
+            foreach(var feature in lobules)
+                lobuleRecords.Add(new D{["id"]=feature["id"],["parent"]=feature["parent"],["center"]=feature["center"],["radii"]=feature["radii"],
+                    ["nearest_owned_body_vertices"]=owners.Count(id=>id==feature["id"].AsInt32())});
+            int declared=data["dna"].AsGodotDictionary().TryGetValue("loaded_lobules",out var lobuleCount)?lobuleCount.AsInt32():0;
+            Require(declared==lobules.Length&&declared is >=0 and <=6,"Loaded lobule count disagrees with its bounded authored features");
+            GD.Print($"BLOB_LOADED_LOBULES seed={seed} dna_count={declared} features={Json.Stringify(lobuleRecords)}");
+        }
         CheckCanopyOpenings(data,vertices,indices);
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
         var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
@@ -177,6 +226,9 @@ public partial class BlobVisualChecks : Node
         int chainCount=data["rig"].AsGodotDictionary()["chains"].AsGodotArray().Count;
         Require(chainCount<=BlobDeformationBindings.MAX_CHAINS,"Generated chain count exceeded the shader allocation");
         using var seatingCheck=new BlobSurfaceAttachments();
+        var occupiedTips=data["appendages"].AsGodotArray().Select(part=>part.AsGodotDictionary()["feature"].AsGodotDictionary())
+            .Where(feature=>feature.TryGetValue("bulb",out var bulb)&&bulb.AsBool())
+            .Select(feature=>feature["parent"].AsInt32()).ToHashSet();
         foreach(var value in data["appendages"].AsGodotArray())
         {
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
@@ -225,7 +277,20 @@ public partial class BlobVisualChecks : Node
                 Require(anatomical.ContainsKey("surface_attachment")&&anatomical["module_seated"].AsBool(),"Connective tissue has no real surface seat");
                 var seat=anatomical["surface_attachment"].AsGodotDictionary();var point=anatomical["points"].AsGodotArray()[0].AsVector3();
                 Require(point.IsFinite()&&(point-seat["point"].AsVector3()).Dot(seat["normal"].AsVector3())<0,"Connective root is not buried");
-                Require(mesh["indices"].AsInt32Array().Length/3<=240,"Small connective anatomy exceeds local detail budget");
+                bool broadSheet=anatomical.TryGetValue("network_broad_sheet",out var broad)&&broad.AsBool();
+                if(broadSheet)
+                {
+                    string topology=anatomical["network_topology"].AsString();
+                    int holes=anatomical["network_aperture_count"].AsInt32(),sides=anatomical["network_aperture_sides"].AsInt32();
+                    Require(anatomical["feature_type"].AsString() is "surface_veil" or "network_web"&&
+                        (topology=="rounded_openwork_v3"&&holes==4&&sides==12&&anatomical["network_triangle_limit"].AsInt32()==296||
+                         topology=="rounded_openwork_v4"&&holes==6&&sides==8&&anatomical["network_triangle_limit"].AsInt32()==296||
+                         topology=="rounded_openwork_v5"&&holes==6&&sides==10&&anatomical["network_triangle_limit"].AsInt32()==328||
+                         topology=="rounded_openwork_v6"&&holes==6&&sides==10&&anatomical["network_triangle_limit"].AsInt32()==BlobOrganismPipeline.NetworkBroadSheetLimit),
+                        "The broader connective budget was applied outside a supported marked sheet layout");
+                }
+                int localLimit=anatomical.TryGetValue("network_triangle_limit",out var sheetLimit)?sheetLimit.AsInt32():240;
+                Require(mesh["indices"].AsInt32Array().Length/3<=localLimit,"Connective anatomy exceeds its local detail budget");
                 if(anatomical["network_bridge"].AsBool())Require(anatomical.ContainsKey("end_attachment")&&anatomical["flexibility"].AsSingle()==0,"Bridge has an independently moving attached end");
                 if(anatomical.TryGetValue("network_motion_owner",out var motion))
                 {
@@ -240,6 +305,18 @@ public partial class BlobVisualChecks : Node
                 if(anatomical["feature_type"].AsString()=="surface_veil")Require(anatomical["veil_openings"].AsInt32()>=2&&anatomical["transparent_veil"].AsBool()&&anatomical.ContainsKey("end_attachment"),"Surface veil lost its openwork topology or seated edges");
                 if(anatomical.TryGetValue("network_web",out var web)&&web.AsBool())Require(anatomical["network_supports"].AsGodotArray().Count==2&&anatomical["network_web_openings"].AsInt32()>=2,"Web lacks its two supports or perforated topology");
             }
+            if(anatomical.TryGetValue("module_back_kind",out var backingKind))
+            {
+                int start=anatomical["module_back_start"].AsInt32(),back=anatomical["module_back_triangles"].AsInt32();
+                var actual=mesh["indices"].AsInt32Array();
+                Require(start>0&&back>0&&start+back<=actual.Length/3,"Tissue backing metadata does not describe its published faces");
+                Require(backingKind.AsString()=="conforming_tissue"&&start<=8192&&back<=start+2048,
+                    "Module tissue underside exceeded its bounded conforming allocation");
+                Require(anatomical["module_back_thickness"].AsSingle()>0&&float.IsFinite(anatomical["module_back_thickness"].AsSingle()),
+                    "Module tissue underside has invalid physical thickness");
+                if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))
+                    GD.Print($"BLOB_MODULE_BACK seed={seed} id={anatomical["id"]} kind={backingKind} front_triangles={start} back_triangles={back} total_triangles={actual.Length/3} thickness={anatomical["module_back_thickness"]}");
+            }
             if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest")
             {
                 Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");
@@ -247,6 +324,21 @@ public partial class BlobVisualChecks : Node
                 var depths=anatomical["aperture_depths"].AsFloat32Array();var diameters=anatomical["aperture_diameters"].AsFloat32Array();
                 Require(depths.Length==diameters.Length&&depths.Length==anatomical["module_apertures"].AsInt32()&&depths.All(x=>float.IsFinite(x)&&x>0)&&diameters.All(x=>float.IsFinite(x)&&x>0),"Nest has invalid physical aperture measurements");
                 GD.Print($"BLOB_NEST seed={seed} apertures={depths.Length} diameters={diameters.Min():F3}..{diameters.Max():F3} depths={depths.Min():F3}..{depths.Max():F3}");
+            }
+            string appendageType=anatomical["feature_type"].AsString();
+            if(mesh.TryGetValue("centerline",out var centerline)&&!anatomical.ContainsKey("end_attachment")&&!occupiedTips.Contains(anatomical["id"].AsInt32())&&
+                !(anatomical.TryGetValue("surface_network",out var isNetwork)&&isNetwork.AsBool())&&
+                appendageType is not ("vascular_trunk" or "vascular_branch" or "capillary" or "anatomical_fold"))
+            {
+                // Locate the published tip by its retained anatomical parameter,
+                // so the check survives vertex compaction and index reordering.
+                var along=mesh["mechanics"].AsFloat32Array();var path=centerline.AsVector3Array();
+                var tip=path[^1];float radius=anatomical["radii_profile"].AsGodotArray()[^1].AsSingle();
+                var endVertices=Enumerable.Range(0,v.Length).Where(i=>along[i*4+3]>=.99999f).ToArray();
+                Require(endVertices.Length>=1,$"Seed {seed} feature {anatomical["id"]} lost its anatomical tip parameter");
+                float capRadius=endVertices.Max(i=>v[i].DistanceTo(tip));
+                float limitRadius=Math.Max(.00035f,Math.Max(radius*.15f,data["dna"].AsGodotDictionary()["size"].AsSingle()*.0002f));
+                Require(capRadius<=limitRadius,$"Seed {seed} feature {anatomical["id"]} ({appendageType}) exposes a blunt free-end disc: radius={capRadius:G5}, limit={limitRadius:G5}");
             }
             if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
@@ -275,19 +367,80 @@ public partial class BlobVisualChecks : Node
         GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} veils={stats["veil_count"]} ms={stats["generation_ms"]}");
         return data;
     }
+    private void CheckPassageReservation()
+    {
+        // Two different patches can together cap a passage even though
+        // neither caps it alone. The last conflicting patch must not consume
+        // the remaining strip, including when a second corridor is present.
+        var direction=new Vector3(.7f,.16f,.9f).Normalized();
+        var side=Vector3.Up.Cross(direction).Normalized();var up=direction.Cross(side).Normalized();
+        var center=new Vector3(3,-1,2);
+        using var dna=new D{["canopy_corridors"]=new Godot.Collections.Array{new D{
+            ["feature_id"]=17,["center"]=center,["direction"]=direction,["width"]=1f,["height"]=1f,["length"]=3f}}};
+        var empty=Array.Empty<Vector3>();var noIndices=Array.Empty<int>();
+        using var body=new D{["vertices"]=empty,["indices"]=noIndices};
+        var guard=new BlobPassageClearance(dna,body);
+        int[] panelIndices={0,1,2,0,2,3};
+        Vector3[] Panel(float x,float width,float height,float z=0)
+        {
+            Vector3 Point(float px,float py)=>center+side*px+up*py+direction*z;
+            return new[]{Point(x-width,-height),Point(x+width,-height),Point(x+width,height),Point(x-width,height)};
+        }
+        Require(guard.TryAccept(Panel(-.24f,.09f,.16f),panelIndices,out _),"First partial passage obstruction should preserve the other strips");
+        Require(guard.TryAccept(Panel(0,.09f,.16f),panelIndices,out _),"Second partial obstruction should preserve the right strip");
+        Require(!guard.TryAccept(Panel(.24f,.09f,.16f),panelIndices,out int conflict)&&conflict==17,
+            "A local module was allowed to close the last reserved strip");
+        Require(guard.TryAccept(Panel(.24f,.09f,.16f,4),panelIndices,out _),"A separated surface was rejected after a failed candidate");
+        using(var report=guard.Report())
+            Require(report["open_masks"].AsInt32Array().SequenceEqual(new[]{4})&&report["rejected_attempts"].AsInt32()==1,
+                "Failed passage transaction changed the remaining strip");
+        // Finite strip clearance is not merely a zero-width central ray.
+        Require(!guard.TryAccept(Panel(.24f+.045f,.010f,.10f),panelIndices,out _),
+            "A patch grazing the finite strip was not rejected");
+        // Synthetic LOD triangles which close the surviving strip must use
+        // the finer index level. The full level lives outside that strip.
+        var lodVertices=Panel(-.24f,.09f,.16f).Concat(Panel(.24f,.09f,.16f)).ToArray();
+        int[] fine={0,1,2,0,2,3,0,1,2,0,2,3};
+        int[] coarse={4,5,6,4,6,7};
+        using var lod=new D{["vertices"]=lodVertices,["indices"]=fine,["lod_medium"]=coarse,["lod_far"]=coarse};
+        guard.PreserveLods(lod);
+        Require(lod["lod_medium"].AsInt32Array().SequenceEqual(fine)&&lod["lod_far"].AsInt32Array().SequenceEqual(fine),
+            "Coarser indices closed a preserved opening");
+        Require(!BlobPassageClearance.TriangleHitsBox(new Vector3(2,2,0),new Vector3(2,0,2),new Vector3(0,2,2),Vector3.One*.5f),
+            "Triangle AABB overlap alone rejected a separated diagonal surface");
+        Require(BlobPassageClearance.TriangleHitsBox(new Vector3(-2,-2,0),new Vector3(2,-2,0),new Vector3(0,2,0),Vector3.One*.5f),
+            "Triangle crossing the interior of a reserved strip was missed");
+        // An obstructed body is reported rather than silently repaired by
+        // discarding unrelated modules.
+        using var cappedBody=new D{["vertices"]=Panel(0,.8f,.8f),["indices"]=panelIndices};
+        var capped=new BlobPassageClearance(dna,cappedBody);
+        using var cappedReport=capped.Report();
+        Require(cappedReport["unprotected"].AsInt32()==1,"A passage with a closed body shell was falsely certified");
+    }
+
     private void CheckCanopyOpenings(D data,Vector3[] vertices,int[] indices)
     {
         var dna=data["dna"].AsGodotDictionary();
         if(!dna.TryGetValue("canopy_corridors",out var authored))return;
         var corridors=authored.AsGodotArray();
         Require(corridors.Count is >=1 and <=4,"Raised body lost its bounded negative-space layout");
+        var pads=data["features"].AsGodotArray().Select(x=>x.AsGodotDictionary())
+            .Where(x=>x["feature_type"].AsString()=="belly_contact"&&x.TryGetValue("load_bearing",out var support)&&support.AsBool()).ToArray();
+        Require(pads.Length>0&&pads.All(p=>p["direction"].AsVector3().IsFinite()&&Math.Abs(p["direction"].AsVector3().Y)<.001f&&
+            (p["inverse_basis"].AsBasis()*Vector3.Up).Dot(Vector3.Up)>.999f),
+            "A raised organism has tilted rather than gravity-aligned basal contact tissue");
         var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);
         var patches=new List<(Vector3[] Vertices,int[] Indices)>();
+        var allLevels=new List<(Vector3[] Vertices,int[] Indices)>();
+        var body=data["body"].AsGodotDictionary();
+        allLevels.Add((vertices,body["lod_medium"].AsInt32Array()));allLevels.Add((vertices,body["lod_far"].AsInt32Array()));
         foreach(var raw in data["appendages"].AsGodotArray())
         {
             var part=raw.AsGodotDictionary();var feature=part["feature"].AsGodotDictionary();
             if(!feature.TryGetValue("module_kind",out var kind)||kind.AsString() is not ("face" or "nest" or "cavity" or "graft"))continue;
-            var mesh=part["mesh"].AsGodotDictionary();patches.Add((mesh["vertices"].AsVector3Array(),mesh["indices"].AsInt32Array()));
+            var mesh=part["mesh"].AsGodotDictionary();var points=mesh["vertices"].AsVector3Array();
+            patches.Add((points,mesh["indices"].AsInt32Array()));
+            allLevels.Add((points,mesh["lod_medium"].AsInt32Array()));allLevels.Add((points,mesh["lod_far"].AsInt32Array()));
         }
         static bool Clear(Vector3 from,Vector3 delta,Vector3[] points,int[] triangles)
         {
@@ -303,21 +456,31 @@ public partial class BlobVisualChecks : Node
             }
             return true;
         }
+        using var reservation=data["passage_clearance"].AsGodotDictionary();
+        Require(reservation["unprotected"].AsInt32()==0&&reservation["chosen_masks"].AsInt32Array().Length==corridors.Count&&
+            reservation["chosen_masks"].AsInt32Array().All(mask=>mask is 1 or 2 or 4),
+            $"Seed {dna["seed"]} has no reserved passage in the completed body");
+        GD.Print($"BLOB_PASSAGE_RESERVATION seed={dna["seed"]} rejected={reservation["rejected_attempts"]} lod_fallbacks={reservation["lod_fallbacks"]}");
         foreach(var value in corridors)
         {
             var corridor=value.AsGodotDictionary();var center=corridor["center"].AsVector3();
             Require(bounds.HasPoint(center),"Planned arch clearance lies outside the published body's footprint");
             var axis=corridor["direction"].AsVector3();var side=Vector3.Up.Cross(axis).Normalized();
             float length=corridor["length"].AsSingle(),width=corridor["width"].AsSingle();
-            int unoccluded=0;
+            int unoccluded=0,allLodsOpen=0;
             foreach(float offset in new[]{-.24f,0,.24f})
             {
                 var from=center+side*width*offset-axis*length*.90f;
                 var delta=axis*length*1.80f;
                 Require(Clear(from,delta,vertices,indices),$"Seed {dna["seed"]} published body geometry fills an architectural passage");
-                if(patches.All(patch=>Clear(from,delta,patch.Vertices,patch.Indices)))unoccluded++;
+                if(patches.All(patch=>Clear(from,delta,patch.Vertices,patch.Indices)))
+                {
+                    unoccluded++;
+                    if(allLevels.All(level=>Clear(from,delta,level.Vertices,level.Indices)))allLodsOpen++;
+                }
             }
             Require(unoccluded>0,$"Seed {dna["seed"]} opaque anatomical patches cap an architectural passage");
+            Require(allLodsOpen>0,$"Seed {dna["seed"]} a coarser mesh level closes the last shared architectural passage");
         }
     }
     private void CheckFace(D data)
@@ -345,11 +508,29 @@ public partial class BlobVisualChecks : Node
         var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
         Require(eyes.Length>0&&eyes.All(f=>f.TryGetValue("module_seated",out var v)&&v.AsBool()),"Visible eyes were not seated on the local aperture mesh");
     }
+    private void CheckHighestQualityModules()
+    {
+        using var isolatedOptions=FaceOptions();
+        using(var face=Generate(22,2,isolatedOptions))CheckFace(face);
+        // This ordinary specimen publishes both the largest retained eight-
+        // aperture nest in the review set and an embedded face. Highest quality
+        // must retain them instead of silently hitting the backing allocation.
+        using var defaults=new D();using var ordinary=Generate(23,2,defaults,"auto");
+        var modules=ordinary["appendages"].AsGodotArray()
+            .Select(part=>part.AsGodotDictionary()["feature"].AsGodotDictionary())
+            .Where(feature=>feature.ContainsKey("module_kind")).ToArray();
+        Require(modules.Any(feature=>feature["module_kind"].AsString()=="nest"&&feature["module_apertures"].AsInt32()>=7),
+            "Highest quality silently omitted the ordinary specimen's many-aperture nest");
+        Require(modules.Any(feature=>feature["module_kind"].AsString()=="face"),
+            "Highest quality silently omitted the ordinary specimen's embedded face");
+        GD.Print("BLOB_HIGHEST_QUALITY_MODULES isolated_face=22 ordinary_face_and_nest=23");
+    }
     private void CheckGeneratedMeshes()
     {
         using var options=FaceOptions();
         using(var mimic=Generate(22,1,options))CheckFace(mimic);
         using(var draft=Generate(22,0,options))CheckFace(draft);
+        CheckHighestQualityModules();
         using var noFaces=FaceOptions();noFaces["faces"]=0.0;
         using(var plain=Generate(22,0,noFaces))
             Require(!plain["features"].AsGodotArray().Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face"),"Zero faces control ignored");
@@ -413,7 +594,14 @@ public partial class BlobVisualChecks : Node
         Require(sideSlings>=3&&overheadWebs<=sideSlings,"Ordinary tissue canopies reverted to repeated overhead handles");
         Require(fenestrations>=3,"Ordinary population omits physical openings through the tissue canopy");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
-        foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
+        foreach(long seed in new long[]{38,40,7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
+        using(var options38=new D())
+        {
+            using(var detail38=Generate(38,1,options38,"auto"))
+                Require(detail38["statistics"].AsGodotDictionary()["module_count"].AsInt32()>0,"Detailed seed 38 lost all local anatomy");
+            using(var highest38=Generate(38,2,options38,"auto"))
+                Require(highest38["statistics"].AsGodotDictionary()["module_count"].AsInt32()>0,"Highest quality seed 38 lost all local anatomy");
+        }
         CheckCache();
         using var cancellation=new BlobBuildControls();cancellation.cancel();
         using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());
@@ -582,50 +770,8 @@ public partial class BlobVisualChecks : Node
             Require(microChange>=25,"The native-resolution microstructure is not visible on the rendered body");
             GD.Print($"BLOB_SURFACE_RENDER {prefix}{label} wetness_changed={coatChange} micro_changed={microChange}");
             for(int i=0;i<actor.materials.Count;i++)actor.materials[i].SetShaderParameter("micro_tissue_ready",micro[i]);
-            // Separate reference-style presentation; neutral-light captures
-            // above remain comparable to the previous revision.
-            var world=lab.GetNode<WorldEnvironment>("Environment");
-            var key=lab.GetNode<DirectionalLight3D>("Key");var fill=lab.GetNode<DirectionalLight3D>("Fill");
-            var floor=lab.GetNode<MeshInstance3D>("Floor");
-            var original=world.Environment??throw new InvalidOperationException("Blob studio has no environment");
-            var oldFloor=floor.MaterialOverride;float oldKey=key.LightEnergy,oldFill=fill.LightEnergy;
-            using var studio=(Godot.Environment)original.Duplicate();
-            using var floorMaterial=BlobReferenceStudio.CreateFloor();
-            using var sky=BlobReferenceStudio.CreateSky();
-            var rim=BlobReferenceStudio.CreateRim();
-            try
-            {
-                BlobReferenceStudio.Apply(studio,sky,key,fill);
-                world.Environment=studio;floor.MaterialOverride=floorMaterial;lab.AddChild(rim);
-                camera.Size=oldCameraSize;
-                await Capture(viewport,label+"-studio-body");
-                camera.Size=oldCameraSize*.58f;
-                await Capture(viewport,label+"-studio-macro");
-                // Inspect a substantial attachment insertion on the real
-                // mesh under the same lights. No new geometry or retouching.
-                var parts=actor.anatomy["appendages"].AsGodotArray();
-                var attachment=parts.Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary())
-                    .Where(v=>v.ContainsKey("surface_finish_vertices")&&v.ContainsKey("surface_attachment"))
-                    .OrderByDescending(v=>v["radii"].AsVector3().X).FirstOrDefault();
-                if(attachment is not null)
-                {
-                    var seat=attachment["surface_attachment"].AsGodotDictionary();
-                    var focus=actor.body.GlobalPosition+seat["point"].AsVector3();
-                    var outward=(seat["normal"].AsVector3()+Vector3.Up*.14f).Normalized();
-                    if(outward.LengthSquared()>.5f&&Math.Abs(outward.Y)<.95f)
-                    {
-                        float scale=actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle();
-                        camera.Size=Math.Max(scale*.52f,attachment["radii"].AsVector3().X*7f);
-                        camera.GlobalPosition=focus+outward*Math.Max(scale*3,3);
-                        camera.LookAt(focus);
-                        await Capture(viewport,label+"-studio-attachment");
-                    }
-                }
-            }
-            finally
-            {
-                rim.Free();world.Environment=original;floor.MaterialOverride=oldFloor;key.LightEnergy=oldKey;fill.LightEnergy=oldFill;
-            }
+            camera.Size=oldCameraSize;
+            await CaptureReferenceStudio(viewport,lab,actor,camera,label);
         }
         finally
         {
@@ -635,6 +781,298 @@ public partial class BlobVisualChecks : Node
                 actor.materials[i].SetShaderParameter("micro_tissue_ready",micro[i]);
             }
             viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
+        }
+    }
+    // Shared camera/material evidence for the full gate and quick art-review
+    // loop. This uses actual generated meshes and the same studio as the lab.
+    private async Task CaptureReferenceStudio(SubViewport viewport,Node3D lab,BlobOrganism actor,BlobLabCamera camera,string label,Image? sheet=null,int slot=-1)
+    {
+        var oldSize=viewport.Size;float oldCameraSize=camera.Size;var oldTransform=camera.GlobalTransform;
+        var world=lab.GetNode<WorldEnvironment>("Environment");
+        var key=lab.GetNode<DirectionalLight3D>("Key");var fill=lab.GetNode<DirectionalLight3D>("Fill");
+        var floor=lab.GetNode<MeshInstance3D>("Floor");
+        var original=world.Environment??throw new InvalidOperationException("Blob studio has no environment");
+        var oldFloor=floor.MaterialOverride;float oldKey=key.LightEnergy,oldFill=fill.LightEnergy;
+        using var studio=(Godot.Environment)original.Duplicate();
+        using var floorMaterial=BlobReferenceStudio.CreateFloor();
+        using var sky=BlobReferenceStudio.CreateSky();
+        var rim=BlobReferenceStudio.CreateRim();
+        try
+        {
+            viewport.Size=new Vector2I(1200,900);
+            BlobReferenceStudio.Apply(studio,sky,key,fill);
+            world.Environment=studio;floor.MaterialOverride=floorMaterial;lab.AddChild(rim);
+            if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))RecordReviewState(viewport,actor,camera,floor,label);
+            await Capture(viewport,label+"-studio-body",sheet,slot);
+            if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))await CaptureArtDiagnostics(viewport,actor,camera,label+"-body",studio);
+            camera.Size=oldCameraSize*.58f;
+            await Capture(viewport,label+"-studio-macro");
+            var parts=actor.anatomy["appendages"].AsGodotArray();
+            var attachment=parts.Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary())
+                .Where(v=>v.ContainsKey("surface_finish_vertices")&&v.ContainsKey("surface_attachment"))
+                .OrderByDescending(v=>v["radii"].AsVector3().X).FirstOrDefault();
+            float scale=actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle();
+            if(attachment is not null)
+            {
+                var seat=attachment["surface_attachment"].AsGodotDictionary();
+                var focus=actor.body.GlobalPosition+seat["point"].AsVector3();
+                var outward=(seat["normal"].AsVector3()+Vector3.Up*.14f).Normalized();
+                if(outward.LengthSquared()>.5f&&Math.Abs(outward.Y)<.95f)
+                {
+                    camera.Size=Math.Max(scale*.52f,attachment["radii"].AsVector3().X*7f);
+                    camera.GlobalPosition=focus+outward*Math.Max(scale*3,3);camera.LookAt(focus);
+                    await Capture(viewport,label+"-studio-attachment");
+                    if(OS.GetCmdlineUserArgs().Contains("review-diagnostics"))await CaptureArtDiagnostics(viewport,actor,camera,label+"-attachment",studio);
+                }
+            }
+            if(OS.GetCmdlineUserArgs().Contains("review-render"))
+            {
+                // Compare membrane thickness and attachment transitions at the
+                // real surface, not an artificially isolated material swatch.
+                var membrane=parts.Select(v=>v.AsGodotDictionary())
+                    .Where(v=>v["feature"].AsGodotDictionary().ContainsKey("network_aperture_rings"))
+                    .OrderByDescending(v=>v["mesh"].AsGodotDictionary()["vertices"].AsVector3Array()
+                        .Aggregate(new Aabb(v["mesh"].AsGodotDictionary()["vertices"].AsVector3Array()[0],Vector3.Zero),(box,p)=>box.Expand(p)).Size.LengthSquared())
+                    .FirstOrDefault();
+                if(membrane is not null)
+                {
+                    var vertices=membrane["mesh"].AsGodotDictionary()["vertices"].AsVector3Array();
+                    var box=new Aabb(vertices[0],Vector3.Zero);foreach(var p in vertices)box=box.Expand(p);
+                    var focus=actor.body.GlobalPosition+box.GetCenter();
+                    var direction=(oldTransform.Origin-focus).Normalized();
+                    camera.Size=Math.Max(scale*.55f,box.Size.Length()*1.15f);
+                    camera.GlobalPosition=focus+direction*Math.Max(scale*3,3);camera.LookAt(focus);
+                    await Capture(viewport,label+"-studio-membrane");
+                }
+            }
+        }
+        finally
+        {
+            rim.Free();world.Environment=original;floor.MaterialOverride=oldFloor;
+            key.LightEnergy=oldKey;fill.LightEnergy=oldFill;
+            viewport.Size=oldSize;camera.Size=oldCameraSize;camera.GlobalTransform=oldTransform;
+        }
+    }
+    private void RecordReviewState(SubViewport viewport,BlobOrganism actor,BlobLabCamera camera,MeshInstance3D floor,string label)
+    {
+        static float[] Point(Vector3 p)=>new[]{p.X,p.Y,p.Z};
+        static float[] Transform(Transform3D t)=>new[]{t.Basis.X.X,t.Basis.X.Y,t.Basis.X.Z,t.Basis.Y.X,t.Basis.Y.Y,t.Basis.Y.Z,
+            t.Basis.Z.X,t.Basis.Z.Y,t.Basis.Z.Z,t.Origin.X,t.Origin.Y,t.Origin.Z};
+        var normal=floor.GlobalBasis.Y.Normalized();var ground=floor.GlobalPosition;var transform=actor.body.GlobalTransform;
+        var body=actor.anatomy["body"].AsGodotDictionary()["vertices"].AsVector3Array();
+        float threshold=actor.anatomy["dna"].AsGodotDictionary()["size"].AsSingle()*.02f;
+        float bodyMinimum=float.PositiveInfinity,appendageMinimum=float.PositiveInfinity;int nearGround=0;
+        foreach(var p in body)
+        {
+            float distance=(transform*p-ground).Dot(normal);bodyMinimum=Math.Min(bodyMinimum,distance);
+            if(distance>=-threshold&&distance<=threshold)nearGround++;
+        }
+        foreach(var part in actor.anatomy["appendages"].AsGodotArray())
+            foreach(var p in part.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())
+                appendageMinimum=Math.Min(appendageMinimum,(transform*p-ground).Dot(normal));
+        using var record=new D{["camera_projection"]=camera.Projection.ToString(),["camera_size"]=camera.Size,
+            ["camera_transform"]=Transform(camera.GlobalTransform),["body_transform"]=Transform(transform),
+            ["viewport_width"]=viewport.Size.X,["viewport_height"]=viewport.Size.Y,["floor_origin"]=Point(ground),["floor_normal"]=Point(normal),
+            ["rest_pose"]=actor.rest_pose_enabled,["leg_support"]=actor.solver.use_leg_support,["body_floor_clearance"]=bodyMinimum,
+            ["appendage_floor_clearance"]=float.IsFinite(appendageMinimum)?appendageMinimum:bodyMinimum,
+            ["body_near_floor_vertices"]=nearGround,["near_floor_distance"]=threshold};
+        using var file=Godot.FileAccess.Open("res://data/blob-visual-validation/"+label+"-review-state.json",Godot.FileAccess.ModeFlags.Write);
+        Require(file is not null,"Could not save review camera and ground-contact state");
+        file!.StoreString(Json.Stringify(record,"  "));
+        GD.Print($"BLOB_REVIEW_GROUND {label} body_clearance={bodyMinimum:G5} near_floor_vertices={nearGround} leg_support={actor.solver.use_leg_support}");
+    }
+    private static MeshInstance3D[] ResidueNodes(BlobOrganism actor)=>actor.GetChildren().OfType<MeshInstance3D>()
+        .Where(node=>!node.IsQueuedForDeletion()&&node.MaterialOverride is ShaderMaterial material&&
+            material.Shader?.ResourcePath.EndsWith("/blob_contact_residue.gdshader",StringComparison.Ordinal)==true).ToArray();
+    private async Task CaptureContactPool(SubViewport viewport,BlobOrganism actor,BlobLabCamera camera,MeshInstance3D mark,string label)
+    {
+        var oldTransform=camera.GlobalTransform;float oldCameraSize=camera.Size;var oldSize=viewport.Size;
+        bool bodyVisible=actor.body.Visible;var marks=ResidueNodes(actor);var visible=marks.Select(node=>node.Visible).ToArray();
+        try
+        {
+            // Explicitly isolated residue evidence. The whole live actor and
+            // observer-created footprint are captured separately beforehand.
+            actor.body.Visible=false;viewport.Size=new Vector2I(1200,900);
+            var focus=mark.GlobalPosition;camera.Size=Math.Max(1.2f,Math.Max(mark.GlobalBasis.X.Length(),mark.GlobalBasis.Z.Length())*1.75f);
+            camera.GlobalPosition=focus+new Vector3(.55f,1.25f,1.2f).Normalized()*3;camera.LookAt(focus);
+            foreach(var node in marks)node.Visible=false;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            using var background=viewport.GetTexture().GetImage();
+            for(int i=0;i<marks.Length;i++)marks[i].Visible=visible[i]&&marks[i].GetInstanceId()==mark.GetInstanceId();
+            await Capture(viewport,label,background:background);
+            if(mark.MaterialOverride is ShaderMaterial material&&!material.GetShaderParameter("water_ripple").AsBool())
+            {
+                // Inspect the real shaded dry-pool plane from its normal:
+                // displacement cannot shift the UV margin sideways in this
+                // orthographic view. Freeze effects and remove unrelated drops
+                // for the two-frame differential image.
+                var overlays=actor.GetChildren().OfType<GeometryInstance3D>()
+                    .Where(node=>node.GetInstanceId()!=mark.GetInstanceId()).ToArray();
+                var overlayVisibility=overlays.Select(node=>node.Visible).ToArray();
+                bool processing=actor.IsProcessing(),physics=actor.IsPhysicsProcessing();
+                try
+                {
+                    actor.SetProcess(false);actor.SetPhysicsProcess(false);
+                    foreach(var node in overlays)node.Visible=false;
+                    camera.GlobalPosition=focus+mark.GlobalBasis.Y.Normalized()*3;
+                    camera.LookAt(focus,mark.GlobalBasis.Z.Normalized());
+                    mark.Visible=false;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    using var empty=viewport.GetTexture().GetImage();
+                    mark.Visible=true;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    using var filled=viewport.GetTexture().GetImage();
+                    bool Changed(float x,float z)
+                    {
+                        var pixel=camera.UnprojectPosition(mark.ToGlobal(new Vector3(x,0,z)));
+                        int ix=(int)MathF.Round(pixel.X),iy=(int)MathF.Round(pixel.Y);
+                        Require(ix>=0&&ix<filled.GetWidth()&&iy>=0&&iy<filled.GetHeight(),
+                            "Residue boundary sample escaped the review viewport");
+                        var a=filled.GetPixel(ix,iy);var b=empty.GetPixel(ix,iy);
+                        return Math.Abs(a.R-b.R)+Math.Abs(a.G-b.G)+Math.Abs(a.B-b.B)>.035f;
+                    }
+                    int border=0,center=0;
+                    for(int i=0;i<=10;i++)
+                    {
+                        float t=-.40f+i*.08f;
+                        if(Changed(-.485f,t))border++;if(Changed(.485f,t))border++;
+                        if(Changed(t,-.485f))border++;if(Changed(t,.485f))border++;
+                    }
+                    for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)
+                        if(Changed(x*.075f,z*.075f))center++;
+                    Require(center>=16&&border==0,"Dry slime coverage reaches its plane boundary or has no visible interior");
+                    GD.Print($"BLOB_RESIDUE_BOUNDARY {label} interior={center}/25 changed_margin={border}/44");
+                }
+                finally
+                {
+                    for(int i=0;i<overlays.Length;i++)if(GodotObject.IsInstanceValid(overlays[i]))overlays[i].Visible=overlayVisibility[i];
+                    actor.SetProcess(processing);actor.SetPhysicsProcess(physics);
+                }
+            }
+        }
+        finally
+        {
+            for(int i=0;i<marks.Length;i++)if(GodotObject.IsInstanceValid(marks[i]))marks[i].Visible=visible[i];
+            actor.body.Visible=bodyVisible;camera.GlobalTransform=oldTransform;camera.Size=oldCameraSize;viewport.Size=oldSize;
+        }
+    }
+    private async Task CheckContactPools(SubViewport viewport,BlobOrganism actor,BlobLabCamera camera,string label)
+    {
+        var feedback=actor.ContactFeedback!;actor.travel_enabled=false;actor.playback_rate=1;
+        feedback.Reset();
+        var point=actor.GlobalPosition+camera.GlobalBasis.X*1.2f;point.Y=actor.GlobalPosition.Y;
+        Require(feedback.EmitContact(new BlobContactFeedback.Contact(point,Vector3.Up,false,.3f,true)),"Dry contact pool rejected a valid footprint");
+        feedback.Update(1.0/60,0);
+        var nodes=ResidueNodes(actor);var allocation=nodes.Select(node=>node.GetInstanceId()).OrderBy(id=>id).ToArray();
+        Require(nodes.Length is >0 and <=4&&feedback.ActiveMarks==1,"A dry footprint did not use the bounded mark pool");
+        var dry=nodes.Single(node=>node.Visible);var material=(ShaderMaterial)dry.MaterialOverride!;
+        var normal=dry.GlobalBasis.Y.Normalized();var tangent=dry.GlobalBasis.X.Normalized();
+        float initialWidth=dry.GlobalBasis.X.Length(),initialDeposit=material.GetShaderParameter("deposit").AsSingle();
+        ulong sharedMesh=dry.Mesh!.GetInstanceId();
+        var compatibleNormal=new Vector3(.16f,.98f,.03f).Normalized();
+        for(int i=0;i<32;i++)
+        {
+            var nearby=point+new Vector3(MathF.Sin(i)*.018f,0,MathF.Cos(i)*.018f);
+            Require(feedback.EmitContact(new BlobContactFeedback.Contact(nearby,compatibleNormal,false,.9f,true)),"Compatible repeated contact was rejected");
+            feedback.Update(.01,0);
+        }
+        var footprint=material.GetShaderParameter("footprint").AsVector2();
+        Require(feedback.ActiveMarks==1&&dry.Visible&&dry.GlobalBasis.X.Length()>initialWidth&&
+            material.GetShaderParameter("deposit").AsSingle()>initialDeposit,"Nearby dry contacts failed to coalesce into the original growing deposit");
+        Require(dry.GlobalBasis.Y.Normalized().Dot(normal)>.99999f&&dry.GlobalBasis.X.Normalized().Dot(tangent)>.99999f,
+            "A compatible tilted contact rotated an established ground deposit");
+        Require(footprint.X<=1.1501f&&footprint.Y<=1.8001f&&
+            Math.Abs(footprint.X-dry.GlobalBasis.X.Length())<.0001f&&Math.Abs(footprint.Y-dry.GlobalBasis.Z.Length())<.0001f&&
+            material.GetShaderParameter("deposit").AsSingle()<=1,"Merged contact dimensions or deposition escaped their physical bounds");
+        Require(ResidueNodes(actor).Select(node=>node.GetInstanceId()).OrderBy(id=>id).SequenceEqual(allocation)&&
+            ResidueNodes(actor).All(node=>node.Mesh!.GetInstanceId()==sharedMesh),"Repeated deposits rebuilt their pooled nodes or shared mesh");
+        await CaptureContactPool(viewport,actor,camera,dry,label+"-coalesced-contact-pool");
+        // Water remains a separately labelled synthetic-plane fixture. It
+        // must not absorb or replace the existing dry deposit at the same site.
+        Require(feedback.EmitContact(new BlobContactFeedback.Contact(point,Vector3.Up,true,.9f,false)),"Water splash pool rejected a valid contact");
+        feedback.Update(.05,0);
+        var water=ResidueNodes(actor).Single(node=>node.Visible&&((ShaderMaterial)node.MaterialOverride!).GetShaderParameter("water_ripple").AsBool());
+        Require(feedback.ActiveMarks==2&&dry.Visible&&!material.GetShaderParameter("water_ripple").AsBool(),"Water merged into an existing dry slime deposit");
+        await CaptureContactPool(viewport,actor,camera,water,label+"-synthetic-water-pool");
+        for(int i=0;i<10;i++)
+        {
+            Require(feedback.EmitContact(new BlobContactFeedback.Contact(point+Vector3.Right*(3+i*2),Vector3.Up,false,.8f,true)),"Separated valid contact was rejected");
+            feedback.Update(.01,0);
+            Require(feedback.ActiveMarks<=4&&feedback.ActiveDrops<=12,"Contact feedback exceeded its pool budget");
+        }
+        Require(ResidueNodes(actor).Select(node=>node.GetInstanceId()).OrderBy(id=>id).SequenceEqual(allocation),"Pool recycling allocated new residue nodes");
+        for(int i=0;i<600;i++)feedback.Update(.05,0);
+        Require(feedback.ActiveMarks==0&&feedback.ActiveDrops==0&&ResidueNodes(actor).Length==nodes.Length,
+            "Contact residue failed to expire or discarded its reusable nearby pool");
+        GD.Print($"BLOB_CONTACT_POOL {label} width={footprint.X:F4} length={footprint.Y:F4} merged_hits=32 nodes={nodes.Length} expired_after=30s");
+    }
+    // Optional same-camera geometry diagnosis. These temporary meshes are
+    // built from published buffers and use no tissue or deformation shaders.
+    private async Task CaptureArtDiagnostics(SubViewport viewport,BlobOrganism actor,BlobLabCamera camera,string label,Godot.Environment environment)
+    {
+        var previousVisibility=actor.render_instances.Select(instance=>instance.Visible).ToArray();
+        bool previousProcess=actor.IsProcessing();actor.SetProcess(false);
+        var root=new Node3D{Name="ArtDiagnosticMeshes"};actor.body.AddChild(root);
+        var entries=new List<(int Id,string Group,MeshInstance3D Instance,Color Color)>();
+        var identityMaterials=new List<StandardMaterial3D>();
+        using var records=new Godot.Collections.Array();
+        using var clay=new StandardMaterial3D{AlbedoColor=new Color(.42f,.43f,.46f),Roughness=.9f,Metallic=0,MetallicSpecular=.2f};
+        void Add(D mesh,int id,string group,string kind,int parent)
+        {
+            var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();
+            if(vertices.Length==0||indices.Length==0)return;
+            using var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=mesh["normals"];
+            arrays[(int)Mesh.ArrayType.Index]=indices;
+            using var nativeMesh=new ArrayMesh();nativeMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            var instance=new MeshInstance3D{Mesh=nativeMesh,MaterialOverride=clay};root.AddChild(instance);
+            uint code=unchecked((uint)(id+2)*2654435761u)&0x00ffffffu;
+            var color=id<0?new Color(.12f,.12f,.12f):new Color(((code>>16)&255)/255f,((code>>8)&255)/255f,(code&255)/255f);
+            entries.Add((id,group,instance,color));
+            var projected=vertices.Select(vertex=>camera.UnprojectPosition(actor.body.ToGlobal(vertex))).ToArray();
+            var minimum=projected.Aggregate((a,b)=>a.Min(b));var maximum=projected.Aggregate((a,b)=>a.Max(b));
+            records.Add(new D{["id"]=id,["group"]=group,["type"]=kind,["parent"]=parent,["triangles"]=indices.Length/3,
+                ["color"]=color.ToHtml(false),["screen_min"]=minimum,["screen_max"]=maximum});
+        }
+        try
+        {
+            foreach(var instance in actor.render_instances)instance.Visible=false;
+            Add(actor.anatomy["body"].AsGodotDictionary(),-1,"body","body",-1);
+            foreach(var value in actor.anatomy["appendages"].AsGodotArray())
+            {
+                var part=value.AsGodotDictionary();var feature=part["feature"].AsGodotDictionary();
+                bool network=feature.TryGetValue("surface_network",out var flag)&&flag.AsBool();
+                string group=network?"networks":feature.ContainsKey("module_kind")?"modules":"appendages";
+                Add(part["mesh"].AsGodotDictionary(),feature["id"].AsInt32(),group,feature["feature_type"].AsString(),feature["parent"].AsInt32());
+            }
+            await Capture(viewport,label+"-diagnostic-clay");
+            foreach(var entry in entries)entry.Instance.Visible=entry.Group is "body" or "modules";
+            await Capture(viewport,label+"-diagnostic-body-modules");
+            foreach(var entry in entries)entry.Instance.Visible=entry.Group=="networks";
+            await Capture(viewport,label+"-diagnostic-networks");
+            foreach(var entry in entries)entry.Instance.Visible=entry.Group=="appendages";
+            await Capture(viewport,label+"-diagnostic-appendages");
+            foreach(var entry in entries)
+            {
+                entry.Instance.Visible=true;
+                var material=new StandardMaterial3D{AlbedoColor=entry.Color,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
+                identityMaterials.Add(material);entry.Instance.MaterialOverride=material;
+            }
+            var originalTone=environment.TonemapMode;
+            environment.TonemapMode=Godot.Environment.ToneMapper.Linear;
+            try{await Capture(viewport,label+"-diagnostic-feature-ids");}
+            finally{environment.TonemapMode=originalTone;}
+            using var file=Godot.FileAccess.Open("res://data/blob-visual-validation/"+label+"-diagnostic-features.json",Godot.FileAccess.ModeFlags.Write);
+            Require(file is not null,"Could not save diagnostic feature identity map");
+            file!.StoreString(Json.Stringify(records,"  "));
+        }
+        finally
+        {
+            root.Free();foreach(var material in identityMaterials)material.Dispose();
+            for(int i=0;i<actor.render_instances.Count;i++)actor.render_instances[i].Visible=previousVisibility[i];
+            actor.SetProcess(previousProcess);
         }
     }
     // Exercise the actual interactive scene, including the asynchronous
@@ -749,13 +1187,23 @@ public partial class BlobVisualChecks : Node
         viewport.AddChild(lab);
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
-        using var sheet=Image.CreateEmpty(wide?2560:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
+        bool review=OS.GetCmdlineUserArgs().Contains("review-render");
+        var reviewSeeds=new long[]{22,23,28,31};
+        var selectedSeed=OS.GetCmdlineUserArgs().FirstOrDefault(value=>value.StartsWith("review-seed=",StringComparison.Ordinal)||value.StartsWith("review-seeds=",StringComparison.Ordinal));
+        if(selectedSeed is not null)
+        {
+            var requested=selectedSeed[(selectedSeed.IndexOf('=')+1)..].Split(',');
+            if(!review||requested.Length is <1 or >8||requested.Any(value=>!long.TryParse(value,out var seed)||seed<0))
+                throw new InvalidOperationException("review-seeds requires review-render and one to eight nonnegative integer seeds");
+            reviewSeeds=requested.Select(long.Parse).ToArray();
+        }
+        using var sheet=Image.CreateEmpty(wide?2560:review?reviewSeeds.Length*320:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         var textureLease=BlobTissueLibrary.Acquire();var microLease=BlobTissueLibrary.AcquireMicro();
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
             int fringeSpecimens=0,ordinarySpecimens=0;
-            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
+            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):review?reviewSeeds.Select(s=>(s,"seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
             foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
@@ -767,7 +1215,7 @@ public partial class BlobVisualChecks : Node
                     Require(metrics["veil_count"].AsInt32()>0,$"Ordinary render seed {item.Item1} lacks translucent detail");
                     int fringe=data["appendages"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary().TryGetValue("surface_liquid_fringe",out var flag)&&flag.AsBool());
                     ordinarySpecimens++;if(fringe>0)fringeSpecimens++;
-                    Require(fringe<=(wide?8:12),"Permanent liquid fringe exceeded its local allocation");
+                    Require(fringe<=(wide?BlobOrganismPipeline.DraftFringeLimit:BlobOrganismPipeline.DetailedFringeLimit),"Permanent liquid fringe exceeded its local allocation");
                     GD.Print($"BLOB_LIQUID_FRINGE seed={item.Item1} pieces={fringe}");
                 }
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
@@ -806,9 +1254,12 @@ public partial class BlobVisualChecks : Node
                     actor.Visible=false;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
-                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
-                    if(!wide&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
-                    if(!wide&&item.Item3<0&&item.Item1 is 23 or 28 or 31)
+                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||review||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:review?ordinarySpecimens-1:(int)item.Item1-23,background);
+                    if(item.Item3<0)RecordReviewState(viewport,actor,camera,lab.GetNode<MeshInstance3D>("Floor"),
+                        RenderingServer.GetCurrentRenderingMethod()+"-"+item.Item2+"-neutral");
+                    if(review)await CaptureReferenceStudio(viewport,lab,actor,camera,item.Item2,sheet,ordinarySpecimens+reviewSeeds.Length-1);
+                    if(!wide&&!review&&item.Item3<0&&item.Item1==28){await CheckWetSurface(viewport,lab,actor,camera,item.Item2);await CheckGpuBodyPose(viewport,lab,actor);}
+                    if(!wide&&item.Item3<0&&(review||item.Item1 is 23 or 28 or 31))
                     {
                         // A second view documents the back and sides, not
                         // just a single favorable angle of the creature.
@@ -853,12 +1304,12 @@ public partial class BlobVisualChecks : Node
                         await Capture(viewport,item.Item2+"-live-wetness");
                         Require(actor.DetachedSalivaCount<=16&&actor.SalivaFilamentSegments<=90,"Live mucus exceeded its allocation");
                     }
-                    if(item.Item3<0&&item.Item1==26)
+                    if(item.Item3<0&&(item.Item1==26||review&&OS.GetCmdlineUserArgs().Contains("review-contact")&&item.Item1==reviewSeeds[^1]))
                     {
-                        actor.rest_pose_enabled=false;actor.simulation_enabled=true;actor.effects_enabled=true;
-                        actor.UpdateUniforms();camera.Position=target+direction*Math.Min(bounds.Size.Length()+3,20);
+                        actor.rest_pose_enabled=false;actor.simulation_enabled=true;actor.effects_enabled=true;actor.biological_audio_enabled=true;
+                        actor.UpdateUniforms();camera.Size=wholeBodySize;camera.Position=target+direction*Math.Min(bounds.Size.Length()+3,20);
                         for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                        await Capture(viewport,"seed-26-animated");
+                        await Capture(viewport,item.Item2+"-animated");
                         var anchors=BlobLivingEffects.SelectAnchors(data);
                         if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=6,"Biological effects were not created within the per-blob budget");
                         foreach(var node in actor.body.GetChildren().OfType<MeshInstance3D>())Require(node.Mesh is not SphereMesh,"A legacy spherical biological particle survived");
@@ -875,19 +1326,15 @@ public partial class BlobVisualChecks : Node
                         Require(actor.contact_effect_count>0&&actor.contact_effect_count<=12&&actor.ContactFeedback.ActiveMarks>0,"Real contact observer failed to create bounded feedback");
                         var audio=actor.GetNodeOrNull<AudioStreamPlayer3D>("BiologicalVoice");
                         Require(audio is not null&&audio.Stream is AudioStreamWav,"Ground contact did not trigger synthesized positional sound");
-                        await Capture(viewport,"seed-26-contact-feedback");
-                        // Exercise the exact same pool and ripple shader on a
-                        // synthetic water plane, separately from terrain sampling.
-                        var waterPoint=actor.GlobalPosition+Vector3.Right*.8f;
-                        Require(actor.ContactFeedback.EmitContact(new BlobContactFeedback.Contact(waterPoint,Vector3.Up,true,.9f,false)),"Water splash pool rejected a valid contact");
-                        actor._Process(1.0/60);Require(actor.ContactFeedback.ActiveMarks<=4&&actor.contact_effect_count<=12,"Water feedback exceeded its pool budget");
-                        await Capture(viewport,"seed-26-water-feedback");
+                        await Capture(viewport,item.Item2+"-contact-feedback");
+                        await CheckContactPools(viewport,actor,camera,item.Item2);
                         actor.effects_enabled=false;actor.biological_audio_enabled=false;
                         actor._Process(1.0/60);
                         Require(actor.contact_effect_count==0&&actor.ContactFeedback.ActiveMarks==0,"Disabling contact effects left live pooled resources");
                         actor.SetProcess(true);
                         for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         Require(actor.biological_emitters==0&&actor.DetachedSalivaCount==0&&actor.SalivaFilamentSegments==0,"Disabling biological effects did not release emitters");
+                        Require(ResidueNodes(actor).Length==0,"Disabling contact effects retained residue mesh instances");
                     }
                     }
                 }
@@ -899,7 +1346,7 @@ public partial class BlobVisualChecks : Node
             }
             Require(ordinarySpecimens==0||fringeSpecimens>0,"The wet population omitted all permanent liquid fringes");
             GD.Print($"BLOB_LIQUID_POPULATION {fringeSpecimens}/{ordinarySpecimens}");
-            if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
+            if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":review?"res://data/blob-visual-validation/review-neutral-and-studio.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.
             using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");

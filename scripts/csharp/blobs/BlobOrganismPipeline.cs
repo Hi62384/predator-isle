@@ -42,15 +42,24 @@ public partial class BlobOrganismPipeline : RefCounted
         bool Closed(D report)=>report["boundary_edges"].AsInt32()==0&&report["nonmanifold_edges"].AsInt32()==0&&report["inconsistent_edges"].AsInt32()==0;
         for(int attempt=0;attempt<2&&!Closed(integrity);attempt++){extraction_offset=(attempt+1)*.173;mesh=Extract(quality);if(Failed(mesh))return mesh;integrity=Integrity.clean(mesh,true);}if(!Closed(integrity))return new D{["error"]="Body topology could not be repaired safely",["integrity"]=integrity};
         Mark("shell_extraction");Progress(.69,"Refining facial and regional geometry");
+        double conditioningStart=generationClock.Elapsed.TotalMilliseconds;
+        var conditioning=BlobShellConditioning.Relax(mesh,visualField!,Cancelled);
+        conditioning["relax_ms"]=generationClock.Elapsed.TotalMilliseconds-conditioningStart;
+        if(Cancelled())return new D{["cancelled"]=true};
         var refinement=BlobLocalRefinement.Refine(mesh,visualField!,quality,Cancelled);
         if(Cancelled())return new D{["cancelled"]=true};
+        double normalsStart=generationClock.Elapsed.TotalMilliseconds;
+        conditioning["field_normals"]=BlobShellConditioning.Shade(mesh,visualField!,Cancelled);
+        conditioning["normal_ms"]=generationClock.Elapsed.TotalMilliseconds-normalsStart;
+        mesh["shell_conditioning"]=conditioning;
         integrity["triangles"]=mesh["indices"].AsInt32Array().Length/3;
         integrity["local_refinement_validated"]=refinement["levels"].AsInt32()>0;
         mesh["local_refinement"]=refinement;
         Attribute(mesh,lastPass>=7);Mark("refinement_attributes");visualField=null;if(Cancelled())return new D{["cancelled"]=true};
         var appendages=new A();
         Progress(.73,"Seating high-detail facial and cavity modules");
-        BuildLocalModules(mesh,appendages,lastPass>=7);if(lastPass>=6)BuildSurfaceNetworks(mesh,appendages,lastPass>=7);Mark("modules");
+        var passageClearance=new BlobPassageClearance(dna,mesh);
+        BuildLocalModules(mesh,appendages,lastPass>=7,passageClearance);if(lastPass>=6)BuildSurfaceNetworks(mesh,appendages,lastPass>=7);Mark("modules");
         if(Cancelled())return new D{["cancelled"]=true};
         using var surface=new BlobSurfaceAttachments();surface.configure(mesh,Size);var attachmentReport=surface.finalize(features,Size);if(attachmentReport["failures"].AsGodotArray().Count>0)return new D{["error"]="Attachment validation failed",["attachment_report"]=attachmentReport};
         foreach(var value in features){var f=value.AsGodotDictionary();if(f.ContainsKey("points")&&!B(f,"surface_graft")&&!f.ContainsKey("root_color")){var seat=surface.nearest(f["points"].AsGodotArray()[0].AsVector3());if(seat.Count>0){f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];}}}
@@ -85,7 +94,15 @@ public partial class BlobOrganismPipeline : RefCounted
         result["finalization"]=Bindings.finalize(result);Mark("regional_bindings");
         Progress(.91,"Preparing topology-checked anatomical LODs");
         BlobIndexLod.Build(mesh,true,Cancelled);
-        foreach(var value in appendages){if(Cancelled())return new D{["cancelled"]=true};BlobIndexLod.Build(value.AsGodotDictionary()["mesh"].AsGodotDictionary(),false,Cancelled);}
+        passageClearance.PreserveLods(mesh);
+        foreach(var value in appendages)
+        {
+            if(Cancelled())return new D{["cancelled"]=true};
+            var part=value.AsGodotDictionary();var detail=part["mesh"].AsGodotDictionary();
+            BlobIndexLod.Build(detail,false,Cancelled);
+            if(part["feature"].AsGodotDictionary().ContainsKey("module_kind"))passageClearance.PreserveLods(detail);
+        }
+        result["passage_clearance"]=passageClearance.Report();
         Mark("lods");result["mesh_integrity"]=integrity;Progress(.94,"Validating connected anatomy");if(Cancelled())return new D{["cancelled"]=true};var statistics=Statistics(result);Mark("statistics");statistics["generation_ms"]=generationClock.Elapsed.TotalMilliseconds;statistics["stage_ms"]=timings;statistics["grid_samples"]=mesh["grid_samples"];statistics["local_refinement"]=mesh["local_refinement"];result["statistics"]=statistics;Progress(1,"Anatomy and deformation bindings ready");return result;
     }
     private static bool Failed(D result)=>result.ContainsKey("error")||B(result,"cancelled");

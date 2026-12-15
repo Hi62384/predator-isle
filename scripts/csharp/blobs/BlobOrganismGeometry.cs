@@ -67,6 +67,24 @@ public partial class BlobOrganismPipeline
         if(!left.ContainsKey("binding_curve")||!right.ContainsKey("binding_curve"))return mesh.Finish();
         var aCurve=left["binding_curve"].AsVector3Array();var bCurve=right["binding_curve"].AsVector3Array();
         int rows=18,columns=14,stride=columns+1;double tMin=.075,tMax=.88,thickness=Size*.0055,sag=Size*.065;
+        bool fenestrated=B(f,"web_holes");
+        // Round the existing ten cut cells in parameter space. The same
+        // coordinates drive geometry and its paired-rail deformation, so the
+        // membrane cannot tear away when either supporting tendon moves.
+        Vector2 SheetCoordinate(int row,int column)
+        {
+            var q=new Vector2(column,row);
+            if(fenestrated)foreach(var opening in new[]{new Vector4(3,5,6,9),new Vector4(9,11,11,13)})
+            {
+                bool edge=(column==opening.X||column==opening.Y)&&row>=opening.Z&&row<=opening.W||
+                    (row==opening.Z||row==opening.W)&&column>=opening.X&&column<=opening.Y;
+                if(!edge)continue;
+                var center=new Vector2((opening.X+opening.Y)*.5f,(opening.Z+opening.W)*.5f);
+                var radius=new Vector2((opening.Y-opening.X)*.5f,(opening.W-opening.Z)*.5f);
+                q=center+((q-center)/radius).Normalized()*radius;
+            }
+            return q/new Vector2(columns,rows);
+        }
         double notch=f.TryGetValue("web_notch",out var authored)?authored.AsDouble():.29;
         f["sheet_rows"]=rows;f["sheet_columns"]=columns;f["t_min"]=tMin;f["t_max"]=tMax;f["thickness"]=thickness;f["sag"]=sag;
         var reference=Vector3.Zero;
@@ -80,17 +98,26 @@ public partial class BlobOrganismPipeline
         }
         for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++)
         {
-            double v=(double)row/rows;
             for(int column=0;column<=columns;column++)
             {
-                double u=(double)column/columns,span=4*u*(1-u);
+                var parameter=SheetCoordinate(row,column);
+                double u=parameter.X,v=parameter.Y,span=4*u*(1-u);
                 // Scalloped edge with an organic asymmetric notch; the roots
                 // and the side rails keep identical support parameters.
                 double t=tMin+(tMax-tMin)*v-notch*v*span-.035*v*span*Math.Sin(u*3*Math.PI);
                 var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);
                 var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();
                 float bend=(float)(sag*Math.Sin(v*Math.PI)*(1+.19*Math.Sin(u*8+v*5)));
-                float half=(float)(thickness*(layer==0?1:-1));
+                double ligament=.70+.52*Math.Pow(Math.Abs(2*u-1),3)+.36*Math.Pow(Math.Abs(2*v-1),3);
+                if(fenestrated)
+                {
+                    foreach(var opening in new[]{new Vector4(4f/14,7.5f/18,1f/14,1.5f/18),new Vector4(10f/14,12f/18,1f/14,1f/18)})
+                    {
+                        var local=(parameter-new Vector2(opening.X,opening.Y))/new Vector2(opening.Z,opening.W);
+                        ligament+=.85*Math.Exp(-Math.Pow((local.Length()-1)*4.5,2));
+                    }
+                }
+                float half=(float)(thickness*ligament*(layer==0?1:-1));
                 mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2(half,bend));
                 var p=a.Lerp(b,(float)u)+normal*(half-bend*(float)span);
                 AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);
@@ -100,7 +127,7 @@ public partial class BlobOrganismPipeline
         var edges=new Dictionary<long,(int A,int B,int Count)>();
         void Edge(int a,int b){long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);if(edges.TryGetValue(key,out var e))edges[key]=(e.A,e.B,e.Count+1);else edges[key]=(a,b,1);}
         void Front(int a,int b,int c){mesh.Tri(a,b,c,a+offset,c+offset,b+offset);Edge(a,b);Edge(b,c);Edge(c,a);}
-        bool fenestrated=B(f,"web_holes");int removed=0;
+        int removed=0;
         for(int row=0;row<rows;row++)for(int column=0;column<columns;column++)
         {
             // Two well-separated, non-boundary holes. Each cut edge is
@@ -137,11 +164,76 @@ public partial class BlobOrganismPipeline
             float widest=0;foreach(float r in radii)widest=Math.Max(widest,r);
             if(widest>Size*.055)sides=Math.Max(sides,quality==1?18:24);
         }
+        // A widened, oblique tube ring can project through its own buried
+        // centerline seat and expose a flat cap. Keep that ring below the
+        // local support plane without moving the centerline or its binding.
+        (Vector3 Normal,float Depth) SeatPlane(string key,Vector3 center)
+        {
+            if(B(f,"surface_organ")||!f.TryGetValue(key,out var authored))return default;
+            using var seat=authored.AsGodotDictionary();
+            var normal=seat["normal"].AsVector3().Normalized();
+            float depth=(seat["point"].AsVector3()-center).Dot(normal);
+            return normal.IsFinite()&&depth>0?(normal,depth):default;
+        }
+        var startPlane=SeatPlane("surface_attachment",points[0]);
+        var endPlane=SeatPlane("end_attachment",points[^1]);
+        // A free tendon or vestigial limb ends in soft tissue. Its old fan
+        // closed the full final radius into a conspicuous sawn-off disc.
+        // Round within the existing rings, keeping the exact centerline and
+        // deformation parameters and adding no geometry or draw calls.
+        bool terminalBulb=kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var sensoryForm)&&sensoryForm.AsInt32()==3;
+        bool network=B(f,"surface_network");
+        bool roundedTip=!terminalBulb&&!f.ContainsKey("end_attachment")&&
+            (!network||Is(kind,"network_drape","network_crown","network_fork","slime_cord"))&&
+            !Is(kind,"vascular_trunk","vascular_branch","capillary","anatomical_fold");
+        float curveLength=0;
+        for(int i=1;i<points.Length;i++)curveLength+=points[i].DistanceTo(points[i-1]);
+        float capFraction=Math.Clamp(radii[^1]*1.35f/Math.Max(curveLength,.0001f),.055f,network?.10f:.20f);
+        float branchCollar=float.PositiveInfinity;
+        if(f.TryGetValue("parent_along",out var parentAlong))
+        {
+            var parent=features[f["parent"].AsInt32()].AsGodotDictionary();
+            if(parent.TryGetValue("radii_profile",out var parentProfile))
+            {
+                var profile=parentProfile.AsGodotArray();
+                double u=Math.Clamp(parentAlong.AsDouble(),0,1)*(profile.Count-1);
+                int at=Math.Min((int)u,profile.Count-2);
+                float parentRadius=Mathf.Lerp(profile[at].AsSingle(),profile[at+1].AsSingle(),(float)(u-at));
+                // Secondary branches are seated on a parent's centerline.
+                // A root wider than the tapering parent exposes its flat cap.
+                branchCollar=Math.Max(.0005f,parentRadius*.60f);
+            }
+        }
+        static Vector3 HideCap(Vector3 radial,(Vector3 Normal,float Depth) plane,float weight)
+        {
+            if(plane.Depth<=0||weight<=0)return radial;
+            float outward=radial.Dot(plane.Normal),limit=plane.Depth*.62f;
+            // Flatten the exposed sector into its support. Scaling the whole
+            // vector pinched the tangential collar into a separate-looking plug.
+            return outward>limit?radial-plane.Normal*(outward-limit)*weight:radial;
+        }
         var previousAxis=Vector3.Zero;var bound=f.TryGetValue("binding_curve",out var binding)?binding.AsVector3Array():Array.Empty<Vector3>();var axes=bound.Length>0?Frames.normals(bound):Array.Empty<Vector3>();
         for(int i=0;i<points.Length;i++)
         {
             var tangent=(points[Math.Min(i+1,points.Length-1)]-points[Math.Max(i-1,0)]).Normalized();var axis=previousAxis-tangent*previousAxis.Dot(tangent);if(axis.LengthSquared()<.01){axis=tangent.Cross(Vector3.Up);if(axis.LengthSquared()<.01)axis=tangent.Cross(Vector3.Right);}axis=axis.Normalized();previousAxis=axis;double t=(double)i/Math.Max(points.Length-1,1);if(bound.Length>0){var frame=Frames.frame(bound,axes,t);axis=frame.X;tangent=frame.Z;}
-            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(f.ContainsKey("surface_attachment")&&!B(f,"surface_organ"))radius*=1+.34*(1-Smooth(.02,.23,t));if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape","sensory_stalk"))radius*=1-.72*Smooth(.78,1,t)*(kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var form)&&form.AsInt32()==3?0:1);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(B(f,"surface_network"))organic+=.13*Math.Sin(angle*2+t*6+N(f,"id"))*Math.Sin(t*Math.PI)+.10*Math.Sin(t*14+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.31*(.54+.46*Math.Cos(angle*2+N(f,"id")));organic+=.11*Math.Cos(angle*3+t*5)*Math.Sin(t*Math.PI);}}var radial=normal*(float)radius*(float)organic;if(kind is "hanging_tissue" or "network_drape"){int style=f["fringe_style"].AsInt32();float width=style==0?2.0f:style==1?1.45f:2.4f;float thickness=style==1?.70f:.43f;var transverse=tangent.Cross(axis);float wave=(float)(.10*Math.Sin(angle*3+t*9+N(f,"id"))*Math.Sin(Math.PI*t));radial=axis*(float)(Math.Cos(angle)*radius*width*organic)+transverse*(float)(Math.Sin(angle)*radius*thickness+wave*radius); }else if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
+            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(f.ContainsKey("surface_attachment")&&!B(f,"surface_organ"))radius*=1+.34*(1-Smooth(.02,.23,t));if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape","sensory_stalk"))radius*=1-.72*Smooth(.78,1,t)*(kind=="sensory_stalk"&&f.TryGetValue("sensory_form",out var form)&&form.AsInt32()==3?0:1);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(B(f,"surface_network"))organic+=.13*Math.Sin(angle*2+t*6+N(f,"id"))*Math.Sin(t*Math.PI)+.10*Math.Sin(t*14+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.31*(.54+.46*Math.Cos(angle*2+N(f,"id")));organic+=.11*Math.Cos(angle*3+t*5)*Math.Sin(t*Math.PI);}}var radial=normal*(float)radius*(float)organic;if(kind is "hanging_tissue" or "network_drape"){int style=f["fringe_style"].AsInt32();float spread=(float)Math.Sin(t*Math.PI);float width=style==0?.95f+spread*.24f:style==1?.98f+spread*.30f:1.35f+spread*.45f;float thickness=style==0?.91f:style==1?.98f:.62f;var transverse=tangent.Cross(axis);float wave=(float)(.10*Math.Sin(angle*3+t*9+N(f,"id"))*Math.Sin(Math.PI*t));radial=axis*(float)(Math.Cos(angle)*radius*width*organic)+transverse*(float)(Math.Sin(angle)*radius*thickness+wave*radius); }else if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;
+                if(roundedTip&&t>1-capFraction)
+                {
+                    float cap=(float)((t-1+capFraction)/capFraction);
+                    float scale=MathF.Sqrt(Math.Max(.0004f,1-cap*cap));
+                    // Keep the closing fan numerically resolved even on the
+                    // smallest digits; never inflate an already finer tip.
+                    float floor=Math.Min(1,.0003f/Math.Max(radial.Length(),.00001f));
+                    radial*=Math.Max(scale,floor);
+                }
+                // Taper only the outward part of the buried collar; the
+                // visible tendon and the tangent-plane footprint keep their
+                // authored shape. Ease back to the full ring over the root.
+                radial=HideCap(radial,startPlane,(float)(1-Smooth(0,.12,t)));
+                radial=HideCap(radial,endPlane,(float)Smooth(.88,1,t));
+                if(float.IsFinite(branchCollar)&&t<.20)
+                    radial=radial.LimitLength(Mathf.Lerp(branchCollar,Math.Max(branchCollar,radial.Length()),(float)Smooth(0,.20,t)));
+                AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
         }
         for(int end=0;end<2;end++){int ring=end==0?0:points.Length-1,center=mesh.Vertices.Count;var tangent=end==0?(points[1]-points[0]).Normalized():(points[^1]-points[^2]).Normalized();AppendVertex(mesh,points[ring],end==0?-tangent:tangent,f,end,materials);for(int j=0;j<sides;j++){int a=ring*sides+j,b=ring*sides+(j+1)%sides;if(end==0)mesh.Tri(center,b,a);else mesh.Tri(center,a,b);}}
         var result=mesh.Finish();result["centerline"]=(Vector3[])points.Clone();result["sides"]=sides;return result;
