@@ -1,5 +1,6 @@
 extends Control
 
+const DESIGN_PRIORITIES = {"blade_weapon":["length","width","curvature","point_shape","guard_profile"],"axe":["length","curvature","head_size","beard_depth","edge_sweep"],"pickaxe":["length","arm_span","arm_asymmetry","point_profile","head_angle"],"hammer_club":["length","head_size","crown_width","curvature","flange_count"],"spear_staff":["length","curvature","taper","head_length","head_width"],"digging_tool":["length","curvature","head_size","blade_width","head_angle"],"traditional_bow":["length","curvature","limb_width","recurve","asymmetry"],"arrow_bolt":["length","diameter","tip_shape","fletching_size","fletching_count"],"shield":["width","height","curvature","rim_width","boss_radius"],"armor_cloth_padded":["body_height","body_width","fit","garment_length","quilt_pattern"],"armor_leather":["body_height","body_width","fit","coverage","padding_thickness"],"armor_bone_chitin":["body_height","body_width","fit","coverage","plate_count"],"armor_rigid_plated":["body_height","body_width","fit","coverage","plate_count"],"armor_technical_protection":["body_height","body_width","fit","garment_length","quilt_pattern"],"rope_cordage":["length","diameter","strand_count","pattern","flexibility"],"backpack_bag":["height","width","depth","compartments","closure_type"],"building_module":["width","depth","height","roof_pitch","opening_width_ratio","rise","tread_count","slat_spacing","frame_spacing"],"fishing_rod":["length","base_diameter","taper","display_flex","section_count"]}
 const ViewerScript = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/ui/ItemViewer.gd")
 var registry
 var generator
@@ -218,6 +219,18 @@ func _build_ui() -> void:
 	socket_toggle.text = "Sockets"
 	socket_toggle.toggled.connect(func(value): viewer.set_sockets_visible(value))
 	toolbar.add_child(socket_toggle)
+	var grid_toggle:=CheckButton.new()
+	grid_toggle.text="Grid";grid_toggle.button_pressed=false
+	grid_toggle.toggled.connect(func(value):viewer.set_grid_visible(value))
+	toolbar.add_child(grid_toggle)
+	var lighting := OptionButton.new()
+	for name in ["Studio","Morning","Daylight","Evening","Night"]:lighting.add_item(name)
+	lighting.select(0)
+	lighting.tooltip_text="Neutral HDR material inspection, or the original in-game time-of-day lighting."
+	lighting.item_selected.connect(func(index):
+		if index==0:viewer.set_studio_lighting()
+		else:viewer.set_preview_hour([8.0,14.0,18.0,0.0][index-1]))
+	toolbar.add_child(lighting)
 	var view_holder := Control.new()
 	view_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view_holder.custom_minimum_size = Vector2(380,300)
@@ -437,7 +450,7 @@ func _rebuild_customizer() -> void:
 	seed_input.value_changed.connect(func(value): config.seed = int(value); _queue_generate())
 	seed_row.add_child(seed_input)
 	var randomize := _button("Randomize",func(): seed_input.value = randi_range(0,2147483646))
-	randomize.tooltip_text = "A deterministic variation within this profile; manufactured assets preserve their authored shape."
+	randomize.tooltip_text = "Deterministic construction variation; 100% construction quality uses the canonical seed."
 	seed_row.add_child(randomize)
 	var regen_row := HBoxContainer.new()
 	custom_fields.add_child(regen_row)
@@ -450,7 +463,23 @@ func _rebuild_customizer() -> void:
 		_note(custom_fields,"Construction: "+str(active_profile.generation_method).capitalize()+". "+str(active_profile.get("provenance_note","")))
 	if not bool(active_profile.get("available",false)):
 		_note(custom_fields,str(active_profile.get("reason",active_profile.get("unavailable_reason","This profile is registered but its geometry is unavailable. No substitute is generated."))))
-	for parameter in active_profile.get("parameters",[]):
+	var forms:Array=active_profile.get("decorative_forms",[])
+	if forms.size()>1:
+		custom_fields.add_child(_label("Decorative silhouette",12))
+		var style_choice:=OptionButton.new()
+		for form in forms:
+			style_choice.add_item(str(form).capitalize())
+			style_choice.set_item_metadata(style_choice.item_count-1,form)
+			if config.get("appearance",{}).get("form","classic")==form:style_choice.select(style_choice.item_count-1)
+		style_choice.tooltip_text="Changes the visual geometry independently of construction quality and the nominal gameplay statistics."
+		style_choice.item_selected.connect(func(index):
+			var form:String=str(style_choice.get_item_metadata(index))
+			if form=="classic":config.appearance.erase("form")
+			else:config.appearance["form"]=form
+			_queue_generate()
+		)
+		custom_fields.add_child(style_choice)
+	for parameter in _visible_design_parameters():
 		var key := str(parameter.id)
 		var label := str(parameter.get("label",key))
 		var unit := str(parameter.get("unit",""))
@@ -474,7 +503,8 @@ func _rebuild_customizer() -> void:
 		var key := str(body_parameter.id)
 		if not config.has("body"): config.body = {}
 		_add_slider(str(body_parameter.get("label",key))+" "+str(body_parameter.get("unit","")),float(body_parameter.get("min",0)),float(body_parameter.get("max",1)),float(body_parameter.get("step",.01)),float(config.body.get(key,body_parameter.get("default",0))),func(value): config.body[key] = value; _queue_generate())
-	_add_slider("Construction quality",0,1,.05,float(config.get("quality",.8)),func(value): config.quality = value; _queue_generate())
+	_add_slider("Construction quality (%)",0,100,1,float(config.get("quality",.8))*100.0,func(value): config.quality = value/100.0; _queue_generate())
+	_note(custom_fields,"100%: identical construction across seeds. Lower quality allows more manufacturing variation.")
 	var lod := OptionButton.new()
 	for text in ["Low detail","Medium detail","High detail"]: lod.add_item(text)
 	lod.select(clampi(int(config.get("lod",1)),0,2))
@@ -487,6 +517,8 @@ func _rebuild_customizer() -> void:
 	for component in active_profile.get("components",[]):
 		if component.has("active_when") and not bool(config.get("components",{}).get(str(component.active_when),{}).get("enabled",false)): continue
 		var key := str(component.id)
+		# Preserve existing saved schema fields without exposing redundant adjusters.
+		if str(selected.get("id",""))=="axe" and key=="blunt_rear_face": continue
 		var state: Dictionary = config.get("components",{}).get(key,{"enabled":component.get("enabled_default",true),"material_id":component.get("default_material","")})
 		if not bool(component.get("material_editable",true)):
 			var source := str(component.get("material_source",""))
@@ -522,7 +554,8 @@ func _rebuild_customizer() -> void:
 		if not bool(component.get("material_editable",true)):
 			choice.tooltip_text = "Shares material with "+str(component.get("material_source","the connected component"))+"; this is one continuous construction."
 		choice.item_selected.connect(func(index): config.components[key].material_id = choice.get_item_metadata(index); _queue_generate(); _rebuild_customizer.call_deferred())
-		component_fields.add_child(choice)
+		if bool(state.get("enabled",true)): component_fields.add_child(choice)
+		else: choice.free()
 		if component.has("help"): _note(component_fields,str(component.help))
 	var attachment_fields: VBoxContainer = tab_fields.Attachments
 	_note(attachment_fields,"Independent removable equipment. Only declared compatible sockets are offered.")
@@ -565,6 +598,25 @@ func _rebuild_customizer() -> void:
 	custom_fields = tab_fields.Design
 	rebuilding = false
 
+# Profiles are the main silhouette selector. Retain hidden values in saved
+# configurations so older items do not lose their original geometry.
+func _visible_design_parameters()->Array:
+	var family:=str(selected.get("id",""))
+	var specs:Array=active_profile.get("parameters",[])
+	var priority:Array=DESIGN_PRIORITIES.get(family,[])
+	var output:Array=[]
+	if not priority.is_empty():
+		for id in priority:
+			for spec in specs:
+				if str(spec.id)==id and _parameter_enabled(spec): output.append(spec); break
+	else:
+		for spec in specs:
+			if _parameter_enabled(spec): output.append(spec)
+	if output.is_empty():
+		for spec in specs:
+			if _parameter_enabled(spec):output.append(spec)
+	return output.slice(0,4 if active_profile.get("decorative_forms",[]).size()>1 else 5)
+
 func _parameter_enabled(spec: Dictionary) -> bool:
 	if not bool(spec.get("enabled",true)): return false
 	var condition: Dictionary = spec.get("inactive_when",{})
@@ -576,6 +628,8 @@ func _parameter_enabled(spec: Dictionary) -> bool:
 
 func _set_component_enabled(key: String,value: bool) -> void:
 	config.components[key].enabled = value
+	if str(selected.get("id",""))=="axe" and key=="second_blade" and config.components.has("blunt_rear_face"):
+		config.components.blunt_rear_face.enabled=not value
 	if not value: return
 	var conflicts: Array = []
 	for component in active_profile.get("components",[]):
@@ -784,6 +838,7 @@ func _file_selected(path: String) -> void:
 			var success: bool = bool(exported.get("success",exported.get("ok",false)))
 			status.text = "Exported model and item data: "+path if success else "Export failed: "+str(exported.get("error",exported))
 			if not success: _show_notice(status.text)
+			elif bool(exported.get("projection_fallback",false)):_show_notice(str(exported.get("note","GLB uses UV fallback for triplanar surfaces.")))
 
 func _show_notice(message: String) -> void:
 	notice.dialog_text = message

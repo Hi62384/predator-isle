@@ -63,6 +63,10 @@ public partial class RuntimeShutdownBarrier:Node
         pendingSkyReferences.Add(Variant.From(sky));
     }
 
+    // GDScript Item Studio's independent inspection environment shares the
+    // same short renderer-lifetime guard as the existing game sky.
+    public void RetainStudioSky(Sky sky) => RetainPendingSky(sky);
+
     private void ReleasePendingSkies()
     {
         if(pendingSkyReferences.Count==0)return;

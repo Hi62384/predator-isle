@@ -300,6 +300,11 @@ public partial class WorldWeather : Node
         sun = null!;
     }
 
+    // Item Studio runs the same atmospheric controller in its own preview world.
+    // Explicitly freeze the preview; its orbit camera still publishes view position.
+    public void SetStudioPreviewHour(float hour) => PreviewTime(hour);
+    public void RefreshStudioPreviewCamera() => PublishView();
+
     // Deterministic preview for the graphical regression fixture.
     internal void Preview(SkyWeather kind)
     {

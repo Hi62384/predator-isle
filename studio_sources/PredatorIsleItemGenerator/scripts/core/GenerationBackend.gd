@@ -4,6 +4,7 @@ const Materials = preload("res://studio_sources/PredatorIsleItemGenerator/script
 const Premade = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PremadeAssetLoader.gd")
 const Stats = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ItemStatCalculator.gd")
 const SeedStructure = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/SeedStructure.gd")
+const MeshRepair = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/StaticVisualMeshRepair.gd")
 const VERSION = 1
 
 static func normalize(input: Dictionary) -> Dictionary:
@@ -95,6 +96,10 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 	# Construction quality controls finish refinement independently of saved wear.
 	# Gameplay condition remains the original value in statistics and persistence.
 	var render_config: Dictionary = config.duplicate(true)
+	# At perfect construction the selected seed must not alter any visual backend,
+	# including fixed authored assets, condition maps, or generated components.
+	# Keep the user seed in output.config and saved metadata for later edits.
+	if float(render_config.get("quality",1.0)) >= 1.0: render_config.seed = 731
 	# Wear and workmanship remain independent inputs; do not multiply them.
 	var node: Node3D = null
 	var family: String = str(bp.get("family", ""))
@@ -115,7 +120,10 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 		checked.valid = false
 		checked.errors.append("This blueprint is registered but its required authored asset or generator is not available. No placeholder has been substituted.")
 	else:
-		SeedStructure.apply(node,bp,render_config)
+		var seed_result:=SeedStructure.apply(node,bp,render_config)
+		if seed_result.has("errors"):
+			node.free();output.status="invalid_geometry";checked.valid=false
+			checked.errors.append(str(seed_result.reason)+": "+str(seed_result.errors));return output
 		Materials.apply_workmanship(node,render_config)
 		node.set_meta("item_config", config.duplicate(true))
 		node.set_meta("blueprint_id", str(bp.id))
@@ -141,6 +149,16 @@ static func generate(input: Dictionary, resolved_bp:Dictionary={}) -> Dictionary
 			checked.errors.append("The generator did not produce a valid visible mesh.")
 			return output
 		output.stats = Stats.calculate(bp, config, node)
+		var decoration:=SeedStructure.apply_decorative(node,bp,render_config)
+		if not bool(decoration.get("applied",false)) and str(render_config.get("visual_form","classic"))!="classic":
+			node.free();output.root=null;output.triangles=0;output.stats={};output.status="invalid_geometry";checked.valid=false
+			checked.errors.append(str(decoration.get("reason","Requested decorative form was not applied."))+": "+str(decoration.get("errors",[])));return output
+		# Imported visual assets and the tailored armor batches account for the
+		# remaining catalog normal/degenerate warnings. Repair only these paths
+		# to avoid extra triangle scans on interactive procedural sliders.
+		if family=="armor" or str(bp.get("method",""))=="premade":
+			MeshRepair.apply(node)
+			output.triangles=triangle_count(node)
 		output.status = "ready" if bool(node.get_meta("complete", true)) else "incomplete"
 		checked.warnings.append_array(node.get_meta("warnings", []))
 		if output.status == "incomplete": checked.warnings.append("Required assemblies are incomplete; do not treat this preview as a completed item.")
@@ -173,7 +191,7 @@ static func _finite(value: Variant, depth: int=0) -> bool:
 	if value is Dictionary:
 		if value.size()>256: return false
 		for key in value:
-			if not key is String or not _finite(value[key], depth+1): return false
+			if not (key is String or key is StringName) or not _finite(value[key], depth+1): return false
 		return true
 	if value is Array:
 		if value.size()>256: return false

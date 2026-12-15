@@ -14,9 +14,20 @@ static func box(r:Node3D,c:Dictionary,name:String,size:Vector3,pos:Vector3,key:S
   var across=size[(axis+1)%3];var other=size[(axis+2)%3]
   return beam(r,c,name,pos-span,pos+span,minf(across,other),key)
  var n=C.box(r,c,name,size,pos,key,minf(.003,minf(size.x,minf(size.y,size.z))*.08))
- if mid(c,key,"hardwood") in ["hardwood","softwood","dense_hardwood","flexible_wood"]:
+ var material_id:String=mid(c,key,"hardwood")
+ if material_id in ["hardwood","softwood","dense_hardwood","flexible_wood"]:
   _board_grain(n,c,size.max_axis_index())
+  natural_finish(n,c,"timber")
+ elif M.material_family(material_id)=="stone":natural_finish(n,c,"stone")
  return n
+
+# Restrained, deterministic tone differences between adjacent natural pieces.
+# A small set of finish buckets stays deduplicated by the shared material system.
+static func natural_finish(n:MeshInstance3D,c:Dictionary,kind:String)->void:
+ var bucket:int=posmod(hash(str(c.get("seed",731))+":"+str(n.get_parent().name)+"/"+str(n.name)),5)
+ var amplitude:float=.055+(1.0-float(c.get("quality",.8)))*.075
+ var shade:float=roundf((1.0+float(bucket-2)*amplitude*.5)*100.0)/100.0
+ n.set_meta("surface_finish_settings",[{"zone":kind+"_natural_piece","albedo_scale":shade,"roughness_min":.66 if kind=="timber" else .79,"roughness_scale":1.0}])
 static func _board_grain(n:MeshInstance3D,c:Dictionary,axis:int)->void:
  # Meter-based local projection follows each board's own long axis before rotation.
  # Each board samples a distinct region of the same map; no color or material change.
@@ -50,15 +61,30 @@ static func beam(r:Node3D,c:Dictionary,name:String,a:Vector3,b:Vector3,thick:flo
 static func joint(r:Node3D,c:Dictionary,name:String,pos:Vector3,size:Vector3)->void:
  box(r,c,name,size,pos,"connectors")
 static func panel(r:Node3D,c:Dictionary,name:String,width:float,height:float,t:float,pos:Vector3,rotation:Vector3=Vector3.ZERO)->void:
- var material=mid(c,"panels","hardwood");var wood=material in ["hardwood","softwood","bamboo"];var stone=material in ["granite","basalt","stone","ceramic"]
- var cols=maxi(1,int(ceil(width/(.15 if wood else .4 if stone else 1.0))))
- var rows=maxi(1,int(ceil(height/.25))) if stone else 1
+ var material:String=mid(c,"panels","hardwood")
+ var wood:bool=M.material_family(material)=="wood_plants"
+ var stone:bool=M.material_family(material)=="stone"
+ var ceramic:bool=material in ["structural_ceramic","protective_ceramic","fired_clay"]
+ var cols:int=maxi(1,ceili(width/(.15 if wood else .4 if stone else .32 if ceramic else 1.0)))
+ var rows:int=maxi(1,ceili(height/.25)) if stone or ceramic else 1
  if wood:cols=maxi(2,cols+posmod(int(c.get("seed",731)),3)-1)
- var holder=Node3D.new();holder.name=name;r.add_child(holder);holder.position=pos;holder.rotation=rotation
+ var holder:=Node3D.new();holder.name=name;r.add_child(holder);holder.position=pos;holder.rotation=rotation
+ holder.set_meta("panel_construction","staggered_masonry" if stone else "separate_ceramic_tiles" if ceramic else "individual_timber_boards" if wood else "sheet_panels")
  for row in range(rows):
-  for col in range(cols):
-   var w=width/cols;var h=height/rows;var gap=.0015 if wood or stone else .0005
-   box(holder,c,"Panel_%d_%d"%[row,col],Vector3(w-gap,h-gap,t),Vector3(-width*.5+(col+.5)*w,-height*.5+(row+.5)*h,0),"panels")
+  var edges:Array=[0.0];var cell:float=width/cols
+  # Alternate courses use a half-cell offset and fitted boundary pieces.
+  # The visible cladding envelope, frame, sockets and nominal stats stay fixed.
+  if stone and row%2==1:
+   for col in range(cols):edges.append((col+.5)*cell)
+  else:
+   for col in range(1,cols):edges.append(col*cell)
+  edges.append(width)
+  for col in range(edges.size()-1):
+   var start:float=edges[col];var finish:float=edges[col+1]
+   var piece_width:float=finish-start;var piece_height:float=height/rows
+   var gap:float=minf(.0025 if wood else .002 if stone or ceramic else .0006,minf(piece_width,piece_height)*.10)
+   var center:Vector3=Vector3(-width*.5+(start+finish)*.5,-height*.5+(row+.5)*piece_height,0)
+   box(holder,c,"Panel_%d_%d"%[row,col],Vector3(piece_width-gap,piece_height-gap,t),center,"panels")
 static func generate(bp:Dictionary,c:Dictionary)->Node3D:
  if not supports(str(bp.get("id",""))):return null
  if bp.get("id")=="station_profile_backend":return station(c)
@@ -77,8 +103,9 @@ static func generate(bp:Dictionary,c:Dictionary)->Node3D:
    panel(r,c,"RightPanel",(w-ow)*.5,h,t,Vector3((w+ow)*.25,h*.5,f*.5+t*.5))
    panel(r,c,"SillPanel",ow,cy-oh*.5,t,Vector3(0,(cy-oh*.5)*.5,f*.5+t*.5))
    panel(r,c,"HeaderPanel",ow,h-cy-oh*.5,t,Vector3(0,(h+cy+oh*.5)*.5,f*.5+t*.5))
-   for y in [cy-oh*.5,cy+oh*.5]:beam(r,c,"WindowRail"+str(r.get_child_count()),Vector3(-ow*.5-f*.5,y,0),Vector3(ow*.5+f*.5,y,0),f,"frame")
-   for x in [-ow*.5,ow*.5]:beam(r,c,"Jamb"+str(r.get_child_count()),Vector3(x,cy-oh*.5,0),Vector3(x,cy+oh*.5,0),f,"frame")
+   var window_key:String="window_section" if c.get("materials",{}).has("window_section") else "frame"
+   for y in [cy-oh*.5,cy+oh*.5]:beam(r,c,"WindowRail"+str(r.get_child_count()),Vector3(-ow*.5-f*.5,y,0),Vector3(ow*.5+f*.5,y,0),f,window_key)
+   for x in [-ow*.5,ow*.5]:beam(r,c,"Jamb"+str(r.get_child_count()),Vector3(x,cy-oh*.5,0),Vector3(x,cy+oh*.5,0),f,window_key)
   elif id in ["fence","gate"]:
    var count=maxi(3,int(w/p(c,"slat_spacing",.14)))
    for i in range(count):box(r,c,"Picket"+str(i),Vector3(w/count*.65,h-f,t),Vector3(-w*.5+(i+.5)*w/count,h*.5,f*.5+t*.5),"panels")
@@ -116,7 +143,7 @@ static func generate(bp:Dictionary,c:Dictionary)->Node3D:
     beam(r,c,"Handrail"+str(r.get_child_count()),Vector3(x,elevation+.9,-d*.5),Vector3(x,elevation+.9,d*.5),f*.65,"supports")
   for x in [-w*.5+f*.5,w*.5-f*.5]:
    for z in [-d*.5+f*.5,d*.5-f*.5]:joint(r,c,"JoistBracket"+str(r.get_child_count()),Vector3(x,elevation+(rise*(z/d+.5)),z),Vector3(f*1.12,f*1.05,.009))
- var groups={"frame":[],"panels":[],"connections":[],"supports":[]}
+ var groups={"frame":[],"panels":[],"connections":[],"supports":[],"window_section":[]}
  for n in r.find_children("*","MeshInstance3D",true,false):
   var role=str(n.get_meta("component_id",""));var key="connections" if role=="connectors" else role
   if groups.has(key):groups[key].append(str(r.get_path_to(n)))
@@ -132,6 +159,10 @@ static func station(c:Dictionary)->Node3D:
  var r=Node3D.new();r.name="Station_"+id
  var w=p(c,"width",1.4);var h=p(c,"work_height",.88);var d=p(c,"depth",.65);var t=p(c,"top_thickness",.065);var f=.075
  var top_material=mid(c,"work_surface","hardwood")
+ var shelf_key:String="lower_shelf" if c.get("materials",{}).has("lower_shelf") else "work_surface"
+ var shelf_material:String=mid(c,shelf_key,top_material)
+ var shelf_metal:bool=M.material_family(shelf_material)=="metals"
+ var shelf_solid:bool=M.material_family(shelf_material)=="stone" or shelf_material in ["structural_ceramic","fiberglass_composite","carbon_fiber_composite"]
  var metal_top=M.material_family(top_material)=="metals" or top_material in ["steel","stainless_steel","iron","aluminum"]
  var solid_top=top_material in ["granite","basalt","stone","fiberglass_composite","carbon_fiber_composite"]
  var leg_top=h-.004 if metal_top else h-t
@@ -153,13 +184,13 @@ static func station(c:Dictionary)->Node3D:
   # Explicit runners meet every shelf plank/slab at its actual underside.
   if mid(c,"frame","hardwood")=="bamboo":
    for x in [-w*.4,w*.4]:beam(r,c,"ShelfBearingRunner"+str(x),Vector3(x,.235,-d*.35),Vector3(x,.235,d*.35),.05,"frame")
-  if metal_top:
-   box(r,c,"FoldedLowerShelf",Vector3(w*.86,.004,d*.70),Vector3(0,.262,0),"work_surface")
-   for z in [-d*.35+.002,d*.35-.002]:box(r,c,"ShelfReturn"+str(r.get_child_count()),Vector3(w*.86,.018,.004),Vector3(0,.269,z),"work_surface")
-  elif solid_top:
-   box(r,c,"SolidLowerShelf",Vector3(w*.86,.025,d*.70),Vector3(0,.2725,0),"work_surface")
+  if shelf_metal:
+   box(r,c,"FoldedLowerShelf",Vector3(w*.86,.004,d*.70),Vector3(0,.262,0),shelf_key)
+   for z in [-d*.35+.002,d*.35-.002]:box(r,c,"ShelfReturn"+str(r.get_child_count()),Vector3(w*.86,.018,.004),Vector3(0,.269,z),shelf_key)
+  elif shelf_solid:
+   box(r,c,"SolidLowerShelf",Vector3(w*.86,.025,d*.70),Vector3(0,.2725,0),shelf_key)
   else:
-   for i in range(5):box(r,c,"LowerShelf"+str(i),Vector3(w*.86,.025,d*.13),Vector3(0,.2725,-d*.28+i*d*.14),"work_surface")
+   for i in range(5):box(r,c,"LowerShelf"+str(i),Vector3(w*.86,.025,d*.13),Vector3(0,.2725,-d*.28+i*d*.14),shelf_key)
  for x in [-w*.4,w*.4]:
   for z in [-d*.35,d*.35]:joint(r,c,"CornerFastener"+str(r.get_child_count()),Vector3(x,h-t-.025,z+.023),Vector3(.045,.045,.008))
  if id=="woodworking":
@@ -180,7 +211,7 @@ static func station(c:Dictionary)->Node3D:
     beam(r,c,"TreadleUpperMount"+str(x),Vector3(x,.60,-.19),Vector3(x,h-t,-.19),.045,"connectors")
    beam(r,c,"TreadleLowerRail",Vector3(-w*.4,.16,-.19),Vector3(w*.4,.16,-.19),.045,"frame")
   r.set_meta("functional_module_contract","Fixed original authored exterior; base dimensions and component materials are customizable. No module-count or processing-capacity simulation.")
- var assemblies={"work_surface":[],"frame":[],"connections":[],"functional_module":[]}
+ var assemblies={"work_surface":[],"frame":[],"connections":[],"functional_module":[],"lower_shelf":[]}
  for n in r.find_children("*","MeshInstance3D",true,false):
   if n.is_queued_for_deletion():continue
   var role=str(n.get_meta("component_id",""));var key="connections" if role=="connectors" else role
@@ -210,7 +241,7 @@ static func add_authored_module(r:Node3D,id:String,pos:Vector3,c:Dictionary={})-
     if not material_instances.has(key):
      var original_name=str(mat.resource_name).replace("_"," ")
      var material_id=str(identity.get(original_name,""))
-     var finish=M.age_authored(mat,material_id,float(c.get("condition",1)),float(c.get("quality",1)),int(c.get("seed",731))) if not material_id.is_empty() else mat.duplicate()
+     var finish=M.age_authored_station(mat,material_id,float(c.get("condition",1)),float(c.get("quality",1)),int(c.get("seed",731))) if not material_id.is_empty() else mat.duplicate()
      finish.set_meta("custom_surface",true);finish.set_meta("authored_source_name",original_name)
      if not material_id.is_empty():finish.set_meta("material_id",material_id)
      else:finish.set_meta("fixed_authored_finish",true)

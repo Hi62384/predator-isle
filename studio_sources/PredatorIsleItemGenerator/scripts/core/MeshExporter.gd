@@ -1,5 +1,6 @@
 extends RefCounted
 const NormalExport = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/GLTFNormalExport.gd")
+const ProjectionBake = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PortableProjectionBake.gd")
 static func export_mesh(node: Node3D, path: String) -> Dictionary:
 	if not is_instance_valid(node): return {"error": "Generate or load an asset first"}
 	var pristine = node.duplicate(7)
@@ -18,7 +19,11 @@ static func _restore_preview(node: Node) -> void:
 static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 	var extension = path.get_extension().to_lower()
 	var error = OK
+	var projection:Dictionary={"baked":0,"fallback":0,"pixels":0}
 	if extension == "glb" or extension == "gltf":
+		# Bake supported local-space projection into bounded portable UV/PBR
+		# atlases. Unsupported features remain explicitly disclosed fallbacks.
+		projection=ProjectionBake.prepare(node)
 		var document = GLTFDocument.new()
 		var state = GLTFState.new()
 		error = document.append_from_scene(node, state)
@@ -54,7 +59,26 @@ static func _export_pristine(node: Node3D, path: String) -> Dictionary:
 		return {"error": "Unsupported export type. Choose .glb, .tscn, .obj, .res or .tres"}
 	if error != OK: return {"error": "Export failed with error " + str(error)}
 	if not FileAccess.file_exists(path): return {"error": "Export did not create a file"}
-	return {"ok": true, "path": path, "bytes": FileAccess.get_file_as_bytes(path).size()}
+	var note:String=""
+	if int(projection.fallback)>0:note="Some GLB surfaces exceeded the projection bake budget or used unsupported features and retain UV fallback. Native Godot scenes retain exact projection."
+	elif int(projection.baked)>0:note="Triplanar PBR sampled into portable UV atlases; native shader filtering remains exclusive to native Godot scenes."
+	return {"ok":true,"path":path,"bytes":FileAccess.get_file_as_bytes(path).size(),"projection_fallback":int(projection.fallback)>0,"projection_baked_surfaces":int(projection.baked),"projection_fallback_surfaces":int(projection.fallback),"projection_baked_pixels":int(projection.pixels),"projection_reused_surfaces":int(projection.get("reused",0)),"projection_unique_bakes":int(projection.get("unique_baked",0)),"projection_fallback_reasons":projection.get("fallback_reasons",{}),"note":note}
+static func _portable_uv_fallback(node:Node,cache:Dictionary)->bool:
+	var changed:bool=false
+	if node is MeshInstance3D and node.mesh:
+		for i in node.mesh.get_surface_count():
+			var mat=node.get_active_material(i)
+			if mat is StandardMaterial3D and mat.uv1_triplanar:
+				var key:int=mat.get_instance_id()
+				if not cache.has(key):
+					var copy:StandardMaterial3D=mat.duplicate()
+					copy.uv1_triplanar=false;copy.uv1_scale.z=1.0;cache[key]=copy
+				if node.material_override==mat:node.material_override=cache[key]
+				else:node.set_surface_override_material(i,cache[key])
+				changed=true
+	for child in node.get_children():
+		if _portable_uv_fallback(child,cache):changed=true
+	return changed
 static func _repair_texture_transforms(path: String) -> Error:
 	# Godot 4.6 emits the common UV1 transform for base color / ORM but omits it
 	# from normalTexture. Preserve each texture's UV set and copy the same-set

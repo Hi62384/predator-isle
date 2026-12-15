@@ -9,6 +9,8 @@ static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Mater
 	node.set_meta("component_id", label.to_snake_case())
 	node.set_meta("material_id", material_id)
 	node.set_meta("volume_m3", volume)
+	for key in ["uv_units","uv_mapping","uv_wrap_m","uv_loop_m"]:
+		if mesh.has_meta(key):node.set_meta(key,mesh.get_meta(key))
 	parent.add_child(node)
 	return node
 
@@ -30,6 +32,59 @@ static func _tri(v: Array, uv: Array, a: Vector3, b: Vector3, c: Vector3, ua: Ve
 
 static func _quad(v: Array, uv: Array, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2) -> void:
 	_tri(v,uv,a,b,c,ua,ub,uc); _tri(v,uv,a,c,d,ua,uc,ud)
+
+## Metre-space charts for generated static geometry. Choose a projection
+## from the actual triangle, so a smooth normal crossing an axis boundary
+## cannot assign incompatible coordinates to vertices of the same triangle.
+## Existing explicit metric unwraps are retained by the caller.
+static func metric_face_uv(mesh:Mesh,grain_axis:int=-1,offset:Vector2=Vector2.ZERO)->ArrayMesh:
+	var output:=ArrayMesh.new()
+	for surface in mesh.get_surface_count():
+		var arrays:=mesh.surface_get_arrays(surface)
+		if arrays.size()!=Mesh.ARRAY_MAX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:continue
+		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL]!=null else PackedVector3Array()
+		var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+		if indices.is_empty():
+			indices.resize(vertices.size())
+			for i in vertices.size():indices[i]=i
+		var uv2:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV2] if arrays[Mesh.ARRAY_TEX_UV2]!=null else PackedVector2Array()
+		var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR]!=null else PackedColorArray()
+		var st:=SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var added:int=0
+		for i in range(0,indices.size()-2,3):
+			var a:Vector3=vertices[indices[i]]
+			var b:Vector3=vertices[indices[i+1]]
+			var c:Vector3=vertices[indices[i+2]]
+			var cross:Vector3=(b-a).cross(c-a)
+			if cross.length_squared()<1e-20:continue
+			var normal:Vector3=cross.normalized().abs()
+			var axis:int=normal.max_axis_index()
+			var grain:bool=grain_axis>=0 and grain_axis<3 and axis!=grain_axis
+			for j in range(3):
+				var index:int=indices[i+j]
+				var v:Vector3=vertices[index]
+				var uv:=Vector2(v.z,v.y) if axis==0 else Vector2(v.x,v.z) if axis==1 else Vector2(v.x,v.y)
+				if grain:uv=Vector2(v[3-axis-grain_axis],v[grain_axis])
+				st.set_uv(uv+offset)
+				st.set_normal(normals[index] if normals.size()==vertices.size() else -cross.normalized())
+				if uv2.size()==vertices.size():st.set_uv2(uv2[index])
+				if colors.size()==vertices.size():st.set_color(colors[index])
+				st.add_vertex(v);added+=1
+		if added==0:continue
+		st.generate_tangents();st.index()
+		var next_index:int=output.get_surface_count()
+		st.commit(output)
+		if output.get_surface_count()>next_index:
+			output.surface_set_material(next_index,mesh.surface_get_material(surface))
+			if mesh is ArrayMesh:output.surface_set_name(next_index,mesh.surface_get_name(surface))
+	for key in mesh.get_meta_list():output.set_meta(key,mesh.get_meta(key))
+	output.set_meta("uv_units","metres")
+	output.set_meta("metric_uv",true)
+	output.set_meta("uv_mapping","planar")
+	output.set_meta("metric_chart_method","triangle_dominant_axis")
+	return output
 
 ## Rings are Vector3(y, radius_x, radius_z); curve adds x drift. Smooth oval cross-section.
 static func loft(rings: Array, sides: int=16, curve: float=0.0, irregularity: float=0.0, seed_value: int=0, cross_power: float=2.0) -> ArrayMesh:
@@ -93,8 +148,16 @@ static func profile(points: PackedVector2Array, depth: float, bevel: float=0.0) 
 	return _mesh(v,uv,false)
 
 static func rounded_box(size: Vector3, radius: float=0.01) -> ArrayMesh:
-	var x:=size.x*.5; var y:=size.y*.5; var r:=minf(radius,minf(x,y)*.35)
-	return profile(PackedVector2Array([Vector2(-x+r,-y),Vector2(x-r,-y),Vector2(x,-y+r),Vector2(x,y-r),Vector2(x-r,y),Vector2(-x+r,y),Vector2(-x,y-r),Vector2(-x,-y+r)]),size.z,r*.6)
+	var x:=size.x*.5; var y:=size.y*.5; var r:=clampf(radius,0,minf(x,y)*.35)
+	if r<.00001:return profile(PackedVector2Array([Vector2(-x,-y),Vector2(x,-y),Vector2(x,y),Vector2(-x,y)]),size.z,0)
+	# Real circular corners instead of one coarse diagonal cut per corner.
+	var outline:=PackedVector2Array()
+	var centers: Array[Vector2]=[Vector2(x-r,-y+r),Vector2(x-r,y-r),Vector2(-x+r,y-r),Vector2(-x+r,-y+r)]
+	for corner in range(4):
+		for sample in range(5):
+			var angle:float=-PI*.5+corner*PI*.5+sample*PI*.125
+			outline.append(centers[corner]+Vector2(cos(angle),sin(angle))*r)
+	return profile(outline,size.z,r*.45)
 
 ## Rotation-minimizing sweep frames. Closed loops share the exact closing ring;
 ## their residual twist is distributed instead of leaving a seam or overlapping caps.
@@ -152,7 +215,9 @@ static func tube(path: Array, radius: float, sides: int=8) -> ArrayMesh:
 			for i in range(sides):
 				if cap==0:_tri(v,uv,pts[cap],rings[cap][i],rings[cap][i+1],Vector2(.5,.5),Vector2(0,0),Vector2(1,0))
 				else:_tri(v,uv,pts[cap],rings[cap][i+1],rings[cap][i],Vector2(.5,.5),Vector2(1,0),Vector2(0,0))
-	return _mesh(v,uv,true)
+	var mesh:=_mesh(v,uv,true)
+	if sweep.closed:mesh.set_meta("uv_loop_m",float(lengths[-1]))
+	return mesh
 
 ## Lathed cross-section in radius/Y, may include interior wall and rim.
 static func lathe(section: Array, sides: int=40) -> ArrayMesh:

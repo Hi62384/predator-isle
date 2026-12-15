@@ -50,12 +50,13 @@ static func export_item(result: Dictionary, path: String) -> Dictionary:
 	var exported: Dictionary = MeshExport.export_mesh(root,path)
 	root.free()
 	if exported.has("error"): return exported
+	metadata["portable_projection"]={"baked_surfaces":exported.get("projection_baked_surfaces",0),"unique_bakes":exported.get("projection_unique_bakes",0),"reused_surfaces":exported.get("projection_reused_surfaces",0),"fallback_surfaces":exported.get("projection_fallback_surfaces",0),"fallback_reasons":exported.get("projection_fallback_reasons",{}),"baked_pixels":exported.get("projection_baked_pixels",0),"note":exported.get("note","")}
 	var sidecar = path.get_basename()+".item.json"
 	var file = FileAccess.open(sidecar,FileAccess.WRITE)
 	if file == null: return {"error":"Mesh exported, but cannot write item metadata: "+sidecar,"partial":true,"path":path}
 	file.store_string(JSON.stringify(metadata,"\t",true))
 	file.close()
-	return {"ok":true,"path":path,"metadata_path":sidecar,"bytes":exported.get("bytes",0),"triangles":fresh.triangles}
+	return {"ok":true,"path":path,"metadata_path":sidecar,"bytes":exported.get("bytes",0),"triangles":fresh.triangles,"projection_fallback":exported.get("projection_fallback",false),"projection_baked_surfaces":exported.get("projection_baked_surfaces",0),"projection_fallback_surfaces":exported.get("projection_fallback_surfaces",0),"note":exported.get("note","")}
 
 static func _strip_preview(node: Node) -> void:
 	for child in node.get_children():

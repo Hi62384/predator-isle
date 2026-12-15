@@ -16,20 +16,25 @@ static func part(r:Node3D,c:Dictionary,mesh:Mesh,name:String,key:String,fallback
  var n=G.mesh_node(r,mesh,name,M.make(material_id,float(c.get("condition",1)),int(c.get("seed",731)),float(c.get("quality",1))),material_id,volume)
  n.set_meta("component_id",key);n.set_meta("uv_units","metres");return n
 static func metric(mesh:ArrayMesh,grain_axis:int=-1)->ArrayMesh:
- var output=ArrayMesh.new()
- for surface in mesh.get_surface_count():
-  var a=mesh.surface_get_arrays(surface);var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var n:PackedVector3Array=a[Mesh.ARRAY_NORMAL];var uv=PackedVector2Array()
-  for i in v.size():
-   var normal=n[i].abs();var mapped=Vector2(v[i].x,v[i].z) if normal.y>maxf(normal.x,normal.z) else Vector2(v[i].z,v[i].y) if normal.x>normal.z else Vector2(v[i].x,v[i].y)
-   if grain_axis>=0 and normal[grain_axis]<.7 and normal.max_axis_index()!=grain_axis:
-    var face_axis=normal.max_axis_index();var across=3-face_axis-grain_axis
-    mapped=Vector2(v[i][across],v[i][grain_axis])
-   uv.append(mapped)
-  a[Mesh.ARRAY_TEX_UV]=uv;var one=ArrayMesh.new();one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a);var st=SurfaceTool.new();st.create_from(one,0);st.generate_tangents();st.commit(output)
- return output
+ return G.metric_face_uv(mesh,grain_axis)
 static func box(r:Node3D,c:Dictionary,name:String,size:Vector3,position:Vector3,key:String="body",bevel:float=.002)->MeshInstance3D:
  var grain_axis=size.max_axis_index() if M.material_family(mid(c,key,"hardwood"))=="wood_plants" else -1
- var n=part(r,c,metric(G.rounded_box(size,minf(bevel,minf(size.x,minf(size.y,size.z))*.2)),grain_axis),name,key,"hardwood");n.position=position;return n
+ var offset:=Vector2.ZERO
+ if grain_axis>=0 and c.get("public_family_id","")=="storage_container":offset=timber_offset(c,name)
+ var n=part(r,c,G.metric_face_uv(G.rounded_box(size,minf(bevel,minf(size.x,minf(size.y,size.z))*.2)),grain_axis,offset),name,key,"hardwood");n.position=position
+ if offset!=Vector2.ZERO:timber_finish(n,c,name,offset)
+ return n
+
+static func timber_offset(c:Dictionary,label:String)->Vector2:
+ var seed_value:int=731 if float(c.get("quality",1))>=1.0 else int(c.get("seed",731))
+ var rng:=RandomNumberGenerator.new();rng.seed=hash(str(seed_value)+":"+label)
+ return Vector2(rng.randf_range(.03,1.2),rng.randf_range(.03,2.4))
+
+static func timber_finish(n:MeshInstance3D,c:Dictionary,label:String,offset:Vector2)->void:
+ var seed_value:int=731 if float(c.get("quality",1))>=1.0 else int(c.get("seed",731))
+ var shade:float=.93+float(posmod(hash(str(seed_value)+":"+label),15))*.01
+ n.set_meta("timber_grain_offset_m",offset)
+ n.set_meta("surface_finish_settings",[{"zone":"individual_timber","albedo_scale":shade}])
 static func metric_reused(node:MeshInstance3D)->void:
  if "Weave" in str(node.name) or "Stake" in str(node.name) or "Rib" in str(node.name):
   var out=ArrayMesh.new()
@@ -40,6 +45,7 @@ static func metric_reused(node:MeshInstance3D)->void:
   node.mesh=out
  else:node.mesh=metric(node.mesh)
  node.set_meta("uv_units","metres")
+ if node.mesh.has_meta("uv_mapping"):node.set_meta("uv_mapping",node.mesh.get_meta("uv_mapping"))
 static func contact(r:Node3D,name:String,point:Vector3,target:String,tolerance:float=.004)->void:
  var list=r.get_meta("intended_contacts",[]);list.append({"id":name,"point":[point.x,point.y,point.z],"target_path":target,"max_gap_m":minf(tolerance,.05)});r.set_meta("intended_contacts",list)
 static func generate(bp:Dictionary,c:Dictionary)->Node3D:
@@ -54,28 +60,48 @@ static func generate(bp:Dictionary,c:Dictionary)->Node3D:
   if n is MeshInstance3D and str(n.get_meta("component_id","")) in ["body","vessel"]:body.append(str(n.name))
  r.set_meta("assemblies",{"body":body});r.set_meta("profile_id",profile)
  r.set_meta("sockets",[]);return G.finish(r)
-static func shell(rings:Array,wall:float,sides:int=48,power:float=2)->ArrayMesh:
+static func shell(rings:Array,wall:float,sides:int=48,power:float=2,round_neck:bool=false)->ArrayMesh:
  var grids=[];var vertices=[];var uvs=[]
+ # One reference perimeter makes the longitudinal seam close at every ring.
+ # Inner rings may skip a bottom row; never index the outer rings by inner row.
+ var reference:float=0.0
+ for ring:Vector3 in rings:
+  var perimeter:float=0.0
+  var ring_exponent:float=ring_power(ring.x,rings,power,round_neck)
+  var previous:=Vector2(ring.y,0)
+  for k in range(1,sides+1):
+   var angle:float=TAU*float(k)/sides
+   var current:=Vector2(signf(cos(angle))*pow(absf(cos(angle)),2.0/ring_exponent)*ring.y,signf(sin(angle))*pow(absf(sin(angle)),2.0/ring_exponent)*ring.z)
+   perimeter+=previous.distance_to(current);previous=current
+  reference=maxf(reference,perimeter)
+ reference=maxf(reference,.001)
  for inner in [false,true]:
   var grid=[]
   for ring:Vector3 in rings:
    if inner and ring!=rings[0] and ring.x<=rings[0].x+wall:continue
    var row=[]
+   var ring_exponent:float=ring_power(ring.x,rings,power,round_neck)
+   var local_wall:float=minf(wall,minf(ring.y,ring.z)*.65) if inner else 0.0
    for i in range(sides):
-    var angle=TAU*i/sides;var rx=maxf(.0005,ring.y-(wall if inner else 0));var rz=maxf(.0005,ring.z-(wall if inner else 0))
-    row.append(Vector3(signf(cos(angle))*pow(absf(cos(angle)),2.0/power)*rx,ring.x+(wall if inner and ring==rings[0] else 0),signf(sin(angle))*pow(absf(sin(angle)),2.0/power)*rz))
+    var angle=TAU*i/sides;var rx=maxf(.0005,ring.y-local_wall);var rz=maxf(.0005,ring.z-local_wall)
+    row.append(Vector3(signf(cos(angle))*pow(absf(cos(angle)),2.0/ring_exponent)*rx,ring.x+(wall if inner and ring==rings[0] else 0),signf(sin(angle))*pow(absf(sin(angle)),2.0/ring_exponent)*rz))
    grid.append(row)
   for j in range(grid.size()-1):
    for i in range(sides):
     var k=(i+1)%sides;var a:Vector3=grid[j][i];var b:Vector3=grid[j+1][i];var cc:Vector3=grid[j+1][k];var d:Vector3=grid[j][k];var outward=Vector3(a.x,0,a.z).normalized()*( -1 if inner else 1)
-    A.quad(vertices,uvs,a,b,cc,d,outward,Vector2(TAU*rings[j].y*i/sides,a.y),Vector2(TAU*rings[j+1].y*i/sides,b.y),Vector2(TAU*rings[j+1].y*(i+1)/sides,cc.y),Vector2(TAU*rings[j].y*(i+1)/sides,d.y))
+    A.quad(vertices,uvs,a,b,cc,d,outward,Vector2(reference*i/sides,a.y),Vector2(reference*i/sides,b.y),Vector2(reference*(i+1)/sides,cc.y),Vector2(reference*(i+1)/sides,d.y))
   var center=Vector3(0,grid[0][0].y,0)
   for i in range(sides):
    var a:Vector3=grid[0][i];var b:Vector3=grid[0][(i+1)%sides];A.tri(vertices,uvs,center,a,b,Vector3.UP if inner else Vector3.DOWN,Vector2.ZERO,Vector2(a.x,a.z),Vector2(b.x,b.z))
   grids.append(grid)
  for i in range(sides):
-  var k=(i+1)%sides;A.quad(vertices,uvs,grids[0][-1][i],grids[1][-1][i],grids[1][-1][k],grids[0][-1][k],Vector3.UP)
- return G._mesh(vertices,uvs,true)
+  var k=(i+1)%sides
+  var a:Vector3=grids[0][-1][i];var b:Vector3=grids[1][-1][i];var cc:Vector3=grids[1][-1][k];var d:Vector3=grids[0][-1][k]
+  var u0:float=reference*i/sides;var u1:float=reference*(i+1)/sides
+  A.quad(vertices,uvs,a,b,cc,d,Vector3.UP,Vector2(u0,0),Vector2(u0,a.distance_to(b)),Vector2(u1,d.distance_to(cc)),Vector2(u1,0))
+ var mesh:=G._mesh(vertices,uvs,true)
+ mesh.set_meta("uv_units","metres");mesh.set_meta("uv_wrap_m",reference);mesh.set_meta("uv_mapping","cylindrical");mesh.set_meta("metric_uv",true)
+ return mesh
 static func _storage(r:Node3D,c:Dictionary,id:String)->void:
  var w=p(c,"width",.45);var h=p(c,"height",.32);var d=p(c,"depth",.30);var wall=minf(p(c,"wall_thickness",.012),minf(w,d)*.35);var material=mid(c,"body","hardwood");var wood=M.material_family(material)=="wood_plants";var boards=3+posmod(int(c.get("seed",731)),3 if id=="crate" else 2)
  if id=="basket":
@@ -194,48 +220,113 @@ static func _barrel(r:Node3D,c:Dictionary,w:float,h:float,d:float,wall:float)->v
     var angle=fposmod(atan2(endpoint.z/(d*fraction),endpoint.x/(w*fraction)),TAU);var target="CooperedStave"+str(int(floor(angle/TAU*count))) if wood else "FormedBarrelShell"
     contact(r,"barrel_handle"+str(endpoint),endpoint,target,.004)
  r.set_meta("capacity_litres",PI*maxf(w*.46-wall,0)*maxf(d*.46-wall,0)*maxf(h-wall,0)*1000)
+# Rings share a consistent Y sampling and the neck is circular even when the
+# body has rounded rectangular sides. All fittings sample this same surface.
+static func ring_power(y:float,rings:Array,power:float,round_neck:bool)->float:
+ if not round_neck:return power
+ var t:float=inverse_lerp(float(rings[0].x),float(rings[-1].x),y)
+ return lerpf(power,2.0,smoothstep(.66,.88,t))
+
+static func sample_ring(rings:Array,t:float)->Vector3:
+ var index:float=clampf(t,0,1)*float(rings.size()-1)
+ var i:int=mini(floori(index),rings.size()-2)
+ var a:Vector3=rings[i];var b:Vector3=rings[i+1]
+ return a.lerp(b,index-float(i))
+
+static func ring_point(rings:Array,t:float,angle:float,power:float,round_neck:bool)->Vector3:
+ var ring:Vector3=sample_ring(rings,t)
+ var exponent:float=ring_power(ring.x,rings,power,round_neck)
+ return Vector3(signf(cos(angle))*pow(absf(cos(angle)),2.0/exponent)*ring.y,ring.x,signf(sin(angle))*pow(absf(sin(angle)),2.0/exponent)*ring.z)
+
+static func water_rings(id:String,h:float,radius:float,depth:float,neck:float,form_seed:float,handmade:bool)->Array:
+ var rings:Array=[]
+ # Different cross-sections rather than one bottle scaled six ways.
+ var shoulder:float=.70
+ match id:
+  "bottle":shoulder=.63
+  "canteen":shoulder=.68
+  "flask":shoulder=.74
+  "jug":shoulder=.56
+  "large_carrier":shoulder=.76
+ for j in range(41):
+  var t:float=float(j)/40
+  var fraction:float=1.0
+  match id:
+   "waterskin":fraction=.22+.78*pow(maxf(0.0,sin(clampf(t*1.06,0,1)*PI)),.58)
+   "bottle":fraction=.88+.12*smoothstep(0,.10,t)
+   "canteen":fraction=.58+.42*pow(maxf(0.0,sin(clampf(t/.93,0,1)*PI)),.75)
+   "flask":fraction=.86+.14*smoothstep(0,.12,t)
+   "jug":fraction=.58+.42*sin(pow(t,.75 if not handmade else .62+form_seed*.28)*PI)
+   "large_carrier":fraction=.82+.18*smoothstep(0,.12,t)
+  if handmade:fraction*=1.0+.018*sin(t*PI*4+form_seed*TAU)*sin(t*PI)
+  var transition:float=smoothstep(shoulder,.90,t)
+  var rx:float=lerpf(radius*fraction,neck,transition)
+  var rz:float=lerpf(radius*fraction*depth,neck,transition)
+  rings.append(Vector3(t*h,rx,rz))
+ return rings
+
 static func _water(r:Node3D,c:Dictionary,id:String)->void:
- var h=p(c,"height",.28);var diameter=p(c,"diameter",.12);var radius=diameter*.5;var depth=p(c,"depth_ratio",.85);var wall=minf(p(c,"wall_thickness",.003),radius*.35);var neck=minf(p(c,"opening_diameter",.035)*.5,radius*.92);var soft=id=="waterskin";var flattened=id in ["waterskin","canteen","flask"];var power=3.5 if id in ["flask","large_carrier"] else 2.0
- var rings=[];var samples=32;var handmade=M.material_family(mid(c,"vessel","fired_clay"))=="stone";var form_seed=float(posmod(int(c.get("seed",731)),97))/96
- for j in range(samples+1):
-  var t=float(j)/samples;var body_radius=radius
-  if soft:body_radius=radius*(.26+.74*pow(sin(clampf(t*1.06,.0,1.0)*PI),.55))*(1+.05*sin(t*PI)*sin(float(int(c.get("seed",731))%101)))
-  elif id=="bottle":body_radius=radius*(.91+.09*sin(t*PI))
-  elif id=="jug":body_radius=radius*(.75+.25*sin(pow(t,.60+form_seed*.30 if handmade else .75)*PI))
-  else:body_radius=radius*(.90+.10*sin(t*PI))
-  if t>.70:body_radius=lerpf(body_radius,neck,smoothstep(.70,.91,t))
-  if t>.91:body_radius=neck
-  var rz=lerpf(body_radius*depth,neck,smoothstep(.70,.91,t))
-  rings.append(Vector3(t*h,body_radius,rz))
- part(r,c,shell(rings,wall,48,power),"HollowVessel","vessel","fired_clay")
- var neck_path=[Vector3(0,h-.03,0),Vector3(0,h+.001,0)]
- part(r,c,G.pipe(neck_path,neck+.001,.002,32),"NeckCollar","neck","hardwood")
+ var h:float=p(c,"height",.28);var radius:float=p(c,"diameter",.12)*.5;var depth:float=p(c,"depth_ratio",.85)
+ var wall:float=minf(p(c,"wall_thickness",.003),radius*.35);var neck:float=minf(p(c,"opening_diameter",.035)*.5,radius*.92)
+ var soft:bool=id=="waterskin";var power:float=4.0 if id=="flask" else 5.0 if id=="large_carrier" else 2.0
+ var material:String=mid(c,"vessel","fired_clay");var handmade:bool=material=="fired_clay"
+ var form_seed:float=float(posmod(int(c.get("seed",731)),97))/96
+ var rings:Array=water_rings(id,h,radius,depth,neck,form_seed,handmade)
+ part(r,c,shell(rings,wall,64,power,true),"HollowVessel","vessel","fired_clay")
+ # The collar fits the circular neck and does not fill its opening.
+ var collar_height:float=minf(h*.075,.025);var collar_wall:float=minf(neck*.18,.003)
+ var neck_path:Array=[Vector3(0,h-collar_height,0),Vector3(0,h+.001,0)]
+ part(r,c,metric(G.pipe(neck_path,neck+collar_wall*.5,collar_wall,40)),"NeckCollar","neck","hardwood")
+ var roll:float=clampf(neck*.085,.0008,.0025)
+ var lip:Array=[]
+ for k in range(49):
+  var a:float=TAU*float(k)/48
+  lip.append(Vector3(cos(a)*(neck+collar_wall*.4),h+.001,sin(a)*(neck+collar_wall*.4)))
+ part(r,c,G.tube(lip,roll,8),"BoundNeckLip","neck","hardwood")
  if soft:
   for side in [-1,1]:
-   var seam=[]
-   for ring:Vector3 in rings:seam.append(Vector3(side*(ring.y+.0006),ring.x,0))
+   var seam:Array=[]
+   for j in range(37):
+    var point:Vector3=ring_point(rings,lerpf(.025,.89,float(j)/36),0 if side==1 else PI,power,true)
+    seam.append(point+Vector3(side*.0006,0,0))
    part(r,c,G.tube(seam,.0013,6),"BoundBladderSeam"+str(side),"seal","resin")
+ elif id in ["bottle","canteen","flask","large_carrier"] and M.material_family(material) in ["metals","polymers"]:
+  # A narrow rolled/formed foot follows the actual body cross section.
+  var foot:Array=[]
+  for k in range(65):foot.append(ring_point(rings,.055,TAU*float(k)/64,power,true))
+  part(r,c,G.tube(foot,clampf(radius*.018,.0008,.0022),8),"FormedFootEdge","vessel",material)
  if enabled(c,"closure",true):
-  part(r,c,metric(G.loft([Vector3(h-.002,neck*.94,neck*.94),Vector3(h+.005,neck*1.13,neck*1.13),Vector3(h+.024,neck*1.08,neck*1.08)],32)),"RemovableClosure","closure","hardwood")
-  var seal=[]
-  for i in range(49):seal.append(Vector3(cos(TAU*i/48)*(neck+.0008),h+.002,sin(TAU*i/48)*(neck+.0008)))
-  part(r,c,G.tube(seal,.0012,6),"ClosureSeal","seal","natural_rubber")
+  var cap_height:float=clampf(neck*.72,.008,.023)
+  part(r,c,metric(G.loft([Vector3(h-.002,neck*.94,neck*.94),Vector3(h+.003,neck*1.15,neck*1.15),Vector3(h+cap_height*.82,neck*1.15,neck*1.15),Vector3(h+cap_height,neck*1.02,neck*1.02)],40)),"RemovableClosure","closure","hardwood")
+  if enabled(c,"seal",soft):
+   var seal:Array=[]
+   for i in range(49):seal.append(Vector3(cos(TAU*i/48)*(neck+.0008),h+.002,sin(TAU*i/48)*(neck+.0008)))
+   part(r,c,G.tube(seal,.0012,6),"ClosureSeal","seal","natural_rubber")
  if enabled(c,"strap",true):
-  var side_y=h*.65;var ring:Vector3=rings[int(samples*.65)];var path=[]
+  var seat_t:float=.62
+  var seat:Vector3=sample_ring(rings,seat_t)
+  var path:Array=[]
   for j in range(49):
-   var a=PI*float(j)/48;path.append(Vector3(-cos(a)*ring.y,side_y+sin(a)*h*.62,0))
-  var material=mid(c,"strap","leather")
-  part(r,c,G.tube(path,.003,8) if M.material_family(material)=="cordage" else A.band(path,.018,.0025),"CarryingStrap","strap","leather")
-  for side in [-1,1]:contact(r,"strap_seat"+str(side),Vector3(side*ring.y,side_y,0),"HollowVessel",.004)
+   var a:float=PI*float(j)/48
+   path.append(Vector3(-cos(a)*seat.y,seat.x+sin(a)*h*.66,0))
+  var strap_material:String=mid(c,"strap","leather")
+  part(r,c,metric(G.tube(path,.003,8)) if M.material_family(strap_material)=="cordage" else metric(A.band(path,.018,.0025)),"CarryingStrap","strap","leather")
+  for side in [-1,1]:contact(r,"strap_seat"+str(side),Vector3(side*seat.y,seat.x,0),"HollowVessel",.004)
  if id in ["jug","large_carrier"]:
-  var path=[]
-  for j in range(33):
-   var t=float(j)/32;var y=h*(.30+.36*t);var rr:Vector3=rings[int(clampf(y/h*samples,0,samples))];path.append(Vector3(rr.y+radius*.55*sin(t*PI),y,0))
-  part(r,c,G.tube(path,.009,12),"IntegratedPourHandle","neck","hard_polymer")
-  contact(r,"pour_handle_lower",path[0],"HollowVessel",.004);contact(r,"pour_handle_upper",path[-1],"HollowVessel",.006)
- var volume=0.0
- for j in range(rings.size()-1):volume+=PI*maxf(rings[j].y-wall,0)*maxf(rings[j].z-wall,0)*(rings[j+1].x-rings[j].x)
+  var path:Array=[]
+  for j in range(41):
+   var t:float=float(j)/40;var point:Vector3=ring_point(rings,lerpf(.27,.72,t),0,power,true)
+   point.x+=radius*.56*sin(t*PI);path.append(point)
+  part(r,c,metric(G.tube(path,clampf(radius*.09,.004,.012),12)),"IntegratedPourHandle","neck","hard_polymer")
+  contact(r,"pour_handle_lower",path[0],"HollowVessel",.004);contact(r,"pour_handle_upper",path[-1],"HollowVessel",.004)
+ var volume:float=0.0
+ for j in range(rings.size()-1):
+  var a:Vector3=rings[j];var b:Vector3=rings[j+1]
+  var section_a:float=PI*maxf(a.y-wall,0)*maxf(a.z-wall,0)
+  var section_b:float=PI*maxf(b.y-wall,0)*maxf(b.z-wall,0)
+  volume+=(section_a+section_b)*.5*(b.x-a.x)
  r.set_meta("capacity_litres",volume*1000);r.set_meta("construction_family","sewn_flexible_bladder" if soft else "hollow_necked_vessel")
+ r.set_meta("vessel_profile",id)
 static func _cooking(r:Node3D,c:Dictionary,id:String)->void:
  var diameter=p(c,"diameter",.28);var radius=diameter*.5;var h=p(c,"depth",.16);var wall=minf(p(c,"wall_thickness",.004),radius*.35);var material=mid(c,"vessel","steel");var ceramic=M.material_family(material)=="stone";var form_seed=float(posmod(int(c.get("seed",731)),97))/96
  var rings=[]
@@ -257,29 +348,34 @@ static func _cooking(r:Node3D,c:Dictionary,id:String)->void:
   var length=p(c,"handle_length",.24)
   var grip_rings=[Vector3(0,.009,.012),Vector3(length*.12,.008,.011),Vector3(length*.28,.013,.018),Vector3(length*.65,.015,.020),Vector3(length*.92,.013,.018),Vector3(length,.008,.012)]
   var handle=part(r,c,metric(G.loft(grip_rings,16)),"LongPanHandle","handle","hardwood")
-  handle.rotation.z=-PI*.5;handle.position=Vector3(radius*.90,h*.76,0)
-  contact(r,"pan_handle_seat",Vector3(radius*.97,h*.76,0),"OpenCookingVessel",.008)
+  var seat:Vector3=ring_point(rings,.76,0,2.0,false)
+  handle.rotation.z=-PI*.5;handle.position=seat-Vector3(.002,0,0)
+  contact(r,"pan_handle_seat",seat,"OpenCookingVessel",.004)
  else:
   var sides=[1,-1] if enabled(c,"second_handle",id in ["pot","large_vessel"]) else [1]
   if id=="bowl":sides=[]
   for side in sides:
-   var path=[]
+   var path:Array=[]
    for j in range(25):
-    var t=float(j)/24;var angle=lerpf(-.38,.38,t);var rr=radius*(1+.32*sin(t*PI));path.append(Vector3(side*cos(angle)*rr,h*.72,sin(angle)*rr))
-   part(r,c,G.tube(path,.007,10),"SideHandle"+str(side),"second_handle" if side==-1 else "handle","steel")
+    var t:float=float(j)/24
+    var angle:float=lerpf(-.38,.38,t) if side==1 else PI+lerpf(-.38,.38,t)
+    var point:Vector3=ring_point(rings,.72,angle,2.0,false)
+    point.x+=side*radius*.30*sin(t*PI);path.append(point)
+   part(r,c,metric(G.tube(path,clampf(radius*.055,.0035,.009),10)),"SideHandle"+str(side),"second_handle" if side==-1 else "handle","steel")
+   for endpoint in [path[0],path[-1]]:contact(r,"side_handle_"+str(side)+"_"+str(endpoint.z),endpoint,"OpenCookingVessel",.004)
  if enabled(c,"lid",id=="kettle"):
   var y=h+.001;part(r,c,metric(G.loft([Vector3(y,rings[-1].y*.99,rings[-1].z*.99),Vector3(y+.006,rings[-1].y*1.015,rings[-1].z*1.015),Vector3(y+.015,rings[-1].y*.92,rings[-1].z*.92)],48)),"SeatedCookingLid","lid","steel")
   part(r,c,metric(G.loft([Vector3(y+.014,.011,.011),Vector3(y+.033,.019,.019),Vector3(y+.041,.014,.014)],20)),"LidKnob","handle","hardwood")
  if enabled(c,"spout",id=="kettle"):
-  var path=[];var base_radius=lerpf(rings[9].y,rings[10].y,.12)
+  var path:Array=[];var seat:Vector3=ring_point(rings,.38,PI,2.0,false)
   for j in range(25):
-   var t=float(j)/24;path.append(Vector3(-base_radius-radius*.75*t,h*(.38+.58*t*t),0))
+   var t:float=float(j)/24;path.append(seat+Vector3(-radius*.75*t,h*.58*t*t,0))
   part(r,c,G.pipe(path,.014,.003,20),"HollowPourSpout","spout","steel")
   contact(r,"spout_seat",path[0],"OpenCookingVessel",.003)
  if enabled(c,"hanging_bail",id=="kettle"):
-  var path=[]
+  var path:Array=[];var seat:Vector3=sample_ring(rings,.68)
   for j in range(41):
-   var a=PI*float(j)/40;path.append(Vector3(-cos(a)*radius,h*.68+sin(a)*(radius+.09),0))
+   var a:float=PI*float(j)/40;path.append(Vector3(-cos(a)*seat.y,seat.x+sin(a)*(radius+.09),0))
   part(r,c,G.tube(path,.004,10),"HangingBail","hanging_bail","steel")
   for endpoint in [path[0],path[-1]]:contact(r,"bail_seat"+str(endpoint.x),endpoint,"OpenCookingVessel",.008)
  var volume=0.0

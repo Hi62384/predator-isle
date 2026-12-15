@@ -56,6 +56,10 @@ static func _migrate(input:Dictionary)->Dictionary:
    cfg.parameters[spec.id]=value
  for c in p.get("components",[]):
   var old_key:String=str(c.get("backend_material",c.id))
+  # Older stations used a single worktop/shelf or frame/window material.
+  # Carry that selection forward only when the new independent role is absent.
+  if not input.get("materials",{}).has(old_key) and c.has("legacy_material_source"):
+   old_key=str(c.legacy_material_source)
   if input.get("materials",{}).has(old_key):
    var material_id=Materials.canonical_id(str(input.materials[old_key]))
    if material_id in c.materials:cfg.components[c.id].material_id=material_id
@@ -74,10 +78,15 @@ static func normalize(input:Dictionary)->Dictionary:
   if (cfg[key] is int or cfg[key] is float) and is_finite(float(cfg[key])) and float(cfg[key])==floor(float(cfg[key])):cfg[key]=int(cfg[key])
  for key in ["components","parameters","attachments","body","appearance"]:
   if source.get(key) is Dictionary:
-   for name in source[key]:cfg[key][name]=source[key][name].duplicate(true) if source[key][name] is Dictionary or source[key][name] is Array else source[key][name]
+   for name in source[key]:cfg[key][str(name)]=source[key][name].duplicate(true) if source[key][name] is Dictionary or source[key][name] is Array else source[key][name]
  var profile=Registry.get_profile(str(cfg.blueprint_id),str(cfg.profile_id))
  for component in profile.get("components",[]):
   if component.has("material_source") and cfg.components.has(component.material_source):cfg.components[component.id].material_id=cfg.components[component.material_source].material_id
+  elif component.has("legacy_material_source") and not source.get("components",{}).has(component.id):
+   var previous:String=str(component.legacy_material_source)
+   if cfg.components.has(previous):
+    var inherited:String=str(cfg.components[previous].material_id)
+    if inherited in component.get("materials",[]):cfg.components[component.id].material_id=inherited
  return cfg
 static func component_active(spec:Dictionary,states:Dictionary)->bool:
  return not spec.has("active_when") or bool(states.get(str(spec.active_when),{}).get("enabled",false))
@@ -168,7 +177,9 @@ static func validate(input:Dictionary)->Dictionary:
   if enabled and state is Dictionary and state.get("socket_id",a.socket_id)!=a.socket_id:errors.append("Incompatible attachment socket: "+str(a.id))
  for key in cfg.attachments:
   if not str(key) in ids:errors.append("Unknown attachment: "+str(key))
- if not cfg.appearance.is_empty():errors.append("This profile has no additional validated appearance controls.")
+ for key in cfg.appearance:
+  if key!="form":errors.append("Unsupported appearance control: "+str(key))
+  elif not cfg.appearance[key] is String or not cfg.appearance[key] in p.get("decorative_forms",[]):errors.append("Unsupported decorative form for this profile.")
  if not cfg.body.is_empty():errors.append("Use this profile's validated body-size design parameters; separate body fields are not implemented.")
  return {"valid":errors.is_empty(),"errors":errors,"warnings":warnings}
 static func design_plan(cfg:Dictionary)->Dictionary:
@@ -178,9 +189,13 @@ static func design_plan(cfg:Dictionary)->Dictionary:
   if cfg.components.get(component,{}).get("enabled",false):
    for assembly in p.conditional_assemblies[component]:
     if not assembly in bp.get("required_components",[]):bp.required_components.append(assembly)
+ # Independent, optional construction roles must actually be present when enabled.
+ for spec in p.get("components",[]):
+  if spec.has("legacy_material_source") and cfg.components.get(spec.id,{}).get("enabled",false):
+   if not spec.id in bp.get("required_components",[]):bp.required_components.append(spec.id)
  var backend=Backends.default_config(str(p.get("backend_id","")))
  if backend.is_empty():return {"profile":p,"backend":{},"backend_blueprint":{},"components":cfg.components,"attachments":cfg.attachments}
- backend.parameters=cfg.parameters.duplicate(true);backend.seed=cfg.seed;backend.condition=cfg.condition;backend.quality=cfg.quality;backend.lod=cfg.lod;backend.profile_id=cfg.profile_id;backend.optional_components={};backend.materials={};backend.active_component_materials=[];backend.public_family_id=cfg.blueprint_id;backend.attachment_settings={}
+ backend.parameters=cfg.parameters.duplicate(true);backend.seed=cfg.seed;backend.condition=cfg.condition;backend.quality=cfg.quality;backend.lod=cfg.lod;backend.profile_id=cfg.profile_id;backend.optional_components={};backend.materials={};backend.active_component_materials=[];backend.public_family_id=cfg.blueprint_id;backend.attachment_settings={};backend.visual_form=str(cfg.appearance.get("form","classic"))
  for c in p.get("components",[]):
   var state:Dictionary=cfg.components[c.id];backend.materials[str(c.get("backend_material",c.id))]=str(cfg.components[c.material_source].material_id) if c.has("material_source") and cfg.components.has(c.material_source) else str(state.material_id)
   if state.enabled and component_active(c,cfg.components):backend.active_component_materials.append({"id":str(c.id),"role":str(c.get("stat_role",c.id)),"material_id":backend.materials[str(c.get("backend_material",c.id))]})
@@ -215,11 +230,14 @@ static func generate(input:Dictionary)->Dictionary:
  if not missing.is_empty():
   out.status="missing_asset";out.missing_assets=missing;checked.warnings.append("A selected component or attachment requires missing exact assets: "+str(missing));return out
  var cache_start=Time.get_ticks_usec()
- var cache_key=JSON.stringify(cfg).sha256_text()
+ var cache_config:Dictionary=cfg.duplicate(true)
+ if float(cache_config.quality)>=1.0:cache_config.seed=731
+ var cache_key=JSON.stringify(cache_config).sha256_text()
  var cacheable=str(plan.backend_blueprint.get("method",""))!="premade"
  var cached=MeshCache.fetch(cache_key) if cacheable else {}
  if not cached.is_empty():
   for key in ["root","triangles","stats"]:out[key]=cached[key]
+  out.root.set_meta("item_config",cfg.duplicate(true))
   out.status="ready";out.cache_hit=true;out.generation_ms=float(Time.get_ticks_usec()-cache_start)/1000.0
   checked.warnings.append_array(cached.warnings)
   return out
