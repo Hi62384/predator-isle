@@ -815,7 +815,7 @@ public partial class CaveWorkload : RefCounted
             // parallel part owns distinct columns; the main thread can retain
             // the previous mask while it incorporates these exact samples.
             var oceanSamples=SampleEntranceOceanColumns(extraction);
-            return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["ocean_ground_columns"]=oceanSamples };
+            return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["ocean_ground_columns"]=oceanSamples,["surface_y_ranges"]=surfaceRanges };
         }
         finally { ClearSurface(); }
     }
