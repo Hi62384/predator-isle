@@ -130,7 +130,12 @@ void fragment(){
         float shoal=(1.0-smoothstep(.9,4.5,depth))*smoothstep(.015,.18,depth);
         float patches=ocean_foam_web(p*1.8,t,footprint*1.8,.58);
         float pulse=.42+.58*ocean_foam_filtered(p*.19+vec2(.05,-.07)*t,footprint*.19);
-        float fallback=shoal*patches*pulse*.72*locality*coast_foam_strength*(1.0-smoothstep(.42,2.1,depth_span));
+        // When the live spectrum is available, most of the shallow footprint
+        // carries only residue. Local compression admits stronger aeration.
+        float aeration=ocean_spectrum_dynamic
+            ? mix(.35,1.0,smoothstep(.01,.18,surface.w/max(wave_height,.001))) : 1.0;
+        float fallback=shoal*patches*pulse*.72*aeration*locality*coast_foam_strength*
+            (1.0-smoothstep(.42,2.1,depth_span));
         float exact=0.0;
         if(atlas_weight>.001)exact=ocean_surf(p,depth,max(-shore_field.g,0.0),t,detail,signed_gradient,footprint,depth_span);
         shore_foam=mix(fallback,exact,atlas_weight)*coast_detail;

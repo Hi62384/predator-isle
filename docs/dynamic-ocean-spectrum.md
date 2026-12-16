@@ -25,8 +25,8 @@ Three 64/128/128 grids cover 307/137/53 metres. A seeded directional spectrum
 evolves every Fourier mode with gravity-capillary dispersion. Three packed inverse FFTs recover height, both analytic slopes, and the
 three independent derivatives of Tessendorf horizontal displacement. The
 Jacobian seeds whitecap coverage by compression near exposed crests. Coverage
-advects in the prevailing wave-packet direction and decays exponentially during
-live updates. Frame seeks start from instantaneous coverage so captures are
+advects in the prevailing wave-packet direction, spreads laterally, and decays
+exponentially during live updates. Frame seeks start from instantaneous coverage so captures are
 repeatable. The rendered mesh uses bounded vertical displacement.
 A smooth cap preserves the established shallow-ground geometry bounds.
 Positive crest coverage is averaged into an explicit mip chain before upload.

@@ -44,5 +44,23 @@ internal static class OceanSpectrumChecks
             require(Math.Abs(foam/count-f[^1])<1e-6,"Area prefilter did not preserve whitecap coverage.");
             Godot.GD.Print($"FFT cascade {band}: {spec.Size}², RMS={Math.Sqrt(variance/count):F4} m, foam={foam/count:F5}, slope clip={clipped/count:F5}.");
         }
+
+        const double step=OceanSpectrumPlayback.StepSeconds;
+        var live=OceanSpectrumSolver.AllocateFrame();
+        var fresh=OceanSpectrumSolver.AllocateFrame();
+        solver.Compute(3.0,a);
+        solver.Compute(3.0+step,live,continueFoam:true);
+        solver.Compute(3.0+step,fresh);
+        for(int band=0;band<OceanSpectrumSolver.BandCount;band++)
+        {
+            // The coarsest alpha is the mean of every level-zero texel.
+            float previous=BitConverter.ToSingle(a[band].AsSpan()[^sizeof(float)..]);
+            float retained=BitConverter.ToSingle(live[band].AsSpan()[^sizeof(float)..]);
+            float newCrests=BitConverter.ToSingle(fresh[band].AsSpan()[^sizeof(float)..]);
+            require(retained>newCrests+.00001,
+                "A sampled moving breaker left no residual foam.");
+            require(retained<=newCrests+previous*Math.Exp(-step/.50)+.000001,
+                "Periodic advection and dissipation created unearned whitewater.");
+        }
     }
 }

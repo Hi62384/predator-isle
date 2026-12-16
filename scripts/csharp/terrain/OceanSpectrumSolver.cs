@@ -75,7 +75,7 @@ internal sealed class OceanSpectrumSolver
         private readonly Complex[] roots;
         private readonly int[] reverse;
         private readonly float[] pixels;
-        private readonly float[] foamHistory, nextFoam;
+        private float[] foamHistory, nextFoam;
         private double historyTime=double.NaN;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
@@ -192,6 +192,8 @@ internal sealed class OceanSpectrumSolver
             double travel=advance?.5*Math.Sqrt(Gravity/referenceK)*elapsed*n/spec.Period:0;
             int shift=(int)Math.Floor(travel);
             float fraction=(float)(travel-shift);
+            // A bounded transverse diffusion widens the dissolving ribbon.
+            double diffusion=advance?Math.Min(.10,elapsed*.48):0;
             for(int i=0;i<n*n;i++)
             {
                 double h=heightShear[i].Real;
@@ -207,9 +209,14 @@ internal sealed class OceanSpectrumSolver
                     (1+horizontalStrain[i].Imaginary*choppiness)-shear*shear;
                 double source=Smooth(.52,.82,s)*(1-Smooth(-.18,.30,jacobian));
                 double breaking=ResolveWhitecapCoverage(source);
-                int row=i/n*n,x=(i-shift)&(n-1);
-                double residue=decay*((1-fraction)*foamHistory[row+x]+
-                    fraction*foamHistory[row+((x-1)&(n-1))]);
+                double residue=0;
+                if(advance)
+                {
+                    int row=i/n,x=(i-shift)&(n-1),left=(x-1)&(n-1);
+                    double Advected(int z) => (1-fraction)*foamHistory[z*n+x]+fraction*foamHistory[z*n+left];
+                    residue=decay*((1-2*diffusion)*Advected(row)+
+                        diffusion*(Advected((row-1)&(n-1))+Advected((row+1)&(n-1))));
+                }
                 nextFoam[i]=(float)Math.Max(breaking,residue);
                 int p=4*i;
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
@@ -217,7 +224,7 @@ internal sealed class OceanSpectrumSolver
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
                 pixels[p+3]=nextFoam[i];
             }
-            Array.Copy(nextFoam,foamHistory,nextFoam.Length);
+            (foamHistory,nextFoam)=(nextFoam,foamHistory);
             historyTime=time;
             // Prefilter positive coverage, not a threshold applied to an
             // averaged normal. Every mip is a true area average and the
