@@ -11,6 +11,34 @@ namespace PredatorIsle.Player;
 internal static class ResourceInventoryIcons
 {
     internal const int Size=192;
+    private const string IconDirectory="res://assets/inventory/icons/";
+    private static readonly Dictionary<ResourceKind,Texture2D> dedicated=new();
+    private static readonly HashSet<ResourceKind> unavailable=new();
+
+    // Only authored textures are admitted here: no runtime model rendering.
+    // ResourceLoader itself caches loaded resources; this dictionary also
+    // avoids repeated filesystem misses during hotbar/inventory updates.
+    internal static Texture2D? Dedicated(ResourceKind kind)
+    {
+        if(!InventoryResources.IsValid(kind))return null;
+        if(dedicated.TryGetValue(kind,out var existing))return existing;
+        if(unavailable.Contains(kind))return null;
+        string filename=kind switch
+        {
+            ResourceKind.IronOre=>"iron_ore",
+            _=>kind.ToString().ToLowerInvariant()
+        };
+        string path=IconDirectory+filename+".png";
+        if(!ResourceLoader.Exists(path))
+        {
+            unavailable.Add(kind);
+            return null;
+        }
+        var texture=ResourceLoader.Load<Texture2D>(path);
+        if(texture is null){unavailable.Add(kind);return null;}
+        dedicated.Add(kind,texture);
+        return texture;
+    }
     internal static Texture2D? Create(ResourceKind kind)
     {
         if(DisplayServer.GetName()=="headless")return null;
@@ -21,6 +49,10 @@ internal static class ResourceInventoryIcons
     internal static async Task<bool> Bake(Node host,IReadOnlyDictionary<ResourceKind,Texture2D?> icons)
     {
         if(DisplayServer.GetName()=="headless")return true;
+        bool needsFallback=false;
+        foreach(var definition in InventoryResources.All)
+            if(Dedicated(definition.Kind) is null){needsFallback=true;break;}
+        if(!needsFallback)return true;
         var viewport=new SubViewport{Name="ResourceIconStudio",Size=new Vector2I(Size,Size),OwnWorld3D=true,
             TransparentBg=true,UseDebanding=false,Msaa3D=Viewport.Msaa.Disabled,
             RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled};
@@ -54,6 +86,7 @@ internal static class ResourceInventoryIcons
             foreach(var definition in InventoryResources.All)
             {
                 if(!Alive())return false;
+                if(Dedicated(definition.Kind) is not null)continue;
                 if(!icons.TryGetValue(definition.Kind,out var icon)||icon is not ImageTexture target)
                     throw new InvalidOperationException("Missing resource icon target: "+definition.Kind);
                 using var mesh=ResourcePileMeshes.Build(definition.Kind);
