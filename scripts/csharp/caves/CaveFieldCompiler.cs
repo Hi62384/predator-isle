@@ -325,6 +325,23 @@ internal static class CaveFieldCompiler
                 bool naturalEntry=!surfaceBench&&protectedPath&&Flag(edge,"entrance")&&edge.ContainsKey("natural_entry_station")&&
                     i>=Int(edge,"natural_entry_station");
                 var section = size;
+                // Retain the certified entrance support and daylight cut.
+                // The naturally closed reach is interior passage geometry.
+                int sectionStyle=walkingStyle;
+                if(protectedPath && Flag(edge,"entrance") && walkingStyle==1 && !surfaceBench)
+                {
+                    Vector3 a=points[i],b=points[i+1],middle=(a+b)*.5f;
+                    double cover=Math.Min(f.ground_height(middle)-middle.Y,
+                        Math.Min(f.ground_height(a)-a.Y,f.ground_height(b)-b.Y));
+                    // The approach keeps its full section while sunlight can
+                    // reach it. Closed rock ramps retain the original grade
+                    // and width but lose the tall engineered vault.
+                    float roofBlend=Mathf.SmoothStep(8,17,(float)cover);
+                    var geology=CavePassageProfile.At(middle,f.GeologicalSeed);
+                    float interiorHeight=4.0f+.95f*geology.Roof;
+                    section.Y=Mathf.Lerp(size.Y,Mathf.Min(size.Y,interiorHeight),roofBlend);
+                    if(naturalEntry)sectionStyle=CavePassageProfile.Style;
+                }
                 if(procedural && !Flag(edge,"entrance"))
                 {
                     var midpoint=(points[i]+points[i+1])*.5f;
@@ -349,12 +366,12 @@ internal static class CaveFieldCompiler
                     float swell=Mathf.SmoothStep(.23f,.95f,(float)Math.Sin(distance/(17+phase*2)+phase));
                     if(swell>.03f && !AddGallery(f,edge,points[i],points[i+1],size,swell,phase,Int(edge,"cross_section_style"),station,length))return Failed();
                 }
-                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance")&&!naturalEntry ? 1 : protectedPath ? 6 : 0, protectedPath ? walkingStyle : Int(edge, "cross_section_style"))) return Failed();
+                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance")&&!naturalEntry ? 1 : protectedPath ? 6 : 0, protectedPath ? sectionStyle : Int(edge, "cross_section_style"))) return Failed();
                 int feature = f.Begins.Count - 1;
                 int sideFeature = -1;
                 if(protectedPath && Flag(edge,"entrance")&&!naturalEntry)
                 {
-                    if(!f.append_feature(points[i],points[i+1],size,6,walkingStyle))return Failed();
+                    if(!f.append_feature(points[i],points[i+1],section,6,sectionStyle))return Failed();
                     sideFeature=f.Begins.Count-1;
                 }
                 if(procedural && !Flag(edge,"entrance") && edge.ContainsKey("admission_half_width"))

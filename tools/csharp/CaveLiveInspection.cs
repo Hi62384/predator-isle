@@ -112,6 +112,13 @@ public partial class CaveLiveInspection : Node
             var canonical=(CaveField)work.field;
             double CaveOnly(Vector3 point)=>canonical is PortalCaveField portal?portal.cave_sample(point):canonical.sample(point);
             double scalar=CaveOnly(eye);evidence["canonical_eye_scalar"]=scalar;
+            foreach(var offset in new[]{Vector3.Zero,Vector3.Up*2,Vector3.Right*2,Vector3.Left*2,look*10,look*20})
+            {
+                double distance=canonical.SampleWithController(eye+offset,out int controller);
+                int feature=controller/2;
+                if(controller>=0&&feature<canonical.Kinds.Count)
+                    GD.Print($"CAVE_APERTURE {eye+offset} scalar={distance:F3} kind={canonical.Kinds[feature]} style={canonical.Styles[feature]} size={canonical.Dimensions[feature]} from={canonical.Begins[feature]} to={canonical.Ends[feature]}");
+            }
             double groundAtEye=canonical.ground_height(eye);
             evidence["terrain_height_at_eye"]=groundAtEye;
             evidence["rock_cover_at_eye_m"]=groundAtEye-eye.Y;
