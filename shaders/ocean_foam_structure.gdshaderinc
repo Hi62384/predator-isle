@@ -20,18 +20,30 @@ float ocean_foam_filtered(vec2 p,float footprint){
     if(resolved<=.001)return .5;
     return mix(.5,ocean_foam_noise(p),resolved);
 }
+// Shore foam consists of broken wind-stretched filaments embedded in a
+// retreating aerated sheet. Each octave is world-anchored and filtered at
+// its own physical frequency; no screen-space squares or animated cell IDs.
 float ocean_foam_web(vec2 p,float t,float footprint,float aeration){
+    // Slowly advect the actual bubble distribution in a continuous field.
+    // The caller already backtraces shoreward velocity in its own XZ frame.
     vec2 q=p+vec2(.19,-.13)*t;
-    vec2 warp=vec2(ocean_foam_filtered(q*.67,footprint*.67),
-                   ocean_foam_filtered(q*.67+vec2(13.7,7.1),footprint*.67))-.5;
-    q+=warp*.55;
-    float broad=ocean_foam_filtered(q*1.45,footprint*1.7);
-    float fine=ocean_foam_filtered(mat2(vec2(.736,.677),vec2(-.677,.736))*q*4.3,
-                                  footprint*5.0);
-    float micro=ocean_foam_filtered(q*9.1+vec2(7.2,3.1),footprint*10.5);
-    float density=.58*broad+.30*fine+.12*micro;
-    float threshold=mix(.65,.42,aeration);
-    float coverage=smoothstep(threshold-.18,threshold+.14,density);
-    return mix(coverage,mix(.18,.58,aeration),smoothstep(.35,1.4,footprint));
+    vec2 twist=vec2(ocean_foam_filtered(q*.34,footprint*.34),
+                    ocean_foam_filtered(q*.31+vec2(17.3,9.7),footprint*.31))-.5;
+    q+=twist*.85;
+    // Break elongated strands into branching, nonuniform disconnected
+    // islands instead of thresholding a square cellular-value-noise web.
+    const mat2 turn=mat2(vec2(.873,.487),vec2(-.487,.873));
+    vec2 streak=turn*q;
+    float long_axis=ocean_foam_filtered(vec2(streak.x*.43,streak.y*1.52),
+                                         footprint*1.52);
+    float crossing=ocean_foam_filtered(vec2(streak.x*1.31,streak.y*.66)+vec2(13.7,7.1),
+                                        footprint*1.31);
+    float fragments=ocean_foam_filtered(q*3.16+vec2(2.8,8.7),footprint*3.16);
+    float density=.55*long_axis+.30*crossing+.15*fragments;
+    float threshold=mix(.72,.49,aeration);
+    float coverage=smoothstep(threshold-.11,threshold+.10,density);
+    // At long range integrate area coverage: never produce a
+    // high-contrast checkerboard from unresolved bubble microstructure.
+    return mix(coverage,mix(.10,.43,aeration),smoothstep(.32,1.6,footprint));
 }
 #endif
