@@ -245,8 +245,9 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
-    vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec2 hit,vec4 weather,vec3 sun_dir,float day) {
+    // The compositor supplies the scene-depth-clipped shell interval.
+    // Recomputing it here would sample cirrus behind opaque terrain.
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
