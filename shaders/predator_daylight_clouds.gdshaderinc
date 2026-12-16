@@ -245,9 +245,11 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
-    vec2 hit=cloud_shell(origin,dir,7.2,9.0);
-    if(hit.y<=hit.x)return vec4(0.0);
+// The scene-depth compositor supplies a clipped ray interval. Returning
+// fractional optical coverage prevents high cirrus from appearing behind
+// opaque geometry or popping when that geometry intersects its shell.
+vec4 cirrus_cloud_segment(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day,vec2 hit,float fraction) {
+    if(hit.y<=hit.x||fraction<=0.0)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
     vec2 uv=p.xz/vec2(80.0,44.0)+predator_sky_drift*2.0+vec2(0.21,0.61);
@@ -259,7 +261,15 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     float alpha=mass*(1.0-weather.z*0.62)*min(weather.x*2.4,1.0)*exp(-t*0.024)*cirrus_weight;
     vec3 solar_t=atmosphere_transmission(8.0,sun_dir.y);
     vec3 color=mix(vec3(0.014,0.023,0.045),vec3(0.26,0.33,0.43)+solar_t*0.37,day);
-    return vec4(color*alpha*weather.w,alpha);
+    // The cirrus approximation is a single integrated layer: treat alpha
+    // as transmittance, so clipping a segment scales optical thickness.
+    float visible=1.0-pow(max(1.0-alpha,0.00001),clamp(fraction,0.0,1.0));
+    return vec4(color*visible*weather.w,visible);
+}
+
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+    return cirrus_cloud_segment(origin,dir,weather,sun_dir,day,
+        cloud_shell(origin,dir,7.2,9.0),1.0);
 }
 
 // Direct optical depth along the exact full-resolution solar ray. Only the
@@ -359,10 +369,12 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
         float jitter=textureLod(cloud_jitter_map,(floor(pixel)+0.5)/64.0,0.0).r;
         low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone);
     }
-    vec4 result=low+high*(1.0-low.a);
-    // When flying above the low deck, the nearer cirrus layer must be
-    // composited first for downward views.
-    if(cloud_altitude(origin)>9.0 && dir.y<0.0)result=high+low*(1.0-high.a);
+    // Always composite in actual near-to-far intersection order. A camera
+    // inside the cirrus layer has high clouds in front even below 9 km.
+    vec2 high_hit=cloud_shell(origin,dir,7.2,9.0);
+    bool high_first=high_hit.y>high_hit.x&&
+        (interval.y<=interval.x||high_hit.x<interval.x);
+    vec4 result=high_first?high+low*(1.0-high.a):low+high*(1.0-low.a);
     vec4 shafts=atmospheric_shafts(origin,dir,weather,sun_dir,quality,day);
     // Scattered light is additive and cannot change cloud optical alpha.
     return vec4(result.rgb+shafts.rgb*mix(1.0,.18,result.a),result.a);
