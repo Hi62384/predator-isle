@@ -47,7 +47,13 @@ internal static class CavePassageProfile
         // A rough sloping shelf begins outside the protected player lanes.
         // Large chambers have more independent floor relief than connectors.
         double core=room?Math.Max(1.2,size.X*.22):Math.Max(.95,size.X*.86);
-        return Smooth((radius-core)/Math.Max(1.3,size.X*.38));
+        double shoulders=Smooth((radius-core)/Math.Max(1.3,size.X*.38));
+        // The previous protected centerline was perfectly flat at every
+        // station. Preserve at least 0.6 m clear above the walking route,
+        // but retain bounded sub-step geological relief across its floor.
+        // This changes the scalar geometry (and thus its collision), not
+        // a surface-only bump or material normal.
+        return room?shoulders:.24+.76*shoulders;
     }
 
     internal static double Distance(double radius,double y,Vector2 size,Noise n,bool room=false)

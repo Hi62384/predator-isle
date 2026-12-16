@@ -23,6 +23,18 @@ internal static class NaturalPassageChecks
         var delta=finish-start;
         var points=Enumerable.Range(0,28).Select(i=>start.Lerp(finish,i/27f)).ToArray();
         var size=new Vector2(3.15f,3.8f);
+        // Verify real centerline geology, not only decoration on distant
+        // shoulders. The bounded floor must retain a walkable capsule and
+        // stay inside the same conservative scalar sign interval.
+        var rough=new CavePassageProfile.Noise(.5f,.5f,1f,.5f);
+        double floor=CavePassageProfile.Distance(0,0,size,rough);
+        CavePassageProfile.Bounds(0,0,size,out double floorLow,out double floorHigh);
+        require(floor>.10&&floor<.20&&floor>=floorLow&&floor<=floorHigh,
+            "Low cave passage has no bounded centerline floor relief.");
+        require(CavePassageProfile.Distance(0,.6,size,rough)<0&&
+            CavePassageProfile.Distance(0,1.9,size,rough)<0&&
+            CavePassageProfile.Distance(0,-.75,size,rough)>0,
+            "New centerline floor relief obstructed the walking capsule or removed its support.");
         for(int i=1;i<points.Length;i++)
             require(field.append_feature(points[i-1],points[i],size,6,CavePassageProfile.Style),
                 "Low passage scalar feature rejected");

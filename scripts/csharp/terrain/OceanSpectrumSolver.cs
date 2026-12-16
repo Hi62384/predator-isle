@@ -75,6 +75,9 @@ internal sealed class OceanSpectrumSolver
         private readonly Complex[] roots;
         private readonly int[] reverse;
         private readonly float[] pixels;
+        // Crest curvature is measured against the *actual* energy-weighted
+        // spectral wavenumber, not an unrelated nominal band center.
+        private readonly double foamReferenceK;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
         internal Band(Specification specification)
@@ -103,16 +106,43 @@ internal sealed class OceanSpectrumSolver
                 if(ix==0&&iz<=0)continue;
                 double radial=Math.Sqrt(ix*ix+iz*iz);
                 if(radial<spec.Low||radial>spec.High||Math.Abs(Math.Atan2(iz,ix))>spec.DirectionSpread)continue;
-                double theta=Math.Atan2(iz,ix);
-                double envelope=Math.Exp(-.5*Math.Pow(Math.Log(radial/spec.Peak)/.43,2));
-                double primary=Math.Pow(Math.Max(0,Math.Cos(theta)),2.1);
-                double crossing=.24*Math.Pow(Math.Max(0,Math.Cos(theta+.86)),4);
-                double weight=envelope*(.08+primary+crossing)/Math.Max(radial,1);
-                double amplitude=Math.Sqrt(weight)*Math.Sqrt(-2*Math.Log(Math.Max(1e-9,random.NextDouble())));
-                double phase=random.NextDouble()*Math.Tau;
+                // TMA/JONSWAP fetch-limited sea with Hasselmann angular spread.
+                // Based on the spectral construction in GodotOceanWaves
+                // (Ethan Truong, MIT); see docs/ocean/GODOT_OCEAN_WAVES.md.
                 double kx=ix*Math.Tau/spec.Period,kz=iz*Math.Tau/spec.Period;
                 double k2=kx*kx+kz*kz,k=Math.Sqrt(k2);
-                double omega=Math.Sqrt(Gravity*k+Capillary*k*k*k);
+                double theta=Math.Atan2(kz,kx);
+                double depth=65.0,wind=12.5,fetch=42000.0;
+                double alpha=.076*Math.Pow(wind*wind/(fetch*Gravity),.22);
+                double omegaPeak=22.0*Math.Pow(Gravity*Gravity/(wind*fetch),1.0/3.0);
+                double omega=Math.Sqrt((Gravity*k+Capillary*k*k*k)*Math.Tanh(k*depth));
+                double slope=(Gravity+3.0*Capillary*k*k)*Math.Tanh(k*depth)
+                    +(Gravity*k+Capillary*k*k*k)*depth/(Math.Cosh(k*depth)*Math.Cosh(k*depth));
+                double derivative=.5*slope/Math.Max(omega,.000001);
+                double sigma=omega<=omegaPeak?.07:.09;
+                double ratio=omegaPeak/Math.Max(omega,.000001);
+                double resonance=Math.Exp(-Math.Pow(omega-omegaPeak,2)/
+                    (2.0*sigma*sigma*omegaPeak*omegaPeak));
+                double spectrum=alpha*Gravity*Gravity/Math.Pow(omega,5)*
+                    Math.Exp(-1.25*Math.Pow(ratio,4))*Math.Pow(3.3,resonance);
+                double wh=Math.Min(omega*Math.Sqrt(depth/Gravity),2.0);
+                spectrum*=wh<=1.0?.5*wh*wh:1.0-.5*(2.0-wh)*(2.0-wh);
+                double frequencyRatio=omega/omegaPeak;
+                double spread=omega<=omegaPeak?6.97*Math.Pow(frequencyRatio,4.06):
+                    9.77*Math.Pow(frequencyRatio,-2.33-1.45*(wind*omegaPeak/Gravity-1.17));
+                spread+=16.0*Math.Tanh(omegaPeak/omega)*.64;
+                double normalizer=spread<.4?.5/Math.PI+spread*(.220636+spread*(-.109+spread*.090)):
+                    (.5*Math.Sqrt(spread)+.0625/Math.Sqrt(spread))/Math.Sqrt(Math.PI);
+                double direction=normalizer*Math.Pow(Math.Abs(Math.Cos(theta*.5)),2.0*spread);
+                // A crossing swell broadens the directional spectrum while
+                // retaining the independent, world-anchored Fourier phases.
+                direction=.14/(2*Math.PI)+.72*direction+
+                    .14*normalizer*Math.Pow(Math.Abs(Math.Cos((theta+.65)*.5)),2.0*spread);
+                double dk=Math.Tau/spec.Period;
+                double weight=spectrum*direction*derivative*dk*dk/k;
+                double amplitude=Math.Sqrt(Math.Max(weight,0))*
+                    Math.Sqrt(-2*Math.Log(Math.Max(1e-9,random.NextDouble())));
+                double phase=random.NextDouble()*Math.Tau;
                 int positive=ix+((iz+n)%n)*n;
                 int negative=((n-ix)%n)+((n-iz)%n)*n;
                 values.Add(new Mode(positive,negative,kx,kz,k2,amplitude,phase,omega));
@@ -121,7 +151,14 @@ internal sealed class OceanSpectrumSolver
             if(variance<=0)throw new InvalidOperationException("Empty wave spectrum.");
             double rms=Math.Sqrt(variance);
             modes=values.ToArray();
-            for(int i=0;i<modes.Length;i++)modes[i]=modes[i] with{Amplitude=modes[i].Amplitude/rms};
+            double weightedK2=0,modeEnergy=0;
+            for(int i=0;i<modes.Length;i++)
+            {
+                modes[i]=modes[i] with{Amplitude=modes[i].Amplitude/rms};
+                double energy=modes[i].Amplitude*modes[i].Amplitude;
+                weightedK2+=energy*modes[i].K2;modeEnergy+=energy;
+            }
+            foamReferenceK=Math.Sqrt(weightedK2/Math.Max(modeEnergy,1e-12));
         }
 
         private void Transform(double time)
@@ -175,7 +212,7 @@ internal sealed class OceanSpectrumSolver
         {
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
             Transform(time);
-            double referenceK=Math.Tau*spec.Peak/spec.Period;
+            double referenceK=foamReferenceK;
             for(int i=0;i<n*n;i++)
             {
                 double h=heightCurvature[i].Real,compression=heightCurvature[i].Imaginary;

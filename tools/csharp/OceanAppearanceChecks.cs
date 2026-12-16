@@ -35,8 +35,25 @@ internal static class OceanAppearanceChecks
         ChunkTerrain.ApplyOceanAppearance(oceanMaterial,settings,false);
         ChunkTerrain.BindOceanDetail(oceanMaterial);
         using var evolution=new OceanSpectrumPlayback();
-        evolution.Seek(1.4*oceanMaterial.GetShaderParameter("wave_speed").AsDouble());
+        double initialOceanTime=1.4*oceanMaterial.GetShaderParameter("wave_speed").AsDouble();
+        evolution.Seek(initialOceanTime);
         evolution.Attach(oceanMaterial);
+        // A scene reset or reference capture may seek backward or forward.
+        // Both interpolation endpoints must be reinitialized or the next
+        // live frame blends in an unrelated pre-seek displacement field.
+        evolution.Seek(initialOceanTime+3.75);
+        foreach(string cascade in new[]{"swell","wind","chop"})
+        {
+            var first=oceanMaterial.GetShaderParameter("ocean_spectral_"+cascade).AsGodotObject() as Texture2D;
+            var next=oceanMaterial.GetShaderParameter("ocean_spectral_next_"+cascade).AsGodotObject() as Texture2D;
+            require(first is not null&&next is not null,
+                "Seek lost the "+cascade+" FFT interpolation textures.");
+            using var firstPixels=first!.GetImage();
+            using var nextPixels=next!.GetImage();
+            require(firstPixels.GetData().AsSpan().SequenceEqual(nextPixels.GetData()),
+                "Seek retained a stale "+cascade+" FFT endpoint.");
+        }
+        evolution.Seek(initialOceanTime);
         oceanMaterial.SetShaderParameter("ocean_span",32768f);
         oceanMaterial.SetShaderParameter("ocean_time_override",1.4f);
         // Bind the same published field used by the live scene. Every sample

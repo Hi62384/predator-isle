@@ -83,11 +83,15 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         if(pending is not null)throw new InvalidOperationException("Cannot seek during asynchronous ocean evolution.");
         var timer=Stopwatch.StartNew();solver.Compute(time,staging);
         LastSolveMilliseconds=timer.Elapsed.TotalMilliseconds;
-        if(!initialized){Upload(0);Upload(1);initialized=true;}
-        else Upload(currentSlot);
+        // A seek invalidates both interpolation endpoints. Retaining an
+        // earlier inactive texture would blend a pre-seek frame into the
+        // next live update and create an abrupt change in wave geometry.
+        Upload(0);
+        Upload(1);
+        currentSlot=0;
+        initialized=true;
         fromTime=toTime=playbackTime=time;
-        // Both textures are sampled, even at zero blend; the inactive
-        // snapshot is deliberately retained as valid storage.
+        // Both endpoints now contain exactly the requested spectral frame.
         BindAll();
     }
 
@@ -114,8 +118,12 @@ internal sealed class OceanSpectrumPlayback : IDisposable
             if(desiredTime>=toTime&&pending is {IsCompleted:true})
             {
                 LastSolveMilliseconds=pending.GetAwaiter().GetResult();pending=null;
-                int old=currentSlot;currentSlot=1-currentSlot;
+                // The pending buffer represents requested (the NEXT frame).
+                // Publish it into the previously-current slot, then switch so
+                // currentSlot stays the earlier endpoint of interpolation.
+                int old=currentSlot;
                 Upload(old);
+                currentSlot=1-currentSlot;
                 fromTime=toTime;toTime=requested;
                 // Retain the fractional frame remainder instead of losing
                 // up to one render tick at every 125ms boundary.
