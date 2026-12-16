@@ -20,6 +20,7 @@ func run():
      c.materials.body=["bamboo","fiberglass_composite","hardwood"][variant-3]
      if family=="traditional_bow" and variant==5:c.materials.body="flexible_wood"
     var root=S.generate({"id":profile.backend_id},c);var tris=0
+    if root==null:errors.append([profile.id,variant,"generation returned no model"]);continue
     var contacts=C.validate(root)
     if not contacts.passed:errors.append([profile.id,variant,"contacts",contacts.failures])
     for node in root.find_children("*","MeshInstance3D",true,false):
