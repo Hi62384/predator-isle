@@ -197,7 +197,8 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     // The stratosphere cannot resolve the close voxel erosion scale.
     // Keep the analytic density envelope but reduce its integration budget.
     float far_deck=smoothstep(8.5,14.0,camera_altitude);
-    int max_steps=int(mix(float(cloud_step_budget(quality)),12.0,far_deck));
+    // High-altitude rays still need enough strata to resolve the far deck.
+    int max_steps=int(mix(float(cloud_step_budget(quality)),max(24.0,float(cloud_step_budget(quality))*.65),far_deck));
     float flight=smoothstep(.85,1.55,camera_altitude);
     float curve=clamp(log2(max(span/(float(max_steps)*.065),1.0))*mix(.62,.46,flight),.001,2.8);
     float inverse_curve=1.0/(exp(curve)-1.0);
@@ -212,7 +213,8 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
         float ds=finish-start;
         float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
-        float sample_offset=.5+.76*sample_jitter;
+        // Lower stochastic variance: stable silhouettes without washing out density detail.
+        float sample_offset=.5+.34*sample_jitter;
         float t=mix(start,finish,sample_offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
@@ -245,8 +247,9 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day,float scene_limit) {
     vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+    hit.y=min(hit.y,scene_limit);
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;

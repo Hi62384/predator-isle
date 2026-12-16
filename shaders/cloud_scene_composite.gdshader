@@ -31,7 +31,7 @@ void fragment(){
     // Derivatives above are evaluated before divergent control flow.
     float raw=textureLod(cloud_scene_depth,SCREEN_UV,0.0).r;
     float limit=110.0;
-    if(raw>.0000001){
+    if(raw>0.0){
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
         float z=raw*2.0-1.0;
 #else
@@ -51,11 +51,12 @@ void fragment(){
     vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
     interval.y=min(interval.y,limit);
     vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
+    high_interval.y=min(high_interval.y,limit);
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
-    if(high_interval.y>high_interval.x&&mix(high_interval.x,high_interval.y,.35)<limit)
-        high=cirrus_cloud(origin,dir,weather,sun_dir,day);
+    if(high_interval.y>high_interval.x)
+        high=cirrus_cloud(origin,dir,weather,sun_dir,day,limit);
     if(interval.y>interval.x){
         vec3 moon_dir=normalize(predator_sky_moon);
         float moon=smoothstep(.02,.3,moon_dir.y)*(.5-.5*dot(sun_dir,moon_dir));
@@ -66,7 +67,12 @@ void fragment(){
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
             day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
     }
-    vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
+    // Front-to-back compositing follows the ray distances, never camera altitude.
+    // Crossing either layer is continuous and opaque scene depth clips both.
+    float low_depth=mix(interval.x,interval.y,.5);
+    float high_depth=mix(high_interval.x,high_interval.y,.35);
+    bool high_first=high_interval.y>high_interval.x && (interval.y<=interval.x||high_depth<low_depth);
+    vec4 clouds=high_first?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
     if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));
