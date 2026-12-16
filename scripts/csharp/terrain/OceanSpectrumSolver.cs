@@ -71,7 +71,7 @@ internal sealed class OceanSpectrumSolver
     {
         private readonly Specification spec;
         private readonly Mode[] modes;
-        private readonly Complex[] heightCurvature,slopes;
+        private readonly Complex[] heightCurvature,slopes,displacementDerivatives;
         private readonly Complex[] roots;
         private readonly int[] reverse;
         private readonly float[] pixels;
@@ -81,6 +81,7 @@ internal sealed class OceanSpectrumSolver
         {
             spec=specification;n=spec.Size;
             heightCurvature=new Complex[n*n];slopes=new Complex[n*n];
+            displacementDerivatives=new Complex[n*n];
             roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
             int bits=0;
             for(int width=n;width>1;width/=2)bits++;
@@ -127,6 +128,7 @@ internal sealed class OceanSpectrumSolver
         private void Transform(double time)
         {
             Array.Clear(heightCurvature);Array.Clear(slopes);
+            Array.Clear(displacementDerivatives);
             Complex imaginary=Complex.ImaginaryOne;
             foreach(var mode in modes)
             {
@@ -139,8 +141,15 @@ internal sealed class OceanSpectrumSolver
                 heightCurvature[mode.Negative]+=Complex.Conjugate(h)+imaginary*Complex.Conjugate(c);
                 slopes[mode.Positive]+=dx+imaginary*dz;
                 slopes[mode.Negative]+=Complex.Conjugate(dx)+imaginary*Complex.Conjugate(dz);
+                // The negative horizontal-displacement gradient (-k_i*k_j/|k|)
+                // is adapted from GodotOceanWaves spectrum_modulate.glsl.
+                double k=Math.Sqrt(mode.K2);
+                Complex jx=-h*(mode.Kx*mode.Kx/k),jz=-h*(mode.Kz*mode.Kz/k);
+                displacementDerivatives[mode.Positive]+=jx+imaginary*jz;
+                displacementDerivatives[mode.Negative]+=Complex.Conjugate(jx)+imaginary*Complex.Conjugate(jz);
             }
             Inverse2D(heightCurvature);Inverse2D(slopes);
+            Inverse2D(displacementDerivatives);
         }
         private void Inverse2D(Complex[] field)
         {
@@ -191,7 +200,16 @@ internal sealed class OceanSpectrumSolver
                 // Curvature is a bounded crest compression proxy, NOT
                 // a simulated 3D breaking fluid or the full choppy Jacobian.
                 double energy=curvature/(spec.Cap*referenceK*referenceK);
-                double coverage=Smooth(.58,.87,s)*Smooth(.48,1.34,energy);
+                // Crest folding follows the horizontal-displacement
+                // Jacobian, not a spatially unrelated noise map.
+                // Choppiness is intentionally bounded at this LOD.
+                const double choppiness=.30;
+                double jxx=choppiness*displacementDerivatives[i].Real;
+                double jzz=choppiness*displacementDerivatives[i].Imaginary;
+                double jacobian=(1+jxx)*(1+jzz);
+                double compression=Math.Clamp((.95-jacobian)*1.7,0,1);
+                double coverage=Smooth(.58,.87,s)*Smooth(.48,1.34,energy)*
+                    Smooth(.08,.55,compression);
                 int p=4*i;
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
@@ -225,13 +243,18 @@ internal sealed class OceanSpectrumSolver
             {
                 int x=(i*17+3)%n,z=(i*29+5)%n,index=x+z*n;
                 double px=x*spec.Period/n,pz=z*spec.Period/n;
-                double h=0,c=0,dx=0,dz=0;
+                double h=0,c=0,dx=0,dz=0,jxx=0,jzz=0;
                 foreach(var mode in modes)
                 {
                     double phase=mode.Kx*px+mode.Kz*pz+mode.Phase-mode.Omega*time;
                     double wave=mode.Amplitude*Math.Cos(phase),derivative=-mode.Amplitude*Math.Sin(phase);
                     h+=wave;c+=wave*mode.K2;dx+=derivative*mode.Kx;dz+=derivative*mode.Kz;
+                    double k=Math.Sqrt(mode.K2);
+                    jxx-=wave*mode.Kx*mode.Kx/k;
+                    jzz-=wave*mode.Kz*mode.Kz/k;
                 }
+                error=Math.Max(error,Math.Abs(jxx-displacementDerivatives[index].Real));
+                error=Math.Max(error,Math.Abs(jzz-displacementDerivatives[index].Imaginary));
                 error=Math.Max(error,Math.Abs(h-heightCurvature[index].Real));
                 error=Math.Max(error,Math.Abs(c-heightCurvature[index].Imaginary));
                 error=Math.Max(error,Math.Abs(dx-slopes[index].Real));
