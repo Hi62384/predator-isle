@@ -95,7 +95,7 @@ jobs:
         run: |
           set -uo pipefail
           failed=0
-          for test in RealismEditorControlsTest PreviewFramingTest MaterialRealismRegressionTest BagTailoringRegressionTest ModelSurfaceConsistencyTest DecorativeFormTest MaterialCalibrationTest ProjectionBakeTest SurfacePortabilityTest AxeMaterialConstructionTest SeedStructureTest CompoundArcheryProfilesTest ProjectileProfilesTest AuthoredDeviceProfilesTest ConstructionQualitySeedTest Schema3CatalogGenerationTest; do
+          for test in RealismEditorControlsTest PreviewFramingTest MaterialRealismRegressionTest BagTailoringRegressionTest ModelSurfaceConsistencyTest DecorativeFormTest MaterialCalibrationTest ProjectionBakeTest SurfacePortabilityTest AxeMaterialConstructionTest SeedStructureTest CompoundArcheryProfilesTest ProjectileProfilesTest AuthoredDeviceProfilesTest FlexibleCampTest ConstructionQualitySeedTest Schema3CatalogGenerationTest; do
             log="data/studio-validation/${test}.log"
             if ! timeout --kill-after=15s 420s "$GODOT_BIN" --headless --path . --audio-driver Dummy --script "res://studio_sources/PredatorIsleItemGenerator/tests/${test}.gd" 2>&1 | tee "$log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|SHADER ERROR:|ERROR:|Assertion failed|Parse Error' "$log" | grep -v 'ERROR: Failed to read the root certificate store.'; then failed=1; fi

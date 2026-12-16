@@ -311,18 +311,26 @@ public partial class ItemProfileGeometry : RefCounted
     internal sealed class TriangleSurface : IDisposable
     {
         private readonly SurfaceTool _surface = new();
+        private readonly bool _measureArea;
         private bool _hasVertices;
 
-        public TriangleSurface(bool smooth)
+        public double Area { get; private set; }
+
+        public TriangleSurface(bool smooth, bool measureArea = false)
         {
+            _measureArea = measureArea;
             _surface.Begin(Mesh.PrimitiveType.Triangles);
             _surface.SetSmoothGroup(smooth ? 0u : uint.MaxValue);
         }
 
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Vector2 uvA, Vector2 uvB, Vector2 uvC, bool reverse)
         {
-            if ((b - a).Cross(c - a).LengthSquared() < 1e-20)
+            Vector3 cross = (b - a).Cross(c - a);
+            if (cross.LengthSquared() < 1e-20)
                 return;
+
+            if (_measureArea)
+                Area += cross.Length() * 0.5;
 
             _hasVertices = true;
             Add(a, uvA);
