@@ -530,9 +530,18 @@ void fragment() {
  // Derivatives must be evaluated before divergent material/projection branches.
  vec3 position_dx=dFdx(world_position),position_dy=dFdy(world_position);
  vec3 forest_dx=dFdx(forest_local_position),forest_dy=dFdy(forest_local_position);
- vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
- if(!FRONT_FACING)n=-n; // Undo the engine's two-sided normal flip, matching the original world-space varying.
- vec3 projection=pow(abs(n),vec3(6.0)); projection/=dot(projection,vec3(1.0));
+ vec3 n=(INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz;
+ // Degenerate streamed-grid normals must never inject NaN weights into an
+ // entire triangle, producing arbitrary bright/dark rectangular patches.
+ n=dot(n,n)>0.000001?normalize(n):vec3(0.0,1.0,0.0);
+ if(!FRONT_FACING)n=-n;
+ // The three sampling branches omit weights <=0.002. Remove that omitted
+ // fraction before normalization so visible albedo never loses energy at
+ // a projection threshold as a face orientation or mesh LOD changes.
+ vec3 projection=pow(abs(n),vec3(6.0));
+ projection/=max(dot(projection,vec3(1.0)),0.000001);
+ projection=max(projection-vec3(0.002),vec3(0.0));
+ projection/=max(dot(projection,vec3(1.0)),0.000001);
  float fine=1.0-smoothstep(detail_distance*0.35,detail_distance,view_distance);
  if(debug_view==7 || debug_view==18 || diagnostic_surface==2) fine=0.0;
 
