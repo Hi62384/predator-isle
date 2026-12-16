@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated common profile, loft, lathe, ring interpolation, tube, pipe and pocket-shell geometry plus arrow, bolt, powered-light and electronic-device item families to C#. C# build 49702811087 and both embedded studio launch checks passed. Item Studio regressions and catalog capture are pending in run 49702811122. Terrain run 49702811073 reproduced the baked cave graph mismatch at (1, -1). Remaining family ports and catalog visual review are open.",
+  "notes": "Migrated shared geometry, arrow and bolt models, powered lights and devices, tent/tarp/bedroll geometry, and triangle-based attachment clearance checks to C#. Project and launcher build plus both studio launches passed on projectile/device commit 48dfae1d54ef. Final checkpoint compile, regressions and catalog capture are pending. Terrain run 49702811073 reproduced the baked cave graph mismatch at (1, -1). Remaining family ports and catalog visual review are open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T02:46:10.503Z",
+  "updated_at": "2026-12-16T02:47:43.042Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "48dfae1d54ef820aebf5d6459aaad71c8eba9966"
+  "latest_commit": "f185535e9f2033eab4742ee810a38ea02169ee62"
 }
