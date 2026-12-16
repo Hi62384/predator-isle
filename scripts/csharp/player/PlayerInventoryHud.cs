@@ -79,7 +79,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
+        // Imported textures are ResourceLoader-owned and shared by other UIs.
         icons.Clear();
     }
 
@@ -499,19 +499,20 @@ public partial class PlayerInventoryHud : CanvasLayer
         }
     }
 
-    private async void BeginResourceIcons()
+    private void BeginResourceIcons()
     {
         if(iconBakeStarted)return;
         iconBakeStarted=true;
         try
         {
+            // Godot imports and caches the authored illustrations once.
+            // No viewport, frame waits or dropped-mesh rendering is needed.
             foreach(var definition in InventoryResources.All)Art(definition.Kind);
-            bool ready=await ResourceInventoryIcons.Bake(this,icons);
-            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())ResourceIconsReady=ready;
+            ResourceIconsReady=InventoryResources.All.Count==icons.Count;
         }
         catch(Exception error)
         {
-            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())GD.PushError("Resource thumbnails: "+error);
+            GD.PushError("Resource illustrations: "+error);
         }
     }
 
