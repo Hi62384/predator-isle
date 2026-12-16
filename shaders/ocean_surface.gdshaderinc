@@ -114,6 +114,12 @@ void vertex(){
             VERTEX.y+=ocean_geometry.x;
         }
     }
+    // The fragment compares scene depth to the displaced water surface.
+    // The old vertex stage published world_position BEFORE applying swell;
+    // shallow-water thickness, occlusion and refractive edges consequently
+    // followed an invisible flat sea plane rather than rendered wave crests.
+    // Keep XZ sampling stationary above, then publish the true position.
+    world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 }
 
 // Packed linear-data tile: RG signed smooth wave slopes; B continuous foam
