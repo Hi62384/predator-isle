@@ -362,7 +362,10 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     vec4 result=low+high*(1.0-low.a);
     // When flying above the low deck, the nearer cirrus layer must be
     // composited first for downward views.
-    if(cloud_altitude(origin)>9.0 && dir.y<0.0)result=high+low*(1.0-high.a);
+    vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
+    if(high_interval.y>high_interval.x &&
+        (interval.y<=interval.x || high_interval.x<interval.x))
+        result=high+low*(1.0-high.a);
     vec4 shafts=atmospheric_shafts(origin,dir,weather,sun_dir,quality,day);
     // Scattered light is additive and cannot change cloud optical alpha.
     return vec4(result.rgb+shafts.rgb*mix(1.0,.18,result.a),result.a);
