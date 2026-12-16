@@ -402,7 +402,11 @@ vec3 id_color(int id) {
 // A locally continuous signed-basis transition keeps the same orientation
 // outside the near-zero region while avoiding a hard phase flip inside it.
 float terrain_projection_sign(float component) {
- return clamp(component/.18,-1.0,1.0);
+ // A triplanar plane has vanishing weight at this boundary. Preserve the
+ // original ±1 texture phase for its meaningful weights; within the tiny
+ // transition use a smooth signed basis rather than a discontinuous flip.
+ float x=clamp(component/.18,-1.0,1.0);
+ return x*(1.5-.5*x*x);
 }
 void sample_layer(int id,vec3 p,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient) {
  surface=vec4(0.0); gradient=vec3(0.0);
