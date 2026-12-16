@@ -15,7 +15,9 @@ internal sealed class OceanSpectrumPlayback : IDisposable
     private static readonly string[] Names={"swell","wind","chop"};
     private readonly OceanSpectrumSolver solver=new();
     private readonly byte[][] staging=OceanSpectrumSolver.AllocateFrame();
+    private readonly byte[][] orbitalStaging=OceanSpectrumSolver.AllocateFrame();
     private readonly ImageTexture?[][] textures={new ImageTexture?[3],new ImageTexture?[3]};
+    private readonly ImageTexture?[][] orbitalTextures={new ImageTexture?[3],new ImageTexture?[3]};
     private readonly List<ShaderMaterial> consumers=new(5);
     private Task<double>? pending;
     private double requested,fromTime,toTime,playbackTime;
@@ -40,7 +42,7 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         pending=Task.Run(()=>
         {
             var clock=Stopwatch.StartNew();
-            solver.Compute(time,staging);
+            solver.Compute(time,staging,orbitalStaging);
             return clock.Elapsed.TotalMilliseconds;
         });
     }
@@ -52,6 +54,9 @@ internal sealed class OceanSpectrumPlayback : IDisposable
             using var image=Image.CreateFromData(n,n,true,Image.Format.Rgbaf,staging[i]);
             if(textures[slot][i] is {} texture)texture.Update(image);
             else textures[slot][i]=ImageTexture.CreateFromImage(image);
+            using var orbit=Image.CreateFromData(n,n,true,Image.Format.Rgbaf,orbitalStaging[i]);
+            if(orbitalTextures[slot][i] is {} orbital)orbital.Update(orbit);
+            else orbitalTextures[slot][i]=ImageTexture.CreateFromImage(orbit);
         }
         PublishedFrames++;
     }
@@ -64,9 +69,12 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         {
             material.SetShaderParameter("ocean_spectral_"+Names[i],textures[currentSlot][i]!);
             material.SetShaderParameter("ocean_spectral_next_"+Names[i],textures[1-currentSlot][i]!);
+            material.SetShaderParameter("ocean_spectral_orbit_"+Names[i],orbitalTextures[currentSlot][i]!);
+            material.SetShaderParameter("ocean_spectral_orbit_next_"+Names[i],orbitalTextures[1-currentSlot][i]!);
         }
         material.SetShaderParameter("ocean_spectrum_enabled",true);
         material.SetShaderParameter("ocean_spectrum_dynamic",true);
+        material.SetShaderParameter("ocean_orbit_enabled",true);
         material.SetShaderParameter("ocean_spectrum_mix",fraction);
     }
     private void BindAll()
@@ -81,7 +89,7 @@ internal sealed class OceanSpectrumPlayback : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         if(pending is not null)throw new InvalidOperationException("Cannot seek during asynchronous ocean evolution.");
-        var timer=Stopwatch.StartNew();solver.Compute(time,staging);
+        var timer=Stopwatch.StartNew();solver.Compute(time,staging,orbitalStaging);
         LastSolveMilliseconds=timer.Elapsed.TotalMilliseconds;
         if(!initialized){Upload(0);Upload(1);initialized=true;}
         else Upload(currentSlot);
@@ -143,5 +151,6 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         pending=null;
         consumers.Clear();
         foreach(var slot in textures)foreach(var texture in slot)texture?.Dispose();
+        foreach(var slot in orbitalTextures)foreach(var texture in slot)texture?.Dispose();
     }
 }

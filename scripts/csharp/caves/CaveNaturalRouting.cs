@@ -22,10 +22,15 @@ internal static class CaveNaturalRouting
         // Tight passages are preferentially level. Graded reaches retain
         // more conservative widths and floor clearance until the same
         // fine-grid collision proof can be extended to the steepest grades.
-        bool tight=form<.32&&Math.Abs(a.Y-b.Y)<.015;
-        double w=tight?1.30+variation*.35:form<.75?2.9+variation*.65:
-            form<.91?4.0+variation*1.4:3.0+variation*.6;
-        double h=tight?2.70+variation*.35:form<.91?3.65+variation*.55:5.0+variation*1.0;
+        // Low through-passages should dominate. Steeper walking grades keep
+        // the existing clearance allowance, while the occasional gallery
+        // remains wider. Sizes vary continuously rather than switching every
+        // route into one of two identical tall corridor templates.
+        bool tight=form<.58&&Math.Abs(a.Y-b.Y)<.015;
+        double w=tight?1.35+variation*.40:form<.88?2.15+variation*.65:
+            form<.97?3.35+variation*.95:2.75+variation*.85;
+        double h=tight?2.35+variation*.48:form<.88?2.85+variation*.50:
+            form<.97?3.60+variation*.65:4.25+variation*.75;
         return new Vector2((float)Math.Min(width,w),(float)Math.Min(height,h));
     }
 

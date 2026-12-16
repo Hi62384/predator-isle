@@ -15,6 +15,9 @@ uniform float ocean_grid_intervals = 256.0;
 uniform sampler2D ocean_detail_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool ocean_detail_enabled = false;
 varying vec3 world_position;
+// Wave shading uses the original Fourier parameterization even when the
+// rendered vertex receives physical horizontal choppy displacement.
+varying vec2 ocean_reference_xz;
 // x = actual vertical displacement, yz = world-space slope. Interpolated
 // only in the dense part of the grid; both height and slope fade to zero
 // before the large outer triangles. No high-frequency vertex aliasing.
@@ -29,22 +32,25 @@ varying float ocean_chop_weight;
 float ocean_grid_axis(float value,float altitude){
     float half_span=ocean_span*.5;
     float u=clamp(abs(value)/max(half_span,.001),0.0,1.0);
-    float mapped;
-    if(ocean_grid_intervals>192.0){
-        float scale=min(1.0,half_span/128.0);
-        float core=16.0*scale,middle=40.0*scale,outer=64.0*scale;
-        if(u<=.5)mapped=u*core*2.0;
-        else if(u<=.875)mapped=mix(core,middle,(u-.5)/.375);
-        else if(u<=.96875)mapped=mix(middle,outer,(u-.875)/.09375);
-        else mapped=mix(outer,half_span,(u-.96875)/.03125);
-    }else{
-        float core=min(max(32.0,altitude*.68),half_span*.35);
-        float middle=min(max(64.0,altitude*2.35),half_span*.75);
-        if(u<=.5)mapped=u*core*2.0;
-        else if(u<=.75)mapped=mix(core,middle,(u-.5)*4.0);
-        else mapped=mix(middle,half_span,(u-.75)*4.0);
-    }
-    return sign(value)*mapped;
+    // The 256 and 128 vertex tiers sample precisely the same *continuous*
+    // coordinate mapping. The previous branch on ocean_grid_intervals
+    // remapped the entire ocean abruptly at the 28-38m camera threshold,
+    // shifting wave crests directly below the player despite a world-anchored
+    // spectrum. Morph only as altitude changes, never when mesh LOD changes.
+    float scale=min(1.0,half_span/128.0);
+    float core=16.0*scale,middle=40.0*scale,outer=64.0*scale;
+    float near_mapped;
+    if(u<=.5)near_mapped=u*core*2.0;
+    else if(u<=.875)near_mapped=mix(core,middle,(u-.5)/.375);
+    else if(u<=.96875)near_mapped=mix(middle,outer,(u-.875)/.09375);
+    else near_mapped=mix(outer,half_span,(u-.96875)/.03125);
+    float aerial_core=min(max(32.0,altitude*.68),half_span*.35);
+    float aerial_middle=min(max(64.0,altitude*2.35),half_span*.75);
+    float aerial_mapped;
+    if(u<=.5)aerial_mapped=u*aerial_core*2.0;
+    else if(u<=.75)aerial_mapped=mix(aerial_core,aerial_middle,(u-.5)*4.0);
+    else aerial_mapped=mix(aerial_middle,half_span,(u-.75)*4.0);
+    return sign(value)*mix(near_mapped,aerial_mapped,smoothstep(40.0,100.0,altitude));
 }
 vec2 ocean_world_gradient(vec2 dx,vec2 dy,float value_dx,float value_dy){
     float det=dx.x*dy.y-dx.y*dy.x;
@@ -58,12 +64,13 @@ void vertex(){
         VERTEX.z=ocean_grid_axis(VERTEX.z,altitude);
     }
     world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+    ocean_reference_xz=world_position.xz;
     ocean_geometry=vec4(0.0);
     ocean_geometry_weight=0.0;
     ocean_chop_weight=0.0;
     if(ocean_span>0.0 && wave_height>0.0){
         float edge=max(abs(VERTEX.x),abs(VERTEX.z));
-        float aerial=ocean_grid_intervals<192.0?smoothstep(45.0,95.0,altitude):0.0;
+        float aerial=smoothstep(45.0,95.0,altitude);
         float reach=mix(62.0,min(1450.0,altitude*2.2),aerial);
         float fade=(1.0-smoothstep(reach*.68,reach,edge))*(1.0-smoothstep(650.0,900.0,altitude));
         ocean_geometry_weight=fade;
@@ -83,7 +90,7 @@ void vertex(){
             swell_depth=mix(shore.r,80.0,aerial*(1.0-shore.a));
 #endif
             swell+=ocean_deep_swell(p,t,mesh_footprint,swell_depth,amp);
-            float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
+            float chop=(1.0-smoothstep(18.0,52.0,altitude))*(1.0-smoothstep(12.0,31.0,edge));
             ocean_chop_weight=chop*fade;
             if(chop>.001){vec4 wavelet=ocean_chop(p,t,.25);wavelet.w*=.10;swell+=wavelet*chop;}
             // Two additional atlas taps only for shallow connected vertices.
@@ -109,8 +116,24 @@ void vertex(){
             // Camera-dependent grid/slope offsets previously shifted the
             // foam itself at every grid snap. Keep foam attached to world XZ.
             VERTEX.y+=ocean_geometry.x;
+            // Horizontal orbital wave motion sharpens leading crests and
+            // compresses surface foam without stretching normal-map UVs.
+            // Fade with the same geometry and seabed clearance as height,
+            // and omit unresolved large outer grid intervals.
+            if(ocean_orbit_enabled&&mesh_footprint<1.75){
+                float lateral=1.0-smoothstep(24.0,57.0,edge);
+                if(lateral>.001)
+                    VERTEX.xz+=ocean_spectral_orbit(p,mesh_footprint)*
+                        amp*fade*attenuation*lateral;
+            }
         }
     }
+    // The fragment compares scene depth to the displaced water surface.
+    // The old vertex stage published world_position BEFORE applying swell;
+    // shallow-water thickness, occlusion and refractive edges consequently
+    // followed an invisible flat sea plane rather than rendered wave crests.
+    // Keep XZ sampling stationary above, then publish the true position.
+    world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 }
 
 // Packed linear-data tile: RG signed smooth wave slopes; B continuous foam
@@ -161,7 +184,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
     float safe_depth=mix(depth,shore_field.r,shore_field.a);
     float attenuation=min(smoothstep(.08,1.65,safe_depth),max(safe_depth,0.0)*.68/max(amp*1.2,.001));
     attenuation=clamp(attenuation,0.0,1.0);
-    vec2 p=world_position.xz;
+    vec2 p=ocean_reference_xz;
     float t=ocean_time();
     vec4 surface=vec4(0.0);
     if(amp>0.0){

@@ -395,23 +395,36 @@ vec3 id_color(int id) {
  if(id==8) return vec3(0.88,0.4,0.2);
  return vec3(0.45,0.25,0.6);
 }
+// The sign of an interpolated normal is not a stable UV basis: when a
+// projected normal component crosses zero across a triangle or between ring
+// tessellations, sign(n) changes from -1 to +1, mirroring that texture's
+// height coordinate (and its normal map) with a visible triangular seam.
+// A locally continuous signed-basis transition keeps the same orientation
+// outside the near-zero region while avoiding a hard phase flip inside it.
+float terrain_projection_sign(float component) {
+ // A triplanar plane has vanishing weight at this boundary. Preserve the
+ // original ±1 texture phase for its meaningful weights; within the tiny
+ // transition use a smooth signed basis rather than a discontinuous flip.
+ float x=clamp(component/.18,-1.0,1.0);
+ return x*(1.5-.5*x*x);
+}
 void sample_layer(int id,vec3 p,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient) {
  surface=vec4(0.0); gradient=vec3(0.0);
  // Flat surfaces take one projection; far surfaces skip all normal fetches.
  if(projection.x>0.002) {
-  vec2 uv=vec2(p.z,-p.y*sign(n.x));
-  vec4 s; vec3 t; projected_surface(id,uv,vec2(dx.z,-dx.y*sign(n.x)),vec2(dy.z,-dy.y*sign(n.x)),fine,s,t); surface+=s*projection.x;
-  gradient+=vec3(0.0,-t.y*sign(n.x),t.x)*projection.x;
+  vec2 uv=vec2(p.z,-p.y*terrain_projection_sign(n.x));
+  vec4 s; vec3 t; projected_surface(id,uv,vec2(dx.z,-dx.y*terrain_projection_sign(n.x)),vec2(dy.z,-dy.y*terrain_projection_sign(n.x)),fine,s,t); surface+=s*projection.x;
+  gradient+=vec3(0.0,-t.y*terrain_projection_sign(n.x),t.x)*projection.x;
  }
  if(projection.y>0.002) {
-  vec2 uv=vec2(p.x,-p.z*sign(n.y));
-  vec4 s; vec3 t; projected_surface(id,uv,vec2(dx.x,-dx.z*sign(n.y)),vec2(dy.x,-dy.z*sign(n.y)),fine,s,t); surface+=s*projection.y;
-  gradient+=vec3(t.x,0.0,-t.y*sign(n.y))*projection.y;
+  vec2 uv=vec2(p.x,-p.z*terrain_projection_sign(n.y));
+  vec4 s; vec3 t; projected_surface(id,uv,vec2(dx.x,-dx.z*terrain_projection_sign(n.y)),vec2(dy.x,-dy.z*terrain_projection_sign(n.y)),fine,s,t); surface+=s*projection.y;
+  gradient+=vec3(t.x,0.0,-t.y*terrain_projection_sign(n.y))*projection.y;
  }
  if(projection.z>0.002) {
-  vec2 uv=vec2(p.x,p.y*sign(n.z));
-  vec4 s; vec3 t; projected_surface(id,uv,vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t); surface+=s*projection.z;
-  gradient+=vec3(t.x,t.y*sign(n.z),0.0)*projection.z;
+  vec2 uv=vec2(p.x,p.y*terrain_projection_sign(n.z));
+  vec4 s; vec3 t; projected_surface(id,uv,vec2(dx.x,dx.y*terrain_projection_sign(n.z)),vec2(dy.x,dy.y*terrain_projection_sign(n.z)),fine,s,t); surface+=s*projection.z;
+  gradient+=vec3(t.x,t.y*terrain_projection_sign(n.z),0.0)*projection.z;
  }
 }
 
@@ -430,16 +443,16 @@ vec3 ambient_gradient(int id,float metres,vec3 dx,vec3 dy,vec3 n,vec3 projection
  dx/=metres;dy/=metres;
  vec3 g=vec3(0.0);
  if(projection.x>0.002) {
-  vec2 t=ambient_slope(id,vec2(p.z,-p.y*sign(n.x)),vec2(dx.z,-dx.y*sign(n.x)),vec2(dy.z,-dy.y*sign(n.x)));
-  g+=vec3(0.0,-t.y*sign(n.x),t.x)*projection.x;
+  vec2 t=ambient_slope(id,vec2(p.z,-p.y*terrain_projection_sign(n.x)),vec2(dx.z,-dx.y*terrain_projection_sign(n.x)),vec2(dy.z,-dy.y*terrain_projection_sign(n.x)));
+  g+=vec3(0.0,-t.y*terrain_projection_sign(n.x),t.x)*projection.x;
  }
  if(projection.y>0.002) {
-  vec2 t=ambient_slope(id,vec2(p.x,-p.z*sign(n.y)),vec2(dx.x,-dx.z*sign(n.y)),vec2(dy.x,-dy.z*sign(n.y)));
-  g+=vec3(t.x,0.0,-t.y*sign(n.y))*projection.y;
+  vec2 t=ambient_slope(id,vec2(p.x,-p.z*terrain_projection_sign(n.y)),vec2(dx.x,-dx.z*terrain_projection_sign(n.y)),vec2(dy.x,-dy.z*terrain_projection_sign(n.y)));
+  g+=vec3(t.x,0.0,-t.y*terrain_projection_sign(n.y))*projection.y;
  }
  if(projection.z>0.002) {
-  vec2 t=ambient_slope(id,vec2(p.x,p.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)));
-  g+=vec3(t.x,t.y*sign(n.z),0.0)*projection.z;
+  vec2 t=ambient_slope(id,vec2(p.x,p.y*terrain_projection_sign(n.z)),vec2(dx.x,dx.y*terrain_projection_sign(n.z)),vec2(dy.x,dy.y*terrain_projection_sign(n.z)));
+  g+=vec3(t.x,t.y*terrain_projection_sign(n.z),0.0)*projection.z;
  }
  return g-n*dot(g,n);
 }
@@ -532,7 +545,19 @@ void fragment() {
  vec3 forest_dx=dFdx(forest_local_position),forest_dy=dFdy(forest_local_position);
  vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
  if(!FRONT_FACING)n=-n; // Undo the engine's two-sided normal flip, matching the original world-space varying.
- vec3 projection=pow(abs(n),vec3(6.0)); projection/=dot(projection,vec3(1.0));
+ // Terrain rings may use filtered lighting normals even though their
+ // material controls represent the canonical world surface. Sampling triplanar
+ // rock/soil with the ring-dependent geometry normal changes the material
+ // mixture across LOD, creating rectangular and triangular tone patches.
+ // Keep the lateral direction but use the encoded canonical inclination.
+ float canonical_projection_up=terrain_material_up(n);
+ float normal_xz=length(n.xz);
+ float canonical_lateral=sqrt(max(0.0,1.0-canonical_projection_up*canonical_projection_up));
+ vec3 material_projection_normal=normal_xz>.0001
+     ?vec3(n.x*canonical_lateral/normal_xz,canonical_projection_up,n.z*canonical_lateral/normal_xz)
+     :vec3(0.0,1.0,0.0);
+ vec3 projection=pow(abs(material_projection_normal),vec3(6.0));
+ projection/=max(dot(projection,vec3(1.0)),0.00001);
  float fine=1.0-smoothstep(detail_distance*0.35,detail_distance,view_distance);
  if(debug_view==7 || debug_view==18 || diagnostic_surface==2) fine=0.0;
 

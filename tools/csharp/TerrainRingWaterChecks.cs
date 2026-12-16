@@ -91,8 +91,31 @@ internal static class TerrainRingWaterChecks
         mixed.C3[dryOwner*4]=255*65536;
         mixed.Vertices[marineCorner].Y=uv[marineCorner].X-6;
         var crossing=TerrainRingWater.Build(coastalTile with{Products=mixed},0,false,true);
-        require(crossing.Count>0 && crossing[(int)Mesh.ArrayType.Index].AsInt32Array().Take(3).SequenceEqual(grid.Indices.ToArray().Take(3)),
-            "Shoreline clipped a mixed triangle with underwater ground and biome ownership at different corners");
+        require(crossing.Count>0,"Water ownership and depth have an overlapping interior region.");
+        var crossingIndices=crossing[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var crossingVertices=crossing[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        require(crossingIndices.Length>=3&&crossingIndices.Length%3==0,
+            "Clipped shoreline did not emit complete triangles.");
+        // Ownership and positive depth are on *different* source corners:
+        // accepting the uncut source triangle is the original false-positive
+        // wedge responsible for long angular shore artifacts.
+        require(!crossingIndices.Take(3).SequenceEqual(grid.Indices.ToArray().Take(3)),
+            "Mixed dry/owned shoreline incorrectly retained an entire source triangle.");
+        double emittedArea=0,originalArea=0;
+        for(int i=0;i<crossingIndices.Length;i+=3)
+        {
+            Vector3 a=crossingVertices[crossingIndices[i]],b=crossingVertices[crossingIndices[i+1]],
+                c=crossingVertices[crossingIndices[i+2]];
+            emittedArea+=Math.Abs((b.X-a.X)*(c.Z-a.Z)-(b.Z-a.Z)*(c.X-a.X))*.5;
+        }
+        for(int i=0;i<grid.Indices.Length;i+=3)
+        {
+            int a=grid.Indices.Span[i],b=grid.Indices.Span[i+1],c=grid.Indices.Span[i+2];
+            Vector3 v0=vertices[a],v1=vertices[b],v2=vertices[c];
+            originalArea+=Math.Abs((v1.X-v0.X)*(v2.Z-v0.Z)-(v1.Z-v0.Z)*(v2.X-v0.X))*.5;
+        }
+        require(emittedArea>0&&emittedArea<originalArea*.25,
+            "Mixed shoreline retained an unrealistically large dry-water wedge.");
         // Badlands ownership is encoded independently of mountain ownership.
         // A pure badlands pond must not disappear merely because no mountain
         // vertices occur in the same patch.

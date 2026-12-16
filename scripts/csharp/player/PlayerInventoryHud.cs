@@ -79,7 +79,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
+        // Godot's shared imported textures may also be used by crafting and the hotbar.
         icons.Clear();
     }
 

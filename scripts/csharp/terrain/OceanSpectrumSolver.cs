@@ -7,7 +7,7 @@ namespace PredatorIsle.Terrain;
 /// <summary>
 /// Portable, deterministic spectral gravity/capillary waves. A bounded CPU
 /// worker evaluates Hermitian Fourier coefficients at their own dispersion
-/// frequencies and performs two packed inverse FFTs per cascade. No Godot
+/// frequencies and performs three packed inverse FFTs per cascade. No Godot
 /// or rendering API is used by the numerical solver.
 /// </summary>
 internal sealed class OceanSpectrumSolver
@@ -48,11 +48,14 @@ internal sealed class OceanSpectrumSolver
         return frame;
     }
 
-    internal void Compute(double time,byte[][] destination)
+    internal void Compute(double time,byte[][] destination,byte[][]? orbitDestination=null)
     {
         if(!double.IsFinite(time))throw new ArgumentOutOfRangeException(nameof(time));
         if(destination.Length!=BandCount)throw new ArgumentException("Invalid spectrum destination.");
-        for(int i=0;i<bands.Length;i++)bands[i].Compute(time,destination[i]);
+        if(orbitDestination is not null&&orbitDestination.Length!=BandCount)
+            throw new ArgumentException("Invalid orbital destination.",nameof(orbitDestination));
+        for(int i=0;i<bands.Length;i++)
+            bands[i].Compute(time,destination[i],orbitDestination?[i]);
     }
 
     // An independent direct-mode sum at selected lattice points catches
@@ -71,17 +74,25 @@ internal sealed class OceanSpectrumSolver
     {
         private readonly Specification spec;
         private readonly Mode[] modes;
-        private readonly Complex[] heightCurvature,slopes;
+        private readonly Complex[] heightCurvature,slopes,horizontal;
         private readonly Complex[] roots;
         private readonly int[] reverse;
-        private readonly float[] pixels;
+        // Adapted from the persistent whitecap accumulation in
+        // 2Retr0/GodotOceanWaves assets/shaders/compute/fft_unpack.glsl (MIT).
+        // Here the CPU FFT also advects the accumulated foam through its
+        // periodic, world-anchored cascade instead of treating it as a fresh
+        // thresholded procedural-noise image on every frame.
+        private readonly float[] foamHistory, foamNext;
+        private double previousTime=double.NaN;
+        private readonly float[] pixels,orbitPixels;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
         internal Band(Specification specification)
         {
             spec=specification;n=spec.Size;
-            heightCurvature=new Complex[n*n];slopes=new Complex[n*n];
-            roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
+            heightCurvature=new Complex[n*n];slopes=new Complex[n*n];horizontal=new Complex[n*n];
+            roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];orbitPixels=new float[MipFloatCount(n)];
+            foamHistory=new float[n*n];foamNext=new float[n*n];
             int bits=0;
             for(int width=n;width>1;width/=2)bits++;
             for(int i=0;i<n;i++)
@@ -126,7 +137,7 @@ internal sealed class OceanSpectrumSolver
 
         private void Transform(double time)
         {
-            Array.Clear(heightCurvature);Array.Clear(slopes);
+            Array.Clear(heightCurvature);Array.Clear(slopes);Array.Clear(horizontal);
             Complex imaginary=Complex.ImaginaryOne;
             foreach(var mode in modes)
             {
@@ -135,12 +146,19 @@ internal sealed class OceanSpectrumSolver
                 Complex h=Complex.FromPolarCoordinates(mode.Amplitude*.5,mode.Phase-mode.Omega*time);
                 Complex c=h*mode.K2;
                 Complex dx=h*(imaginary*mode.Kx),dz=h*(imaginary*mode.Kz);
+                // Tessendorf's horizontal orbital displacement is the
+                // Fourier height multiplied by -i k/|k| in each axis.
+                // Pack both real fields into a third inverse FFT.
+                double k=Math.Sqrt(mode.K2);
+                Complex hx=h*(-imaginary*mode.Kx/k),hz=h*(-imaginary*mode.Kz/k);
+                horizontal[mode.Positive]+=hx+imaginary*hz;
+                horizontal[mode.Negative]+=Complex.Conjugate(hx)+imaginary*Complex.Conjugate(hz);
                 heightCurvature[mode.Positive]+=h+imaginary*c;
                 heightCurvature[mode.Negative]+=Complex.Conjugate(h)+imaginary*Complex.Conjugate(c);
                 slopes[mode.Positive]+=dx+imaginary*dz;
                 slopes[mode.Negative]+=Complex.Conjugate(dx)+imaginary*Complex.Conjugate(dz);
             }
-            Inverse2D(heightCurvature);Inverse2D(slopes);
+            Inverse2D(heightCurvature);Inverse2D(slopes);Inverse2D(horizontal);
         }
         private void Inverse2D(Complex[] field)
         {
@@ -171,11 +189,31 @@ internal sealed class OceanSpectrumSolver
             double t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);
         }
 
-        internal void Compute(double time,byte[] destination)
+        internal void Compute(double time,byte[] destination,byte[]? orbitDestination)
         {
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
+            if(orbitDestination is not null&&orbitDestination.Length!=orbitPixels.Length*sizeof(float))
+                throw new ArgumentException("Invalid horizontal spectrum buffer size.",nameof(orbitDestination));
             Transform(time);
             double referenceK=Math.Tau*spec.Peak/spec.Period;
+            double delta=double.IsFinite(previousTime)?time-previousTime:0;
+            bool reset=delta<=0||delta>2.0;
+            double frameSeconds=reset?0:delta;
+            double attenuation=Math.Exp(-frameSeconds/2.1);
+            // Deep water group velocity is half the gravity-wave phase speed.
+            // Convert metres/sec to lattice cells per frame; the cascade's
+            // material rotation is applied downstream in world space.
+            double peakK=referenceK;
+            double drift=frameSeconds*.5*Math.Sqrt(Gravity/peakK)*n/spec.Period;
+            double BilinearPeriodic(double x,double z)
+            {
+                x-=Math.Floor(x/n)*n;z-=Math.Floor(z/n)*n;
+                int ix=(int)x,iz=(int)z,jx=(ix+1)%n,jz=(iz+1)%n;
+                double fx=x-ix,fz=z-iz;
+                double a=foamHistory[ix+iz*n]*(1-fx)+foamHistory[jx+iz*n]*fx;
+                double b=foamHistory[ix+jz*n]*(1-fx)+foamHistory[jx+jz*n]*fx;
+                return a*(1-fz)+b*fz;
+            }
             for(int i=0;i<n*n;i++)
             {
                 double h=heightCurvature[i].Real,compression=heightCurvature[i].Imaginary;
@@ -192,12 +230,46 @@ internal sealed class OceanSpectrumSolver
                 // a simulated 3D breaking fluid or the full choppy Jacobian.
                 double energy=curvature/(spec.Cap*referenceK*referenceK);
                 double coverage=Smooth(.58,.87,s)*Smooth(.48,1.34,energy);
+                // Spectral choppy-wave compression (GodotOceanWaves'
+                // fft_unpack Jacobian), evaluated with periodic differences.
+                int x=i%n,z=i/n;
+                int xm=(x+n-1)%n,xp=(x+1)%n;
+                int zm=(z+n-1)%n,zp=(z+1)%n;
+                double derivative=spec.Cap*.90*n/(2*spec.Period);
+                double dxx=(horizontal[xp+z*n].Real-horizontal[xm+z*n].Real)*derivative;
+                double dzz=(horizontal[x+zp*n].Imaginary-horizontal[x+zm*n].Imaginary)*derivative;
+                double dxz=(horizontal[x+zp*n].Real-horizontal[x+zm*n].Real)*derivative;
+                double dzx=(horizontal[xp+z*n].Imaginary-horizontal[xm+z*n].Imaginary)*derivative;
+                double jacobian=(1+dxx)*(1+dzz)-dxz*dzx;
+                double mechanical=Smooth(.035,.22,1.0-jacobian)*Smooth(.52,.87,s);
+                double breaking=Math.Max(ResolveWhitecapCoverage(coverage),mechanical*.55);
+                // Formation is driven by the current Fourier crest state.
+                // Existing foam is transported, then fades even as the
+                // breaking front passes. No arbitrary scrolling of height
+                // or normals and no frame-rate-dependent accumulation.
+                double retained=reset?0:BilinearPeriodic(i%n-drift,i/n)*attenuation;
+                double accumulated=retained+(1-retained)*breaking*
+                    (reset?0.34:Math.Min(1,frameSeconds*2.7));
+                foamNext[i]=(float)Math.Clamp(accumulated,0,0.88);
                 int p=4*i;
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
-                pixels[p+3]=(float)ResolveWhitecapCoverage(coverage);
+                pixels[p+3]=foamNext[i];
+                if(orbitDestination is not null)
+                {
+                    // A second RGBA float cascade carries the actual Fourier
+                    // particle orbit in metres, preserving complete normal and
+                    // whitecap channels in the original spectrum. The same
+                    // world-space UV and mip phase are used for both textures.
+                    orbitPixels[p]=(float)Math.Clamp(.5+.5*horizontal[i].Real*.43/1.16,0,1);
+                    orbitPixels[p+1]=(float)Math.Clamp(.5+.5*horizontal[i].Imaginary*.43/1.16,0,1);
+                    orbitPixels[p+2]=.5f;
+                    orbitPixels[p+3]=1f;
+                }
             }
+            Array.Copy(foamNext,foamHistory,foamHistory.Length);
+            previousTime=time;
             // Prefilter positive coverage, not a threshold applied to an
             // averaged normal. Every mip is a true area average and the
             // coarsest foam texel preserves mean coverage exactly.
@@ -211,10 +283,15 @@ internal sealed class OceanSpectrumSolver
                     int a=offset+4*(2*x+2*z*size)+c;
                     pixels[nextOffset+4*(x+z*next)+c]=(pixels[a]+pixels[a+4]+
                         pixels[a+4*size]+pixels[a+4*size+4])*.25f;
+                    if(orbitDestination is not null)
+                        orbitPixels[nextOffset+4*(x+z*next)+c]=(orbitPixels[a]+orbitPixels[a+4]+
+                            orbitPixels[a+4*size]+orbitPixels[a+4*size+4])*.25f;
                 }
                 size=next;offset=nextOffset;
             }
             Buffer.BlockCopy(pixels,0,destination,0,destination.Length);
+            if(orbitDestination is not null)
+                Buffer.BlockCopy(orbitPixels,0,orbitDestination,0,orbitDestination.Length);
         }
 
         internal double VerifyAgainstDirect(double time)
@@ -225,17 +302,22 @@ internal sealed class OceanSpectrumSolver
             {
                 int x=(i*17+3)%n,z=(i*29+5)%n,index=x+z*n;
                 double px=x*spec.Period/n,pz=z*spec.Period/n;
-                double h=0,c=0,dx=0,dz=0;
+                double h=0,c=0,dx=0,dz=0,hx=0,hz=0;
                 foreach(var mode in modes)
                 {
                     double phase=mode.Kx*px+mode.Kz*pz+mode.Phase-mode.Omega*time;
                     double wave=mode.Amplitude*Math.Cos(phase),derivative=-mode.Amplitude*Math.Sin(phase);
                     h+=wave;c+=wave*mode.K2;dx+=derivative*mode.Kx;dz+=derivative*mode.Kz;
+                    double k=Math.Sqrt(mode.K2);
+                    hx+=mode.Amplitude*Math.Sin(phase)*mode.Kx/k;
+                    hz+=mode.Amplitude*Math.Sin(phase)*mode.Kz/k;
                 }
                 error=Math.Max(error,Math.Abs(h-heightCurvature[index].Real));
                 error=Math.Max(error,Math.Abs(c-heightCurvature[index].Imaginary));
                 error=Math.Max(error,Math.Abs(dx-slopes[index].Real));
                 error=Math.Max(error,Math.Abs(dz-slopes[index].Imaginary));
+                error=Math.Max(error,Math.Abs(hx-horizontal[index].Real));
+                error=Math.Max(error,Math.Abs(hz-horizontal[index].Imaginary));
             }
             return error;
         }

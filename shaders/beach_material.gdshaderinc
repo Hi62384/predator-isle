@@ -58,25 +58,25 @@ void beach_sample(int id,float metres,float angle,vec3 dx,vec3 dy,vec3 projectio
  if(q.x<0 && r.x>0)r.x=period-r.x;if(q.y<0 && r.y>0)r.y=period-r.y;if(q.z<0 && r.z>0)r.z=period-r.z;
  vec3 p=(forest_local_position+vec3(r)*.25)/metres,wp=world_position/metres;dx/=metres;dy/=metres;
  s=vec4(0);g=vec3(0);
- if(projection.x>.002){vec4 a;vec3 t;beach_plane(id,vec2(p.z,-p.y*sign(n.x)),vec2(wp.z,-wp.y*sign(n.x)),vec2(dx.z,-dx.y*sign(n.x)),vec2(dy.z,-dy.y*sign(n.x)),fine,a,t);s+=a*projection.x;g+=vec3(0,-t.y*sign(n.x),t.x)*projection.x;}
+ if(projection.x>.002){vec4 a;vec3 t;beach_plane(id,vec2(p.z,-p.y*terrain_projection_sign(n.x)),vec2(wp.z,-wp.y*terrain_projection_sign(n.x)),vec2(dx.z,-dx.y*terrain_projection_sign(n.x)),vec2(dy.z,-dy.y*terrain_projection_sign(n.x)),fine,a,t);s+=a*projection.x;g+=vec3(0,-t.y*terrain_projection_sign(n.x),t.x)*projection.x;}
  if(projection.y>.002){
   float orientation=id==3?beach_wind:0.0;
   mat2 rotation=mat2(vec2(cos(orientation),sin(orientation)),vec2(-sin(orientation),cos(orientation)));
-  vec2 uv=vec2(p.x,-p.z*sign(n.y));
+  vec2 uv=vec2(p.x,-p.z*terrain_projection_sign(n.y));
   if(id==3){
    // Rotate small local coordinates. Accumulate the tile origin modulo one
    // texture repeat so distant world coordinates retain sub-texel precision.
-   vec2 origin=material_origin.xz*vec2(1.0,-sign(n.y));
+   vec2 origin=material_origin.xz*vec2(1.0,-terrain_projection_sign(n.y));
    vec2 block=floor(origin/4096.0);
    vec2 phase=fract(block.x*fract(rotation[0]*4096.0/metres)
                    +block.y*fract(rotation[1]*4096.0/metres));
    phase=fract(phase+rotation*mod(origin,4096.0)/metres);
-   uv=rotation*(forest_local_position.xz*vec2(1.0,-sign(n.y))/metres)+phase;
+   uv=rotation*(forest_local_position.xz*vec2(1.0,-terrain_projection_sign(n.y))/metres)+phase;
   }
-  vec4 a;vec3 t;beach_plane(id,uv,rotation*vec2(wp.x,-wp.z*sign(n.y)),rotation*vec2(dx.x,-dx.z*sign(n.y)),rotation*vec2(dy.x,-dy.z*sign(n.y)),fine,a,t);
-  vec2 unrotated=transpose(rotation)*t.xy;s+=a*projection.y;g+=vec3(unrotated.x,0,-unrotated.y*sign(n.y))*projection.y;
+  vec4 a;vec3 t;beach_plane(id,uv,rotation*vec2(wp.x,-wp.z*terrain_projection_sign(n.y)),rotation*vec2(dx.x,-dx.z*terrain_projection_sign(n.y)),rotation*vec2(dy.x,-dy.z*terrain_projection_sign(n.y)),fine,a,t);
+  vec2 unrotated=transpose(rotation)*t.xy;s+=a*projection.y;g+=vec3(unrotated.x,0,-unrotated.y*terrain_projection_sign(n.y))*projection.y;
  }
- if(projection.z>.002){vec4 a;vec3 t;beach_plane(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,a,t);s+=a*projection.z;g+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
+ if(projection.z>.002){vec4 a;vec3 t;beach_plane(id,vec2(p.x,p.y*terrain_projection_sign(n.z)),vec2(wp.x,wp.y*terrain_projection_sign(n.z)),vec2(dx.x,dx.y*terrain_projection_sign(n.z)),vec2(dy.x,dy.y*terrain_projection_sign(n.z)),fine,a,t);s+=a*projection.z;g+=vec3(t.x,t.y*terrain_projection_sign(n.z),0)*projection.z;}
 }
 void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mixture,vec3 material_origin){
  float wet=beach_wet(),region=beach_control.y*15.0,angle=beach_angle();

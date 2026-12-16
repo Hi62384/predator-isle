@@ -62,7 +62,11 @@ internal static class CavePassageProfile
         // Low roof edges and irregular peaked/scalloped centers change the
         // cross section along and around the entire passage.
         double drop=size.Y*(.26+.40*n.Joint)*radial*radial;
-        double roof=y-size.Y-(.20+1.25*n.Roof*n.Roof+.45*n.Detail+.40*n.Joint*n.Joint)*HeightScale(size,room)+drop;
+        // Do not inflate every small route into a cathedral-height roof.
+        // The roof still undulates with independent bedding, joints and
+        // local fractures, but the clearance is principally the route's
+        // bounded headroom rather than an unconditional multi-metre bonus.
+        double roof=y-size.Y-(.08+.70*n.Roof*n.Roof+.32*n.Detail+.24*n.Joint*n.Joint)*HeightScale(size,room)+drop;
         double bevel=.18+.50*n.Joint;
         double blend=Math.Max(bevel-Math.Abs(side-roof),0);
         double surface=Math.Max(side,roof)+blend*blend/(4*bevel);
@@ -79,7 +83,7 @@ internal static class CavePassageProfile
         low=Math.Max(-y,Math.Max(radius-wide,y-size.Y-MaximumHeightExpansion*heightScale+
             size.Y*.26*near*near))-.002;
         high=Math.Max(FloorLimit(size,room)*FloorMask(radius,size,room)-y,
-            Math.Max(radius-narrow,y-size.Y-.20*heightScale+size.Y*.66*far*far)+.17)+.002;
+            Math.Max(radius-narrow,y-size.Y-.08*heightScale+size.Y*.66*far*far)+.17)+.002;
     }
 
     // Local volumetric distortion is proportional to the smaller aperture.
