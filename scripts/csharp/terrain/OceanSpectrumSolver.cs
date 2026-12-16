@@ -74,6 +74,13 @@ internal sealed class OceanSpectrumSolver
         private readonly Complex[] heightCurvature,slopes;
         private readonly Complex[] roots;
         private readonly int[] reverse;
+        // Adapted from the persistent whitecap accumulation in
+        // 2Retr0/GodotOceanWaves assets/shaders/compute/fft_unpack.glsl (MIT).
+        // Here the CPU FFT also advects the accumulated foam through its
+        // periodic, world-anchored cascade instead of treating it as a fresh
+        // thresholded procedural-noise image on every frame.
+        private readonly float[] foamHistory, foamNext;
+        private double previousTime=double.NaN;
         private readonly float[] pixels;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
@@ -82,6 +89,7 @@ internal sealed class OceanSpectrumSolver
             spec=specification;n=spec.Size;
             heightCurvature=new Complex[n*n];slopes=new Complex[n*n];
             roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
+            foamHistory=new float[n*n];foamNext=new float[n*n];
             int bits=0;
             for(int width=n;width>1;width/=2)bits++;
             for(int i=0;i<n;i++)
@@ -176,6 +184,24 @@ internal sealed class OceanSpectrumSolver
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
             Transform(time);
             double referenceK=Math.Tau*spec.Peak/spec.Period;
+            double delta=double.IsFinite(previousTime)?time-previousTime:0;
+            bool reset=delta<=0||delta>2.0;
+            double frameSeconds=reset?0:delta;
+            double attenuation=Math.Exp(-frameSeconds/2.1);
+            // Deep water group velocity is half the gravity-wave phase speed.
+            // Convert metres/sec to lattice cells per frame; the cascade's
+            // material rotation is applied downstream in world space.
+            double peakK=referenceK;
+            double drift=frameSeconds*.5*Math.Sqrt(Gravity/peakK)*n/spec.Period;
+            double BilinearPeriodic(double x,double z)
+            {
+                x-=Math.Floor(x/n)*n;z-=Math.Floor(z/n)*n;
+                int ix=(int)x,iz=(int)z,jx=(ix+1)%n,jz=(iz+1)%n;
+                double fx=x-ix,fz=z-iz;
+                double a=foamHistory[ix+iz*n]*(1-fx)+foamHistory[jx+iz*n]*fx;
+                double b=foamHistory[ix+jz*n]*(1-fx)+foamHistory[jx+jz*n]*fx;
+                return a*(1-fz)+b*fz;
+            }
             for(int i=0;i<n*n;i++)
             {
                 double h=heightCurvature[i].Real,compression=heightCurvature[i].Imaginary;
@@ -192,12 +218,23 @@ internal sealed class OceanSpectrumSolver
                 // a simulated 3D breaking fluid or the full choppy Jacobian.
                 double energy=curvature/(spec.Cap*referenceK*referenceK);
                 double coverage=Smooth(.58,.87,s)*Smooth(.48,1.34,energy);
+                double breaking=ResolveWhitecapCoverage(coverage);
+                // Formation is driven by the current Fourier crest state.
+                // Existing foam is transported, then fades even as the
+                // breaking front passes. No arbitrary scrolling of height
+                // or normals and no frame-rate-dependent accumulation.
+                double retained=reset?0:BilinearPeriodic(i%n-drift,i/n)*attenuation;
+                double accumulated=retained+(1-retained)*breaking*
+                    (reset?0.34:Math.Min(1,frameSeconds*2.7));
+                foamNext[i]=(float)Math.Clamp(accumulated,0,0.88);
                 int p=4*i;
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
-                pixels[p+3]=(float)ResolveWhitecapCoverage(coverage);
+                pixels[p+3]=foamNext[i];
             }
+            Array.Copy(foamNext,foamHistory,foamHistory.Length);
+            previousTime=time;
             // Prefilter positive coverage, not a threshold applied to an
             // averaged normal. Every mip is a true area average and the
             // coarsest foam texel preserves mean coverage exactly.
