@@ -83,11 +83,13 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         if(pending is not null)throw new InvalidOperationException("Cannot seek during asynchronous ocean evolution.");
         var timer=Stopwatch.StartNew();solver.Compute(time,staging);
         LastSolveMilliseconds=timer.Elapsed.TotalMilliseconds;
-        if(!initialized){Upload(0);Upload(1);initialized=true;}
-        else Upload(currentSlot);
+        // Reset both snapshots after a discontinuous seek. Otherwise a
+        // subsequent interpolation could blend against a stale future frame.
+        Upload(0);
+        Upload(1);
+        currentSlot=0;
+        initialized=true;
         fromTime=toTime=playbackTime=time;
-        // Both textures are sampled, even at zero blend; the inactive
-        // snapshot is deliberately retained as valid storage.
         BindAll();
     }
 
