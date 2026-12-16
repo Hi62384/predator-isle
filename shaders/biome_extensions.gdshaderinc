@@ -1,3 +1,4 @@
+#include "res://shaders/terrain_ground_footprint.gdshaderinc"
 // Numeric control atlas only, 32 bytes per terrain vertex, no PBR images per tile.
 #include "res://shaders/extension_atlas_lookup.gdshaderinc"
 vec3 extension_control(int id){
@@ -100,7 +101,7 @@ void shade_extension(float view_distance,int family,vec3 control,vec3 n,vec3 dx,
   float height=dot(bio,vec3(.3,.5,.2))*(family==3?.001: .003)*coverage;
   vec3 r1=cross(dy,n),r2=cross(n,dx);float denominator=dot(dx,r1);
   if(abs(denominator)>.000001)gradient-=clamp((r1*dFdx(height)+r2*dFdy(height))/denominator,vec3(-.25),vec3(.25))*extension_normals[family]*fine;
-  float luminous=family==3?spore_light*wet:step(.94,ground_field(world_position.xz/1900.0+vec2(81,17)))*feature*wet;
+  float luminous=family==3?spore_light*wet:step(.94,terrain_ground_field(world_position.xz/1900.0+vec2(81,17),1900.0,dx,dy))*feature*wet;
   float pulse=family==7?.94+.06*sin(TIME*.3+world_position.x/4000.0):1.0;
   emission=vec3(.12,.4,.31)*luminous*extension_emission[family]*pulse;
  }

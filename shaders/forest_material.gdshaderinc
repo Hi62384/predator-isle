@@ -1,3 +1,4 @@
+#include "res://shaders/terrain_ground_footprint.gdshaderinc"
 #include "res://shaders/terrain_material_sampling.gdshaderinc"
 // Terrain only. Scan-driven surfaces; environmental masks select at most three roles.
 uniform sampler2DArray forest_colors:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
@@ -93,7 +94,7 @@ void forest_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,fl
 void shade_forest(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 material_mix,out vec3 diagnostics,vec3 material_origin){
  float wet=forest_control.x,drain=forest_control.y,conifer=forest_ecology.x,clearing=forest_ecology.y;
  float slope=1.0-terrain_material_up(n);
- float broad=ground_field(world_position.xz/270.0+vec2(17,79));
+ float broad=terrain_ground_field(world_position.xz/270.0+vec2(17,79),270.0,dx,dy);
  float sheltered=(1.0-smoothstep(.25,.65,slope))*mix(.7,1.0,drain);
  float rock=clamp(smoothstep(.12,.5,slope)*forest_geology.x*1.9*forest_rock,0.0,1.0);
  float bank=(1.0-smoothstep(1.5,8.0,abs(world_position.y-water_level)))*smoothstep(.35,.7,wet);

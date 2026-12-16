@@ -5,18 +5,35 @@ uniform sampler3D cloud_volume_filtered : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cloud_jitter_map : repeat_enable, filter_nearest;
 #include "res://shaders/predator_cloud_optics.gdshaderinc"
 
-vec2 cloud_shell(vec3 o,vec3 d,float bottom,float top) {
+vec2 cloud_shell_interval(vec3 o,vec3 d,float bottom,float top,bool include_far_segment) {
     vec2 outer=cloud_sphere(o,d,top);
     float near=max(0.0,outer.x),far=min(110.0,outer.y);
+    vec2 ground=cloud_sphere(o,d,0.0);
+    if(ground.y>0.0&&ground.x>0.0)far=min(far,ground.x);
     if(far<=near)return vec2(1.0,-1.0);
     vec2 inner=cloud_sphere(o,d,bottom);
     if(inner.y>near && inner.x<far) {
-        if(inner.x>near)far=inner.x;
-        else near=max(near,inner.y);
+        if(inner.x<=near)near=max(near,inner.y);
+        else if(include_far_segment){
+            // As the far segment appears through the ray's range limit,
+            // grow its share continuously instead of changing the sample
+            // range discontinuously at the first visible texel.
+            float far_share=smoothstep(0.0,12.0,far-inner.y);
+            far=mix(inner.x,far,far_share);
+        }else far=inner.x;
     }
-    vec2 ground=cloud_sphere(o,d,0.0);
-    if(ground.y>0.0&&ground.x>0.0)far=min(far,ground.x);
     return vec2(near,far);
+}
+
+vec2 cloud_shell(vec3 o,vec3 d,float bottom,float top) {
+    return cloud_shell_interval(o,d,bottom,top,false);
+}
+
+vec2 cloud_volume_shell(vec3 o,vec3 d,float top) {
+    // Density is zero in the hollow part of the shell. Retaining the far
+    // side lets a grazing ray enter and leave that hollow continuously.
+    // Cutting at the first inner hit removed the entire far cloud at once.
+    return cloud_shell_interval(o,d,CLOUD_BASE,top,true);
 }
 
 vec3 volume_noise(vec3 uvw,float footprint) {
@@ -284,7 +301,7 @@ float cloud_direct_solar_transmission(vec3 dir,vec4 weather){
     if(weather.x<=.001)return 1.0;
     vec3 origin=predator_sky_camera*.001;
     origin.y=max(origin.y,.01);
-    vec2 hit=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
+    vec2 hit=cloud_volume_shell(origin,dir,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
     if(hit.y<=hit.x)return 1.0;
     float span=hit.y-hit.x;
     int steps=int(clamp(ceil(span/.095),12.0,48.0));
@@ -379,7 +396,7 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     float moon=smoothstep(0.02,0.3,moon_dir.y)*(0.5-0.5*dot(sun_dir,moon_dir));
     vec3 light=sun_dir.y>=0.0?sun_dir:moon_dir;
     vec3 solar_t=atmosphere_transmission(2.0,sun_dir.y);
-    vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(0.65,0.98,weather.x)));
+    vec2 interval=cloud_volume_shell(origin,dir,mix(3.9,6.15,smoothstep(0.65,0.98,weather.x)));
     vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day);
     vec4 low=vec4(0.0);
     if(interval.y>interval.x) {

@@ -1,3 +1,4 @@
+#include "res://shaders/terrain_ground_footprint.gdshaderinc"
 #include "res://shaders/terrain_material_sampling.gdshaderinc"
 // Dedicated open-tropical palette. Existing CC0 PBR arrays are shared, not duplicated.
 uniform float tropical_lush=.8;
@@ -76,7 +77,7 @@ void shade_tropical(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,f
  float bank=1.0-smoothstep(.5,3.0,abs(relative));
  float wet=clamp(tropical_control.y*tropical_wetness+bank*.45,0.0,1.0);
  float rock=clamp((smoothstep(.055,.4,slope)*.8+geology_control.x*.8+rocky*.15-geology_control.z*.15)*tropical_rock_exposure,0.0,1.0);
- float meso=ground_field(world_position.xz/95.0+vec2(31,79));
+ float meso=terrain_ground_field(world_position.xz/95.0+vec2(31,79),95.0,dx,dy);
  float bare=clamp(.08+slope*.9+geology_control.y*.6+volcanic*.22+(meso-.4)*tropical_patches*(.3+slope+geology_control.y)+bank*.7,0.0,.9);
  float path=0.0;
  if(terrain_material_up(n)>.94 && relative>2.0 && tropical_paths>.001){vec2 trail=ground_trail(world_position.xz,1100.0,2.0,max(length(dx.xz),length(dy.xz)),1.3);path=(trail.x+trail.y*.12)*tropical_paths*(1.0-smoothstep(.03,.12,slope))*(1.0-bank);}

@@ -151,9 +151,8 @@ float field(vec2 p) {
 }
 // Ground color uses gradient noise rather than interpolated random corner
 // colors: the latter exposes flat square cells once the PBR layer fades out.
-float ground_field(vec2 p) {
+float ground_field(vec2 p,float footprint) {
  p=mat2(vec2(0.8,0.6),vec2(-0.6,0.8))*p;
- float footprint=max(length(dFdx(p)),length(dFdy(p)));
  // This is exactly the previous fully minified result.
  if(footprint>=1.0)return 0.5;
  vec2 i=floor(p),f=fract(p);
@@ -497,6 +496,8 @@ void ambient_band_at_distance(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec4 projec
   selected/=max(1.0,coverage);
  }
 }
+#define TERRAIN_EXPLICIT_GROUND_FOOTPRINT
+#include "res://shaders/terrain_ground_footprint.gdshaderinc"
 #include "res://shaders/jungle_material.gdshaderinc"
 #include "res://shaders/forest_material.gdshaderinc"
 #include "res://shaders/savanna_material.gdshaderinc"
@@ -638,11 +639,18 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  // Analytic fields have no repeating texture footprint. Stable horizontal
  // coordinates drive placement; terrain fields modulate ecological suitability.
  vec2 gp=world_position.xz;
+ float ground_footprint=horizontal_footprint(position_dx,position_dy);
  vec2 ground_warp=vec2(field(gp/430.0+vec2(41,97)),field(gp/510.0+vec2(113,7)))-0.5;
- float region=ground_field(gp/max(ground_region_size,80.0)+ground_warp*0.65+vec2(211,53));
- float ground_patch=ground_field(gp/max(ground_patch_size,5.0)+ground_warp*2.4+vec2(37,193));
- // Tuft/soil-retention scale: subtle cover structure, not another biome mask.
- float sward=ground_field(gp/17.0+ground_warp+vec2(157,67));
+ // Bound the combined slope of the two low-frequency smoothstep fields.
+ const float warp_gradient=.007;
+ float region_scale=max(ground_region_size,80.0),patch_scale=max(ground_patch_size,5.0);
+ float region=ground_field(gp/region_scale+ground_warp*.65+vec2(211,53),
+     ground_footprint*(1.0/region_scale+warp_gradient*.65));
+ float ground_patch=ground_field(gp/patch_scale+ground_warp*2.4+vec2(37,193),
+     ground_footprint*(1.0/patch_scale+warp_gradient*2.4));
+ // Tuft/soil-retention scale adds subtle cover structure.
+ float sward=ground_field(gp/17.0+ground_warp+vec2(157,67),
+     ground_footprint*(1.0/17.0+warp_gradient));
  // Height / local gradient estimates shore distance without per-chunk maps.
  // This is a local approximation, not an exact water-distance field.
  float above_water=world_position.y-UV.x;
@@ -820,11 +828,11 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  // Only path pixels pay for this PBR blend; nothing spills onto open grass.
  float path_amount=clamp((trail.x+trail.y*0.12)*ground_path_coverage*ground*ground_only,0.0,1.0);
  if(path_amount>0.002) {
-  float path_patch=ground_field(gp/32.0+vec2(171,53));
+  float path_patch=ground_field(gp/32.0+vec2(171,53),ground_footprint/32.0);
   float sand_part=clamp(path_sand_mix*1.6*smoothstep(0.3,0.72,path_patch)*(1.0-moisture*0.5),0.0,0.65);
-  float gravel_part=clamp(path_gravel_mix*2.1*smoothstep(0.3,0.7,ground_field(gp/11.7+vec2(51,27)))*(0.8+trail.y-trail.x*0.4),0.0,0.55);
-  float dry_part=clamp(path_dry_earth_mix*1.6*smoothstep(0.4,0.67,ground_field(gp/18.0+vec2(83,11))),0.0,0.65);
-  float mud_part=clamp(path_mud_mix*2.4*smoothstep(0.46,0.7,ground_field(gp/12.0+vec2(9,137)))*(0.7+moisture),0.0,0.8);
+  float gravel_part=clamp(path_gravel_mix*2.1*smoothstep(0.3,0.7,ground_field(gp/11.7+vec2(51,27),ground_footprint/11.7))*(0.8+trail.y-trail.x*0.4),0.0,0.55);
+  float dry_part=clamp(path_dry_earth_mix*1.6*smoothstep(0.4,0.67,ground_field(gp/18.0+vec2(83,11),ground_footprint/18.0)),0.0,0.65);
+  float mud_part=clamp(path_mud_mix*2.4*smoothstep(0.46,0.7,ground_field(gp/12.0+vec2(9,137),ground_footprint/12.0))*(0.7+moisture),0.0,0.8);
   vec4 dirt_surface,sand_surface,gravel_surface;vec3 dirt_g,sand_g,gravel_g;
   float pm=max(path_texture_metres,0.4);
   sample_layer(5,world_position/pm,position_dx/pm,position_dy/pm,projection,n,fine,dirt_surface,dirt_g);

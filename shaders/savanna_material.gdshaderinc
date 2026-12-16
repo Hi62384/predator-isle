@@ -1,3 +1,4 @@
+#include "res://shaders/terrain_ground_footprint.gdshaderinc"
 #include "res://shaders/terrain_material_sampling.gdshaderinc"
 // Independent Savanna palette; stable source-scale PBR with <=3 active roles.
 uniform sampler2DArray savanna_colors:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
@@ -92,12 +93,12 @@ void shade_savanna(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,fl
  float rock=clamp(savanna_geology.x*savanna_bedrock*(.65+smoothstep(.04,.42,slope)),0.0,1.0);
  float bed=savanna_water.x,basin=savanna_water.y,water=savanna_water.z;
  float exposed=clamp(savanna_surface.y+savanna_surface.z*.45+slope*savanna_rocky_soil,0.0,.8);
- float meso=ground_field(world_position.xz/75.0+vec2(17,93));
+ float meso=terrain_ground_field(world_position.xz/75.0+vec2(17,93),75.0,dx,dy);
  exposed=clamp(exposed+(meso-.5)*savanna_patch*(savanna_geology.y+savanna_surface.z)*.4,0.0,.85);
  float path=0.0;
  if(slope<.2 && water<.4 && savanna_path_frequency>.001){
   vec2 wear=ground_trail(world_position.xz,savanna_path_spacing,savanna_path_width,max(length(dx.xz),length(dy.xz)),1.1);
-  float availability=smoothstep(.35,.65,ground_field(world_position.xz/350.0+vec2(71,19)));
+  float availability=smoothstep(.35,.65,terrain_ground_field(world_position.xz/350.0+vec2(71,19),350.0,dx,dy));
   path=(wear.x+wear.y*.2)*savanna_path_frequency*availability*(1.0-smoothstep(.06,.2,slope))*(1.0-water);
  }
  float green=clamp(smoothstep(.25,.8,moisture)*savanna_green_cover,0.0,.9);

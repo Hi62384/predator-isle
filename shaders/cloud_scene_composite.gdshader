@@ -49,7 +49,7 @@ void fragment(){
     vec4 weather=predator_sky_weather;
     if(weather.x<=.001||limit<=.001)discard;
     origin.y=max(origin.y,.01);
-    vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
+    vec2 interval=cloud_volume_shell(origin,dir,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
     vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);

@@ -1,3 +1,4 @@
+#include "res://shaders/terrain_ground_footprint.gdshaderinc"
 #include "res://shaders/terrain_material_sampling.gdshaderinc"
 // Existing distinct photographed sediment/rock PBR sources, no generated bitmap.
 uniform float badlands_strata_metres=84.0;
@@ -187,7 +188,7 @@ void shade_badlands(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,f
  }
  float cliff_weathering=exposed*(1.0-clay)*smoothstep(.12,.42,slope);
  if(badlands_normal_strength>.001 && cliff_weathering>.01 && fine>.001 && enable_ambient_cliff_normals){vec3 a,b,ai,bi;float ac,bc;ambient_band_at_distance(true,dx,dy,n,vec4(projection,view_distance),a,ac,ai);ambient_band_at_distance(false,dx,dy,n,vec4(projection,view_distance),b,bc,bi);gradient+=(a*.15+b*.18)*cliff_weathering*badlands_normal_strength;}
- float weather=ground_field(world_position.xz/140.0);
+ float weather=terrain_ground_field(world_position.xz/140.0,140.0,dx,dy);
  float fracture=field(world_position.xz*.023+vec2(field(world_position.zy*.014))*3.0);
  // Sub-metre weathering on exposed steep rock only. A four-metre isotropic
  // shading field made broad clay terrain look inflated despite flat geometry.
