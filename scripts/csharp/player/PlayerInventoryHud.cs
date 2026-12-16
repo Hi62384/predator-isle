@@ -79,7 +79,8 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
+        // Imported SVG textures are ResourceLoader-owned and shared across HUDs.
+        // Disposing one would invalidate the cache and other item interfaces.
         icons.Clear();
     }
 
