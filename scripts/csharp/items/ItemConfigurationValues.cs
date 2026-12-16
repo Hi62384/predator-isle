@@ -31,7 +31,7 @@ public partial class ItemConfigurationValues : RefCounted
                 {
                     using var key = pair.Key;
                     using var item = pair.Value;
-                    if (key.VariantType != Variant.Type.String || !IsFinite(item, depth + 1))
+                    if (key.VariantType is not (Variant.Type.String or Variant.Type.StringName) || !IsFinite(item, depth + 1))
                         return false;
                 }
                 return true;
