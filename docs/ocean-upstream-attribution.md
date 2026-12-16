@@ -10,8 +10,12 @@ published-texture architecture. The underlying FFT was already implemented
 here; it has **not** been replaced with the upstream GPU pipeline. The
 adaptation adds periodic semi-Lagrangian backtrace of prior foam driven by
 deep-water group velocity so deposits survive the breaking crest and recede.
+A third packed inverse FFT computes Tessendorf's horizontal orbital
+displacement. Its spatial compression Jacobian seeds whitecap formation,
+adapting the method in upstream `fft_unpack.glsl`.
 
-Foam formation still uses the game's curvature-based crest compression proxy,
-not an exact horizontal displacement Jacobian. This is a bounded step toward
+Foam formation combines the game's curvature-based compression proxy
+with the finite-difference Jacobian of its horizontal spectral displacement.
+This is a bounded step toward
 the user-requested spectral ocean overhaul, not a claim of finished water
 realism. Dynamic FPS and multi-angle captures still require engine testing.

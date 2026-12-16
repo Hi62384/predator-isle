@@ -71,7 +71,7 @@ internal sealed class OceanSpectrumSolver
     {
         private readonly Specification spec;
         private readonly Mode[] modes;
-        private readonly Complex[] heightCurvature,slopes;
+        private readonly Complex[] heightCurvature,slopes,horizontal;
         private readonly Complex[] roots;
         private readonly int[] reverse;
         // Adapted from the persistent whitecap accumulation in
@@ -87,7 +87,7 @@ internal sealed class OceanSpectrumSolver
         internal Band(Specification specification)
         {
             spec=specification;n=spec.Size;
-            heightCurvature=new Complex[n*n];slopes=new Complex[n*n];
+            heightCurvature=new Complex[n*n];slopes=new Complex[n*n];horizontal=new Complex[n*n];
             roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
             foamHistory=new float[n*n];foamNext=new float[n*n];
             int bits=0;
@@ -134,7 +134,7 @@ internal sealed class OceanSpectrumSolver
 
         private void Transform(double time)
         {
-            Array.Clear(heightCurvature);Array.Clear(slopes);
+            Array.Clear(heightCurvature);Array.Clear(slopes);Array.Clear(horizontal);
             Complex imaginary=Complex.ImaginaryOne;
             foreach(var mode in modes)
             {
@@ -143,12 +143,19 @@ internal sealed class OceanSpectrumSolver
                 Complex h=Complex.FromPolarCoordinates(mode.Amplitude*.5,mode.Phase-mode.Omega*time);
                 Complex c=h*mode.K2;
                 Complex dx=h*(imaginary*mode.Kx),dz=h*(imaginary*mode.Kz);
+                // Tessendorf's horizontal orbital displacement is the
+                // Fourier height multiplied by -i k/|k| in each axis.
+                // Pack both real fields into a third inverse FFT.
+                double k=Math.Sqrt(mode.K2);
+                Complex hx=h*(-imaginary*mode.Kx/k),hz=h*(-imaginary*mode.Kz/k);
+                horizontal[mode.Positive]+=hx+imaginary*hz;
+                horizontal[mode.Negative]+=Complex.Conjugate(hx)+imaginary*Complex.Conjugate(hz);
                 heightCurvature[mode.Positive]+=h+imaginary*c;
                 heightCurvature[mode.Negative]+=Complex.Conjugate(h)+imaginary*Complex.Conjugate(c);
                 slopes[mode.Positive]+=dx+imaginary*dz;
                 slopes[mode.Negative]+=Complex.Conjugate(dx)+imaginary*Complex.Conjugate(dz);
             }
-            Inverse2D(heightCurvature);Inverse2D(slopes);
+            Inverse2D(heightCurvature);Inverse2D(slopes);Inverse2D(horizontal);
         }
         private void Inverse2D(Complex[] field)
         {
@@ -218,7 +225,19 @@ internal sealed class OceanSpectrumSolver
                 // a simulated 3D breaking fluid or the full choppy Jacobian.
                 double energy=curvature/(spec.Cap*referenceK*referenceK);
                 double coverage=Smooth(.58,.87,s)*Smooth(.48,1.34,energy);
-                double breaking=ResolveWhitecapCoverage(coverage);
+                // Spectral choppy-wave compression (GodotOceanWaves'
+                // fft_unpack Jacobian), evaluated with periodic differences.
+                int x=i%n,z=i/n;
+                int xm=(x+n-1)%n,xp=(x+1)%n;
+                int zm=(z+n-1)%n,zp=(z+1)%n;
+                double derivative=spec.Cap*.90*n/(2*spec.Period);
+                double dxx=(horizontal[xp+z*n].Real-horizontal[xm+z*n].Real)*derivative;
+                double dzz=(horizontal[x+zp*n].Imaginary-horizontal[x+zm*n].Imaginary)*derivative;
+                double dxz=(horizontal[x+zp*n].Real-horizontal[x+zm*n].Real)*derivative;
+                double dzx=(horizontal[xp+z*n].Imaginary-horizontal[xm+z*n].Imaginary)*derivative;
+                double jacobian=(1+dxx)*(1+dzz)-dxz*dzx;
+                double mechanical=Smooth(.035,.22,1.0-jacobian)*Smooth(.52,.87,s);
+                double breaking=Math.Max(ResolveWhitecapCoverage(coverage),mechanical*.55);
                 // Formation is driven by the current Fourier crest state.
                 // Existing foam is transported, then fades even as the
                 // breaking front passes. No arbitrary scrolling of height
@@ -262,17 +281,22 @@ internal sealed class OceanSpectrumSolver
             {
                 int x=(i*17+3)%n,z=(i*29+5)%n,index=x+z*n;
                 double px=x*spec.Period/n,pz=z*spec.Period/n;
-                double h=0,c=0,dx=0,dz=0;
+                double h=0,c=0,dx=0,dz=0,hx=0,hz=0;
                 foreach(var mode in modes)
                 {
                     double phase=mode.Kx*px+mode.Kz*pz+mode.Phase-mode.Omega*time;
                     double wave=mode.Amplitude*Math.Cos(phase),derivative=-mode.Amplitude*Math.Sin(phase);
                     h+=wave;c+=wave*mode.K2;dx+=derivative*mode.Kx;dz+=derivative*mode.Kz;
+                    double k=Math.Sqrt(mode.K2);
+                    hx+=mode.Amplitude*Math.Sin(phase)*mode.Kx/k;
+                    hz+=mode.Amplitude*Math.Sin(phase)*mode.Kz/k;
                 }
                 error=Math.Max(error,Math.Abs(h-heightCurvature[index].Real));
                 error=Math.Max(error,Math.Abs(c-heightCurvature[index].Imaginary));
                 error=Math.Max(error,Math.Abs(dx-slopes[index].Real));
                 error=Math.Max(error,Math.Abs(dz-slopes[index].Imaginary));
+                error=Math.Max(error,Math.Abs(hx-horizontal[index].Real));
+                error=Math.Max(error,Math.Abs(hz-horizontal[index].Imaginary));
             }
             return error;
         }

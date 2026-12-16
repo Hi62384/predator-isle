@@ -17,6 +17,27 @@ internal static class OceanSpectrumChecks
         }
         byte[][] a=OceanSpectrumSolver.AllocateFrame(),b=OceanSpectrumSolver.AllocateFrame(),c=OceanSpectrumSolver.AllocateFrame();
         solver.Compute(1.4,a);solver.Compute(1.4,b);solver.Compute(2.15,c);
+        byte[][] continuous=OceanSpectrumSolver.AllocateFrame(),fresh=OceanSpectrumSolver.AllocateFrame(),
+            reset=OceanSpectrumSolver.AllocateFrame();
+        solver.Compute(2.275,continuous);
+        var newSolver=new OceanSpectrumSolver();
+        newSolver.Compute(2.275,fresh);
+        solver.Compute(2.275,reset);
+        for(int band=0;band<OceanSpectrumSolver.BandCount;band++)
+        {
+            require(reset[band].AsSpan().SequenceEqual(fresh[band]),
+                "Seeking to the same FFT time did not reset advected foam deterministically.");
+            int width=OceanSpectrumSolver.Spec(band).Size;
+            float[] oldFoam=new float[continuous[band].Length/sizeof(float)];
+            float[] newFoam=new float[fresh[band].Length/sizeof(float)];
+            Buffer.BlockCopy(continuous[band],0,oldFoam,0,continuous[band].Length);
+            Buffer.BlockCopy(fresh[band],0,newFoam,0,fresh[band].Length);
+            double evolved=0;
+            for(int i=0;i<width*width;i++)
+                evolved+=Math.Abs(oldFoam[4*i+3]-newFoam[4*i+3]);
+            require(evolved/(width*width)>0.000001,
+                "Whitecap transport has no persistent memory between FFT frames.");
+        }
         for(int band=0;band<OceanSpectrumSolver.BandCount;band++)
         {
             var spec=OceanSpectrumSolver.Spec(band);
