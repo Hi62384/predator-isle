@@ -29,22 +29,25 @@ varying float ocean_chop_weight;
 float ocean_grid_axis(float value,float altitude){
     float half_span=ocean_span*.5;
     float u=clamp(abs(value)/max(half_span,.001),0.0,1.0);
-    float mapped;
-    if(ocean_grid_intervals>192.0){
-        float scale=min(1.0,half_span/128.0);
-        float core=16.0*scale,middle=40.0*scale,outer=64.0*scale;
-        if(u<=.5)mapped=u*core*2.0;
-        else if(u<=.875)mapped=mix(core,middle,(u-.5)/.375);
-        else if(u<=.96875)mapped=mix(middle,outer,(u-.875)/.09375);
-        else mapped=mix(outer,half_span,(u-.96875)/.03125);
-    }else{
-        float core=min(max(32.0,altitude*.68),half_span*.35);
-        float middle=min(max(64.0,altitude*2.35),half_span*.75);
-        if(u<=.5)mapped=u*core*2.0;
-        else if(u<=.75)mapped=mix(core,middle,(u-.5)*4.0);
-        else mapped=mix(middle,half_span,(u-.75)*4.0);
-    }
-    return sign(value)*mapped;
+    // The 256 and 128 vertex tiers sample precisely the same *continuous*
+    // coordinate mapping. The previous branch on ocean_grid_intervals
+    // remapped the entire ocean abruptly at the 28-38m camera threshold,
+    // shifting wave crests directly below the player despite a world-anchored
+    // spectrum. Morph only as altitude changes, never when mesh LOD changes.
+    float scale=min(1.0,half_span/128.0);
+    float core=16.0*scale,middle=40.0*scale,outer=64.0*scale;
+    float near_mapped;
+    if(u<=.5)near_mapped=u*core*2.0;
+    else if(u<=.875)near_mapped=mix(core,middle,(u-.5)/.375);
+    else if(u<=.96875)near_mapped=mix(middle,outer,(u-.875)/.09375);
+    else near_mapped=mix(outer,half_span,(u-.96875)/.03125);
+    float aerial_core=min(max(32.0,altitude*.68),half_span*.35);
+    float aerial_middle=min(max(64.0,altitude*2.35),half_span*.75);
+    float aerial_mapped;
+    if(u<=.5)aerial_mapped=u*aerial_core*2.0;
+    else if(u<=.75)aerial_mapped=mix(aerial_core,aerial_middle,(u-.5)*4.0);
+    else aerial_mapped=mix(aerial_middle,half_span,(u-.75)*4.0);
+    return sign(value)*mix(near_mapped,aerial_mapped,smoothstep(40.0,100.0,altitude));
 }
 vec2 ocean_world_gradient(vec2 dx,vec2 dy,float value_dx,float value_dy){
     float det=dx.x*dy.y-dx.y*dy.x;
@@ -63,7 +66,7 @@ void vertex(){
     ocean_chop_weight=0.0;
     if(ocean_span>0.0 && wave_height>0.0){
         float edge=max(abs(VERTEX.x),abs(VERTEX.z));
-        float aerial=ocean_grid_intervals<192.0?smoothstep(45.0,95.0,altitude):0.0;
+        float aerial=smoothstep(45.0,95.0,altitude);
         float reach=mix(62.0,min(1450.0,altitude*2.2),aerial);
         float fade=(1.0-smoothstep(reach*.68,reach,edge))*(1.0-smoothstep(650.0,900.0,altitude));
         ocean_geometry_weight=fade;
@@ -83,7 +86,7 @@ void vertex(){
             swell_depth=mix(shore.r,80.0,aerial*(1.0-shore.a));
 #endif
             swell+=ocean_deep_swell(p,t,mesh_footprint,swell_depth,amp);
-            float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
+            float chop=(1.0-smoothstep(18.0,52.0,altitude))*(1.0-smoothstep(12.0,31.0,edge));
             ocean_chop_weight=chop*fade;
             if(chop>.001){vec4 wavelet=ocean_chop(p,t,.25);wavelet.w*=.10;swell+=wavelet*chop;}
             // Two additional atlas taps only for shallow connected vertices.
