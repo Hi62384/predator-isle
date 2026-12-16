@@ -1,13 +1,11 @@
 {
-  "id": "be17398f568e3c6143d6b3dff5d48c82",
   "category_id": "a6ac3ad327cc3681ec14f6d816daff48",
-  "name": "procedural item maker",
+  "created_at": "2026-12-14T02:57:02.227106635Z",
   "description": "",
+  "id": "be17398f568e3c6143d6b3dff5d48c82",
+  "name": "procedural item maker",
+  "notes": "Ported model bounds and configuration-value validation to C#. Scoped native cache references reduced sampled catalog peak memory from 517 MB to 362 MB, matching the legacy baseline. Build, cache, editor, startup and 20 seed checks passed. All 220 catalog profiles matched status, triangle counts and bounds. Remaining generator migration and catalog visual review are open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "created_at": "2026-12-14T02:57:02.227106635Z",
-  "updated_at": "2026-12-14T10:56:40.243Z",
-  "branch": "dev/item-studio-realism-overhaul",
-  "latest_commit": "82a73fae053cb70b7c40dc2af3fcd7fb295a0c51",
-  "notes": "9fab7e9 repairs three material calibration regressions. 82a73fa merges main at 5d7e1d7 without conflicting changes; verified GitHub PR #32 mergeable, draft and unmerged. 829f9f1 passed asset acquisition, native launch and 472 capture records, but material calibration and Iron thumbnail check failed. Integrated-head CI now running; exact missing assets, visual acceptance and full redesign remain."
+  "updated_at": "2026-12-16T00:32:40.615960700Z"
 }

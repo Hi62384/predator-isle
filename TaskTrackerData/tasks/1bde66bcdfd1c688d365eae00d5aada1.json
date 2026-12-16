@@ -1,13 +1,11 @@
 {
-  "id": "1bde66bcdfd1c688d365eae00d5aada1",
   "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
+  "created_at": "2026-12-14T02:57:02.227106603Z",
+  "description": "finish getting the caves to work and load properly, and make sure theyre natural and cave looking, and properly traversable by the player",
+  "id": "1bde66bcdfd1c688d365eae00d5aada1",
   "name": "caves",
-  "description": "",
+  "notes": "Nearby rim terrain now prepares while the larger terrain owners stream. Four cold runs opened 1.05 to 1.39 s after visible ground against a 3 s gate, with no dropouts. Nine maps and eleven entrance payloads matched fresh generation on .NET 8.0.34 and 9.0.3. Build, 40-case survey, streaming, 144 m grounded walk, and Vulkan and Compatibility gallery checks passed. Human check: seed 73921, entrance near (-175, 16, 2415).",
   "order": "1797217022227106603",
   "status": "needs_testing",
-  "created_at": "2026-12-14T02:57:02.227106603Z",
-  "updated_at": "2026-12-14T10:56:50.172Z",
-  "branch": "dev/cave-natural-shape-regression",
-  "latest_commit": "398329188a44c411ece3eda34295c223e9cb8b90",
-  "notes": "PR #23; 39832918 passed 10/10 workflows including 40-case geometry/collision, live cave cohort, pacing, Vulkan and Windows restart. All 20 published startup resources (9 regions, 11 mouths) byte-match independently verified CI assets. Reviewed gameplay/neutral captures and full-system views; functional tunnels and chambers, some faceted wall-floor joins and flat-looking floors remain visual polish/user acceptance items. Exact tree comparison found no overlapping edits with main; latest main integration not rerun. Unmerged. Test natural entrances, walking/slopes, deep exploration, chunk loading, lighting and frame pacing on actual hardware; only human may approve completed."
+  "updated_at": "2026-12-15T22:23:45.353555800Z"
 }

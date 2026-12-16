@@ -1,13 +1,11 @@
 {
-  "branch": "",
-  "category_id": "a6ac3ad327cc3681ec14f6d816daff48",
-  "created_at": "2026-12-14T02:57:02.227106638Z",
-  "description": "",
   "id": "2da67bef54ed5e0cf2f414a72ee92b0d",
-  "latest_commit": "",
+  "category_id": "a6ac3ad327cc3681ec14f6d816daff48",
   "name": "projectile items, and reloading",
-  "notes": "",
-  "order": "23156965002839784266661498115/12884901888",
+  "description": "",
+  "order": "1797217022227106638",
   "status": "not_started",
-  "updated_at": "2026-12-14T07:30:21.827091700Z"
+  "created_at": "2026-12-14T02:57:02.227106638Z",
+  "updated_at": "2026-12-14T02:57:02.227106638Z",
+  "notes": ""
 }

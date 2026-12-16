@@ -7,7 +7,5 @@
   "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106627Z",
   "updated_at": "2026-12-14T03:20:36.630Z",
-  "branch": "dev/graphics-realism-gameplay-overhaul",
-  "latest_commit": "cc923580de58ca10788417058787080e22ba6cc3",
-  "notes": "PR #31 merged to main at f9d89e3; all eight branch workflows passed, including native sky/shore/hands, Vulkan, C# and player checks. Main 7dae7a9 passed all five recorded workflows. Dynamic FFT ocean, shoreline foam/runup and wet sand integrated. Test shore movement, close/far waves and flight views; reference fidelity and hardware FPS remain unapproved."
+  "notes": "Dynamic FFT ocean, shoreline foam and runup, and wet sand are integrated. Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test shore movement, close and distant waves, and flight views. Reference fidelity and hardware FPS still need approval."
 }

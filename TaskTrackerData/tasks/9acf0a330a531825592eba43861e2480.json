@@ -1,12 +1,10 @@
 {
-  "branch": "dev/cave-natural-shape-regression",
   "category_id": "2ec27d6811ac1f3c29013762da0ec2cd",
   "created_at": "2026-12-14T02:57:02.227106608Z",
   "description": "",
   "id": "9acf0a330a531825592eba43861e2480",
-  "latest_commit": "c21011085a1c6734dc57479440a55b7c25b1df1b",
   "name": "implement all cave biomes",
-  "notes": "Four registered cave biome definitions (Default, Frozen, Crystal, Magma); full intended cave catalogue is not established as implemented. Additional biomes and current all-biome live, visual and performance acceptance remain open; #23 affects the shared cave foundation.",
+  "notes": "Four cave biomes are registered: Default, Frozen, Crystal and Magma. The intended full catalogue and additional biomes remain open, along with all-biome live, visual and performance acceptance. Ongoing cave work affects the shared foundation.",
   "order": "1797217022227106608",
   "status": "not_started",
   "updated_at": "2026-12-14T07:12:40.354568900Z"

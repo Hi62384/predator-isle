@@ -1,13 +1,11 @@
 {
-  "id": "e635cc34f0fd0f5b1fe6d39df7883637",
   "category_id": "69d676d4de87dda9a2c2531c3ce70936",
-  "name": "alien generator for blobs",
+  "created_at": "2026-12-14T02:57:02.227106653Z",
   "description": "",
+  "id": "e635cc34f0fd0f5b1fe6d39df7883637",
+  "name": "alien generator for blobs",
+  "notes": "Local changes round porous membrane hems, broaden basal pads and reduce appendage collision and vertex deformation work. Warnings-as-errors build, 72,349 geometry/runtime assertions, Blob Lab integration, six-seed Mobile review and wetness/pose/slime regressions passed. RTX 3060 Laptop 800x600 Mobile benchmark (seeds 22/28/38) improved from 31/43/49 to 67/53/58 FPS. Review remaining stylized edges and frame spikes at your normal play resolution.",
   "order": "1797217022227106653",
   "status": "needs_testing",
-  "created_at": "2026-12-14T02:57:02.227106653Z",
-  "updated_at": "2026-12-14T10:52:00.876Z",
-  "branch": "dev/blob-surface-realism",
-  "latest_commit": "f57dee451ce64cbc2ffafbd8d590f10e1049b0cb",
-  "notes": "PR #35, exact head f57dee4: all six CI workflows passed, including native retry 49241400970 attempt 2 and blob 49241393572 (219,320 assertions, all 3 renderers, 40 seeds, slime boundary regression). Reviewed actual final gallery, close-ups and isolated puddle; clipping fix visible. Some web edges remain stylized/angular; exact reference fidelity and user-PC FPS require manual approval. Test Blob Lab at seeds 22, 23, 28, 31, 38 and 40, high detail, wetness, movement and sustained FPS. Not merged."
+  "updated_at": "2026-12-15T21:48:49.424604400Z"
 }
