@@ -10,7 +10,17 @@ static func piece(root:Node3D,mesh:Mesh,label:String,c:Dictionary,key:String="bo
 	var mid:String=fixed if fixed!="" else str(c.get("materials",{}).get(key,"heavy_fabric" if key=="body" else "woven_rope"))
 	var node:=G.mesh_node(root,mesh,label,M.make(mid,float(c.get("condition",1)),int(c.get("seed",0))),mid)
 	return node
+class Parts extends RefCounted:
+	var root:Node3D
+	var config:Dictionary
+
+	func _init(target:Node3D,settings:Dictionary)->void:
+		root=target
+		config=settings
+
+	func add_part(mesh:Mesh,label:String,slot:String,fixed_material:String)->MeshInstance3D:
+		return piece(root,mesh,label,config,slot,fixed_material)
+
 static func generate(root:Node3D,c:Dictionary,id:String)->void:
-	var add_part:=func(mesh:Mesh,label:String,slot:String,fixed_material:String)->MeshInstance3D:
-		return piece(root,mesh,label,c,slot,fixed_material)
-	generator.Generate(root,c,id,add_part)
+	var parts:=Parts.new(root,c)
+	generator.Generate(root,c,id,parts)

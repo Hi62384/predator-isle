@@ -12,7 +12,7 @@ public partial class ItemProjectileProfiles : RefCounted
     private readonly ItemProfileGeometry _profiles = new();
     private readonly ItemSweepGeometry _sweeps = new();
 
-    public Node3D Generate(VariantDictionary config, Callable addPart, bool bamboo, bool stone)
+    public Node3D Generate(VariantDictionary config, GodotObject parts, bool bamboo, bool stone)
     {
         using var parameters = config.TryGetValue("parameters", out var values) ? values.AsGodotDictionary() : new VariantDictionary();
         using var components = config.TryGetValue("optional_components", out var optional) ? optional.AsGodotDictionary() : new VariantDictionary();
@@ -111,7 +111,7 @@ public partial class ItemProjectileProfiles : RefCounted
         return root;
 
         MeshInstance3D Part(ArrayMesh mesh, string label, string slot, string fallback) =>
-            (MeshInstance3D)addPart.Call(root, mesh, label, config, slot, fallback).AsGodotObject()!;
+            (MeshInstance3D)parts.Call("add_part", root, mesh, label, config, slot, fallback).AsGodotObject()!;
     }
 
     private ArrayMesh Loft(VariantArray rings, int sides, double crossPower = 2) =>

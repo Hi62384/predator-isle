@@ -14,7 +14,7 @@ public partial class ItemAuthoredDevices : RefCounted
 
     public bool Supports(string id) => id is LightBackend or DeviceBackend;
 
-    public Node3D? Generate(string backend, VariantDictionary config, Callable loadAsset, Callable makeMaterial, Callable addMount)
+    public Node3D? Generate(string backend, VariantDictionary config, GodotObject assets)
     {
         string profile = Text(config, "profile_id");
         bool light = backend == LightBackend;
@@ -25,7 +25,7 @@ public partial class ItemAuthoredDevices : RefCounted
             return null;
 
         string path = AssetDirectory + profile + ".glb";
-        if (!ResourceLoader.Exists(path) || loadAsset.Call(profile, path).AsGodotObject() is not Node3D root)
+        if (!ResourceLoader.Exists(path) || assets.Call("load_asset", profile, path, config).AsGodotObject() is not Node3D root)
             return null;
 
         using var parameters = Object(config, "parameters");
@@ -70,7 +70,7 @@ public partial class ItemAuthoredDevices : RefCounted
 
             using var parts = assemblies[role].AsGodotArray();
             parts.Add(root.GetPathTo(node).ToString());
-            ConfigureMaterials(node, role, Text(materials, role), condition, seed, quality, glow, light, makeMaterial);
+            ConfigureMaterials(node, role, Text(materials, role), condition, seed, quality, glow, light, assets);
         }
 
         var meshes = root.FindChildren("*", "MeshInstance3D", true, false);
@@ -122,7 +122,7 @@ public partial class ItemAuthoredDevices : RefCounted
             if (Value(attachments, "device_mount", false).AsBool())
             {
                 Vector3 dimensions = new(box.Size.X * 0.45f, Math.Min(0.035f, box.Size.Y * 0.5f), 0.008f);
-                var mount = (MeshInstance3D)addMount.Call(root, _geometry.RoundedBox(dimensions, 0.001)).AsGodotObject()!;
+                var mount = (MeshInstance3D)assets.Call("add_mount", root, _geometry.RoundedBox(dimensions, 0.001)).AsGodotObject()!;
                 mount.Position = new Vector3(center.X, center.Y, center.Z - 0.003f);
                 mount.SetMeta("component_id", "mount");
                 assemblies["mount"] = new VariantArray { mount.Name.ToString() };
@@ -144,7 +144,7 @@ public partial class ItemAuthoredDevices : RefCounted
     }
 
     private static void ConfigureMaterials(MeshInstance3D node, string role, string selected, double condition, long seed,
-        double quality, float glow, bool light, Callable makeMaterial)
+        double quality, float glow, bool light, GodotObject assets)
     {
         using var originals = new VariantArray();
         int count = node.Mesh!.GetSurfaceCount();
@@ -168,7 +168,7 @@ public partial class ItemAuthoredDevices : RefCounted
             }
 
             if (applySelected && selected.Length > 0 &&
-                makeMaterial.Call(selected, condition, seed, quality).AsGodotObject() is StandardMaterial3D replacement)
+                assets.Call("make_material", selected, condition, seed, quality).AsGodotObject() is StandardMaterial3D replacement)
             {
                 material = Copy(replacement);
                 node.SetSurfaceOverrideMaterial(surface, material);

@@ -11,19 +11,19 @@ public partial class ItemFlexibleCamp : RefCounted
 {
     private readonly ItemSweepGeometry _sweep = new();
 
-    public void Generate(Node3D root, VariantDictionary config, string id, Callable addPart)
+    public void Generate(Node3D root, VariantDictionary config, string id, GodotObject parts)
     {
         using var parameters = config.TryGetValue("parameters", out var raw) ? raw.AsGodotDictionary() : new VariantDictionary();
         double length = Number(parameters, "length", 2);
         double width = Number(parameters, "width", 1.2);
         if (id == "bedroll")
-            AddBedroll(root, length, width, addPart);
+            AddBedroll(root, length, width, parts);
         else
             AddShelter(root, id, length, width, Number(parameters, "height", 1.1),
-                (long)Number(config, "seed", 0), (int)Number(config, "lod", 1), addPart);
+                (long)Number(config, "seed", 0), (int)Number(config, "lod", 1), parts);
     }
 
-    private void AddShelter(Node3D root, string id, double length, double width, double height, long seed, int lod, Callable addPart)
+    private void AddShelter(Node3D root, string id, double length, double width, double height, long seed, int lod, GodotObject parts)
     {
         int rows = 16 + Math.Clamp(lod, 0, 2) * 4;
         const int columns = 12;
@@ -57,37 +57,37 @@ public partial class ItemFlexibleCamp : RefCounted
             }
         }
 
-        Cloth(addPart, canopy, "FabricCanopy");
+        Cloth(parts, canopy, "FabricCanopy");
         using var contacts = new VariantArray();
         foreach (double z in new[] { -length * 0.5, length * 0.5 })
         {
             Vector3 tip = Point(0, height, z);
             string name = Label(z);
-            MeshInstance3D pole = Part(addPart, Tube(0.017, 12, Point(0, 0.005, z), tip),
+            MeshInstance3D pole = Part(parts, Tube(0.017, 12, Point(0, 0.005, z), tip),
                 "SupportPole" + name, "fittings", "hardwood");
             contacts.Add(Contact("ridge_post_" + name, tip, pole.Name.ToString(), 0.001));
         }
 
-        Part(addPart, Tube(0.013, 12, Point(0, height - 0.012, -length * 0.5 - 0.018),
+        Part(parts, Tube(0.013, 12, Point(0, height - 0.012, -length * 0.5 - 0.018),
             Point(0, height - 0.012, length * 0.5 + 0.018)), "RidgePole", "fittings", "hardwood");
 
         foreach (int side in new[] { -1, 1 })
         {
-            Part(addPart, SampleTube(rows, 0.0028, 6, t => Roof(side, 1, t)), "CanopyHem" + Label(side));
+            Part(parts, SampleTube(rows, 0.0028, 6, t => Roof(side, 1, t)), "CanopyHem" + Label(side));
             foreach (int endpoint in new[] { 0, 1 })
             {
                 string suffix = Label(side) + Label(endpoint);
-                Part(addPart, SampleTube(12, 0.003, 6, t => Roof(side, t, endpoint)), "CanopyEndSeam" + suffix);
+                Part(parts, SampleTube(12, 0.003, 6, t => Roof(side, t, endpoint)), "CanopyEndSeam" + suffix);
                 Vector3 corner = Roof(side, 1, endpoint);
                 Vector3 stake = Point(corner.X + side * 0.34, 0.012, corner.Z + (endpoint > 0 ? 0.26 : -0.26));
-                MeshInstance3D line = Part(addPart, SampleTube(12, 0.0035, 6, t =>
+                MeshInstance3D line = Part(parts, SampleTube(12, 0.0035, 6, t =>
                 {
                     Vector3 at = corner.Lerp(stake, (float)t);
                     at.Y -= (float)(0.010 * Math.Sin(t * Math.PI));
                     return at;
                 }), "GuyLine" + suffix, "fittings");
 
-                MeshInstance3D peg = Part(addPart, Tube(0.009, 10,
+                MeshInstance3D peg = Part(parts, Tube(0.009, 10,
                     stake + Point(0, -0.012, 0), stake + Point(side * 0.018, 0.08, 0.015)),
                     "GroundPeg" + suffix, "fittings", "hardwood");
                 contacts.Add(Contact("rope_cloth_" + line.Name, corner, "FabricCanopy", 0.001));
@@ -100,7 +100,7 @@ public partial class ItemFlexibleCamp : RefCounted
             foreach (int end in new[] { -1, 1 })
             {
                 foreach (int side in new[] { -1, 1 })
-                    AddCurtain(addPart, length, width, height, end, side);
+                    AddCurtain(parts, length, width, height, end, side);
             }
         }
 
@@ -116,7 +116,7 @@ public partial class ItemFlexibleCamp : RefCounted
         }
     }
 
-    private static void AddCurtain(Callable addPart, double length, double width, double height, int end, int side)
+    private static void AddCurtain(GodotObject parts, double length, double width, double height, int end, int side)
     {
         const int steps = 12;
         using var surface = new ItemProfileGeometry.TriangleSurface(smooth: true, measureArea: true);
@@ -134,7 +134,7 @@ public partial class ItemFlexibleCamp : RefCounted
             }
         }
 
-        Cloth(addPart, surface, "EntranceFlap" + Label(end) + Label(side));
+        Cloth(parts, surface, "EntranceFlap" + Label(end) + Label(side));
 
         Vector2 Uv(double u, double v) => MetricUv(u, v, (float)(width * 0.5), (float)height);
 
@@ -144,7 +144,7 @@ public partial class ItemFlexibleCamp : RefCounted
                 end * length * 0.5 + end * 0.018 * Math.Sin(u * Math.PI * 3) * Math.Sin(v * Math.PI));
     }
 
-    private void AddBedroll(Node3D root, double length, double width, Callable addPart)
+    private void AddBedroll(Node3D root, double length, double width, GodotObject parts)
     {
         const int rows = 105;
         const int columns = 10;
@@ -229,7 +229,7 @@ public partial class ItemFlexibleCamp : RefCounted
         }
 
         const string body = "ContinuousRolledBlanketBody";
-        MeshInstance3D blanket = Part(addPart, fabric.Commit(), body);
+        MeshInstance3D blanket = Part(parts, fabric.Commit(), body);
         blanket.SetMeta("volume_m3", distance[^1] * width * 0.003);
         blanket.SetMeta("visual_loft_thickness_m", 0.010);
         blanket.SetMeta("material_shell_thickness_m", 0.003);
@@ -238,12 +238,12 @@ public partial class ItemFlexibleCamp : RefCounted
             using var seam = new VariantArray();
             for (int row = 0; row < rows; row++)
                 seam.Add(grid[0, row, side]);
-            Part(addPart, _sweep.Tube(seam, 0.0022, 6), "BlanketEdgeSeam" + side.ToString(CultureInfo.InvariantCulture));
+            Part(parts, _sweep.Tube(seam, 0.0022, 6), "BlanketEdgeSeam" + side.ToString(CultureInfo.InvariantCulture));
         }
 
         foreach (double x in new[] { -width * 0.28, width * 0.28 })
         {
-            Part(addPart, SampleTube(20, 0.003, 6, t => Point(x + Math.Sin(t * Math.Tau) * 0.025, 0.026, length * 0.15 + t * 0.32)),
+            Part(parts, SampleTube(20, 0.003, 6, t => Point(x + Math.Sin(t * Math.Tau) * 0.025, 0.026, length * 0.15 + t * 0.32)),
                 "BlanketTieCord" + Label(x), "fittings");
         }
 
@@ -273,9 +273,9 @@ public partial class ItemFlexibleCamp : RefCounted
         return _sweep.Tube(path, radius, sides);
     }
 
-    private static void Cloth(Callable addPart, ItemProfileGeometry.TriangleSurface surface, string label)
+    private static void Cloth(GodotObject parts, ItemProfileGeometry.TriangleSurface surface, string label)
     {
-        MeshInstance3D node = Part(addPart, surface.Commit(), label);
+        MeshInstance3D node = Part(parts, surface.Commit(), label);
         node.SetMeta("volume_m3", surface.Area * 0.0015);
         node.SetMeta("fabric_area_m2", surface.Area);
         var material = (BaseMaterial3D)node.MaterialOverride!.Duplicate();
@@ -283,8 +283,8 @@ public partial class ItemFlexibleCamp : RefCounted
         node.MaterialOverride = material;
     }
 
-    private static MeshInstance3D Part(Callable addPart, ArrayMesh mesh, string name, string slot = "body", string material = "") =>
-        (MeshInstance3D)addPart.Call(mesh, name, slot, material).AsGodotObject()!;
+    private static MeshInstance3D Part(GodotObject parts, ArrayMesh mesh, string name, string slot = "body", string material = "") =>
+        (MeshInstance3D)parts.Call("add_part", mesh, name, slot, material).AsGodotObject()!;
 
     private static VariantDictionary Contact(string id, Vector3 point, string path, double gap) => new()
     {
