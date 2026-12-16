@@ -4,8 +4,10 @@
   "name": "sky shader with lots of different states and settings",
   "description": "",
   "order": "1797217022227106622",
-  "status": "needs_testing",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106622Z",
-  "updated_at": "2026-12-14T03:20:36.630Z",
-  "notes": "Physically based atmosphere, volumetric clouds, moon and stars, and seven weather presets are integrated. Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test low- and high-altitude views, transitions and banding on desktop."
+  "updated_at": "2026-12-16T02:50:17.168577Z",
+  "notes": "Depth-aware clouds render at every altitude and grazing rays retain the visible far shell. Compatibility, Mobile and Forward+ sky fixtures passed. The saved-world route captured all four reported elevations. Some horizon banding and in-cloud grain remain visible.",
+  "branch": "codex/visual-overhaul",
+  "latest_commit": "403623c6c4d676d412259fc83d1488e9d701742d"
 }

@@ -4,8 +4,10 @@
   "description": "finish getting the caves to work and load properly, and make sure theyre natural and cave looking, and properly traversable by the player",
   "id": "1bde66bcdfd1c688d365eae00d5aada1",
   "name": "caves",
-  "notes": "Nearby rim terrain now prepares while the larger terrain owners stream. Four cold runs opened 1.05 to 1.39 s after visible ground against a 3 s gate, with no dropouts. Nine maps and eleven entrance payloads matched fresh generation on .NET 8.0.34 and 9.0.3. Build, 40-case survey, streaming, 144 m grounded walk, and Vulkan and Compatibility gallery checks passed. Human check: seed 73921, entrance near (-175, 16, 2415).",
+  "notes": "Lowered ordinary passage roofs and rebaked 11 entrances per runtime cohort. Both cache verifications and a 144.3 m grounded round trip passed. The live capture at (-3382,-2,1040) still shows a long uniform reach. Routing and visual acceptance remain open.",
   "order": "1797217022227106603",
-  "status": "needs_testing",
-  "updated_at": "2026-12-15T22:23:45.353555800Z"
+  "status": "working_on",
+  "updated_at": "2026-12-16T02:40:24.740416Z",
+  "branch": "codex/visual-overhaul",
+  "latest_commit": "be8f4797bfaaaea4530a5c57ca18d5d65326abba"
 }
