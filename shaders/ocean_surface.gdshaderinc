@@ -180,8 +180,15 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         if(ocean_spectrum_enabled)surface.w=whitewater*amp;
         // Actual resolved crest geometry supplies height near the player;
         // its shading follows the same spectral field at pixel resolution.
+        // The fragment is evaluated at its own world position while the
+        // mesh already applies the vertex wave displacement. Do not blend
+        // the vertex's height back into the spectral shading state: on large
+        // triangles the two fields disagree and expose triangular brightness
+        // bands that follow mesh tessellation, not the water.
         float geometry_resolved=ocean_geometry_weight*(1.0-smoothstep(1.5,6.0,footprint));
-        surface.x=mix(surface.x,ocean_geometry.x,geometry_resolved*.65);
+        // Vertex information is still used to filter unresolved chop, but
+        // both coastal and offshore surfaces shade from one spectral field.
+        surface.x=mix(surface.x,ocean_geometry.x,geometry_resolved*.0);
         float chop_filter=1.0-smoothstep(.14,.48,footprint);
         if(chop_filter>.001){
             vec4 wavelet=ocean_chop(p,t,footprint);

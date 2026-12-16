@@ -78,8 +78,10 @@ void fragment(){
     vec2 dx=dFdx(p),dy=dFdy(p);
     float footprint=max(length(dx),length(dy));
     float t=ocean_time(),distance_to_eye=length(VERTEX);
+    // The offshore pass filters its detail beyond the same range. Keep
+    // wavelength/foam footprint selection identical on both shaders.
     vec4 detail=ocean_detail(p,t,dx,dy,distance_to_eye,footprint);
-     float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
+    float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
     vec3 bottom=vec3(80.0,80.0,80.0);
     if(coast_detail>0.0)
         bottom=ocean_bottom(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,VERTEX,world_position);
