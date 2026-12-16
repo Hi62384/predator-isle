@@ -1,4 +1,5 @@
 extends RefCounted
+const NativeMetrics = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/NativeItemMetrics.gd")
 const Materials = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/MaterialLibrary.gd")
 ## Simplified balancing model, not physical certification or firearm engineering.
 static func calculate(bp: Dictionary, cfg: Dictionary, root: Node3D) -> Dictionary:
@@ -181,6 +182,7 @@ static func _component_volumes(node: Node, fallback_density: float, parent_scale
 	return {"mass":mass,"moment":moment,"explicit":explicit,"triangle":triangle,"shell":shell}
 
 static func bounds_of(root: Node3D) -> AABB:
+	if NativeMetrics.instance != null: return NativeMetrics.instance.ModelBounds(root)
 	var state = {"found":false,"bounds":AABB()}
 	_bounds(root,Transform3D.IDENTITY,state)
 	return state.bounds

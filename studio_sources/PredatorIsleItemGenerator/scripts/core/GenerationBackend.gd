@@ -1,4 +1,5 @@
 extends RefCounted
+const NativeMetrics = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/NativeItemMetrics.gd")
 const Registry = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ProfileBackendRegistry.gd")
 const Materials = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/MaterialLibrary.gd")
 const Premade = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/PremadeAssetLoader.gd")
@@ -173,6 +174,10 @@ static func _call_generator(path: String, bp: Dictionary, cfg: Dictionary) -> No
 	return script.generate(bp, cfg)
 
 static func triangle_count(node: Node) -> int:
+	if NativeMetrics.instance != null: return NativeMetrics.instance.TriangleCount(node)
+	return _triangle_count_legacy(node)
+
+static func _triangle_count_legacy(node: Node) -> int:
 	if bool(node.get_meta("preview_only", false)): return 0
 	var count = 0
 	if node is MeshInstance3D and node.mesh:
@@ -181,22 +186,26 @@ static func triangle_count(node: Node) -> int:
 			if arrays.size() == Mesh.ARRAY_MAX:
 				var indices = arrays[Mesh.ARRAY_INDEX]
 				count += int((indices.size() if indices != null and indices.size()>0 else arrays[Mesh.ARRAY_VERTEX].size())/3)
-	for child in node.get_children(): count += triangle_count(child)
+	for child in node.get_children(): count += _triangle_count_legacy(child)
 	return count
 
 static func _finite(value: Variant, depth: int=0) -> bool:
+	if NativeMetrics.instance != null: return NativeMetrics.instance.IsFiniteConfiguration(value, depth)
+	return _finite_legacy(value, depth)
+
+static func _finite_legacy(value: Variant, depth: int) -> bool:
 	if depth > 12: return false
 	if value is float: return is_finite(value)
 	if value is int or value is String or value is bool or value == null: return true
 	if value is Dictionary:
 		if value.size()>256: return false
 		for key in value:
-			if not (key is String or key is StringName) or not _finite(value[key], depth+1): return false
+			if not (key is String or key is StringName) or not _finite_legacy(value[key], depth+1): return false
 		return true
 	if value is Array:
 		if value.size()>256: return false
 		for item in value:
-			if not _finite(item, depth+1): return false
+			if not _finite_legacy(item, depth+1): return false
 		return true
 	return false
 
