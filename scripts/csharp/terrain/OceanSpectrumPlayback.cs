@@ -114,8 +114,12 @@ internal sealed class OceanSpectrumPlayback : IDisposable
             if(desiredTime>=toTime&&pending is {IsCompleted:true})
             {
                 LastSolveMilliseconds=pending.GetAwaiter().GetResult();pending=null;
-                int old=currentSlot;currentSlot=1-currentSlot;
+                // The pending buffer represents requested (the NEXT frame).
+                // Publish it into the previously-current slot, then switch so
+                // currentSlot stays the earlier endpoint of interpolation.
+                int old=currentSlot;
                 Upload(old);
+                currentSlot=1-currentSlot;
                 fromTime=toTime;toTime=requested;
                 // Retain the fractional frame remainder instead of losing
                 // up to one render tick at every 125ms boundary.
