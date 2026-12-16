@@ -112,7 +112,7 @@ vec4 ocean_evolving_band(sampler2D map,sampler2D next_map,vec2 p,float footprint
     float a=dot(q,k0)+phase.x*6.2831853,b=dot(q,k1)+phase.y*6.2831853;
     float warp_size=period*.022;
     float n=float(textureSize(map,0).x);
-    vec2 uv=(q+warp_size*vec2(sin(a),sin(b)))/period+phase+vec2(.5/n);
+    // FFT lattice samples are periodic vertices, not cell-centered texels.\n    // The half-texel offset introduced a constant spatial phase error between\n    // the GPU height grid, slope field and world-space shore samplers.\n    vec2 uv=(q+warp_size*vec2(sin(a),sin(b)))/period+phase;
     float mip=clamp(log2(max(footprint*n/period,1.0)),0.0,log2(n));
     vec4 encoded=mix(textureLod(map,uv,mip),textureLod(next_map,uv,mip),clamp(ocean_spectrum_mix,0.0,1.0));
     vec2 slope=(encoded.gb*2.0-1.0)*slope_range;
