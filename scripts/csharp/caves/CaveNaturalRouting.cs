@@ -22,10 +22,13 @@ internal static class CaveNaturalRouting
         // Tight passages are preferentially level. Graded reaches retain
         // more conservative widths and floor clearance until the same
         // fine-grid collision proof can be extended to the steepest grades.
-        bool tight=form<.32&&Math.Abs(a.Y-b.Y)<.015;
-        double w=tight?1.30+variation*.35:form<.75?2.9+variation*.65:
-            form<.91?4.0+variation*1.4:3.0+variation*.6;
-        double h=tight?2.70+variation*.35:form<.91?3.65+variation*.55:5.0+variation*1.0;
+        bool tight=form<.43&&Math.Abs(a.Y-b.Y)<.04;
+        // A tunnel-first network should have smaller passages as its default,
+        // reserving large galleries for occasional fractures and chambers.
+        // The route solver and geological aperture use these SAME extents.
+        double w=tight?1.55+variation*.46:form<.79?2.38+variation*.63:
+            form<.94?3.25+variation*.95:4.0+variation*1.1;
+        double h=tight?2.42+variation*.28:form<.94?2.74+variation*.55:3.85+variation*.90;
         return new Vector2((float)Math.Min(width,w),(float)Math.Min(height,h));
     }
 

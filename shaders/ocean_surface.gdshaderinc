@@ -181,7 +181,10 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
         // Actual resolved crest geometry supplies height near the player;
         // its shading follows the same spectral field at pixel resolution.
         float geometry_resolved=ocean_geometry_weight*(1.0-smoothstep(1.5,6.0,footprint));
-        surface.x=mix(surface.x,ocean_geometry.x,geometry_resolved*.65);
+        // The mesh is displaced from the same world-anchored FFT state.
+        // Shading the interpolated vertex height at partial strength created
+        // a close-range divergence from the actual water surface.
+        surface.x=mix(surface.x,ocean_geometry.x,geometry_resolved);
         float chop_filter=1.0-smoothstep(.14,.48,footprint);
         if(chop_filter>.001){
             vec4 wavelet=ocean_chop(p,t,footprint);

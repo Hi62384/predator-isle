@@ -212,7 +212,8 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
         float ds=finish-start;
         float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
-        float sample_offset=.5+.76*sample_jitter;
+        // Limit uncorrelated per-pixel sample shifts while retaining stratified integration.
+        float sample_offset=.5+.24*sample_jitter;
         float t=mix(start,finish,sample_offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
@@ -245,8 +246,11 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day,float depth_limit) {
     vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+    // The thin cirrus sheet must obey the same opaque depth limit as
+    // the main volumetric deck; otherwise it shines through terrain.
+    hit.y=min(hit.y,depth_limit);
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
@@ -351,7 +355,7 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     vec3 light=sun_dir.y>=0.0?sun_dir:moon_dir;
     vec3 solar_t=atmosphere_transmission(2.0,sun_dir.y);
     vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(0.65,0.98,weather.x)));
-    vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day);
+    vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day,110.0);
     vec4 low=vec4(0.0);
     if(interval.y>interval.x) {
         // Native pixel coordinates keep the stable blue-noise pattern at
