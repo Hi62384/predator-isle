@@ -47,9 +47,9 @@ void jungle_projected(int id,vec2 uv,vec2 dx,vec2 dy,float fine,out vec4 surface
 void jungle_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient){
  vec3 p=world_position/max(metres,.1);dx/=max(metres,.1);dy/=max(metres,.1);
  surface=vec4(0);gradient=vec3(0);
- if(projection.x>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.z,-p.y*sign(n.x)),vec2(dx.z,-dx.y*sign(n.x)),vec2(dy.z,-dy.y*sign(n.x)),fine,s,t);surface+=s*projection.x;gradient+=vec3(0,-t.y*sign(n.x),t.x)*projection.x;}
- if(projection.y>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.x,-p.z*sign(n.y)),vec2(dx.x,-dx.z*sign(n.y)),vec2(dy.x,-dy.z*sign(n.y)),fine,s,t);surface+=s*projection.y;gradient+=vec3(t.x,0,-t.y*sign(n.y))*projection.y;}
- if(projection.z>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
+ if(projection.x>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.z,-p.y*terrain_projection_sign(n.x)),vec2(dx.z,-dx.y*terrain_projection_sign(n.x)),vec2(dy.z,-dy.y*terrain_projection_sign(n.x)),fine,s,t);surface+=s*projection.x;gradient+=vec3(0,-t.y*terrain_projection_sign(n.x),t.x)*projection.x;}
+ if(projection.y>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.x,-p.z*terrain_projection_sign(n.y)),vec2(dx.x,-dx.z*terrain_projection_sign(n.y)),vec2(dy.x,-dy.z*terrain_projection_sign(n.y)),fine,s,t);surface+=s*projection.y;gradient+=vec3(t.x,0,-t.y*terrain_projection_sign(n.y))*projection.y;}
+ if(projection.z>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.x,p.y*terrain_projection_sign(n.z)),vec2(dx.x,dx.y*terrain_projection_sign(n.z)),vec2(dy.x,dy.y*terrain_projection_sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*terrain_projection_sign(n.z),0)*projection.z;}
 }
 void shade_jungle(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 weights){
  float wet=jungle_control.x,drain=jungle_control.y,material_up=terrain_material_up(n),slope=1.0-material_up;

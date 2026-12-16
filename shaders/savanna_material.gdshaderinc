@@ -81,9 +81,9 @@ void savanna_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,f
  vec3 p=forest_local_position/metres+remainder/metres;
  vec3 wp=world_position/metres;dx/=metres;dy/=metres;
  surface=vec4(0);gradient=vec3(0);
- if(projection.x>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.z,-p.y*sign(n.x)),vec2(wp.z,-wp.y*sign(n.x)),vec2(dx.z,-dx.y*sign(n.x)),vec2(dy.z,-dy.y*sign(n.x)),fine,s,t);surface+=s*projection.x;gradient+=vec3(0,-t.y*sign(n.x),t.x)*projection.x;}
- if(projection.y>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.x,-p.z*sign(n.y)),vec2(wp.x,-wp.z*sign(n.y)),vec2(dx.x,-dx.z*sign(n.y)),vec2(dy.x,-dy.z*sign(n.y)),fine,s,t);surface+=s*projection.y;gradient+=vec3(t.x,0,-t.y*sign(n.y))*projection.y;}
- if(projection.z>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
+ if(projection.x>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.z,-p.y*terrain_projection_sign(n.x)),vec2(wp.z,-wp.y*terrain_projection_sign(n.x)),vec2(dx.z,-dx.y*terrain_projection_sign(n.x)),vec2(dy.z,-dy.y*terrain_projection_sign(n.x)),fine,s,t);surface+=s*projection.x;gradient+=vec3(0,-t.y*terrain_projection_sign(n.x),t.x)*projection.x;}
+ if(projection.y>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.x,-p.z*terrain_projection_sign(n.y)),vec2(wp.x,-wp.z*terrain_projection_sign(n.y)),vec2(dx.x,-dx.z*terrain_projection_sign(n.y)),vec2(dy.x,-dy.z*terrain_projection_sign(n.y)),fine,s,t);surface+=s*projection.y;gradient+=vec3(t.x,0,-t.y*terrain_projection_sign(n.y))*projection.y;}
+ if(projection.z>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.x,p.y*terrain_projection_sign(n.z)),vec2(wp.x,wp.y*terrain_projection_sign(n.z)),vec2(dx.x,dx.y*terrain_projection_sign(n.z)),vec2(dy.x,dy.y*terrain_projection_sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*terrain_projection_sign(n.z),0)*projection.z;}
 }
 
 void shade_savanna(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin){
