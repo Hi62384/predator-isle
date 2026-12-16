@@ -46,8 +46,8 @@ internal static class CavePassageProfile
     {
         // A rough sloping shelf begins outside the protected player lanes.
         // Large chambers have more independent floor relief than connectors.
-        double core=room?Math.Max(1.2,size.X*.22):Math.Max(.95,size.X*.86);
-        return Smooth((radius-core)/Math.Max(1.3,size.X*.38));
+        double core=room?Math.Max(1.2,size.X*.22):Math.Max(.90,size.X*.52);
+        return Smooth((radius-core)/Math.Max(.85,size.X*.34));
     }
 
     internal static double Distance(double radius,double y,Vector2 size,Noise n,bool room=false)
