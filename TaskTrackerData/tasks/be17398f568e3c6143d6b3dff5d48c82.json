@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated shared geometry, projectile and authored device families, camp geometry and attachment contact checks to C#. Run 49708154417 passed both studio launches, 56 projectile mesh checks, 33 device cases, 66,054 camp vertices, contact checks, all 220 catalog generation cases and 472 native captures with zero capture failures. The decorative-form regression exposed C# validation rejecting editor StringName keys. Restored support for those keys and queued CI on the fix. Terrain CI reported a baked cave graph mismatch at (1, -1). Remaining family ports and visual review of the rendered catalog remain open.",
+  "notes": "Migrated shared geometry, projectile and authored device families, camp geometry, and attachment contact checks to C#. Restored decorative-form StringName key compatibility. On 4adb4d1a614b, Actions runs 49710301621 and 49710301615 passed the C# build, both studio launches, all Item Studio regressions, 220 catalog generation cases and 472 native capture records with zero failures. Render ZIP artifact 16960031850 is available. Terrain run 49710301618 failed on the baked cave graph at (1, -1). Remaining item-family ports and review of the rendered images are open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T03:28:44.259Z",
+  "updated_at": "2026-12-16T03:43:32.543Z",
   "branch": "codex/item-studio-generator-migration",
   "latest_commit": "4adb4d1a614b34b0a7a3ff19ba521fb531d3e4b8"
 }
