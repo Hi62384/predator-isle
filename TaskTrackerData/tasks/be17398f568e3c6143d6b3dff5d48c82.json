@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated shared geometry, arrow and bolt models, powered lights and devices, tent/tarp/bedroll geometry, and triangle-based attachment clearance checks to C#. Project and launcher build plus both studio launches passed on projectile/device commit 48dfae1d54ef. Final checkpoint compile, regressions and catalog capture are pending. Terrain run 49702811073 reproduced the baked cave graph mismatch at (1, -1). Remaining family ports and catalog visual review are open.",
+  "notes": "Migrated shared geometry, arrow and bolt models, powered lights and devices, tent/tarp/bedroll geometry, and triangle-based attachment clearance checks to C#. Project and launcher build plus both studio launches passed on projectile/device commit 48dfae1d54ef. Run 49702811122 exposed a null callable crossing from GDScript to C# in ProjectileProfilesTest. Replaced closure marshaling with named methods on retained bridge objects for projectile, device and camp generation. Verification of the fix and catalog capture are pending. Terrain run 49702811073 reproduced the baked cave graph mismatch at (1, -1). Remaining family ports and catalog visual review are open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T02:47:43.042Z",
+  "updated_at": "2026-12-16T02:50:13.867Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "f185535e9f2033eab4742ee810a38ea02169ee62"
+  "latest_commit": "acf18cc8fbc1319998529e1b0c2c6b137f7a39bf"
 }
