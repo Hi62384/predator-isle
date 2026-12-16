@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Ported model bounds and configuration-value validation to C#. Scoped native cache references reduced sampled catalog peak memory from 517 MB to 362 MB, matching the legacy baseline. Build, cache, editor, startup and 20 seed checks passed. All 220 catalog profiles matched status, triangle counts and bounds. Remaining generator migration and catalog visual review are open.",
+  "notes": "Ported model bounds and configuration-value validation to C#. Scoped native cache references reduced sampled catalog peak memory from 517 MB to 362 MB, matching the legacy baseline. Build, cache, editor, startup and 20 seed checks passed. All 220 catalog profiles matched status, triangle counts and bounds. Remaining generator migration and catalog visual review are open. Published the embedded C# model-bounds, configuration-value and triangle-count paths with standalone GDScript compatibility. Published checkpoint checks and visual review are pending.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T02:17:31.519Z",
+  "updated_at": "2026-12-16T02:19:26.742Z",
   "branch": "dev/item-studio-realism-overhaul",
-  "latest_commit": "82a73fae053cb70b7c40dc2af3fcd7fb295a0c51"
+  "latest_commit": "ba314170dba2cab6c095014025f340453fa8fcfc"
 }
