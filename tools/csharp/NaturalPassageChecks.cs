@@ -72,6 +72,24 @@ internal static class NaturalPassageChecks
             "Ordinary passage ceiling is uniform or still train-tunnel height");
         require(asymmetric>=widths.Count*.20,"Passage walls still mirror each other");
         require(tapered>=widths.Count*.35,"Ordinary passages still have rectangular roof sections");
+        // Width/height choices must not quietly revert to room-sized
+        // connectors. Probe distinct deterministic world positions on flat
+        // and graded routes; keep the level-path majority compact while
+        // retaining wider reaches and enough clearance for the player.
+        int lowNominal=0,graded=0,roomSized=0;
+        for(int i=0;i<128;i++)
+        {
+            var a=new Vector3(500+i*23, -80, -1700+i*17);
+            var b=a+new Vector3(140, i%4==0?12:0, 65);
+            var passage=CaveNaturalRouting.PassageSize(a,b,73921,6,9);
+            require(passage.X>=1.39f&&passage.Y>=2.49f,
+                "Natural passage lost its physical capsule envelope");
+            if(passage.Y<=3.65f)lowNominal++;
+            if(passage.Y>=4.55f)roomSized++;
+            if(i%4==0)graded++;
+        }
+        require(lowNominal>=48&&roomSized<=30,
+            $"Natural passage geometry reverted to uniformly tall corridors: {lowNominal} compact, {roomSized} broad");
         var edge=new D{["from"]="natural-profile-a",["to"]="natural-profile-b",["points"]=points,
             ["half_width"]=size.X,["headroom"]=size.Y,["entrance"]=false};
         var mesh=CaveTraversalMeshChecks.Run(field,new[]{edge},.2,require);
