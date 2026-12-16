@@ -5,6 +5,7 @@ const Premade = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/
 const Stats = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ItemStatCalculator.gd")
 const SeedStructure = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/SeedStructure.gd")
 const MeshRepair = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/StaticVisualMeshRepair.gd")
+static var geometry_metrics = preload("res://scripts/csharp/items/ItemGeometryMetrics.cs").new()
 static var config_values = preload("res://scripts/csharp/items/ItemConfigurationValues.cs").new()
 const VERSION = 1
 
@@ -174,16 +175,7 @@ static func _call_generator(path: String, bp: Dictionary, cfg: Dictionary) -> No
 	return script.generate(bp, cfg)
 
 static func triangle_count(node: Node) -> int:
-	if bool(node.get_meta("preview_only", false)): return 0
-	var count = 0
-	if node is MeshInstance3D and node.mesh:
-		for surface in node.mesh.get_surface_count():
-			var arrays = node.mesh.surface_get_arrays(surface)
-			if arrays.size() == Mesh.ARRAY_MAX:
-				var indices = arrays[Mesh.ARRAY_INDEX]
-				count += int((indices.size() if indices != null and indices.size()>0 else arrays[Mesh.ARRAY_VERTEX].size())/3)
-	for child in node.get_children(): count += triangle_count(child)
-	return count
+	return geometry_metrics.TriangleCount(node)
 
 static func _finite(value: Variant, depth: int=0) -> bool:
 	return config_values.IsFinite(value, depth)

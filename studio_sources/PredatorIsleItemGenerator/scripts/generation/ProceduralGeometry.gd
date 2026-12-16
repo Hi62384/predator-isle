@@ -1,4 +1,6 @@
 extends RefCounted
+
+static var surface_builder = preload("res://scripts/csharp/items/ItemSurfaceBuilder.cs").new()
 ## Shared metre-scale profile modelling. Triangulated caps, UVs and tangent frames.
 
 static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Material, material_id: String="", volume: float=0.0) -> MeshInstance3D:
@@ -15,16 +17,7 @@ static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Mater
 	return node
 
 static func _mesh(vertices: Array, uvs: Array, smooth: bool=false) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(0 if smooth else -1)
-	for i in range(vertices.size()):
-		st.set_uv(uvs[i])
-		st.add_vertex(vertices[i])
-	st.generate_normals()
-	st.generate_tangents()
-	st.index()
-	return st.commit()
+	return surface_builder.BuildSurface(vertices, uvs, smooth)
 
 static func _tri(v: Array, uv: Array, a: Vector3, b: Vector3, c: Vector3, ua: Vector2, ub: Vector2, uc: Vector2) -> void:
 	if (b-a).cross(c-a).length_squared()<1e-20: return
