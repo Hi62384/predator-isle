@@ -79,7 +79,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
+        // Imported illustrations are shared ResourceLoader assets, not HUD-owned textures.
         icons.Clear();
     }
 
@@ -499,20 +499,18 @@ public partial class PlayerInventoryHud : CanvasLayer
         }
     }
 
-    private async void BeginResourceIcons()
+    private void BeginResourceIcons()
     {
         if(iconBakeStarted)return;
         iconBakeStarted=true;
         try
         {
-            foreach(var definition in InventoryResources.All)Art(definition.Kind);
-            bool ready=await ResourceInventoryIcons.Bake(this,icons);
-            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())ResourceIconsReady=ready;
+            foreach(var definition in InventoryResources.All)
+                if(Art(definition.Kind) is null)
+                    throw new InvalidOperationException("Missing illustration: "+definition.Kind);
+            ResourceIconsReady=true;
         }
-        catch(Exception error)
-        {
-            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())GD.PushError("Resource thumbnails: "+error);
-        }
+        catch(Exception error) { GD.PushError("Resource illustrations: "+error); }
     }
 
     internal void SelectQuickSlot(int index)
