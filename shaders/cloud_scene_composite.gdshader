@@ -66,7 +66,15 @@ void fragment(){
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
             day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
     }
-    vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
+    // Order by the actual entry distance along the view ray. Camera
+    // altitude is not an occlusion boundary: a descending ray above the
+    // cirrus can meet high cloud before low cloud, while an ascending ray
+    // from below the decks meets the low deck first. Mixed order must not
+    // cause an abrupt altitude-dependent compositing switch.
+    bool low_visible=interval.y>interval.x;
+    bool high_visible=high_interval.y>high_interval.x&&high_interval.x<limit;
+    bool high_first=high_visible&&(!low_visible||high_interval.x<interval.x);
+    vec4 clouds=high_first?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
     if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));
