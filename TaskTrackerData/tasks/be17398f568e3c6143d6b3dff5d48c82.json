@@ -7,5 +7,7 @@
   "notes": "Ported model bounds and configuration-value validation to C#. Scoped native cache references reduced sampled catalog peak memory from 517 MB to 362 MB, matching the legacy baseline. Build, cache, editor, startup and 20 seed checks passed. All 220 catalog profiles matched status, triangle counts and bounds. Remaining generator migration and catalog visual review are open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T00:32:40.615960700Z"
+  "updated_at": "2026-12-16T01:59:48.807Z",
+  "branch": "dev/item-studio-realism-overhaul",
+  "latest_commit": "82a73fae053cb70b7c40dc2af3fcd7fb295a0c51"
 }
