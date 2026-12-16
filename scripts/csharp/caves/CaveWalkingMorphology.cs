@@ -51,17 +51,24 @@ internal static class CaveWalkingMorphology
             var grain=(tangent*MathF.Cos(turn)+side*MathF.Sin(turn)).Normalized();
             // Choose morphology independently rather than cycle through the
             // same repeating fissure/gallery/vault sequence on every reach.
-            int form=Math.Min(2,(int)(R(9)*3));
+            // Distinct but deliberately non-uniform frequencies: most
+            // intervals are low lateral dissolutions, fewer are galleries,
+            // and occasional large vaults preserve the existing grandeur.
+            double morphologyRoll=R(9);
+            int form=morphologyRoll<.58?0:morphologyRoll<.88?1:2;
             // Skip occasional bands entirely; they are the narrow connections
             // between larger voids, not another decorative displacement.
             int next=Math.Min(points.Length-1,end+5+(int)(R(8)*10));
-            if(R(3)<.30){i=next;continue;}
+            if(R(3)<.38){i=next;continue;}
             float span=Math.Min(34,new Vector2(points[end].X-start.X,points[end].Z-start.Z).Length());
             float radius=form==0?Math.Max(width+1,6+(float)R(4)*3):
                 form==1?Math.Max(width+4,12+(float)R(4)*8):Math.Max(width+5,15+(float)R(4)*9);
             radius=Math.Min(MaximumRadius,radius);
-            float requested=form==0?18+(float)R(5)*14:
-                form==1?Math.Max(room+1,8+(float)R(5)*6):22+(float)R(5)*14;
+            // Previously every narrow fissure was excavated up to 32m
+            // tall; it turned the majority of connectors into towering
+            // shafts even when the protected walking envelope was 3m.
+            float requested=form==0?Math.Max(room+1,7.5f+(float)R(5)*5):
+                form==1?Math.Max(room+1,8+(float)R(5)*5):22+(float)R(5)*14;
             // A gallery crosses the path at an oblique angle and spreads into
             // one side. A fissure rises along a slanted joint. A vault has a
             // shorter, much broader independent dissolution axis.
