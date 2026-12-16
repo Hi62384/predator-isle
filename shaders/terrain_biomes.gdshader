@@ -615,8 +615,13 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  float breakup=field(world_position.xz/11.0+vec2(59,13));
  float material_up=terrain_material_up(n);
  float slope=1.0-material_up;
- float concave=smoothstep(0.03,0.35,UV.y);
- float convex=smoothstep(0.03,0.35,-UV.y);
+ // UV.y is a packed per-vertex curvature estimate; it can vary with
+ // triangle tessellation even on the same continuous hillside. Filter
+ // the sign-sensitive exposure masks over the actual pixel footprint so
+ // neighboring terrain LODs do not show hard triangular color patches.
+ float curvature_width=max(fwidth(UV.y)*.6,.012);
+ float concave=smoothstep(.03-curvature_width,.35+curvature_width,UV.y);
+ float convex=smoothstep(.03-curvature_width,.35+curvature_width,-UV.y);
  float highland=terrain_surface.x, drainage=terrain_surface.y;
  // Broad terrain-following folds. Height bends the pattern across contours;
  // exposure/drainage determine its role rather than a world-wide color mask.
