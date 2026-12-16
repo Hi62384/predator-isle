@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated shared geometry, projectile and authored device families, tent/tarp/bedroll geometry, and attachment contact checks to C#. On ae79996058c8 the C# build, both studio launches, 56 projectile mesh checks, 33 device cases, contact checks and all 220 catalog generation cases passed. Fixed the camp test's obsolete registry fixture. Latest C# build and both studio launches passed. The regression step failed in run 49708154417, whose job log is unavailable until the ongoing native catalog capture finishes. The prior capture was blocked by an ambientCG HDR panorama download timeout. Terrain run 49705109743 reproduced the baked cave graph mismatch at (1, -1). Additional family ports and catalog visual review remain open.",
+  "notes": "Migrated shared geometry, projectile and authored device families, camp geometry and attachment contact checks to C#. Run 49708154417 passed both studio launches, 56 projectile mesh checks, 33 device cases, 66,054 camp vertices, contact checks, all 220 catalog generation cases and 472 native captures with zero capture failures. The decorative-form regression exposed C# validation rejecting editor StringName keys. Restored support for those keys and queued CI on the fix. Terrain CI reported a baked cave graph mismatch at (1, -1). Remaining family ports and visual review of the rendered catalog remain open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T03:27:51.128Z",
+  "updated_at": "2026-12-16T03:28:44.259Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "97a93a471e915c64fbf854d01da57edcb5185fc0"
+  "latest_commit": "4adb4d1a614b34b0a7a3ff19ba521fb531d3e4b8"
 }
