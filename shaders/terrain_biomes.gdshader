@@ -508,6 +508,9 @@ void ambient_band_at_distance(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec4 projec
 #include "res://shaders/badlands_material.gdshaderinc"
 #include "res://shaders/biome_extensions.gdshaderinc"
 void fragment() {
+ // Derivatives must be evaluated before divergent material/projection branches.
+ vec3 position_dx=dFdx(world_position),position_dy=dFdy(world_position);
+ vec3 forest_dx=dFdx(forest_local_position),forest_dy=dFdy(forest_local_position);
  float view_distance=length(VERTEX);
  if(flight_cell_size>0.0){
   vec2 cell=floor(world_position.xz/flight_cell_size);
@@ -527,9 +530,6 @@ void fragment() {
  }
  vec4 extension_weights_a=vec4(0),extension_weights_b=vec4(0);
  if(extension_payload_enabled)extension_weight_banks(extension_weights_a,extension_weights_b);
- // Derivatives must be evaluated before divergent material/projection branches.
- vec3 position_dx=dFdx(world_position),position_dy=dFdy(world_position);
- vec3 forest_dx=dFdx(forest_local_position),forest_dy=dFdy(forest_local_position);
  vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
  if(!FRONT_FACING)n=-n; // Undo the engine's two-sided normal flip, matching the original world-space varying.
  vec3 projection=pow(abs(n),vec3(6.0)); projection/=dot(projection,vec3(1.0));
@@ -976,10 +976,11 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  }
  if(coast_control.x>.001){
   vec3 cc=vec3(0),cg=vec3(0),cm=vec3(0);float cr=1.0;
-  if(beach_control.x<.999)shade_coast(view_distance,n,forest_dx,forest_dy,projection,fine,cc,cr,cg,cm,forest_origin,terrain_coast_values);
-  if(beach_control.x>.001){vec3 sc,sg,sm;float sr;shade_beach(view_distance,n,forest_dx,forest_dy,projection,fine,sc,sr,sg,sm,forest_origin);cc=mix(cc,sc,beach_control.x);cr=mix(cr,sr,beach_control.x);cg=mix(cg,sg,beach_control.x);cm=mix(cm,sm,beach_control.x);}
+  float beach_amount=smoothstep(.001,.999,beach_control.x);
+  if(beach_amount<1.0)shade_coast(view_distance,n,forest_dx,forest_dy,projection,fine,cc,cr,cg,cm,forest_origin,terrain_coast_values);
+  if(beach_amount>0.0){vec3 sc,sg,sm;float sr;shade_beach(view_distance,n,forest_dx,forest_dy,projection,fine,sc,sr,sg,sm,forest_origin);cc=mix(cc,sc,beach_amount);cr=mix(cr,sr,beach_amount);cg=mix(cg,sg,beach_amount);cm=mix(cm,sm,beach_amount);}
   vec3 previous=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0)).xyz);
-  vec3 mapped=normalize(n+cg);float amount=coast_control.x;
+  vec3 mapped=normalize(n+cg);float amount=clamp(coast_control.x/.999,0.0,1.0);
   ALBEDO=mix(ALBEDO,cc,amount);ROUGHNESS=mix(ROUGHNESS,cr,amount);SPECULAR=mix(SPECULAR,.22,amount);
   NORMAL=normalize((VIEW_MATRIX*vec4(normalize(mix(previous,mapped,amount)),0)).xyz);
   if(debug_view==3){ALBEDO=vec3(0);EMISSION=mix(EMISSION,cc,amount);}

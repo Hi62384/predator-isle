@@ -7,7 +7,7 @@ namespace PredatorIsle.Terrain;
 /// <summary>
 /// Portable, deterministic spectral gravity/capillary waves. A bounded CPU
 /// worker evaluates Hermitian Fourier coefficients at their own dispersion
-/// frequencies and performs two packed inverse FFTs per cascade. No Godot
+/// frequencies and performs three packed inverse FFTs per cascade. No Godot
 /// or rendering API is used by the numerical solver.
 /// </summary>
 internal sealed class OceanSpectrumSolver
@@ -48,11 +48,11 @@ internal sealed class OceanSpectrumSolver
         return frame;
     }
 
-    internal void Compute(double time,byte[][] destination)
+    internal void Compute(double time,byte[][] destination,bool continueFoam=false)
     {
         if(!double.IsFinite(time))throw new ArgumentOutOfRangeException(nameof(time));
         if(destination.Length!=BandCount)throw new ArgumentException("Invalid spectrum destination.");
-        for(int i=0;i<bands.Length;i++)bands[i].Compute(time,destination[i]);
+        for(int i=0;i<bands.Length;i++)bands[i].Compute(time,destination[i],continueFoam);
     }
 
     // An independent direct-mode sum at selected lattice points catches
@@ -64,23 +64,26 @@ internal sealed class OceanSpectrumSolver
         return maximum;
     }
 
-    private readonly record struct Mode(int Positive,int Negative,double Kx,double Kz,double K2,
+    private readonly record struct Mode(int Positive,int Negative,double Kx,double Kz,double InverseK,
         double Amplitude,double Phase,double Omega);
 
     private sealed class Band
     {
         private readonly Specification spec;
         private readonly Mode[] modes;
-        private readonly Complex[] heightCurvature,slopes;
+        private readonly Complex[] heightShear,slopes,horizontalStrain;
         private readonly Complex[] roots;
         private readonly int[] reverse;
         private readonly float[] pixels;
+        private readonly float[] foamHistory, nextFoam;
+        private double historyTime=double.NaN;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
         internal Band(Specification specification)
         {
             spec=specification;n=spec.Size;
-            heightCurvature=new Complex[n*n];slopes=new Complex[n*n];
+            heightShear=new Complex[n*n];slopes=new Complex[n*n];horizontalStrain=new Complex[n*n];
+            foamHistory=new float[n*n];nextFoam=new float[n*n];
             roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
             int bits=0;
             for(int width=n;width>1;width/=2)bits++;
@@ -115,7 +118,7 @@ internal sealed class OceanSpectrumSolver
                 double omega=Math.Sqrt(Gravity*k+Capillary*k*k*k);
                 int positive=ix+((iz+n)%n)*n;
                 int negative=((n-ix)%n)+((n-iz)%n)*n;
-                values.Add(new Mode(positive,negative,kx,kz,k2,amplitude,phase,omega));
+                values.Add(new Mode(positive,negative,kx,kz,1/k,amplitude,phase,omega));
                 variance+=amplitude*amplitude*.5;
             }
             if(variance<=0)throw new InvalidOperationException("Empty wave spectrum.");
@@ -126,21 +129,26 @@ internal sealed class OceanSpectrumSolver
 
         private void Transform(double time)
         {
-            Array.Clear(heightCurvature);Array.Clear(slopes);
+            Array.Clear(heightShear);Array.Clear(slopes);Array.Clear(horizontalStrain);
             Complex imaginary=Complex.ImaginaryOne;
             foreach(var mode in modes)
             {
                 // Inverse FFT below is unnormalized: a cosine of amplitude
                 // A is the pair A/2 exp(i phase) and its conjugate.
                 Complex h=Complex.FromPolarCoordinates(mode.Amplitude*.5,mode.Phase-mode.Omega*time);
-                Complex c=h*mode.K2;
+                // Differentiate the Tessendorf horizontal displacement i*k/|k| times h.
+                Complex sx=h*(-mode.Kx*mode.Kx*mode.InverseK);
+                Complex sz=h*(-mode.Kz*mode.Kz*mode.InverseK);
+                Complex cross=h*(-mode.Kx*mode.Kz*mode.InverseK);
                 Complex dx=h*(imaginary*mode.Kx),dz=h*(imaginary*mode.Kz);
-                heightCurvature[mode.Positive]+=h+imaginary*c;
-                heightCurvature[mode.Negative]+=Complex.Conjugate(h)+imaginary*Complex.Conjugate(c);
+                heightShear[mode.Positive]+=h+imaginary*cross;
+                heightShear[mode.Negative]+=Complex.Conjugate(h)+imaginary*Complex.Conjugate(cross);
+                horizontalStrain[mode.Positive]+=sx+imaginary*sz;
+                horizontalStrain[mode.Negative]+=Complex.Conjugate(sx)+imaginary*Complex.Conjugate(sz);
                 slopes[mode.Positive]+=dx+imaginary*dz;
                 slopes[mode.Negative]+=Complex.Conjugate(dx)+imaginary*Complex.Conjugate(dz);
             }
-            Inverse2D(heightCurvature);Inverse2D(slopes);
+            Inverse2D(heightShear);Inverse2D(slopes);Inverse2D(horizontalStrain);
         }
         private void Inverse2D(Complex[] field)
         {
@@ -171,33 +179,46 @@ internal sealed class OceanSpectrumSolver
             double t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);
         }
 
-        internal void Compute(double time,byte[] destination)
+        internal void Compute(double time,byte[] destination,bool continueFoam)
         {
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
             Transform(time);
             double referenceK=Math.Tau*spec.Peak/spec.Period;
+            double choppiness=.78/referenceK;
+            double elapsed=time-historyTime;
+            bool advance=continueFoam&&elapsed>0&&elapsed<=.25;
+            double decay=advance?Math.Exp(-elapsed/.50):0;
+            // Advect the residue with the dominant wave packet in periodic lattice space.
+            double travel=advance?.5*Math.Sqrt(Gravity/referenceK)*elapsed*n/spec.Period:0;
+            int shift=(int)Math.Floor(travel);
+            float fraction=(float)(travel-shift);
             for(int i=0;i<n*n;i++)
             {
-                double h=heightCurvature[i].Real,compression=heightCurvature[i].Imaginary;
+                double h=heightShear[i].Real;
                 double gx=slopes[i].Real,gz=slopes[i].Imaginary;
                 // Smoothly cap displacement to preserve the existing
                 // conservative published-ground depth bound; apply the
                 // exact derivative of the same shaped height to normals.
-                double s=Math.Tanh(.58*h),d=.58*(1-s*s),dd=-1.16*s*d;
+                double s=Math.Tanh(.58*h),d=.58*(1-s*s);
                 double first=spec.Cap*d*(1+.24*s);
-                double second=spec.Cap*(dd*(1+.24*s)+.24*d*d);
                 double height=spec.Cap*(s+.12*(s*s-.35));
-                double curvature=first*compression-second*(gx*gx+gz*gz);
-                // Curvature is a bounded crest compression proxy, NOT
-                // a simulated 3D breaking fluid or the full choppy Jacobian.
-                double energy=curvature/(spec.Cap*referenceK*referenceK);
-                double coverage=Smooth(.58,.87,s)*Smooth(.48,1.34,energy);
+                double shear=heightShear[i].Imaginary*choppiness;
+                double jacobian=(1+horizontalStrain[i].Real*choppiness)*
+                    (1+horizontalStrain[i].Imaginary*choppiness)-shear*shear;
+                double source=Smooth(.52,.82,s)*(1-Smooth(-.18,.30,jacobian));
+                double breaking=ResolveWhitecapCoverage(source);
+                int row=i/n*n,x=(i-shift)&(n-1);
+                double residue=decay*((1-fraction)*foamHistory[row+x]+
+                    fraction*foamHistory[row+((x-1)&(n-1))]);
+                nextFoam[i]=(float)Math.Max(breaking,residue);
                 int p=4*i;
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
-                pixels[p+3]=(float)ResolveWhitecapCoverage(coverage);
+                pixels[p+3]=nextFoam[i];
             }
+            Array.Copy(nextFoam,foamHistory,nextFoam.Length);
+            historyTime=time;
             // Prefilter positive coverage, not a threshold applied to an
             // averaged normal. Every mip is a true area average and the
             // coarsest foam texel preserves mean coverage exactly.
@@ -225,15 +246,21 @@ internal sealed class OceanSpectrumSolver
             {
                 int x=(i*17+3)%n,z=(i*29+5)%n,index=x+z*n;
                 double px=x*spec.Period/n,pz=z*spec.Period/n;
-                double h=0,c=0,dx=0,dz=0;
+                double h=0,cross=0,sx=0,sz=0,dx=0,dz=0;
                 foreach(var mode in modes)
                 {
                     double phase=mode.Kx*px+mode.Kz*pz+mode.Phase-mode.Omega*time;
                     double wave=mode.Amplitude*Math.Cos(phase),derivative=-mode.Amplitude*Math.Sin(phase);
-                    h+=wave;c+=wave*mode.K2;dx+=derivative*mode.Kx;dz+=derivative*mode.Kz;
+                    h+=wave;
+                    cross-=wave*mode.Kx*mode.Kz*mode.InverseK;
+                    sx-=wave*mode.Kx*mode.Kx*mode.InverseK;
+                    sz-=wave*mode.Kz*mode.Kz*mode.InverseK;
+                    dx+=derivative*mode.Kx;dz+=derivative*mode.Kz;
                 }
-                error=Math.Max(error,Math.Abs(h-heightCurvature[index].Real));
-                error=Math.Max(error,Math.Abs(c-heightCurvature[index].Imaginary));
+                error=Math.Max(error,Math.Abs(h-heightShear[index].Real));
+                error=Math.Max(error,Math.Abs(cross-heightShear[index].Imaginary));
+                error=Math.Max(error,Math.Abs(sx-horizontalStrain[index].Real));
+                error=Math.Max(error,Math.Abs(sz-horizontalStrain[index].Imaginary));
                 error=Math.Max(error,Math.Abs(dx-slopes[index].Real));
                 error=Math.Max(error,Math.Abs(dz-slopes[index].Imaginary));
             }

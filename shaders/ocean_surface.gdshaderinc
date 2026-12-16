@@ -62,7 +62,7 @@ void vertex(){
     ocean_geometry_weight=0.0;
     ocean_chop_weight=0.0;
     if(ocean_span>0.0 && wave_height>0.0){
-        float edge=max(abs(VERTEX.x),abs(VERTEX.z));
+        float edge=length(VERTEX.xz);
         float aerial=ocean_grid_intervals<192.0?smoothstep(45.0,95.0,altitude):0.0;
         float reach=mix(62.0,min(1450.0,altitude*2.2),aerial);
         float fade=(1.0-smoothstep(reach*.68,reach,edge))*(1.0-smoothstep(650.0,900.0,altitude));
@@ -83,15 +83,17 @@ void vertex(){
             swell_depth=mix(shore.r,80.0,aerial*(1.0-shore.a));
 #endif
             swell+=ocean_deep_swell(p,t,mesh_footprint,swell_depth,amp);
-            float chop=(ocean_grid_intervals>192.0?1.0:0.0)*(1.0-smoothstep(12.0,31.0,edge));
+            float chop=(ocean_grid_intervals>192.0?1.0-smoothstep(12.0,28.0,altitude):0.0)*
+                (1.0-smoothstep(12.0,31.0,edge));
             ocean_chop_weight=chop*fade;
             if(chop>.001){vec4 wavelet=ocean_chop(p,t,.25);wavelet.w*=.10;swell+=wavelet*chop;}
             // Two additional atlas taps only for shallow connected vertices.
-            if(shore.a>.99&&shore.r>0.03&&shore.r<8.0&&shore.g<0.0&&shore.g>-52.0){
+            if(shore.a>.001&&shore.r>0.0&&shore.r<8.0&&shore.g<0.0&&shore.g>-52.0){
                 vec4 sx=ocean_shore_sample(p+vec2(2.0,0.0)),sz=ocean_shore_sample(p+vec2(0.0,2.0));
-                if(sx.a>.99&&sz.a>.99&&sx.g<=6.0&&sz.g<=6.0){
+                if(sx.a>.001&&sz.a>.001&&sx.g<=6.0&&sz.g<=6.0){
                     vec2 gradient=(shore.g-vec2(sx.g,sz.g))*.5;
-                    float blend=ocean_coast_blend(-shore.g,shore.r,gradient);
+                    float confidence=min(shore.a,min(sx.a,sz.a));
+                    float blend=confidence*ocean_coast_blend(-shore.g,shore.r,gradient);
                     if(blend>.001)swell=mix(swell,ocean_coast_wave(p,t,-shore.g,shore.r,gradient),blend*.83);
                 }
             }

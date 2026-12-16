@@ -40,7 +40,7 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         pending=Task.Run(()=>
         {
             var clock=Stopwatch.StartNew();
-            solver.Compute(time,staging);
+            solver.Compute(time,staging,continueFoam:true);
             return clock.Elapsed.TotalMilliseconds;
         });
     }

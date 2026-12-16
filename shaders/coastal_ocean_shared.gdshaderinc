@@ -78,8 +78,10 @@ void fragment(){
     vec2 dx=dFdx(p),dy=dFdy(p);
     float footprint=max(length(dx),length(dy));
     float t=ocean_time(),distance_to_eye=length(VERTEX);
-    vec4 detail=ocean_detail(p,t,dx,dy,distance_to_eye,footprint);
-     float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
+    float resolved=1.0-smoothstep(7000.0,11000.0,distance_to_eye);
+    vec4 detail=vec4(0.0,0.0,.42,.5);
+    if(resolved>0.0)detail=ocean_detail(p,t,dx,dy,distance_to_eye,footprint);
+    float coast_detail=1.0-smoothstep(1500.0,3600.0,distance_to_eye);
     vec3 bottom=vec3(80.0,80.0,80.0);
     if(coast_detail>0.0)
         bottom=ocean_bottom(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,VERTEX,world_position);
@@ -104,7 +106,11 @@ void fragment(){
     float atlas_weight=shore_field.a*(1.0-smoothstep(43.0,60.0,abs(shore_field.g)));
     float offshore=max(-shore_field.g,0.0);
     vec2 offshore_gradient=signed_gradient; // do not convert view-depth derivatives into wave phase
-    vec4 surface=ocean_surface_state(detail,footprint,shore_field,offshore,depth,offshore_gradient);
+    vec4 surface=vec4(0.0);
+    if(resolved>0.0){
+        surface=ocean_surface_state(detail,footprint,shore_field,offshore,depth,offshore_gradient);
+        surface.xyz*=resolved;
+    }
     vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
@@ -133,7 +139,7 @@ void fragment(){
     float offshore_cap=ocean_whitecaps(detail,surface,distance_to_eye,footprint)*smoothstep(1.8,5.6,depth);
     float foam=clamp(max(shore_foam,offshore_cap),0.0,1.0);
     // Foam is bright but not emissive; lighting and shadowing still apply.
-    ALBEDO=mix(water_color,vec3(.86,.91,.89),foam);
+    ALBEDO=mix(water_color,mix(vec3(.78,.85,.83),vec3(.86,.91,.89),coast_detail),foam);
     ROUGHNESS=ocean_surface_roughness(foam,footprint,distance_to_eye);
     SPECULAR=.5*(1.0-.62*foam);
     // Beer-Lambert-style optical-path opacity. A thin sheet is transparent
