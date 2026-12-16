@@ -245,8 +245,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
-    vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+vec4 cirrus_cloud_interval(vec3 origin,vec3 dir,vec2 hit,vec4 weather,vec3 sun_dir,float day) {
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
@@ -256,10 +255,20 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     float filaments=textureLod(cloud_noise,uv*3.0+vec2(0.35,0.18),lod).r;
     float mass=smoothstep(0.49,0.80,ice*0.77+filaments*0.23);
     float cirrus_weight=mix(0.25,0.62,1.0-smoothstep(0.20,0.68,weather.z));
-    float alpha=mass*(1.0-weather.z*0.62)*min(weather.x*2.4,1.0)*exp(-t*0.024)*cirrus_weight;
+    // Maintain optical coverage when only part of the cirrus shell is
+    // visible. This is a bounded thin-layer approximation, not an opaque
+    // depth test or an altitude-dependent visibility switch.
+    vec2 complete=cloud_shell(origin,dir,7.2,9.0);
+    float visible_fraction=clamp((hit.y-hit.x)/max(complete.y-complete.x,0.0001),0.0,1.0);
+    float full_alpha=mass*(1.0-weather.z*0.62)*min(weather.x*2.4,1.0)*exp(-t*0.024)*cirrus_weight;
+    float alpha=1.0-pow(1.0-clamp(full_alpha,0.0,0.999),visible_fraction);
     vec3 solar_t=atmosphere_transmission(8.0,sun_dir.y);
     vec3 color=mix(vec3(0.014,0.023,0.045),vec3(0.26,0.33,0.43)+solar_t*0.37,day);
     return vec4(color*alpha*weather.w,alpha);
+}
+
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+    return cirrus_cloud_interval(origin,dir,cloud_shell(origin,dir,7.2,9.0),weather,sun_dir,day);
 }
 
 // Direct optical depth along the exact full-resolution solar ray. Only the

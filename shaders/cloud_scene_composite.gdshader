@@ -57,11 +57,10 @@ void fragment(){
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
-    // This cirrus integrator currently marches its entire fixed shell.
-    // Do not draw it when opaque geometry truncates that shell; a partial
-    // integration would otherwise leak high cloud color over foreground.
-    if(high_interval.y>high_interval.x && high_interval.y<=limit)
-        high=cirrus_cloud(origin,dir,weather,sun_dir,day);
+    // Clip cirrus to the actual visible shell interval instead of dropping
+    // an entire layer when terrain covers only its far portion.
+    if(high_interval.y>high_interval.x)
+        high=cirrus_cloud_interval(origin,dir,high_interval,weather,sun_dir,day);
     if(interval.y>interval.x){
         vec3 moon_dir=normalize(predator_sky_moon);
         float moon=smoothstep(.02,.3,moon_dir.y)*(.5-.5*dot(sun_dir,moon_dir));
