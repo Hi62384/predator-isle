@@ -13,7 +13,7 @@ namespace PredatorIsle.Caves;
 internal static class CavePassageProfile
 {
     internal const int Style=15,RockStyle=16;
-    internal const float MaximumWidthExpansion=2.8f,MaximumHeightExpansion=2.4f;
+    internal const float MaximumWidthExpansion=2.3f,MaximumHeightExpansion=1.1f;
     internal const float MaximumFloorRelief=.55f;
     internal const float VolumeNoiseBound=.36f;
     internal static bool Applies(int kind,int style)=>kind==6&&style==Style;
@@ -55,14 +55,16 @@ internal static class CavePassageProfile
         double baseWidth=size.X*Taper(y,size.Y);
         // Independently oriented joints break up the broad wall relief
         // within the same conservative 2.8m displacement envelope.
-        double width=baseWidth+(.10+1.65*n.Wall*n.Wall+.60*n.Detail+.45*n.Joint*n.Joint)*WidthScale(size,room);
+        // Weathered flanks now include contractions as well as expansion. The
+        // world-space irregularity does not restart at graph junctions.
+        double width=baseWidth+(-.24+1.70*n.Wall*n.Wall+.40*n.Detail+.38*n.Joint*n.Joint)*WidthScale(size,room);
         double side=radius-width;
         double radial=Math.Min(1,radius/Math.Max(.1,width));
         // Real roof slope, not a flat cap with a tiny corner bevel.
         // Low roof edges and irregular peaked/scalloped centers change the
         // cross section along and around the entire passage.
-        double drop=size.Y*(.26+.40*n.Joint)*radial*radial;
-        double roof=y-size.Y-(.20+1.25*n.Roof*n.Roof+.45*n.Detail+.40*n.Joint*n.Joint)*HeightScale(size,room)+drop;
+        double drop=size.Y*(.18+.37*n.Joint)*Math.Pow(radial,1.45);
+        double roof=y-size.Y-(.12+.55*n.Roof*n.Roof+.22*n.Detail+.14*n.Joint*n.Joint)*HeightScale(size,room)+drop;
         double bevel=.18+.50*n.Joint;
         double blend=Math.Max(bevel-Math.Abs(side-roof),0);
         double surface=Math.Max(side,roof)+blend*blend/(4*bevel);
@@ -74,12 +76,12 @@ internal static class CavePassageProfile
     {
         double widthScale=WidthScale(size,room),heightScale=HeightScale(size,room);
         double baseWidth=size.X*Taper(y,size.Y);
-        double narrow=baseWidth+.10*widthScale,wide=baseWidth+MaximumWidthExpansion*widthScale;
+        double narrow=baseWidth-.24*widthScale,wide=baseWidth+MaximumWidthExpansion*widthScale;
         double near=Math.Min(1,radius/Math.Max(.1,wide)),far=Math.Min(1,radius/Math.Max(.1,narrow));
         low=Math.Max(-y,Math.Max(radius-wide,y-size.Y-MaximumHeightExpansion*heightScale+
-            size.Y*.26*near*near))-.002;
+            0.0))-.002;
         high=Math.Max(FloorLimit(size,room)*FloorMask(radius,size,room)-y,
-            Math.Max(radius-narrow,y-size.Y-.20*heightScale+size.Y*.66*far*far)+.17)+.002;
+            Math.Max(radius-narrow,y-size.Y-.12*heightScale+size.Y*.55*far*far)+.17)+.002;
     }
 
     // Local volumetric distortion is proportional to the smaller aperture.

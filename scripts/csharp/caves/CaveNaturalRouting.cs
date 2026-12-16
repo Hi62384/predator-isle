@@ -23,9 +23,11 @@ internal static class CaveNaturalRouting
         // more conservative widths and floor clearance until the same
         // fine-grid collision proof can be extended to the steepest grades.
         bool tight=form<.32&&Math.Abs(a.Y-b.Y)<.015;
-        double w=tight?1.30+variation*.35:form<.75?2.9+variation*.65:
-            form<.91?4.0+variation*1.4:3.0+variation*.6;
-        double h=tight?2.70+variation*.35:form<.91?3.65+variation*.55:5.0+variation*1.0;
+        // Favor lower, tighter level conduits; keep a larger grade-safe
+        // cross-section for climbing reaches and rare broad corridors.
+        double w=tight?1.25+variation*.45:form<.78?2.6+variation*.65:
+            form<.94?3.5+variation*1.4:4.1+variation*1.0;
+        double h=tight?2.50+variation*.40:form<.88?3.25+variation*.55:4.40+variation*.85;
         return new Vector2((float)Math.Min(width,w),(float)Math.Min(height,h));
     }
 

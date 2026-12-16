@@ -242,7 +242,7 @@ internal sealed class OceanSpectrumSolver
                         PreviousFoam(x-drift,z-drift*.22f-1)+
                         PreviousFoam(x-drift,z-drift*.22f+1))*.25f;
                     float spreading=(float)(1-Math.Exp(-dt*1.7))*.13f;
-                    float retained=MathF.Lerp(old,neighbors,spreading)*decay;
+                    float retained=old+(neighbors-old)*spreading*decay;
                     whiteness=Math.Clamp(Math.Max(breaker*.58f,retained+(breaker-retained)*growth),0,1);
                 }
                 foamNext[i]=whiteness;
