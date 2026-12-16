@@ -73,7 +73,7 @@ internal static class CaveGpuLattice
                 a-=origin;b-=origin;
                 data.Add(new Vector4(a.X,a.Y,a.Z,f.Kinds[i]));
                 data.Add(new Vector4(b.X,b.Y,b.Z,f.Styles[i]));
-                if(f.Kinds[i] is 4 or 5 or 7 && f.Styles[i]>=8)
+                if(f.Kinds[i] is 4 or 5 or 7 && f.Styles[i]>=8&&!CavePassageProfile.RockVolume(f.Kinds[i],f.Styles[i]))
                 {
                     // Natural CSG stores its material planes and hydraulic
                     // endpoint apertures explicitly. All records use six

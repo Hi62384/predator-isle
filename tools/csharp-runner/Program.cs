@@ -41,6 +41,11 @@ string[] caveFitArguments=string.IsNullOrWhiteSpace(caveFitBaseline)
 const string migrationScene="res://tools/csharp/migration_checks.tscn";
 var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Arguments,bool Rendered,bool CapFrames,int Deadline)>(StringComparer.Ordinal)
 {
+    ["network-routes"]=(migrationScene,"network-routes",new[]{"network-routes-only"},false,false,360),
+    ["network-known-facets"]=("res://tools/csharp/cave_generation_safety_survey.tscn","cave-generation-safety-known-facets",new[]{"known-facets"},false,false,360),
+    ["network-quality"]=(migrationScene,"network-quality",new[]{"network-quality-only"},false,false,360),
+    ["network-quality-synthetic"]=(migrationScene,"network-quality-synthetic",new[]{"network-quality-synthetic-only"},false,false,360),
+    ["network-quality-world"]=(migrationScene,"network-quality-world",new[]{"network-quality-world-only"},false,false,360),
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
     ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
     ["cave-lifetime"]=(migrationScene,"cave-lifetime",new[]{"cave-lifetime-only"},false,false,180),
@@ -57,6 +62,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-integration"]=(migrationScene,"cave-integration",new[]{"cave-integration-only"},false,false,360),
     ["cave-authority"]=(migrationScene,"cave-authority",new[]{"cave-authority-only"},false,false,360),
     ["live-cave-from-deep"]=(migrationScene,"live-cave-from-deep",new[]{"live-cave-from-deep"},false,true,360),
+    ["cave-player-walk"]=(migrationScene,"cave-player-walk",new[]{"cave-player-walk"},false,true,360),
     ["live-procedural-cave"]=(migrationScene,"live-procedural-cave",new[]{"live-procedural-cave"},false,true,360),
     ["player-movement"]=("res://tools/csharp/player_movement_check.tscn","player-movement",Array.Empty<string>(),false,true,90),
     ["player-world-startup"]=("res://tools/csharp/player_movement_check.tscn","player-world-startup",new[]{"player-world-startup"},false,true,210),
@@ -105,6 +111,12 @@ if(long.TryParse(Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_MEMORY_M
 if(modes.Any(mode=>sceneModes.TryGetValue(mode,out var scene)&&scene.Rendered)&&
     testRenderer is not ("gl_compatibility" or "forward_plus" or "mobile"))
     throw new ArgumentException("Rendered scene modes require PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility, forward_plus, or mobile.");
+// Preserve the complete 32+8 survey while running its two independent
+// cohorts in separate owned processes with the unchanged 360s/2GiB bounds.
+// Both must pass; the world cohort retains its multiple-network requirement,
+// and synthetic retains all aggregate depth, coverage and admission gates.
+modes=modes.SelectMany(mode=>mode=="network-quality"?
+    new[]{"network-quality-synthetic","network-quality-world"}:new[]{mode}).ToArray();
 // Preserve the comprehensive legacy command without accumulating unrelated
 // shader compiler allocations within one native renderer process.
 modes = modes.SelectMany(mode => mode == "gpu-materials"

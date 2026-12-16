@@ -117,8 +117,9 @@ public partial class ChunkTerrain
     private int ringCaveCursor;
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
-    private readonly Dictionary<CaveStreamer,(D Detail,D Rim)> previousEntranceSupports=new();
+    private readonly Dictionary<CaveStreamer,(D Detail,D Rim,D? Prepared)> previousEntranceSupports=new();
     private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
+    private readonly HashSet<Vector2I> foregroundEntranceRimPreviews=new();
     private bool preferCaveLane=true;
     private string ringPublicationWait="";
     private int ringTerrainSlots,ringCaveJobs,ringCapacity,ringPublicationNativeReservation;
@@ -492,8 +493,9 @@ public partial class ChunkTerrain
         foreach(var cave in caves)
         {
             if(!previousEntranceSupports.TryGetValue(cave,out var priorSupport)||
-                !ReferenceEquals(priorSupport.Detail,cave._detail_columns)||!ReferenceEquals(priorSupport.Rim,cave.PendingRimColumns))supportChanged=true;
-            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns);
+                !ReferenceEquals(priorSupport.Detail,cave._detail_columns)||!ReferenceEquals(priorSupport.Rim,cave.PendingRimColumns)||
+                !ReferenceEquals(priorSupport.Prepared,cave.PreparedEntranceRimColumns))supportChanged=true;
+            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns,cave.PreparedEntranceRimColumns);
         }
         if(supportChanged)
         {
@@ -503,7 +505,7 @@ public partial class ChunkTerrain
             // changes. Snapshot their exact geometry once instead of crossing
             // the Godot Variant/Keys bridge for every priority comparison.
             var support=CaveRimSupportRegions(
-                caves.SelectMany(stream=>stream._detail_columns.Keys).Select(key=>key.AsVector2I()),
+                caves.SelectMany(stream=>(stream.PreparedEntranceRimColumns??stream._detail_columns).Keys).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),0);
             ringStream.EntranceSupport=support.Length==0?null:patch=>patch.Key.Z==0&&
                 support.Any(region=>region.Intersects(patch.Bounds));
@@ -536,7 +538,7 @@ public partial class ChunkTerrain
             // otherwise replace the only rim request while the first cave is
             // still on screen, leaving its edge fitted to coarse terrain.
             ringStream.RequireSurfaceRegions(CaveRimSupportRegions(
-                caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
+                caves.SelectMany(stream=>stream.PendingRimColumns.Keys.Concat((stream.PreparedEntranceRimColumns??stream._detail_columns).Keys)).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
                 (float)chunk_size));
             // Long tunnel mouths straddle fine and middle rings. The
@@ -544,19 +546,23 @@ public partial class ChunkTerrain
             // must not wait behind every unrelated middle/outer tile.
             // Use current cut demand before the successor lookahead.
             ringStream.RequirePendingEntranceRegions(CaveRimSupportRegions(
-                caves.SelectMany(stream=>stream._detail_columns.Keys.Any(key=>!stream._surface_columns.ContainsKey(key))
+                caves.SelectMany(stream=>stream.PreparedEntranceRimColumns is {} prepared?prepared.Keys:
+                    stream._detail_columns.Keys.Any(key=>!stream._surface_columns.ContainsKey(key))
                     ?stream._detail_columns.Keys:stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
                 Array.Empty<Vector2I>(),(float)chunk_size));
         }
-        // An initial mouth must not wait behind unrelated terrain work
-        // for the handful of owners that actually supply its missing rim.
+        // A selected hidden mouth must not wait behind unrelated terrain
+        // work for the owners that actually supply its missing rim, including
+        // after a previous entrance has committed or a forecast was selected.
         // Recompute against current displayed coverage and the current plan.
         foregroundEntranceRimOwners.Clear();
+        foregroundEntranceRimPreviews.Clear();
         if(!authority_only&&!_teleport_pending&&ringStream.Requested is {} rimPlan)
             foreach(var cave in caves)
                 if(cave.ForegroundEntranceRimColumns(point) is {} columns)
-                    CollectMissingEntranceRimOwners(columns,rimPlan,foregroundEntranceRimOwners);
-        ringStream.RequireForegroundEntranceRimOwners(foregroundEntranceRimOwners);
+                    CollectMissingEntranceRimOwners(columns,rimPlan,foregroundEntranceRimOwners,
+                        world_to_chunk(point),foregroundEntranceRimPreviews);
+        ringStream.RequireForegroundEntranceRimOwners(foregroundEntranceRimOwners,foregroundEntranceRimPreviews);
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
         // Every authoritative requested owner is an actor/entrance collision
@@ -578,7 +584,8 @@ public partial class ChunkTerrain
         bool deepDiscovery=caves.Any(stream=>stream.DeepDiscoveryPriority(point));
         int reserve=TerrainWorkerAllocation.CaveReservation(capacity,terrainDemand,urgentTerrain,
             caveDemand,underground||deepDiscovery,preferCaveLane,entranceLanes>0,forecastDemand,parallelDiscoveryDemand,entranceLanes,
-            overlappingEntranceUpload:caves.Any(stream=>stream.NeedsUrgentEntranceOverlap));
+            overlappingEntranceUpload:caves.Any(stream=>stream.NeedsUrgentEntranceOverlap),
+            foregroundInterior:underground&&caves.Any(stream=>stream._pending.Count>0));
         bool caveTurn=capacity==1&&reserve>0;
         int terrainReservation=terrainDemand?Math.Max(0,capacity-reserve):0;
         int caveJobs=caves.Sum(stream=>stream.job_count());

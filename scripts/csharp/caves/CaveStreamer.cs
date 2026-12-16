@@ -411,15 +411,19 @@ public partial class CaveStreamer : Node3D
     // numerical lane; a hidden upload can overlap one ground cut/cache read
     // with its native collision lane, while a multi-part extraction may
     // genuinely use more. Waiting for a rim is not a four-worker workload.
+    // The selected hidden upload is immutable and has a real publication
+    // dependency, even when a forecast selected it or another mouth has
+    // already committed. Keep its exact rim demand separate from lookahead.
+    internal D? PreparedEntranceRimColumns=>initialUpload is {RequireRim:true} upload?upload.Columns:null;
+
+    internal static D? SelectForegroundRimColumns(D? prepared,D detail,bool committed,bool nearby)
+        =>prepared is {Count:>0}?prepared:!committed&&nearby&&detail.Count>0?detail:null;
+
     internal D? ForegroundEntranceRimColumns(Vector3 point)
     {
-        // Only a nearby, first unpublished mouth gets this extra ordering
-        // hint. Do not preempt a player's traversal or promote distant
-        // speculative mouths after a visible cut already exists.
-        if(stopped||Teleport||_surface_transaction?.committed==true||
-            host is not ChunkTerrain {nested_rings:true,authority_only:false})return null;
-        var columns=initialUpload?.Columns??_detail_columns;
-        return columns.Count>0&&EntranceInStreamingRange(point,128)?columns:null;
+        if(stopped||Teleport||host is not ChunkTerrain {nested_rings:true,authority_only:false})return null;
+        return SelectForegroundRimColumns(PreparedEntranceRimColumns,_detail_columns,
+            _surface_transaction?.committed==true,EntranceInStreamingRange(point,128));
     }
 
     internal int EntranceLaneDemand
@@ -577,13 +581,13 @@ public partial class CaveStreamer : Node3D
             EntranceInStreamingRange(point,128),PreparingEntrance))
             PreloadAcrossBoundary(point);
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
+        bool underground=underground_interest(point);
         long workerCount=host!.Get("worker_count").AsInt64();
         long parallelLanes=Math.Min(4,Math.Max(1,workerCount-2));
-        long urgentCaveLanes=parallelDiscovery&&workerCount>2?parallelLanes:
+        long urgentCaveLanes=(parallelDiscovery||underground)&&workerCount>2?parallelLanes:
             NeedsUrgentEntranceOverlap&&workerCount>=4?2:workerCount>1?1:0;
         auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),urgentCaveLanes):Math.Max(0,terrain_free_slots);
         Mark("region and preload");
-        bool underground=underground_interest(point);
         // Once the entrance geometry exists, its immediately connected
         // interior can be prepared behind the still-solid terrain. Do not
         // wait until the cut is already visible before requesting those cells.
@@ -613,7 +617,7 @@ public partial class CaveStreamer : Node3D
             (underground||!firstMouthPreparing))
         {
             if(!_last_plan.IsFinite()||_last_plan.DistanceTo(point)>=16)plan(point,protected_point);
-            else if(_pending.Count==0)refill_pending();
+            else if(_pending.Count<Number("pending_job_limit"))refill_pending();
             ReprioritizePending(point);
         }
         Mark("interior planning");
@@ -632,16 +636,20 @@ public partial class CaveStreamer : Node3D
             (int)urgentCaveLanes;
         int allowance=dispatch_allowance(terrain_free_slots,job_count(),surfaceDemand,workerCount,caveLanes);
         bool entranceBuildUrgent=previewPending||initialUpload is not null||_surface_prepared is not null;
-        if(entranceBuildUrgent)
+        double visibleRadius=Number("visible_radius_metres");
+        bool entranceWaiting=entranceBatchActive||parentCollision.HasPending&&parentCollision.Running==0;
+        if(entranceBuildUrgent&&(!underground||allowance==0&&entranceWaiting)&&
+            !jobCancellation.Values.Any(token=>token.IsCancellationRequested))
         {
-            // Make the hidden portal/rim transaction the next cave work to
-            // finish. The preempted products are safely requeued after its
-            // publication and are not removed from the wanted-cell set.
+            // Do not repeatedly cancel visible cave work for a hidden entrance
+            // that is already extracting or waiting on terrain. Underground,
+            // preempt only when actual entrance work needs an occupied lane.
             foreach(var pair in jobCancellation)
             {
                 if(pair.Value.IsCancellationRequested||!_jobs.TryGetValue(pair.Key,out var raw))continue;
                 var active=raw.AsGodotDictionary();string kind=active["kind"].AsString();
-                if(kind=="mesh"&&!CanPreemptForEntrance(active["key"].AsVector3I(),point,protected_point))continue;
+                if(kind=="mesh"&&!CanPreemptForEntrance(active["key"].AsVector3I(),point,protected_point,
+                    underground,visibleRadius))continue;
                 // Predictive discovery owns the entrance region currently
                 // ahead of the player. Cancelling it here restarted the same
                 // halo on nearly every urgent portal update and prevented a
@@ -654,6 +662,7 @@ public partial class CaveStreamer : Node3D
             }
         }
         if(allowance==0&&surfaceDemand&&parentCollision.HasPending&&parentCollision.Running==0&&
+            !jobCancellation.Values.Any(token=>token.IsCancellationRequested)&&
             (initialUpload is not null||_surface_prepared is not null||stagedCellUpload is not null))
         {
             // A distant interior mesh may have taken the only cave lane just
@@ -674,7 +683,10 @@ public partial class CaveStreamer : Node3D
             }
         }
         if(parentCollision.Dispatch(allowance))allowance--;
-        if(allowance>0&&!entranceBuildUrgent&&!interestPending&&NeedsInterestCompilation)
+        // Canonical membership is required to recognize an underground actor
+        // and admit its visible interior. Do not make it depend on a hidden
+        // entrance finishing first; that entrance may be waiting on terrain.
+        if(allowance>0&&!interestPending&&NeedsInterestCompilation)
         {
             var work=worker();
             if(work!=null)
@@ -704,9 +716,18 @@ public partial class CaveStreamer : Node3D
                     job["kind"].AsString()=="discovery-region" && job["generation"].AsInt64()==_generation &&
                     job["region"].AsVector2I()==key;}))discoverNow=false;
             }
-            if (!prioritizeTraversal && !discoverNow && !parallelPending && !portalPending && !(caveInterest && !entranceBuildUrgent && _pending.Count > 0 && _bundle.Count > 0)) break;
+            // Visible interior cells may progress alongside entrance parts.
+            // Keep one free slot for runnable competing work; native collision
+            // preparation has already received its first opportunity above.
+            int visibleIndex=underground&&!prioritizeTraversal?VisibleDispatchIndex(point,visibleRadius):-1;
+            bool visibleRunning=underground&&_inflight.Any(entry=>entry.Value.AsInt64()==_generation&&
+                VisibleCell(entry.Key.AsVector3I(),point,visibleRadius));
+            bool prioritizeVisible=PreferVisibleInterior(underground,visibleIndex,visibleRunning,allowance,
+                discoverNow||parallelPending||portalPending);
+            bool prioritizeInterior=prioritizeTraversal||prioritizeVisible;
+            if (!prioritizeInterior && !discoverNow && !parallelPending && !portalPending && !(caveInterest && !entranceBuildUrgent && _pending.Count > 0 && _bundle.Count > 0)) break;
             int pendingIndex=0;
-            if(prioritizeTraversal){pendingIndex=traversalIndex;discoverNow=false;}
+            if(prioritizeInterior){pendingIndex=prioritizeTraversal?traversalIndex:visibleIndex;discoverNow=false;}
             else if(!discoverNow&&!parallelPending&&!portalPending)
             {pendingIndex=InteriorDispatchIndex(allowance,point);if(pendingIndex<0)break;}
             var resuming=discoverNow&&parkedDiscoveryWorker is not null;
@@ -722,7 +743,7 @@ public partial class CaveStreamer : Node3D
             {
                 execute=DiscoveryStep(work,generation);
             }
-            else if(!prioritizeTraversal&&parallelEntrance!=null&&parallelEntrance.pending())
+            else if(!prioritizeInterior&&parallelEntrance!=null&&parallelEntrance.pending())
             {
                 var part=parallelEntrance.take();job["kind"]="entrance-part";job["batch_id"]=part["batch_id"];job["part"]=part["part"];
                 job["generation"]=part["generation"];
@@ -731,7 +752,7 @@ public partial class CaveStreamer : Node3D
                 var owned=part["columns"].AsGodotDictionary();bool ground=part["part"].AsInt32()==0;
                 execute=()=>work.BuildEntranceSurfacePart(bundle,columns,owned,ground,parents);
             }
-            else if(!prioritizeTraversal&&_surface_batch!=null&&_surface_batch.pending())
+            else if(!prioritizeInterior&&_surface_batch!=null&&_surface_batch.pending())
             {
                 var part=_surface_batch.take();job["kind"]="portal";job["batch_id"]=part["batch_id"];job["part"]=part["part"];
                 var bundle=_surface_batch.request["bundle"].AsGodotDictionary();var columns=_surface_batch.request["columns"].AsGodotDictionary();var parents=_surface_batch.request["snapshot"].AsGodotDictionary()["records"].AsGodotArray();var owned=part["columns"].AsGodotDictionary();bool ground=part["part"].AsInt32()==0;
@@ -834,6 +855,8 @@ public partial class CaveStreamer : Node3D
                 if(kind=="prefetch"){prefetchPending=false;forecastRegion=null;}
                 if(kind=="location")locationPending=false;
                 if(kind=="entrance-preview"){previewPending=false;deferredEntrancePreview=null;}
+                if(kind=="mesh"&&generation==_generation&&wasUnderground)
+                    _last_plan=Vector3.Inf; // A cancelled visible cell must regain its queue position.
                 if(kind=="discovery"&&generation==_generation)_discovery_pending=true;
                 if(kind=="discovery-region"&&generation==_generation)discoveryRegionsStarted.Remove(job["region"].AsVector2I());
                 if(kind=="provisional-map")provisionalRegionMapsBuilding.Remove(job["region"].AsVector2I());
@@ -1189,8 +1212,14 @@ public partial class CaveStreamer : Node3D
             double distance=point.DistanceTo(point.Clamp(origin,origin+Vector3.One*64));
             if(distance<=radius)ranked.Add((key,distance,ordinal));
         }
+        double visibleRadius=Number("visible_radius_metres");
         ranked.Sort((a,b)=>
         {
+            if(wasUnderground)
+            {
+                bool aVisible=a.Distance<=visibleRadius,bVisible=b.Distance<=visibleRadius;
+                if(aVisible!=bVisible)return aVisible?-1:1;
+            }
             bool first=initialUpload?.PriorityNeighbors.Contains(a.Key)==true;
             bool second=initialUpload?.PriorityNeighbors.Contains(b.Key)==true;
             if(first!=second)return first?-1:1;
@@ -1209,17 +1238,32 @@ public partial class CaveStreamer : Node3D
         if(_pending.Count<2)return;
         double Distance(Vector3I key)
         {var low=(Vector3)key*64;return point.DistanceSquaredTo(point.Clamp(low,low+Vector3.One*64));}
+        double visibleRadius=Number("visible_radius_metres");
         var ordered=_pending.Select(value=>value.AsVector3I()).Distinct()
-            .OrderBy(key=>initialUpload?.PriorityNeighbors.Contains(key)==true?0:1)
+            .OrderBy(key=>wasUnderground&&VisibleCell(key,point,visibleRadius)?0:1)
+            .ThenBy(key=>initialUpload?.PriorityNeighbors.Contains(key)==true?0:1)
             .ThenBy(Distance).ThenBy(key=>key.X).ThenBy(key=>key.Y).ThenBy(key=>key.Z).ToArray();
         _pending.Clear();foreach(var key in ordered)_pending.Add(key);
     }
     public void refill_pending()
     {
-        var queued=new HashSet<Vector3I>(_pending.Select(value=>value.AsVector3I()));
+        // _wanted was ordered by the planner (visible first underground).
+        // Rebuild the bounded dispatch queue from that order, not from a
+        // stale tail of distant work. A cancelled or newly released cell can
+        // otherwise sit outside a nonempty queue indefinitely.
         var completed=new HashSet<Vector3I>();foreach(var value in _ready)completed.Add(value.AsGodotDictionary()["key"].AsVector3I());
         if(cellUpload!=null)completed.Add(cellUploadKey);
-        foreach(var value in _wanted.Keys){if(_pending.Count>=Number("pending_job_limit"))break;var key=value.AsVector3I();if(initialUpload?.CellKeys.Contains(key)==true)continue;if(!_cells.ContainsKey(key)&&!_inflight.ContainsKey(key)&&!completed.Contains(key)&&queued.Add(key))_pending.Add(key);}
+        int limit=(int)Number("pending_job_limit");
+        var next=new List<Vector3I>(limit);
+        foreach(var value in _wanted.Keys)
+        {
+            if(next.Count>=limit)break;
+            var key=value.AsVector3I();
+            if(initialUpload?.CellKeys.Contains(key)==true||_cells.ContainsKey(key)||_inflight.ContainsKey(key)||completed.Contains(key))continue;
+            next.Add(key);
+        }
+        if(_pending.Count==next.Count&&_pending.Select(value=>value.AsVector3I()).SequenceEqual(next))return;
+        _pending.Clear();foreach(var key in next)_pending.Add(key);
     }
     public bool position_ready()=>position_ready(Vector3.Inf);
     public bool position_ready(Vector3 point)
@@ -2444,6 +2488,25 @@ public partial class CaveStreamer : Node3D
         return -1;
     }
 
+    internal static bool VisibleCell(Vector3I key,Vector3 point,double radius)
+    {
+        if(!point.IsFinite()||!double.IsFinite(radius)||radius<0)return false;
+        var low=(Vector3)key*64;
+        return point.DistanceSquaredTo(point.Clamp(low,low+Vector3.One*64))<=radius*radius;
+    }
+
+    internal int VisibleDispatchIndex(Vector3 focus,double radius)
+    {
+        for(int index=0;index<_pending.Count;index++)
+            if(VisibleCell(_pending[index].AsVector3I(),focus,radius))return index;
+        return -1;
+    }
+
+    internal static bool PreferVisibleInterior(bool underground,int visibleIndex,bool visibleRunning,
+        int allowance,bool competingWork)
+        =>underground&&visibleIndex>=0&&allowance>0&&
+            (!competingWork||!visibleRunning&&allowance>1);
+
     private static bool TraversalCell(Vector3I key,Vector3 point)
     {
         // Keep both the interest point and the protected actor's current
@@ -2457,6 +2520,11 @@ public partial class CaveStreamer : Node3D
     }
     internal static bool CanPreemptForEntrance(Vector3I key,Vector3 point,Vector3 protectedPoint)
         =>!TraversalCell(key,point)&&!TraversalCell(key,protectedPoint);
+
+    internal static bool CanPreemptForEntrance(Vector3I key,Vector3 point,Vector3 protectedPoint,
+        bool underground,double visibleRadius)
+        =>CanPreemptForEntrance(key,point,protectedPoint)&&
+            (!underground||!VisibleCell(key,point,visibleRadius));
 
     internal bool NeedsFollowingEntrancePreview()
     {
@@ -2616,6 +2684,9 @@ public partial class CaveStreamer : Node3D
         initialUpload.Transaction?.Abandon();
         foreach(var item in initialUpload.Nodes)item.As<Node>().QueueFree();
         initialUpload=null;
+        // The discarded transaction no longer owns these cells. Re-admit
+        // them even if the previous bounded queue was completely full.
+        _last_plan=Vector3.Inf;
     }
 
     // Capture the identical touching parent set for both early numerical work

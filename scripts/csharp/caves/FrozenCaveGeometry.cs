@@ -12,9 +12,9 @@ internal static class FrozenCaveGeometry
 {
     internal static void Curtains(FrozenCaveFeatures owner,GodotObject field,long seed,A regions,double chance)
     {
-        foreach(var item in regions)foreach(var value in Items(item.AsGodotDictionary(),"pools"))
+        foreach(var item in regions)foreach(var value in FrozenCaveFeatures.Items(item.AsGodotDictionary(),"pools"))
         {
-            var region=item.AsGodotDictionary();var pool=value.AsGodotDictionary();string parent=Parent(pool["id"].AsString());var room=new D();var rooms=Items(region,"nodes").Duplicate();rooms.AddRange(Items(region,"pockets"));foreach(var entry in rooms){var node=entry.AsGodotDictionary();if(node["id"].AsString()==parent){room=node;break;}}
+            var region=item.AsGodotDictionary();var pool=value.AsGodotDictionary();string parent=Parent(pool["id"].AsString());var room=new D();var rooms=FrozenCaveFeatures.Items(region,"nodes").Duplicate();rooms.AddRange(FrozenCaveFeatures.Items(region,"pockets"));foreach(var entry in rooms){var node=entry.AsGodotDictionary();if(node["id"].AsString()==parent){room=node;break;}}
             if(room.Count==0||N(room,"chamber_height")<12)continue;var roomPoint=room["point"].AsVector3();var center=pool["center"].AsVector3();var direction=new Vector3(center.X-roomPoint.X,0,center.Z-roomPoint.Z).Normalized();if(direction.LengthSquared()<.5)continue;
             var basis=owner.wall_point(field,roomPoint+Vector3.Up,direction,N(room,"chamber_radius")+48);if(!basis.IsFinite()||Cell(field,basis)!=owner.key||owner.weight(field,basis-direction)<.65||owner.shapes.random(field is CaveField native?native.bin_cell(basis):field.Call("bin_cell",basis).AsVector3I(),seed,52001)>chance)continue;
             double height=Math.Min(N(room,"chamber_height")*.78,34),width=3+N(pool,"radius")*.75,yaw=Math.Atan2(direction.Z,direction.X);var front=new List<Vector3[]>();var back=new List<Vector3[]>();var attached=new List<Vector3>();bool accepted=true;
@@ -45,7 +45,7 @@ internal static class FrozenCaveGeometry
     private readonly record struct Edge(Vector3 A,Vector3 B,Vector3 Outward);
     internal static void Lake(FrozenCaveFeatures owner,GodotObject field,D water)
     {
-        var original=Items(water,"arrays");if(original.Count==0)return;var vertices=original[(int)Mesh.ArrayType.Vertex].AsVector3Array();var edges=new Dictionary<EdgeKey,LinkedListNode<Edge>>();var order=new LinkedList<Edge>();int triangles=0;
+        var original=FrozenCaveFeatures.Items(water,"arrays");if(original.Count==0)return;var vertices=original[(int)Mesh.ArrayType.Vertex].AsVector3Array();var edges=new Dictionary<EdgeKey,LinkedListNode<Edge>>();var order=new LinkedList<Edge>();int triangles=0;
         for(int i=0;i<vertices.Length;i+=3)
         {
             var a=vertices[i]+owner.origin;var b=vertices[i+1]+owner.origin;var c=vertices[i+2]+owner.origin;
@@ -62,9 +62,9 @@ internal static class FrozenCaveGeometry
     }
     internal static void Aprons(FrozenCaveFeatures owner,GodotObject field,A regions,D water)
     {
-        foreach(var item in regions)foreach(var value in Items(item.AsGodotDictionary(),"pools"))
+        foreach(var item in regions)foreach(var value in FrozenCaveFeatures.Items(item.AsGodotDictionary(),"pools"))
         {
-            var region=item.AsGodotDictionary();var pool=value.AsGodotDictionary();if(!Items(water,"ids").Contains(pool["id"]))continue;string parent=Parent(pool["id"].AsString());var room=new D();var rooms=Items(region,"nodes").Duplicate();rooms.AddRange(Items(region,"pockets"));foreach(var entry in rooms){var node=entry.AsGodotDictionary();if(node["id"].AsString()==parent){room=node;break;}}if(room.Count==0)continue;
+            var region=item.AsGodotDictionary();var pool=value.AsGodotDictionary();if(!FrozenCaveFeatures.Items(water,"ids").Contains(pool["id"]))continue;string parent=Parent(pool["id"].AsString());var room=new D();var rooms=FrozenCaveFeatures.Items(region,"nodes").Duplicate();rooms.AddRange(FrozenCaveFeatures.Items(region,"pockets"));foreach(var entry in rooms){var node=entry.AsGodotDictionary();if(node["id"].AsString()==parent){room=node;break;}}if(room.Count==0)continue;
             var center=pool["center"].AsVector3();var roomPoint=room["point"].AsVector3();var finish=new Vector3(center.X,(float)(N(pool,"water_y")+.06),center.Z);if(Cell(field,new Vector3(center.X,(float)N(pool,"water_y"),center.Z))!=owner.key||owner.weight(field,finish)<.7)continue;var direction=new Vector3(center.X-roomPoint.X,0,center.Z-roomPoint.Z).Normalized();double span=Math.Min(N(pool,"radius")+6,new Vector2(center.X-roomPoint.X,center.Z-roomPoint.Z).Length()-1.0);if(span<5)continue;
             var start=finish-direction*(float)span;start.Y=roomPoint.Y;var side=direction.Cross(Vector3.Up);var top=new List<Vector3[]>();var bottom=new List<Vector3[]>();Vector3[] contact=System.Array.Empty<Vector3>();bool valid=true;double maximumGrade=0;
             for(int row=0;row<25;row++)

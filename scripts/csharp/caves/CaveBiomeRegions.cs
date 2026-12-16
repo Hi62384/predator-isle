@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using System.Buffers.Binary;
@@ -62,22 +63,35 @@ public partial class CaveBiomeRegions : RefCounted
     { double length = 0; for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]); return length; }
     public D distances(D topology, string anchor, double reach)
     {
-        var result = new D { [anchor] = 0.0 }; var visited = new System.Collections.Generic.HashSet<string>();
-        var nodes = topology["nodes"].AsGodotDictionary(); var edges = topology["edges"].AsGodotArray(); var adjacency = topology["adjacency"].AsGodotDictionary();
-        for (int iteration = 0; iteration < nodes.Count; iteration++)
+        var result=new Dictionary<string,double>(StringComparer.Ordinal){[anchor]=0};
+        var visited=new HashSet<string>(StringComparer.Ordinal);
+        var nodes=topology["nodes"].AsGodotDictionary();var edges=topology["edges"].AsGodotArray();
+        var adjacency=topology["adjacency"].AsGodotDictionary();
+        // Same Dijkstra tie order as the original sorted-key scan. Keep
+        // neighbours beyond reach in the returned distance dictionary.
+        var order=Comparer<(double Distance,string Id)>.Create((a,b)=>{
+            int c=a.Distance.CompareTo(b.Distance);return c!=0?c:StringComparer.Ordinal.Compare(a.Id,b.Id);
+        });
+        var queue=new PriorityQueue<string,(double Distance,string Id)>(order);
+        queue.Enqueue(anchor,(0,anchor));
+        while(visited.Count<nodes.Count&&queue.TryDequeue(out string? nearest,out var rank))
         {
-            string nearest = ""; double distance = double.PositiveInfinity;
-            foreach (string key in Keys(result)) if (!visited.Contains(key) && Number(result, key) < distance) { nearest = key; distance = Number(result, key); }
-            if (nearest.Length == 0 || distance > reach) break;
+            if(nearest is null||!result.TryGetValue(nearest,out double distance)||
+                distance!=rank.Distance||visited.Contains(nearest))continue;
+            if(distance>reach)break;
             visited.Add(nearest);
-            foreach (var index in adjacency[nearest].AsGodotArray())
+            foreach(var index in adjacency[nearest].AsGodotArray())
             {
-                var edge = edges[index.AsInt32()].AsGodotDictionary(); string other = Text(edge, "from") == nearest ? Text(edge, "to") : Text(edge, "from");
-                double proposed = distance + Number(edge, "length");
-                if (proposed < Number(result, other, double.PositiveInfinity)) result[other] = proposed;
+                var edge=edges[index.AsInt32()].AsGodotDictionary();
+                string other=Text(edge,"from")==nearest?Text(edge,"to"):Text(edge,"from");
+                double proposed=distance+Number(edge,"length");
+                if(proposed>=result.GetValueOrDefault(other,double.PositiveInfinity))continue;
+                result[other]=proposed;queue.Enqueue(other,(proposed,other));
             }
         }
-        var ordered = new D(); foreach (string key in Keys(result)) ordered[key] = result[key]; return ordered;
+        var ordered=new D();
+        foreach(string key in result.Keys.OrderBy(k=>k,StringComparer.Ordinal))ordered[key]=result[key];
+        return ordered;
     }
     public D combine(A regions, A connections) => combine(regions, connections, "default");
     public D combine(A regions, A connections, string fallback)

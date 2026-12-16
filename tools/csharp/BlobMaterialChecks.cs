@@ -14,6 +14,7 @@ internal static class BlobMaterialChecks
         CheckMicroAtlas(require);
         CheckMixture(require);
         CheckBoundedSeat(require);
+        CheckProjectionIntervals(require);
         var patterns=suppliedPatterns??BlobTissueLibrary.Build();
         int n=BlobTissueLibrary.Resolution,count=n*n;
         require(patterns.Sum(p=>(long)p.Length)<=6*1024*1024,"Shared tissue atlas exceeded its fixed CPU pixel budget");
@@ -106,6 +107,33 @@ internal static class BlobMaterialChecks
             using var outside=surface.NearestWithin(point,distance*.5f);
             require(outside.Count==0,"Bounded collar query accepted a distant support");
         }
+    }
+    private static void CheckProjectionIntervals(Action<bool,string> require)
+    {
+        // Two closed slabs separated by an empty chamber: a module's collar
+        // query must find the thin front slab rather than cross the void.
+        var vertices=new List<Vector3>();var normals=new List<Vector3>();var indices=new List<int>();
+        void Slab(float low,float high)
+        {
+            int first=vertices.Count;
+            foreach(float z in new[]{low,high})foreach(var xy in new[]{new Vector2(-1,-1),new Vector2(1,-1),new Vector2(1,1),new Vector2(-1,1)})
+            {vertices.Add(new Vector3(xy.X,xy.Y,z));normals.Add(new Vector3(xy.X,xy.Y,z==high?1:-1).Normalized());}
+            foreach(int i in new[]{4,6,5,4,7,6,0,1,2,0,2,3,1,5,6,1,6,2,0,3,7,0,7,4,3,2,6,3,6,7,0,4,5,0,5,1})indices.Add(first+i);
+        }
+        Slab(-.8f,-.6f);Slab(.1f,.12f);
+        using var mesh=new Godot.Collections.Dictionary
+        {
+            ["vertices"]=vertices.ToArray(),["normals"]=normals.ToArray(),["indices"]=indices.ToArray(),
+            ["feature_ids"]=new int[vertices.Count],["colors"]=Enumerable.Repeat(Colors.White,vertices.Count).ToArray(),
+            ["uvs"]=new Vector2[vertices.Count],["uvs2"]=new Vector2[vertices.Count]
+        };
+        var projection=new BlobModuleProjection(new BlobModuleProjection.Source(mesh),Vector3.Zero,Vector3.One,Basis.Identity);
+        foreach(var point in new[]{Vector2.Zero,new Vector2(.1f,.2f),new Vector2(-.7f,.4f)})
+        {
+            require(projection.Interior(point,out var surface,out float rear)&&Math.Abs(surface.Z-.12f)<.00001f&&Math.Abs(rear-.1f)<.00001f,
+                "Module projection crossed a hollow chamber or mistook a shared front edge for the rear skin");
+        }
+        require(!projection.Interior(new Vector2(1.2f,0),out _,out _),"Module projection invented support outside a thin body");
     }
     private static void CheckMicroAtlas(Action<bool,string> require)
     {

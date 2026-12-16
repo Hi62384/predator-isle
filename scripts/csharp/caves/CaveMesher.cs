@@ -46,6 +46,13 @@ public partial class CaveMesher : RefCounted
     private readonly List<Vector3> _vertices = new(), _normals = new();
     private readonly Dictionary<Vector3, Vector3> _normalCache = new();
     private readonly CaveMeshRelaxation _relaxation = new();
+    private static readonly int[] FineTetra={0,1,2,3};
+    private readonly Dictionary<Vector3,float> fineSamples=new();
+    internal bool AdaptivePassages {get;set;}=true;
+    internal bool ReuseAdaptiveLattice {get;set;}=true;
+    internal int AdaptiveTetrahedra {get;private set;}
+    internal int AdaptiveFineTetrahedra {get;private set;}
+    internal int AdaptiveSamples {get;private set;}
     internal bool SmoothSurface { get; set; }
     // Expensive zero refinements are identical for a shared tetrahedral edge.
     // Legacy ordinary cuts retain their original cheap interpolation.
@@ -136,7 +143,24 @@ public partial class CaveMesher : RefCounted
         // A single smooth primitive keeps the old crossing. Refine only a
         // change of CSG controller (or the nonlinear daylight fillet), so
         // ordinary wall extraction does not acquire extra field probes.
-        bool finiteSupport=controllerA>=0 && ((CaveField)Field!).Kinds[controllerA/2]==6;
+        var native=(CaveField)Field!;
+        bool NaturalController(int controller)
+        {
+            if(controller<0||controller/2>=native.Kinds.Count)return false;
+            int feature=controller/2,kind=native.Kinds[feature],style=native.Styles[feature];
+            return CavePassageProfile.Aperture(kind,style)||CavePassageProfile.RockVolume(kind,style);
+        }
+        // A weathered aperture has nonlinear floor, wall and roof terms
+        // even if both edge endpoints share its owner. Use a safeguarded
+        // canonical bracket for natural/support intersections, rather
+        // than a six-step secant that can stall near a CSG crease.
+        if(NaturalController(controllerA)||NaturalController(controllerB))
+        {
+            var refined=RefineStratifiedCrossing(a,b,va,vb,original);
+            if(_refinedEdges.Count<RefinedEdgeCapacity)_refinedEdges[(a,b)]=refined;
+            return refined;
+        }
+        bool finiteSupport=controllerA>=0 && native.Kinds[controllerA/2]==6;
         if (controllerA == controllerB && controllerA is not (-5 or -8) && !finiteSupport)
         {
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = original;
@@ -280,7 +304,9 @@ public partial class CaveMesher : RefCounted
         if (RefineGeologicalCrossings && Field is CaveField geologicalField)
             for (int i = 0; i < geologicalField.Kinds.Count; i++)
                 if ((geologicalField.Kinds[i] is 4 or 5 or 7 && geologicalField.Styles[i] >= 8) ||
-                    (geologicalField.Kinds[i]==6 && geologicalField.Styles[i]==1))
+                    CavePassageProfile.RockArch(geologicalField.Kinds[i],geologicalField.Styles[i]) ||
+                    (geologicalField.Kinds[i]==6 && (geologicalField.Styles[i]==1||
+                        CavePassageProfile.Applies(6,geologicalField.Styles[i]))))
                 {
                     // Tunnel-first regions may have no dissolved volume at
                     // all. Their finite support top still needs an actual CSG
@@ -358,6 +384,66 @@ public partial class CaveMesher : RefCounted
         else { emit(c0, c1, c2); emit(c0, c2, c3); }
     }
 
+    private float FineSample(Vector3 p)
+    {
+        if(fineSamples.TryGetValue(p,out float value))return value;
+        value=(float)SampleCrossing(p);AdaptiveSamples++;
+        if(fineSamples.Count<65536)fineSamples[p]=value;
+        return value;
+    }
+
+    private bool RefineTetra(CaveAdaptiveRefinement refinement,ReadOnlySpan<Vector3> cube,int[] ids)
+    {
+        Span<Vector3> corners=stackalloc Vector3[4];
+        for(int i=0;i<4;i++)corners[i]=cube[ids[i]];
+        bool split=false;
+        for(int i=0;i<4&&!split;i++)for(int j=i+1;j<4;j++)
+            if(refinement.SplitEdge(corners[i],corners[j])){split=true;break;}
+        var center=(corners[0]+corners[1]+corners[2]+corners[3])*.25f;
+        if(!split&&!refinement.SplitAt(center))return false;
+        AdaptiveTetrahedra++;
+        Span<Vector3> face=stackalloc Vector3[12],tet=stackalloc Vector3[4];
+        Span<float> scalar=stackalloc float[4];
+        Span<int> controllers=stackalloc int[4];controllers.Fill(UnknownController);
+        tet[0]=center;scalar[0]=FineSample(center);
+        for(int omitted=0;omitted<4;omitted++)
+        {
+            int i=(omitted+1)%4,j=(omitted+2)%4,k=(omitted+3)%4;
+            int count=refinement.Face(corners[i],corners[j],corners[k],face);
+            for(int t=0;t<count;t++)
+            {
+                for(int v=0;v<3;v++){tet[v+1]=face[t*3+v];scalar[v+1]=FineSample(tet[v+1]);}
+                if(!RefineFineTetra(refinement,tet))Tetra(tet,scalar,controllers,FineTetra);
+            }
+        }
+        return true;
+    }
+
+    private bool RefineFineTetra(CaveAdaptiveRefinement refinement,ReadOnlySpan<Vector3> corners)
+    {
+        bool split=false;
+        for(int i=0;i<4&&!split;i++)for(int j=i+1;j<4;j++)
+            if(refinement.FineSplitEdge(corners[i],corners[j])){split=true;break;}
+        if(!split)return false;
+        AdaptiveFineTetrahedra++;
+        Span<Vector3> face=stackalloc Vector3[12],tet=stackalloc Vector3[4];
+        Span<float> scalar=stackalloc float[4];
+        Span<int> controllers=stackalloc int[4];controllers.Fill(UnknownController);
+        tet[0]=(corners[0]+corners[1]+corners[2]+corners[3])*.25f;
+        scalar[0]=FineSample(tet[0]);
+        for(int omitted=0;omitted<4;omitted++)
+        {
+            int i=(omitted+1)%4,j=(omitted+2)%4,k=(omitted+3)%4;
+            int count=refinement.Face(corners[i],corners[j],corners[k],face,true);
+            for(int t=0;t<count;t++)
+            {
+                for(int v=0;v<3;v++){tet[v+1]=face[t*3+v];scalar[v+1]=FineSample(tet[v+1]);}
+                Tetra(tet,scalar,controllers,FineTetra);
+            }
+        }
+        return true;
+    }
+
     internal static bool BetterQuadDiagonal(Vector3 a,Vector3 b,Vector3 c,Vector3 d)
     {
         // Maximize the smaller triangle's normalized area. Penalize a
@@ -386,7 +472,7 @@ public partial class CaveMesher : RefCounted
         ulong sampleStart=tracePortal?Time.GetTicksUsec():0;ulong topologyUsec=0,relaxUsec=0;
         CaveJobCancellation.Checkpoint();
         _vertices.Clear(); _normals.Clear(); _normalCache.Clear();
-        _relaxation.Clear();
+        _relaxation.Clear();fineSamples.Clear();AdaptiveTetrahedra=AdaptiveFineTetrahedra=AdaptiveSamples=0;
         RefinedCacheHits = RefinedEvaluations = 0;
         GeologicalRefinedEdges = GeologicalRefinementEvaluations = 0;
         SurfaceColumnEvaluations = SurfaceColumnReuseHits = 0;
@@ -395,6 +481,9 @@ public partial class CaveMesher : RefCounted
         boundary_values = new();
         PrepareCrossings(volume); origin = (Vector3)coordinate * 64;
         if ((step_metres != 1 && step_metres != 2 && step_metres != 4) || !Field!.HasChunk(coordinate)) return new();
+        var refinement=AdaptivePassages&&step_metres==2&&Field is CaveField adaptiveField?
+            new CaveAdaptiveRefinement(adaptiveField):null;
+        _relaxation.DeduplicateAllFaces=refinement?.Enabled==true;
         int count = (int)Math.Round(64 / step_metres), row = count + 1, plane = row * row;
         // The regular lattice needs only its scalar field and three coordinate axes.
         // Reconstruct corners for occupied cubes instead of storing a Vector3 for
@@ -554,6 +643,8 @@ public partial class CaveMesher : RefCounted
                 }
                 boundary_values.Add(faceValues);
             }
+        bool reuseAdaptiveLattice=ReuseAdaptiveLattice&&!screened&&Field!.GetType()==typeof(CaveField)&&
+            CaveField.SafePoint(origin)&&CaveField.SafePoint(origin+Vector3.One*64);
         ReadOnlySpan<int> offsets = stackalloc int[] { 0, 1, 1 + row, row, plane, 1 + plane, 1 + row + plane, row + plane };
         Span<Vector3> cubePoints = stackalloc Vector3[8]; Span<float> cubeValues = stackalloc float[8];
         Span<int> cubeControllers = stackalloc int[8];
@@ -564,8 +655,12 @@ public partial class CaveMesher : RefCounted
             if(x==0)CaveJobCancellation.Checkpoint();
             int start=x+row*y+plane*z;
             int cases=gpuCases is null?-1:gpuCases[x+count*(y+count*z)];
-            if(cases is 0 or 0xffffff)continue;
-            if(cases<0)
+            // A narrow void can lie between two equal-sign coarse samples.
+            // Do not let a coarse GPU or CPU uniform case discard it.
+            bool adapt=refinement is {Enabled:true}&&refinement.NearCube(
+                new Vector3(xs[x]+1,ys[y]+1,zs[z]+1));
+            if(!adapt&&cases is 0 or 0xffffff)continue;
+            if(!adapt&&cases<0)
             {
                 bool air=false,rock=false;
                 foreach(int offset in offsets)
@@ -579,10 +674,20 @@ public partial class CaveMesher : RefCounted
             {
                 var corner=CubeCorners[i];
                 cubePoints[i]=new Vector3(xs[x+corner.X],ys[y+corner.Y],zs[z+corner.Z]);
-                cubeValues[i]=values[start+offsets[i]];
-                cubeControllers[i]=controllers is null ? UnknownController : controllers[start+offsets[i]];
+                // GPU uniform cubes need not have exact corner scalars.
+                // The CPU base-field lattice already used the exact same
+                // scalar evaluator. Reuse those samples in adaptive children;
+                // GPU screening and portal composition retain exact resampling.
+                cubeValues[i]=adapt&&!reuseAdaptiveLattice?FineSample(cubePoints[i]):values[start+offsets[i]];
+                if(adapt&&reuseAdaptiveLattice&&fineSamples.Count<65536)
+                    fineSamples.TryAdd(cubePoints[i],cubeValues[i]);
+                cubeControllers[i]=adapt||controllers is null ? UnknownController : controllers[start+offsets[i]];
             }
-            for(int t=0;t<Tets.Length;t++)Tetra(cubePoints,cubeValues,cubeControllers,Tets[t],cases<0?-1:(cases>>(t*4))&15);
+            for(int t=0;t<Tets.Length;t++)
+            {
+                if(adapt&&RefineTetra(refinement!,cubePoints,Tets[t]))continue;
+                Tetra(cubePoints,cubeValues,cubeControllers,Tets[t],adapt||cases<0?-1:(cases>>(t*4))&15);
+            }
         }
         if (SmoothSurface)
         {

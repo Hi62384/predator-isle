@@ -45,6 +45,82 @@ internal static class CaveRouteChecks
                 require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), $"Route envelope differs: variation={variation}, end={end}, flat={flat}, cover={useCover}");
             }
         }
+        // A low dry terrace has a forbidden floor-height gap between an
+        // exposed dry path and a fully buried path. Descend under the ridge,
+        // not through the wet gap. Keep all route and support assertions.
+        var coastal=Enumerable.Range(0,81).Select(i=>new Vector2(i*3,0)).ToArray();
+        double CoastHeight(double x,double z)=>14+16*Math.Clamp((x-75)/25,0,1)-6*Math.Clamp((x-180)/60,0,1);
+        var coastalSurface=Callable.From<double,double,double>(CoastHeight);
+        var coastalCover=coastal.Select(p=>(float)Math.Clamp((p.X-75)/75,0,1)).ToArray();
+        using var dry=candidate.SolveDryWalking(coastal,coastalSurface,_=>8,4,8,10,-1000,.14,13.95,-7,coastalCover,0,26);
+        require(dry["valid"].AsBool(),"A feasible dry coastal floor-band route was rejected: "+dry["reason"]);
+        var dryPoints=dry["points"].AsVector3Array();
+        require(dryPoints.Length==coastal.Length&&dryPoints.All(p=>CoastHeight(p.X,p.Z)-p.Y>=10||p.Y>10),
+            "Water-aware route selected a wet exposed floor");
+        require(dryPoints.Zip(dryPoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=.14*new Vector2(pair.First.X-pair.Second.X,pair.First.Z-pair.Second.Z).Length()+.001),
+            "Water-aware route exceeded the original slope bound");
+        using var flooded=candidate.SolveDryWalking(coastal,coastalSurface,_=>15,4,8,10,-1000,.14,13.95,-7,coastalCover,0,26);
+        require(!flooded["valid"].AsBool(),"A submerged mouth passed water-aware route admission");
+        // A fixed preferred floor lies below the reachable slope envelope,
+        // but a different elevation fits the SAME chamber roof and flat
+        // landing. The recovery solver must discover it without relaxing
+        // the dry, grade, depth, or endpoint constraints.
+        var terrace=Enumerable.Range(0,81).Select(i=>new Vector2(i*3,0)).ToArray();
+        var terraceSurface=Callable.From<double,double,double>((x,z)=>50);
+        var terraceCover=terrace.Select(p=>(float)Math.Clamp(p.X/160.0,0,1)).ToArray();
+        using var fixedTerrace=candidate.SolveDryWalking(terrace,terraceSurface,_=>0,4,8,10,-1000,.14,49.95,0,terraceCover,0,26);
+        require(!fixedTerrace["valid"].AsBool(),"Unreachable fixed coastal landing was admitted");
+        using var flexible=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>0,4,8,10,-1000,.14,
+            49.95,0,terraceCover,0,26,0,22);
+        require(flexible["valid"].AsBool(),"Reachable alternate coastal landing was rejected: "+flexible["reason"]);
+        var flexiblePoints=flexible["points"].AsVector3Array();
+        require(flexiblePoints.Length==terrace.Length&&flexiblePoints[^1].Y>=0&&flexiblePoints[^1].Y<=22&&
+            flexiblePoints.Where(p=>p.X>=214).All(p=>p.Y==flexiblePoints[^1].Y),
+            "Alternate coastal landing is outside the room envelope or not flat");
+        require(flexiblePoints.Zip(flexiblePoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=
+            .14*new Vector2(pair.First.X-pair.Second.X,pair.First.Z-pair.Second.Z).Length()+.001),
+            "Alternate coastal landing exceeded the protected grade");
+        using var unreachable=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>0,4,8,10,-1000,.14,
+            49.95,0,terraceCover,0,26,0,10);
+        require(!unreachable["valid"].AsBool(),"Unreachable coastal room interval was admitted");
+        using var wetTerrace=candidate.SolveDryWalkingToLanding(terrace,terraceSurface,_=>50,4,8,10,-1000,.14,
+            49.95,0,terraceCover,0,26,0,22);
+        require(!wetTerrace["valid"].AsBool(),"Alternate landing admitted a flooded mouth");
+        // Non-integer station spacing exercises forward/backward additions
+        // that touch a slope bound with differing double rounding.
+        var roundoffPath=Enumerable.Range(0,41).Select(i=>new Vector2((float)(i*2.3),0)).ToArray();
+        var roundoffSurface=Callable.From<double,double,double>((x,z)=>40+x*.03);
+        var roundoffCover=roundoffPath.Select(p=>(float)Math.Clamp(p.X/160.0,0,1)).ToArray();
+        using var roundoff=candidate.SolveDryWalkingToLanding(roundoffPath,roundoffSurface,_=>0,
+            4,8,10,-1000,.14,39.95,0,roundoffCover,0,26,-20,32.41);
+        require(roundoff["valid"].AsBool(),"Touching dry slope bounds were lost to roundoff: "+roundoff["reason"]);
+        var roundoffPoints=roundoff["points"].AsVector3Array();
+        require(roundoffPoints.Length==roundoffPath.Length&&roundoffPoints[^1].Y>=-20&&
+            roundoffPoints[^1].Y<=32.41&&roundoffPoints.Zip(roundoffPoints.Skip(1)).All(pair=>
+            Math.Abs(pair.First.Y-pair.Second.Y)<=.14*Math.Abs(pair.First.X-pair.Second.X)+.001),
+            "Roundoff recovery escaped the original room or grade bounds");
+        // A shallow coastal saddle cannot satisfy an early artificial roof
+        // ramp. An uphill second reach can close naturally without a wet
+        // mouth or reopening the buried passage.
+        var saddle=Enumerable.Range(0,81).Select(i=>new Vector2(i*3,0)).ToArray();
+        double SaddleHeight(double x,double z)=>20-6*Math.Clamp(x/48,0,1)+
+            30*Math.Clamp((x-48)/72,0,1);
+        var saddleSurface=Callable.From<double,double,double>(SaddleHeight);
+        var forced=saddle.Select(p=>(float)Math.Clamp(p.X/48.0,0,1)).ToArray();
+        using var forcedClosure=candidate.SolveDryWalkingToLanding(saddle,saddleSurface,_=>8,4,8,10,-1000,.14,
+            19.95,12,forced,0,26,0,16);
+        require(!forcedClosure["valid"].AsBool(),"Premature coastal roof requirement unexpectedly passed");
+        using var naturalClosure=candidate.SolveNaturalDryWalkingToLanding(saddle,saddleSurface,_=>8,4,8,10,-1000,.14,
+            19.95,12,26,0,16,170);
+        require(naturalClosure["valid"].AsBool(),"Terrain-driven dry closure rejected a feasible hillside route: "+naturalClosure["reason"]);
+        var saddlePoints=naturalClosure["points"].AsVector3Array();
+        require(saddlePoints.Length==saddle.Length&&saddlePoints.All(p=>SaddleHeight(p.X,p.Z)-p.Y>=10||p.Y>10)&&
+            saddlePoints.Where(p=>p.X>=171).All(p=>SaddleHeight(p.X,p.Z)-p.Y>=20-.001)&&
+            saddlePoints.Zip(saddlePoints.Skip(1)).All(pair=>Math.Abs(pair.First.Y-pair.Second.Y)<=
+                .14*Math.Abs(pair.First.X-pair.Second.X)+.001),"Natural closure escaped dry, grade or closed roof bounds");
+        using var wetClosure=candidate.SolveNaturalDryWalkingToLanding(saddle,saddleSurface,_=>20,4,8,10,-1000,.14,
+            19.95,12,26,0,16,170);
+        require(!wetClosure["valid"].AsBool(),"Terrain-driven closure admitted a flooded mouth");
         var bad = candidate.solve(path, default, 4, 8, 10, 400, .2, 0, -30);
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");

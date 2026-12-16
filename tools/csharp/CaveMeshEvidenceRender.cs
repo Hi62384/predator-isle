@@ -71,6 +71,12 @@ public partial class CaveMeshEvidenceRender : Node
     private static CaveMeshEvidencePerspective[] Cameras(D entry)
     {
         var eye = Vec(entry["camera_eye_world_metres"]);
+        if(entry.TryGetValue("clear_views",out var clear))
+            return clear.AsGodotArray().Select((value,index)=>{
+                var view=value.AsGodotDictionary();
+                return new CaveMeshEvidencePerspective(eye,Vec(view["direction"]),
+                    $"Open sightline {index+1}: {view["center_sightline_metres"].AsDouble():F1}m",1600,1000,true);
+            }).ToArray();
         var directions = new[] { Vector3.Right, Vector3.Left, Vector3.Back, Vector3.Forward,
             Vector3.Up, Vector3.Down, Vector3.Back, Vector3.Forward };
         var labels = new[] { "+X east", "-X west", "+Z south", "-Z north", "+Y ceiling", "-Y floor",

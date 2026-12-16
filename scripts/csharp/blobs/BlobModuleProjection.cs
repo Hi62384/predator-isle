@@ -54,7 +54,9 @@ internal sealed class BlobModuleProjection
         {
             var a=local[input.Indices[i]];var b=local[input.Indices[i+1]];var c=local[input.Indices[i+2]];
             var lo=a.Min(b).Min(c);var hi=a.Max(b).Max(c);
-            if(hi.Z<-.95f||lo.X>Extent||hi.X<-Extent||lo.Y>Extent||hi.Y<-Extent)continue;
+            // Rear triangles are needed to bound a genuinely buried module
+            // closure. Sample() still applies its original visible-hit range.
+            if(lo.X>Extent||hi.X<-Extent||lo.Y>Extent||hi.Y<-Extent)continue;
             for(int y=Cell(lo.Y);y<=Cell(hi.Y);y++)for(int x=Cell(lo.X);x<=Cell(hi.X);x++)
                 (bins[y*Cells+x]??=new List<int>()).Add(i);
         }
@@ -62,6 +64,31 @@ internal sealed class BlobModuleProjection
     private static int Cell(float x)=>Math.Clamp((int)((x+Extent)*(Cells/(2*Extent))),0,Cells-1);
     internal Vector3 World(Vector3 q)=>Center+Frame*(q*Radii);
     internal Vector3 Local(Vector3 p)=>(Frame.Transposed()*(p-Center))/Radii;
+    internal bool Interior(Vector2 q,out Seat surface,out float rear)
+    {
+        rear=float.NegativeInfinity;
+        if(!Sample(q,out surface))return false;
+        var candidates=bins[Cell(q.Y)*Cells+Cell(q.X)];
+        if(candidates is null)return false;
+        // In the closed rendered body the next distinct ray intersection
+        // below the foremost hit ends that occupied interval. Do not bury a
+        // cap past it into a hollow chamber or through the opposite skin.
+        foreach(int t in candidates)
+        {
+            var a=local[source.Indices[t]];var b=local[source.Indices[t+1]];var c=local[source.Indices[t+2]];
+            float x=b.X-a.X,y=b.Y-a.Y,u=c.X-a.X,v=c.Y-a.Y,det=x*v-y*u;
+            // Godot's clockwise faces have a positive projected determinant
+            // on a rear-facing exit. Adjacent front triangles at a shared
+            // edge must not be mistaken for an extremely thin second wall.
+            if(det<=1e-9f)continue;
+            float px=q.X-a.X,py=q.Y-a.Y;
+            float wb=(px*v-py*u)/det,wc=(x*py-y*px)/det,wa=1-wb-wc;
+            if(wa<-.0001f||wb<-.0001f||wc<-.0001f)continue;
+            float z=wa*a.Z+wb*b.Z+wc*c.Z;
+            if(z<surface.Z-.00015f&&z>rear)rear=z;
+        }
+        return float.IsFinite(rear)&&surface.Z-rear>.0003f;
+    }
     internal bool Sample(Vector2 q,out Seat result)
     {
         result=default;

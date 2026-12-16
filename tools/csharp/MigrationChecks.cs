@@ -253,6 +253,32 @@ public partial class MigrationChecks : Node
                 GetTree().Quit();
                 return;
             }
+            // Distinguish an expected old layout from a corrupt current
+            // artifact. CI may regenerate obsolete assets, but must fail if
+            // a current identity has incorrect bytes or geometry.
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"startup-cave-identity-only")>=0)
+            {
+                var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+                try
+                {
+                    var terrain=world.GetNode<ChunkTerrain>("Terrain");
+                    using var worker=new CaveWorkload();
+                    Require(worker.configure(terrain.settings,terrain.cave_settings,terrain.world_seed,terrain.water_level),
+                        "Startup cache identity could not configure the saved production settings");
+                    string signature=worker.MapSignature();
+                    bool obsolete=false;
+                    for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+                    {
+                        var cell=new Vector2I(x,z);string path=CaveWorkload.StartupMapPath(cell);
+                        using var resource=ResourceLoader.Exists(path)?ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore):null;
+                        if(resource is null||resource.GetMeta("signature","").AsString()!=signature){obsolete=true;continue;}
+                        Require(worker.ReadStartupMap(cell) is not null,"Current startup cache has corrupt canonical bytes at "+cell);
+                    }
+                    GD.Print("STARTUP_CAVE_IDENTITY "+(obsolete?"STALE":"CURRENT")+" "+signature);
+                    GetTree().Quit(obsolete?3:0);return;
+                }
+                finally{world.Free();}
+            }
             bool bakeCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0;
             bool verifyBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"verify-startup-caves")>=0;
             bool probeBakedCave=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-bake-payload-probe")>=0;
@@ -268,10 +294,10 @@ public partial class MigrationChecks : Node
                 {
                     _mode=probeAllBakedCaves?"cave-bake-payload-cohort":"cave-bake-payload-probe";
                     string path="";
-                    foreach(string name in DirAccess.GetFilesAt("res://data/caves"))
+                    foreach(string name in DirAccess.GetFilesAt(CaveWorkload.StartupCacheDirectory))
                     {
                         if(!name.StartsWith("entrance_",StringComparison.Ordinal)||!name.EndsWith(".res",StringComparison.Ordinal))continue;
-                        string candidate="res://data/caves/"+name;
+                        string candidate=CaveWorkload.StartupCacheDirectory+"/"+name;
                         using var asset=ResourceLoader.Load<Resource>(candidate,"",ResourceLoader.CacheMode.Ignore);
                         if(asset is not null&&CaveWorkload.HasCurrentEntranceGeometry(asset)&&
                             asset.GetMeta("signature","").AsString()==signature){path=candidate;break;}
@@ -287,6 +313,14 @@ public partial class MigrationChecks : Node
                 _mode=bakeCaves?"bake-startup-caves":"verify-startup-caves";
                 CavePersistentDataChecks.VerifyInvalidation(terrain._settings_snapshot,terrain.cave_settings,terrain.world_seed,terrain.water_level,Require);
                 var persistentRows=new Godot.Collections.Array();
+                string cacheDirectory=CaveWorkload.StartupCacheDirectory;
+                if(bakeCaves&&Array.IndexOf(OS.GetCmdlineUserArgs(),"stage-runtime-cave-cache")>=0)
+                {
+                    // Leave the active cohort readable while generation runs.
+                    cacheDirectory="res://.godot/startup-cave-bake";
+                    Require(DirAccess.MakeDirRecursiveAbsolute(cacheDirectory)==Error.Ok,"Creating the runtime bake staging directory failed");
+                    GD.Print("STARTUP_CAVE_RUNTIME_TARGET "+CaveWorkload.RuntimeStartupCacheDirectory);
+                }
                 for(int z=-1;z<=1;z++) for(int x=-1;x<=1;x++)
                 {
                     var cell=new Vector2I(x,z);
@@ -299,16 +333,25 @@ public partial class MigrationChecks : Node
                         byte[] mapBytes=CaveWorkload.StartupMapBytes(map);
                         resource.SetMeta("map",mapBytes);
                         resource.SetMeta("map_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(mapBytes)));
-                        work.BakeEntranceGeometry(map,signature);
+                        work.BakeEntranceGeometry(map,signature,cacheDirectory);
                         resource.SetMeta("signature",signature);
-                        Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
+                        Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell,cacheDirectory),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
                     }
                     else
                     {
                         var cached=work.ReadStartupMap(cell);
                         Require(cached!=null,"Startup cave map absent or stale at "+cell);
-                        Require(CaveWorkload.StartupMapBytes(map).AsSpan().SequenceEqual(CaveWorkload.StartupMapBytes(cached!)),
-                            "Baked map changed the complete canonical cave graph at "+cell);
+                        byte[] canonicalBytes=CaveWorkload.StartupMapBytes(map);
+                        byte[] cachedBytes=CaveWorkload.StartupMapBytes(cached!);
+                        bool mapMatches=canonicalBytes.AsSpan().SequenceEqual(cachedBytes);
+                        string difference="";
+                        if(!mapMatches)
+                        {
+                            using var canonicalMap=GD.BytesToVar(canonicalBytes).AsGodotDictionary();
+                            using var cachedMap=GD.BytesToVar(cachedBytes).AsGodotDictionary();
+                            difference="; first difference: "+CavePersistentDataChecks.FirstDifference(cachedMap,canonicalMap,"map");
+                        }
+                        Require(mapMatches,"Baked map changed the complete canonical cave graph at "+cell+difference);
                         Require(work.use_bundle(cached!),"Baked canonical cave field failed at "+cell);
                         var loaded=work.discover_step(cell,1,0);
                         Require(!loaded.ContainsKey("local_only")&&!loaded.ContainsKey("discovery_pending")&&
@@ -318,7 +361,7 @@ public partial class MigrationChecks : Node
                     }
                     GD.Print($"STARTUP_CAVE_MAP {cell}: {map["entrances"].AsGodotArray().Count} mouths; signature={signature}");
                 }
-                MigrationEvidence.Write(_mode,_checks,true,new GDictionary{["signature"]=signature,["regions"]=persistentRows});
+                MigrationEvidence.Write(_mode,_checks,true,new GDictionary{["signature"]=signature,["cache_directory"]=cacheDirectory,["runtime"]=System.Environment.Version.ToString(),["regions"]=persistentRows});
                 GD.Print($"Startup cave {(bakeCaves?"bake":"verification")} passed: {_checks} checks");
                 await Finish();return;
             }
@@ -387,10 +430,11 @@ public partial class MigrationChecks : Node
             }
             // Previous diagnostic names remain accepted, but all use the
             // current generated graph rather than retired beach/vault IDs.
-            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "live-procedural-cave" or "live-cave-from-deep" or "live-rocky-cave" or "live-beach-mouth" or
+            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "cave-player-walk" or "live-procedural-cave" or "live-cave-from-deep" or "live-rocky-cave" or "live-beach-mouth" or
                 "fly-to-beach-mouth" or "live-underground" or "vault-flight"))
             {
-                _mode=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0?"live-cave-from-deep":"live-procedural-cave";
+                bool walk=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-player-walk")>=0;
+                _mode=walk?"cave-player-walk":Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0?"live-cave-from-deep":"live-procedural-cave";
                 var evidence=await CaveLiveOverhaulCheck.Run(this,Require);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 await Finish();return;
@@ -857,6 +901,21 @@ public partial class MigrationChecks : Node
                 MigrationEvidence.Write(_mode,_checks,true);
                 GD.Print($"C# deterministic cave discovery checks passed: {_checks}");
                 await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"network-routes-only")>=0)
+            {
+                _mode="network-routes";CaveRouteChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);
+                GD.Print($"C# cave route checks passed: {_checks}");await Finish();return;
+            }
+            bool syntheticQuality=Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-synthetic-only")>=0;
+            bool worldQuality=Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-world-only")>=0;
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"network-quality-only")>=0||syntheticQuality||worldQuality)
+            {
+                _mode=syntheticQuality?"network-quality-synthetic":worldQuality?"network-quality-world":"network-quality";
+                CaveGenerationQualityChecks.Run(Require,false,cohort:syntheticQuality?CaveGenerationQualityChecks.Cohort.Synthetic:
+                    worldQuality?CaveGenerationQualityChecks.Cohort.World:CaveGenerationQualityChecks.Cohort.All);
+                MigrationEvidence.Write(_mode,_checks,true,CaveGenerationQualityChecks.Measurements);
+                GD.Print($"C# full cave quality checks passed: {_checks}");await Finish();return;
             }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "network-only"))
             {

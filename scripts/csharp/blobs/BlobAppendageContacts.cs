@@ -181,20 +181,65 @@ public partial class BlobAppendageContacts : RefCounted
     }
     private void AvoidObstacles(D c)
     {
-        var points=c["points"].AsVector3Array();var rest=c["rest"].AsVector3Array();var rig=Anatomy["rig"].AsGodotDictionary();var volumes=rig.TryGetValue("obstacle_volumes",out var v)?v.AsGodotArray():new A();
-        for(int j=3;j<JOINTS;j++)
+        var points = c["points"].AsVector3Array();
+        var root = c["rest"].AsVector3Array()[0];
+        using var rig = Anatomy["rig"].AsGodotDictionary();
+        using var volumes = rig.TryGetValue("obstacle_volumes", out var value) ? value.AsGodotArray() : new A();
+        bool leg = S(c, "kind") == "leg";
+        double radius = N(c, "radius");
+        float correctionLimit = (float)(N(c, "length") * .12);
+
+        // The pose and neighboring chains are fixed while resolving this chain.
+        // Read their packed arrays and transform the obstacles once per chain.
+        var obstacles = new List<(Basis Frame, Basis Inverse, Vector3 Center, Vector3 Radii, bool OverlapsRoot)>(volumes.Count);
+        foreach (var item in volumes)
         {
-            foreach(var value in volumes)
+            using var volume = item.AsGodotDictionary();
+            var basis = volume["basis"].AsBasis();
+            var restRadii = V(volume, "radii");
+            var restCenter = V(volume, "center");
+            bool overlapsRoot = ((basis.Transposed() * (root - restCenter)) / restRadii).Length() < 1.35;
+            if (leg && overlapsRoot) continue;
+            var frame = Solver.pose_frame * basis;
+            var center = Origin + Solver.map_point(restCenter);
+            var radii = restRadii * .92f + Vector3.One * (float)radius * .65f;
+            obstacles.Add((frame, frame.Transposed(), center, radii, overlapsRoot));
+        }
+
+        var neighbours = new List<(Vector3[] Points, double Radius, double RadiusSquared)>(chains.Count);
+        var featureId = c["feature_id"];
+        foreach (var item in chains)
+        {
+            using var other = item.AsGodotDictionary();
+            if (other["feature_id"].Equals(featureId)) continue;
+            double clearance = (radius + N(other, "radius")) * .7;
+            neighbours.Add((other["points"].AsVector3Array(), clearance, clearance * clearance));
+        }
+
+        for (int j = 3; j < JOINTS; j++)
+        {
+            foreach (var obstacle in obstacles)
             {
-                var volume=value.AsGodotDictionary();var basis=volume["basis"].AsBasis();var radii=V(volume,"radii");var center=V(volume,"center");if((j<4||S(c,"kind")=="leg")&&((basis.Transposed()*(rest[0]-center))/radii).Length()<1.35)continue;
-                center=Origin+Solver.map_point(center);basis=Solver.pose_frame*basis;radii=radii*.92f+Vector3.One*(float)N(c,"radius")*.65f;var q=(basis.Transposed()*(points[j]-center))/radii;
-                if(q.LengthSquared()<1&&q.LengthSquared()>.0001){var outside=center+basis*(q.Normalized()*radii);points[j]+=(outside-points[j]).LimitLength((float)(N(c,"length")*.12));collision_corrections++;}
+                if (j == 3 && obstacle.OverlapsRoot) continue;
+                var q = (obstacle.Inverse * (points[j] - obstacle.Center)) / obstacle.Radii;
+                float distanceSquared = q.LengthSquared();
+                if (!(distanceSquared < 1 && distanceSquared > .0001)) continue;
+                var outside = obstacle.Center + obstacle.Frame * (q.Normalized() * obstacle.Radii);
+                points[j] += (outside - points[j]).LimitLength(correctionLimit);
+                collision_corrections++;
             }
-            foreach(var value in chains)
+            foreach (var neighbour in neighbours)
             {
-                var other=value.AsGodotDictionary();if(other["feature_id"].Equals(c["feature_id"]))continue;var otherPoints=other["points"].AsVector3Array();for(int k=2;k<JOINTS;k++){var delta=points[j]-otherPoints[k];double radius=(N(c,"radius")+N(other,"radius"))*.7;if(delta.LengthSquared()<radius*radius&&delta.LengthSquared()>.000001){points[j]+=delta.Normalized()*(float)(radius-delta.Length())*.6f;collision_corrections++;}}
+                for (int k = 2; k < JOINTS; k++)
+                {
+                    var delta = points[j] - neighbour.Points[k];
+                    float distanceSquared = delta.LengthSquared();
+                    if (!(distanceSquared < neighbour.RadiusSquared && distanceSquared > .000001)) continue;
+                    points[j] += delta.Normalized() * (float)(neighbour.Radius - delta.Length()) * .6f;
+                    collision_corrections++;
+                }
             }
         }
-        c["points"]=points;
+        c["points"] = points;
     }
 }

@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
@@ -191,7 +192,17 @@ public partial class CaveWorkload : RefCounted
         bundle["cells"] = new A(field!.Get("chunks").AsGodotDictionary().Keys);
         return bundle;
     }
-    internal static string StartupMapPath(Vector2I cell) => $"res://data/caves/region_{cell.X}_{cell.Y}.res";
+    private const string SharedStartupCacheDirectory="res://data/caves";
+    // The canonical terrain sampler can differ at the last bits between
+    // native/JIT hosts. Select a whole verified cache cohort so its maps and
+    // entrance payloads always come from the same numerical environment.
+    internal static readonly string RuntimeStartupCacheDirectory=
+        $"{SharedStartupCacheDirectory}/{OS.GetName().ToLowerInvariant()}-{RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()}-net{System.Environment.Version}-{Engine.GetVersionInfo()["hash"].AsString()}";
+    private static readonly Lazy<string> SelectedStartupCacheDirectory=new(()=>
+        DirAccess.DirExistsAbsolute(RuntimeStartupCacheDirectory)?RuntimeStartupCacheDirectory:SharedStartupCacheDirectory);
+    internal static string StartupCacheDirectory=>SelectedStartupCacheDirectory.Value;
+    internal static string StartupMapPath(Vector2I cell,string? directory=null)
+        =>$"{directory??StartupCacheDirectory}/region_{cell.X}_{cell.Y}.res";
     private string? mapSignature;
     internal string MapSignature() => mapSignature ??= builder is TerrainMeshBuilder native?TerrainWorldIdentity.CaveLayoutSignature(_seed,native.water_level,native.settings,configuration):TerrainWorldIdentity.CaveLayoutSignature(_seed,builder.Get("water_level").AsDouble(),builder.Get("settings").As<Resource>(),configuration);
     internal D? ReadStartupMap(Vector2I cell)
@@ -224,16 +235,17 @@ public partial class CaveWorkload : RefCounted
         return GD.VarToBytes(canonical);
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
-    internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
-    // Revision 2 uses the canonical clamped empty-bin portal field for
-    // both CPU extraction and GPU frontier parity. Reject old baked cells.
-    internal const int EntranceGeometryRevision=5;
+    internal static string EntrancePath(Vector3 mouth,string? directory=null)
+        =>$"{directory??StartupCacheDirectory}/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
+    // Revision 7 includes macro-scale excavation and new route topology.
+    // Old meshes must never be mixed with freshly carved cells.
+    internal const int EntranceGeometryRevision=17;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);
         return revision.VariantType==Variant.Type.Int&&revision.AsInt64()==EntranceGeometryRevision;
     }
-    internal void BakeEntranceGeometry(D map,string signature)
+    internal void BakeEntranceGeometry(D map,string signature,string directory)
     {
         if(map.ContainsKey("local_only")||!map.ContainsKey("cells"))
             throw new InvalidOperationException("Cannot bake an incomplete discovery halo");
@@ -262,7 +274,7 @@ public partial class CaveWorkload : RefCounted
             resource.SetMeta("scope",scope);
             var point=mouth["point"].AsVector3();
             resource.SetMeta("mouth",point);
-            string path=EntrancePath(point);
+            string path=EntrancePath(point,directory);
             if(ResourceSaver.Save(resource,path,ResourceSaver.SaverFlags.Compress)!=Error.Ok)
                 throw new InvalidOperationException("Failed to save entrance "+point);
         }

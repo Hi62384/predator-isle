@@ -37,7 +37,8 @@ internal sealed class BlobVisualField
             Pass=Subtract&&Flag(f,"structural_clearance")?3:Subtract?1:Kind=="cavity_organ"?2:0;
             Size=(float)dna["size"].AsDouble();
             var controls=dna["controls"].AsGodotDictionary();
-            Blend=Math.Max(.001f,Size*(Subtract?.018f:Torus?.025f:.12f*(float)controls["fusion"].AsDouble()));
+            Blend=Math.Max(.001f,Size*(Subtract?(Flag(dna,"reference_growth")?.034f:.018f):Torus?.025f:.12f*(float)controls["fusion"].AsDouble()));
+            if(Flag(dna,"reference_growth")&&!Subtract&&!Torus&&Kind is "core" or "primary_mass" or "inflated_sac" or "hanging_lobe" or "limb_socket" or "vine_socket")Blend*=1.22f;
             if(!Subtract&&f["pass_created"].AsInt32()>=4)Blend=Math.Min(Blend,Minimum*.6f);
             Face=Flag(f,"face_relief")?BlobFaceShape.Read(f):null;
             points=Array.Empty<Vector3>();radii=Array.Empty<float>();
@@ -63,7 +64,7 @@ internal sealed class BlobVisualField
             Amplitude=Style<0?0:Math.Min(Size*(layered?.069f:.042f),Minimum*(layered?.22f:.13f))*intensity*(Style==0?.48f:Kind=="belly_contact"?.35f:Style==2?.62f:1);
             float fold=f.TryGetValue("fold_strength",out var strength)?Math.Clamp(strength.AsSingle()*(float)controls["folds"].AsDouble(),0,1.25f):0;
             float resolved=Math.Clamp(Minimum/Math.Max(cell*2,.0001f)-.4f,0,1);
-            FoldAmplitude=Style<0?0:Math.Min(Size*.105f,Minimum*.20f)*fold*Math.Min(intensity,1.25f)*resolved;
+            FoldAmplitude=Style<0?0:Math.Min(Size*.084f,Minimum*.16f)*fold*Math.Min(intensity,1.25f)*resolved;
             Box=f["bounds"].AsAabb().Grow(Blend+cell*2+(Amplitude+FoldAmplitude)*1.5f);
         }
         internal Vector3 Local(Vector3 p)=>(Inverse*(p-Center))*InverseRadius;
@@ -141,7 +142,11 @@ internal sealed class BlobVisualField
                 float crossing=.5f+.5f*MathF.Sin(q.X*4.2f-q.Z*2.8f+MathF.Sin(q.Y*3+Phase.X)+Phase.Z);
                 float crease=(wave*wave*wave*wave-.22f)*.86f+(crossing*crossing*crossing-.30f)*.27f;
                 float fade=1-Math.Clamp((Math.Abs(d)/FoldAmplitude-1.4f)/2.6f,0,1);
-                d+=FoldAmplitude*crease*fade;
+                // Taut upper bulges keep broad smooth highlights. Loaded lower
+                // tissue accumulates folds instead of wrinkling every surface.
+                float compression=.30f+.70f*Math.Clamp(.55f-q.Y*.65f,0,1);
+                if(Kind is "inflated_sac" or "satellite_sac")compression*=.52f;
+                d+=FoldAmplitude*crease*fade*compression;
             }
             return d;
         }
@@ -237,5 +242,12 @@ internal sealed class BlobVisualField
             shift=Math.Clamp(shift-d/derivative,-limit,limit);
         }
         return p+normal*shift;
+    }
+    internal Vector3 SurfaceNormal(Vector3 p)
+    {
+        float epsilon=Math.Max(Cell*.18f,.00035f);
+        var dx=new Vector3(epsilon,0,0);var dy=new Vector3(0,epsilon,0);var dz=new Vector3(0,0,epsilon);
+        var gradient=new Vector3(Evaluate(p+dx)-Evaluate(p-dx),Evaluate(p+dy)-Evaluate(p-dy),Evaluate(p+dz)-Evaluate(p-dz));
+        return gradient.IsFinite()&&gradient.LengthSquared()>1e-12f?gradient.Normalized():Vector3.Zero;
     }
 }

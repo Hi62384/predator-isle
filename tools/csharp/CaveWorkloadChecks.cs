@@ -43,7 +43,22 @@ internal static class CaveWorkloadChecks
         var settings = GD.Load<Resource>("res://config/world/terrain_settings.tres").Duplicate(true);
         foreach (string name in new[] { "grass", "forest", "savanna", "swamp", "jungle", "mountain", "tropical", "badlands", "quarry", "wise_mountains", "volcanic", "spore_forest", "radiation_wasteland", "crystal_wastes", "insect_colony", "alien_infected" }) settings.Set(name + "_coverage", name == "volcanic" ? 100 : 0);
         settings.Set("beaches_enabled", false); settings.Set("rocky_coast_enabled", false);
-        var caves = GD.Load<Resource>("res://config/caves/cave_settings.tres");
+        // This fixture already pins volcanic surface coverage. Pin magma
+        // biome admission as well: a redesigned cave graph may legitimately
+        // have no randomly chosen magma chamber at the old fixture anchor.
+        // Keep the real provider, real heat witnesses and every payload/CPU
+        // parity assertion; do not synthesize heat or annotation metadata.
+        using var caves=GD.Load<Resource>("res://config/caves/cave_settings.tres").DuplicateDeep(Resource.DeepDuplicateMode.All);
+        var registry=caves.Get("biome_regions").As<Resource>();
+        foreach(var raw in registry.Get("definitions").AsGodotArray())
+        {
+            var definition=raw.As<Resource>();string id=definition.Get("biome_id").AsString();
+            definition.Set("enabled",id is "default" or "magma");
+            if(id!="magma")continue;
+            definition.Set("spawn_chance_percent",100.0);
+            definition.Set("depth_preferences",new float[]{100,100,100,100,100});
+            definition.Set("surface_preferences",new D());
+        }
         using var work = new CaveWorkload();
         require(work.Call("configure", settings, caves, 17, 0.0).AsBool(), "Saved cave configuration rejected");
         var network = work.Get("network").AsGodotObject(); var builder = work.Get("builder").AsGodotObject();
@@ -90,7 +105,29 @@ internal static class CaveWorkloadChecks
             }
         }
         require(hotSamples>0,"Heat fixture never reached a witnessed active source");
-        require(GD.VarToBytes(originalHeat.Call("annotate_region",region)).SequenceEqual(GD.VarToBytes(nativeHeat.annotate_region(region))),"Complete cave heat annotation differs");
+        // Keep exact legacy annotation parity on the unchanged legacy
+        // input contract. The natural-passage extension additionally
+        // samples low air and floor witnesses when the old station probes
+        // miss every source, and must prove every recovered source.
+        using var legacyRegion=region.Duplicate();
+        legacyRegion.Remove("tunnel_first");legacyRegion.Remove("cave_thermal_sources");
+        require(GD.VarToBytes(originalHeat.Call("annotate_region",legacyRegion)).SequenceEqual(
+            GD.VarToBytes(nativeHeat.annotate_region(legacyRegion))),"Complete legacy cave heat annotation differs");
+        using var unannotated=region.Duplicate();unannotated.Remove("cave_thermal_sources");
+        var annotated=nativeHeat.annotate_region(unannotated);
+        require(annotated.ContainsKey("cave_thermal_sources"),"Natural cave heat recovery found no independently witnessed source");
+        require(region.TryGetValue("cave_thermal_sources",out var publishedHeat),"Configured worker did not publish recovered cave thermal sources");
+        require(GD.VarToBytes(annotated["cave_thermal_sources"]).SequenceEqual(
+            GD.VarToBytes(publishedHeat)),"Configured worker disagrees with independent native heat reconstruction");
+        foreach(var raw in annotated["cave_thermal_sources"].AsGodotArray())
+        {
+            var source=raw.AsGodotDictionary();
+            if(!source.TryGetValue("heat_probe",out var probe))continue;
+            var witness=nativeHeat.sample(probe.AsVector3());
+            require(witness["heat"].AsDouble()>.01&&witness["id"].AsString()==source["surface_source"].AsString()&&
+                witness["surface_witness"].AsVector3()==source["surface_witness"].AsVector3(),
+                "Recovered natural cave thermal source has no actual independent volcanic witness");
+        }
         require(nativeHeat.sample(Vector3.Inf)["heat"].AsDouble()==0,"Invalid cave point received heat");
         nativeHeat.geological_intrusions=false;require(nativeHeat.cache_counts()==Vector2I.Zero,"Changing intrusion settings retained stale heat caches");
         var volcanicSampler=builder.Get("_extras").AsGodotArray()[2].AsGodotObject();
@@ -142,7 +179,13 @@ internal static class CaveWorkloadChecks
         adopter.CompiledFields=cache;
         require(adopter.use_bundle(bundle)&&cache.Hits==1&&cache.Compiles==1,"Actual workload did not reuse its compiled geometry");
         require(expected!.SequenceEqual(GD.VarToBytes(adopter.build_cell(key))),"Shared compiled geometry changed the complete cave cell");
-        require(region.ContainsKey("cave_floor_relief") && region.ContainsKey("cave_thermal_sources"), "Configured worker silently skipped cave geometry and thermal annotation");
+        require(region.TryGetValue("cave_floor_relief",out var deposit)&&deposit.AsGodotDictionary().ContainsKey("magma"),
+            "Configured magma worker skipped its enabled cooled deposits");
+        require(region.TryGetValue("cave_thermal_sources",out var thermal)&&thermal.AsGodotArray().Count>0,
+            "Configured magma worker skipped independently witnessed thermal sources");
+        require(((PortalCaveField)managed).floor_relief.ContainsKey("magma")&&
+            ((PortalCaveField)managed).thermal_sources.Count>0,
+            "Compiled native field lost actual cooled deposits or heat annotations");
         var entryPoint = region["nodes"].AsGodotArray()[0].AsGodotDictionary()["point"].AsVector3();
         var column = new Vector2I(Mathf.FloorToInt(entryPoint.X/64),Mathf.FloorToInt(entryPoint.Z/64)); var origin = new Vector3(column.X*64,0,column.Y*64);
         var snapshot = new A(); snapshot.Resize((int)Mesh.ArrayType.Max);

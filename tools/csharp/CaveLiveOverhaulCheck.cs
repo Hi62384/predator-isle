@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using PredatorIsle.Caves;
+using PredatorIsle.Player;
 using PredatorIsle.Terrain;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
@@ -52,7 +53,9 @@ internal static class CaveLiveOverhaulCheck
             camera.GlobalPosition=new Vector3(-5768,35,485);
         var stream=terrain.GetNode<CaveStreamer>("CaveStreaming");
         bool fromDeep=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0;
+        bool walk=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-player-walk")>=0;
         Vector3 mouth=Vector3.Inf,deep=Vector3.Inf;
+        Vector3[] access=Array.Empty<Vector3>();
         Vector2I fixtureRegion=default;
         double nearestMouthDistance=double.PositiveInfinity;
         D columns=new();var searchedPairs=new A();
@@ -92,11 +95,12 @@ internal static class CaveLiveOverhaulCheck
                     .OrderBy(value=>new Vector2(value["point"].AsVector3().X-focus.X,value["point"].AsVector3().Z-focus.Z).LengthSquared()))
                 {
                     var admitted=CaveWorkload.FootprintColumns(entry,regions);
-                    if(admitted.Count is 0 or >64)continue;
+                    if(admitted.Count is 0 or >64||(walk&&!entry.ContainsKey("access")))continue;
                     foreach(var candidate in points)
                     {
                         if(fromDeep&&!stream.entrance_needed(entry,candidate.Point))continue;
                         mouth=entry["point"].AsVector3();deep=candidate.Point;columns=admitted;fixtureRegion=cell;
+                        if(walk)access=entry["access"].AsGodotDictionary()["points"].AsVector3Array();
                         nearestMouthDistance=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
                             .Where(value=>stream.entrance_needed(value,deep))
                             .Select(value=>new Vector2(value["point"].AsVector3().X-deep.X,value["point"].AsVector3().Z-deep.Z).Length())
@@ -249,13 +253,22 @@ internal static class CaveLiveOverhaulCheck
             }
         }
         if(capture)await Capture("published");
-        require(firstGround==0||opened-firstGround<=3000,$"Generated opening appeared too late relative to visible ground: opening_ms={opened-started}, ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}, entrance={Json.Stringify(stream.EntranceDiagnostics)}");
+        if(!walk)require(firstGround==0||opened-firstGround<=3000,$"Generated opening appeared too late relative to visible ground: opening_ms={opened-started}, ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}, entrance={Json.Stringify(stream.EntranceDiagnostics)}");
         int frames=0;ulong settledDeadline=opened+30000;
         while(terrain._active_chunks.Count==0||terrain.UncoveredCaveBorderSegments>0||terrain.HasCavePreviewOverlap)
         {
             Healthy();require(Open(),"Published mouth disappeared while surrounding terrain settled");
             require(Time.GetTicksMsec()<settledDeadline,"Generated entrance never achieved a coherent terrain seam");
             await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+        }
+        if(walk)
+        {
+            var result=await WalkEntrance(owner,(FreeCamera)camera,terrain,access,Open,require);
+            result["entrance_open_ms"]=(long)(opened-started);
+            result["entrance_cache"]=stream.EntranceCacheProfile;
+            result["fixture_region"]=fixtureRegion;
+            GD.Print("CAVE_PLAYER_WALK "+Json.Stringify(result));
+            return result;
         }
         // Move through several fine-cell boundaries while holding the same
         // entrance in range, checking every publication frame for dropouts.
@@ -321,5 +334,76 @@ internal static class CaveLiveOverhaulCheck
             evidence["capture"]=path;
         }
         return evidence;
+    }
+
+    private static async Task<D> WalkEntrance(Node owner,FreeCamera camera,ChunkTerrain terrain,Vector3[] access,
+        Func<bool> entranceOpen,Action<bool,string> require)
+    {
+        const float waypointTolerance=.24f;
+        const double tick=1.0/60;
+        int interior=Array.FindIndex(access,point=>terrain.get_height_at(point)-point.Y>=8);
+        require(interior>0,"The selected walking route never reaches a covered entrance passage");
+
+        var start=access[0];
+        camera.SetPhysicsProcess(false);
+        camera.GlobalPosition=start+Vector3.Up*(GroundPlayer.EyeHeight+.35f);
+        ulong deadline=Time.GetTicksMsec()+30000;
+        do
+        {
+            require(Time.GetTicksMsec()<deadline,"Walking route start has no published player collision coverage");
+            await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.PhysicsFrame);
+        }
+        while(!terrain.HasPlayerCollisionCoverage(camera.GlobalPosition));
+        using var floorRay=PhysicsRayQueryParameters3D.Create(start+Vector3.Up*1.5f,start-Vector3.Up*1.5f,1);
+        using var floor=camera.GetWorld3D().DirectSpaceState.IntersectRay(floorRay);
+        require(floor.Count>0&&floor["normal"].AsVector3().Y>.65f,"Walking route start lacks a traversable floor");
+        camera.GlobalPosition=floor["position"].AsVector3()+Vector3.Up*(GroundPlayer.EyeHeight+.08f);
+        camera.ToggleFlight();
+        require(!camera.Flying,"Player capsule cannot enter walking mode at the approach");
+        var player=camera.GetNode<GroundPlayer>("PlayerBody");
+        for(int frame=0;frame<30;frame++)
+        {
+            await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.PhysicsFrame);
+            camera.MoveGrounded(Vector2.Zero,false,false,tick);
+        }
+        require(player.IsOnFloor(),"Player capsule did not settle on the entrance approach");
+
+        int groundedFrames=0,totalFrames=0;
+        float distance=0;
+        async Task Follow(int from,int to,int step)
+        {
+            for(int index=from;index!=to;index+=step)
+            {
+                Vector3 waypoint=access[index];
+                float initialDistance=(waypoint-player.GlobalPosition).Slide(Vector3.Up).Length();
+                int limit=(int)Math.Ceiling((initialDistance/2+2)/tick);
+                for(int frame=0;;frame++)
+                {
+                    Vector3 direction=(waypoint-player.GlobalPosition).Slide(Vector3.Up);
+                    if(direction.LengthSquared()<=waypointTolerance*waypointTolerance)break;
+                    require(frame<limit,$"Player could not reach cave waypoint {index} at {waypoint} from {player.GlobalPosition}");
+                    await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.PhysicsFrame);
+                    camera.LookAt(camera.GlobalPosition+direction);
+                    Vector3 before=player.GlobalPosition;
+                    camera.MoveGrounded(new Vector2(0,-1),false,false,tick);
+                    require(!camera.Flying&&entranceOpen()&&terrain.last_error.Length==0,
+                        "Player movement lost the live entrance or switched to flight");
+                    distance+=player.GlobalPosition.DistanceTo(before);
+                    totalFrames++;
+                    if(player.IsOnFloor())groundedFrames++;
+                }
+                require(Mathf.Abs(player.GlobalPosition.Y-waypoint.Y)<1.5f,
+                    $"Player fell off the supported route at waypoint {index}: {player.GlobalPosition}");
+            }
+        }
+        await Follow(1,interior+1,1);
+        float cover=(float)terrain.get_height_at(camera.GlobalPosition)-camera.GlobalPosition.Y;
+        require(cover>5&&player.IsOnFloor(),"Player did not reach supported ground inside the covered passage");
+        float inboundDistance=distance;
+        await Follow(interior-1,-1,-1);
+        require(player.IsOnFloor()&&groundedFrames>=totalFrames*.95f,"Entrance walk did not stay supported by real collision");
+        return new D{["approach"]=start,["covered_waypoint"]=access[interior],["covered_eye_depth_m"]=cover,
+            ["inbound_m"]=inboundDistance,["round_trip_m"]=distance,
+            ["physics_frames"]=totalFrames,["grounded_frames"]=groundedFrames};
     }
 }

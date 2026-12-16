@@ -33,7 +33,8 @@ public partial class BlobOrganismPipeline
             {
                 if(Cancelled())return;
                 using var part=value.AsGodotDictionary();using var feature=part["feature"].AsGodotDictionary();
-                if(B(feature,"transparent_veil")||B(feature,"surface_organ"))continue;
+                if(B(feature,"surface_organ"))continue;
+                bool liquid=B(feature,"transparent_veil");
                 using var mesh=part["mesh"].AsGodotDictionary();
                 if(!mesh.ContainsKey("centerline"))continue;
                 int id=feature["id"].AsInt32(),parent=feature["parent"].AsInt32();
@@ -71,18 +72,23 @@ public partial class BlobOrganismPipeline
                     for(int i=0;i<vertices.Length;i++)
                     {
                         float t=mechanics[i*4+3];if(ending)t=1-t;
-                        if(t>.40f||vertices[i].DistanceSquaredTo(point)>width*width*9)continue;
+                        if(t>.44f||vertices[i].DistanceSquaredTo(point)>width*width*9)continue;
                         // Per-vertex sampling across the visible collar
                         // preserves color and blended anatomy around its rim.
-                        using var hit=support.NearestWithin(vertices[i],width*1.1f);
+                        using var hit=support.NearestWithin(vertices[i],width*1.35f);
                         if(hit.Count==0)continue;
                         float d=hit["distance"].AsSingle();
-                        float gain=(1-Smooth01(.04f,.38f,t))*(1-Smooth01(width*.10f,width*1.1f,d));
+                        float gain=(1-Smooth01(.04f,.43f,t))*(1-Smooth01(width*.12f,width*1.35f,d));
                         if(gain<.015f)continue;
                         var n=normals[i].Lerp(hit["normal"].AsVector3(),gain*.85f).Normalized();
                         if(n.IsFinite()&&n.LengthSquared()>.1f)normals[i]=n;
-                        var blend=BlobMaterialMix.Blend(uv[i],uv2[i],hit["material_uv"].AsVector2(),hit["material_uv2"].AsVector2(),gain);
-                        uv[i]=blend.Primary;uv2[i]=blend.Secondary;
+                        // Liquid keeps its optical thickness and category;
+                        // only pigment/normal joins blend into the wet host.
+                        if(!liquid)
+                        {
+                            var blend=BlobMaterialMix.Blend(uv[i],uv2[i],hit["material_uv"].AsVector2(),hit["material_uv2"].AsVector2(),gain);
+                            uv[i]=blend.Primary;uv2[i]=blend.Secondary;
+                        }
                         color[i]=color[i].Lerp(hit["color"].AsColor(),gain);
                         changed++;
                     }

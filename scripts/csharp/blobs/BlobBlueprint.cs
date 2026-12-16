@@ -62,8 +62,8 @@ public partial class BlobBlueprint : RefCounted
             // The ordinary population has a broad support and several load paths.
             // A minority retain an elevated crest; user dimensions apply afterward.
             float footprint=Math.Max(dimensions.X,dimensions.Z);
-            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.20f:architecture==1?1.02f:architecture==2?.94f:.78f));
-            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*(architecture==0?.46f:.78f));
+            dimensions.Y=Math.Min(dimensions.Y,footprint*(architecture==3?1.04f:architecture==1?.89f:architecture==2?.84f:.78f));
+            dimensions.Y=Math.Max(dimensions.Y,Math.Min(dimensions.X,dimensions.Z)*(architecture==0?.46f:.67f));
         }
         dimensions*=new Vector3((float)N(c,"width"),(float)N(c,"height"),(float)N(c,"length"));dimensions=dimensions.Max(Vector3.One*.22f);
         string locomotion=mode=="creep"?"limb":mode;
@@ -82,6 +82,19 @@ public partial class BlobBlueprint : RefCounted
         if(options.TryGetValue("surface_style",out var selectedStyle)&&selectedStyle.AsInt32() is >=0 and <=5)style=selectedStyle.AsInt32();
         dna["surface_style"]=style;dna["explicit_roll"]=mode=="roll";dna["reference_growth"]=richGrowth;
         dna["amorphous_body"]=amorphousBody;dna["growth_architecture"]=architecture;
+        // Independent continuous tissue tendencies retain the chosen anatomy
+        // while making ordinary specimens differ in where their mass and
+        // connective tissue accumulate. They are not mutually exclusive presets.
+        var growthTraits=new D();
+        string[] traitNames={"cystic","porous","webbed","fibrous","collapse"};
+        for(int i=0;i<traitNames.Length;i++)
+        {
+            ulong traitHash=MorphologyHash(unchecked(seed+104729L*(i+1)));
+            double value=.16+.72*((traitHash>>17)&1023)/1023.0;
+            if(i==(int)((formSeed>>9)%4))value=Math.Min(1,value+.20);
+            growthTraits[traitNames[i]]=richGrowth?value:.5;
+        }
+        dna["growth_traits"]=growthTraits;
         // Recognizable hands/arms are occasional inclusions in the automatic
         // population. Explicit biological profiles keep their authored anatomy.
         dna["anatomy_exposure"]=richGrowth?((formSeed>>41)%11==0?.82:.10+.36*((formSeed>>33)%17)/16.0+(profile=="muscular"?.22:0)):1.0;
@@ -92,10 +105,10 @@ public partial class BlobBlueprint : RefCounted
             ulong mixSeed=unchecked((ulong)seed*11400714819323198485UL);
             float blendFloor=.28f+.12f*(float)((mixSeed>>29)%5)/4;
             void Floor(string family,string control,double value)=>weights[family]=Math.Max(N(weights,family),value*N(c,control));
-            Floor("sac","sacs",profile=="porous"?.23:.43);
-            Floor("lattice","lattice",profile=="swollen"?.24:.39);
-            Floor("tendril","tentacles",blendFloor+.22);
-            Floor("membrane","membranes",blendFloor);
+            Floor("sac","sacs",(profile=="porous"?.20:.29)+.23*N(growthTraits,"cystic"));
+            Floor("lattice","lattice",(profile=="swollen"?.20:.29)+.23*N(growthTraits,"porous"));
+            Floor("tendril","tentacles",blendFloor+.12+.20*N(growthTraits,"fibrous"));
+            Floor("membrane","membranes",.22+.34*N(growthTraits,"webbed"));
             Floor("cavity","cavities",.20);
             Floor("fold","folds",.45);
         }

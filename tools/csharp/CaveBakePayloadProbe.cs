@@ -27,9 +27,10 @@ internal static class CaveBakePayloadProbe
 
     internal static D RunAll(CaveWorkload work,string signature,Action<bool,string> require)
     {
-        var paths=DirAccess.GetFilesAt("res://data/caves").Where(name=>name.StartsWith("entrance_",StringComparison.Ordinal)&&
+        string directory=CaveWorkload.StartupCacheDirectory;
+        var paths=DirAccess.GetFilesAt(directory).Where(name=>name.StartsWith("entrance_",StringComparison.Ordinal)&&
             name.EndsWith(".res",StringComparison.Ordinal)).OrderBy(name=>name,StringComparer.Ordinal)
-            .Select(name=>"res://data/caves/"+name).ToArray();
+            .Select(name=>directory+"/"+name).ToArray();
         var rows=new A();var maps=new Dictionary<Vector2I,(D Map,string Hash)>();
         Measurements=new D{["nonmutating"]=true,["signature"]=signature,["inventory"]=paths,["entrances"]=rows,
             ["counterfactual_scope"]="Deep copied legacy payload; only logical material curvature component62 multiplied by0.5. Original exact-byte gate remains required."};

@@ -328,6 +328,7 @@ public sealed class TerrainRingStream : IDisposable
     private Rect2[] requiredSurfaceRegions=Array.Empty<Rect2>();
     private readonly HashSet<Vector2I> urgentCaveRims=new();
     private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
+    private readonly HashSet<Vector2I> foregroundEntranceRimPreviews=new();
     private long requiredSurfaceRevision,essentialSurfaceRevision=-1,essentialGeneration=-1,essentialEntranceVersion=-1;
     private Dictionary<TerrainRingLayout.Patch,int>? essentialDependencyGroups;
     internal void RequireSurfaceRegions(Rect2[] regions)
@@ -335,10 +336,19 @@ public sealed class TerrainRingStream : IDisposable
         if(requiredSurfaceRegions.AsSpan().SequenceEqual(regions))return;
         requiredSurfaceRegions=regions;requiredSurfaceRevision++;priorityRevision++;
     }
-    internal void RequireForegroundEntranceRimOwners(IReadOnlyCollection<Vector3I> owners)
+    internal void RequireForegroundEntranceRimOwners(IReadOnlyCollection<Vector3I> owners,
+        IReadOnlyCollection<Vector2I>? previews=null)
     {
-        if(foregroundEntranceRimOwners.SetEquals(owners))return;
+        previews??=Array.Empty<Vector2I>();
+        bool previewsChanged=!foregroundEntranceRimPreviews.SetEquals(previews);
+        if(!previewsChanged&&foregroundEntranceRimOwners.SetEquals(owners))return;
         foregroundEntranceRimOwners.Clear();foregroundEntranceRimOwners.UnionWith(owners);
+        if(previewsChanged)
+        {
+            foregroundEntranceRimPreviews.Clear();
+            foregroundEntranceRimPreviews.UnionWith(previews);
+            FlightProductRevision++;
+        }
         priorityRevision++;requiredSurfaceRevision++;
     }
     // Pending, unpublished cuts have actual publication dependencies.
@@ -442,6 +452,8 @@ public sealed class TerrainRingStream : IDisposable
                 foreach(var point in requested.CollisionInterests)
                     if(key.Patch.Contains(point.X,point.Y)){contains=true;break;}
             if(contains)return new(0,0);
+            if(key.Patch.Key.Z==0&&foregroundEntranceRimPreviews.Contains(new(key.Patch.Key.X,key.Patch.Key.Y)))
+                return new(1,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*.5,2)));
             // Preserve tier zero for the actual player footprint, but let
             // the first mouth's exact missing canonical owners (including a
             // coarse parent) run before unrelated near/middle ring work.
@@ -732,7 +744,7 @@ public sealed class TerrainRingStream : IDisposable
     private readonly List<Key> flightQueue=new();
     internal bool HasFlightTile(Vector3I tile)=>flightQueue.Any(key=>key.Patch.Key==tile);
     private readonly Dictionary<Key,TerrainRingMeshGeometry.Data> flightReady=new();
-    private (Vector2I Cell,Vector2I Ahead,long Revision,int Resolution)? flightWindow;
+    private (Vector2I Cell,Vector2I Ahead,long Revision,int Resolution,bool Moving)? flightWindow;
     private long flightRimRevision=-1,flightEntranceRevision=-1;
     private TerrainRingLayout.Plan? flightCoverage;
     private (Vector2I Current,Vector2I Ahead,long Revision)? prefetchWindow;
@@ -740,13 +752,13 @@ public sealed class TerrainRingStream : IDisposable
     private int nearBuildsSinceForward;
     private Vector2 flightVelocity;
     internal Vector2I FlightFocus { get; private set; }
-    internal bool HasFlightInterest=>flightWindow is not null;
+    internal bool HasFlightInterest=>flightWindow is {Moving:true};
     internal void FollowCamera(Vector2 position,bool enabled,Vector2 velocity=default)
     {
         UpdateFocus(position);
         flightVelocity=velocity;
         sprinting=enabled && velocity.LengthSquared()>60*60;
-        if(!enabled || requested is null)
+        if(requested is null||!enabled&&foregroundEntranceRimPreviews.Count==0)
         {
             if(flightWindow is not null||flightQueue.Count>0){priorityRevision++;FlightProductRevision++;}
             if(requested is not null)FlightFocus=(Vector2I)(position/(float)requested.BaseSize).Floor();
@@ -754,14 +766,31 @@ public sealed class TerrainRingStream : IDisposable
         }
         var size=(float)requested.BaseSize;
         var cell=(Vector2I)(position/size).Floor();
-        FlightFocus=(Vector2I)((position+(velocity*.55f).LimitLength(size*2))/size).Floor();
-        var window=(cell,FlightFocus,revision,resolution);
+        FlightFocus=enabled?(Vector2I)((position+(velocity*.55f).LimitLength(size*2))/size).Floor():cell;
+        var window=(cell,FlightFocus,revision,resolution,enabled);
         if(flightWindow==window&&ReferenceEquals(flightCoverage,committed)&&
             flightRimRevision==requiredSurfaceRevision&&flightEntranceRevision==EntranceSupportVersion)return;
         flightWindow=window;priorityRevision++;
         flightRimRevision=requiredSurfaceRevision;flightEntranceRevision=EntranceSupportVersion;
         flightCoverage=committed;
         flightQueue.Clear();
+        if(enabled)QueueMovingFlightTiles(position,velocity,size,cell);
+        foreach(var rim in foregroundEntranceRimPreviews.OrderBy(cell=>cell.Y).ThenBy(cell=>cell.X))
+        {
+            var patch=new TerrainRingLayout.Patch(new Vector3I(rim.X,rim.Y,0),size,default);
+            var key=KeyFor(patch);
+            if(!flightQueue.Contains(key))flightQueue.Add(key);
+        }
+        var outerCenter=(Vector2I)(position/(size*TerrainRingLayout.Nesting*TerrainRingLayout.Nesting)).Floor();
+        foreach(var key in flightReady.Keys.ToArray())
+            if(!flightQueue.Contains(key)&&!(sprinting&&key.Patch.Key.Z==2&&
+                RetainForwardFlightProduct(new Vector2I(key.Patch.Key.X,key.Patch.Key.Y),outerCenter,velocity)))
+                flightReady.Remove(key);
+        // Worker preemption is centralized in Tick.
+    }
+    private void QueueMovingFlightTiles(Vector2 position,Vector2 velocity,float size,Vector2I cell)
+    {
+        var plan=requested!;
         var velocityLead=(velocity*.7f).LimitLength(size*2.5f);
         var lead = position + velocityLead;
         var nearby = new HashSet<Vector2I>();
@@ -808,7 +837,7 @@ public sealed class TerrainRingStream : IDisposable
             flightQueue.Add(KeyFor(patch));
         }
         for(int radius=0;radius<=1;radius++)
-        for(int level=1;level<=Math.Min(2,requested.OuterRings);level++)
+        for(int level=1;level<=Math.Min(2,plan.OuterRings);level++)
         {
             double span=size*Math.Pow(TerrainRingLayout.Nesting,level);
             var middle=(Vector2I)(position/(float)span).Floor();
@@ -835,7 +864,7 @@ public sealed class TerrainRingStream : IDisposable
                 if(!CoveredBounds(patch,committed,level==2?level:int.MaxValue))flightQueue.Add(KeyFor(patch));
             }
         }
-        if(sprinting&&requested.OuterRings>=2)
+        if(sprinting&&plan.OuterRings>=2)
         {
             // The visible 800 m window extends two tiles from its anchor.
             // Its next leading edge is therefore three tiles ahead, not the
@@ -855,13 +884,6 @@ public sealed class TerrainRingStream : IDisposable
                 if(!CoveredBounds(patch,committed,2)&&!flightQueue.Contains(key))flightQueue.Add(key);
             }
         }
-        var outerCenter=(Vector2I)(position/(size*TerrainRingLayout.Nesting*TerrainRingLayout.Nesting)).Floor();
-        foreach(var key in flightReady.Keys.ToArray())
-            if(!flightQueue.Contains(key)&&!(sprinting&&key.Patch.Key.Z==2&&
-                RetainForwardFlightProduct(new Vector2I(key.Patch.Key.X,key.Patch.Key.Y),outerCenter,velocity)))
-                flightReady.Remove(key);
-        // Worker preemption is centralized in Tick. The previous flight-only
-        // cancellation could discard native preparation and ignored free slots.
     }
     internal static bool RetainForwardFlightProduct(Vector2I tile,Vector2I center,Vector2 velocity)
     {
@@ -1909,7 +1931,8 @@ public sealed class TerrainRingStream : IDisposable
         committedSources=preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         preparedCut=null;committed=preparedPlan=requested=null;cacheBytes=0;
         priorities.Clear();transfers.Clear();transferReady.Clear();transferScan=null;essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
-        requiredSurfaceRegions=Array.Empty<Rect2>();pendingEntranceRegions=Array.Empty<Rect2>();foregroundEntranceRimOwners.Clear();
+        requiredSurfaceRegions=Array.Empty<Rect2>();pendingEntranceRegions=Array.Empty<Rect2>();
+        foregroundEntranceRimOwners.Clear();foregroundEntranceRimPreviews.Clear();
         priorityRegions.Clear();coverageTiers.Clear();dependencyGroups.Clear();
         publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();schedulingHistory.Clear();
         entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();dependencyCommitted=null;

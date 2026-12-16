@@ -142,16 +142,19 @@ mat3 sheet_frame(int first,int second,float t,bool posed){
 	y=normalize(y-x*dot(x,y));
 	return mat3(x,y,normalize(cross(x,y)));
 }
-vec3 deform_normal(vec3 rest,vec3 normal,vec4 bind,vec4 chain,vec4 anchor){
+vec3 deform_normal(vec3 rest,vec3 deformed,vec3 normal,vec4 bind,vec4 chain,vec4 anchor){
 	if(rest_pose)return normal;
 	int id=int(chain.x+.1)-1;
 	if(bind.z<-.5){int other=int(chain.z+.1)-1;if(id>=0&&other>=0&&id<chain_count&&other<chain_count)return normalize(sheet_frame(id,other,chain.y,true)*transpose(sheet_frame(id,other,chain.y,false))*normal);}
-	if(id>=0&&id<chain_count&&chain.w>=.999)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
-	float e=.0007;vec3 p=unbound_deform(rest,bind,anchor);
+	bool has_chain=id>=0&&id<chain_count;
+	if(has_chain&&chain.w>=.999)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
+	// For an unbound vertex the rendered position already contains the
+	// exact center sample needed by the finite differences below.
+	float e=.0007;vec3 p=has_chain?unbound_deform(rest,bind,anchor):deformed;
 	vec3 x=(unbound_deform(rest+vec3(e,0,0),bind,anchor)-p)/e;
 	vec3 y=(unbound_deform(rest+vec3(0,e,0),bind,anchor)-p)/e;
 	vec3 z=(unbound_deform(rest+vec3(0,0,e),bind,anchor)-p)/e;
 	vec3 shell=normalize(cross(y,z)*normal.x+cross(z,x)*normal.y+cross(x,y)*normal.z);
-	if(id>=0&&id<chain_count){vec3 posed=normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);return normalize(mix(shell,posed,chain.w));}
+	if(has_chain){vec3 posed=normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);return normalize(mix(shell,posed,chain.w));}
 	return shell;
 }

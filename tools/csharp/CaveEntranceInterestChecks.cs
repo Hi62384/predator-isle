@@ -195,7 +195,21 @@ internal static class CaveEntranceInterestChecks
                 require(owners.All(key=>during[key]<=1)&&
                     before.Where(pair=>!owners.Contains(pair.Key)).All(pair=>during[pair.Key]==pair.Value),
                     "Required rim work failed to advance independently of unrelated terrain priorities.");
+                var rimPreviews=new HashSet<Vector2I>();
+                host.CollectMissingEntranceRimOwners(missing,plan,owners,new Vector2I(5,0),rimPreviews);
+                var expectedPreviews=cells.Where(cell=>Math.Max(Math.Abs(cell.X-5),Math.Abs(cell.Y))<=ChunkTerrain.FineRimRadius&&
+                    plan.Owner((cell.X+.5)*32,(cell.Y+.5)*32) is {} owner&&owner.Key.Z>0).ToHashSet();
+                require(expectedPreviews.Count>0&&rimPreviews.SetEquals(expectedPreviews),
+                    "Missing near rim cells did not select only the bounded fine previews for coarse owners.");
+                scheduler.RequireForegroundEntranceRimOwners(owners,rimPreviews);
+                scheduler.FollowCamera(Vector2.Zero,false);
+                require(!scheduler.HasFlightInterest&&rimPreviews.All(cell=>scheduler.HasFlightTile(new Vector3I(cell.X,cell.Y,0)))&&
+                    !scheduler.HasFlightTile(Vector3I.Zero),
+                    "Stationary rim preparation did not enqueue exactly the local entrance support.");
                 scheduler.RequireForegroundEntranceRimOwners(Array.Empty<Vector3I>());
+                scheduler.FollowCamera(Vector2.Zero,false);
+                require(rimPreviews.All(cell=>!scheduler.HasFlightTile(new Vector3I(cell.X,cell.Y,0))),
+                    "Released cave rim support retained flight work.");
                 var after=Priorities();
                 require(before.All(pair=>after[pair.Key]==pair.Value),
                     "Retiring the initial rim demand left unrelated urgent priorities behind.");

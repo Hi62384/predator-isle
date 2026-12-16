@@ -25,9 +25,19 @@ internal static class ResourceInventoryIcons
             TransparentBg=true,UseDebanding=false,Msaa3D=Viewport.Msaa.Disabled,
             RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled};
         host.AddChild(viewport);
+        // Give the steel surfaces a broad reflection in the isolated icon world.
+        using var skyMaterial = new ProceduralSkyMaterial
+        {
+            SkyTopColor = new Color(.48f, .53f, .60f),
+            SkyHorizonColor = new Color(.82f, .85f, .90f),
+            GroundHorizonColor = new Color(.52f, .49f, .45f),
+            GroundBottomColor = new Color(.24f, .23f, .22f)
+        };
+        using var sky = new Sky { SkyMaterial = skyMaterial };
         using var environment=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Color,
             BackgroundColor=Colors.Black,AmbientLightSource=Godot.Environment.AmbientSource.Color,
             AmbientLightColor=new Color(.94f,.96f,1),AmbientLightEnergy=.63f,
+            Sky=sky,ReflectedLightSource=Godot.Environment.ReflectionSource.Sky,
             TonemapMode=Godot.Environment.ToneMapper.Filmic};
         bool Alive()=>GodotObject.IsInstanceValid(host)&&host.IsInsideTree()&&GodotObject.IsInstanceValid(viewport);
         try
