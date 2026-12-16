@@ -1,0 +1,65 @@
+name: Visual overhaul changed-files ZIP
+on:
+  push:
+    branches:
+      - dev/visual-overhauls-20261216
+    paths:
+      - 'scripts/csharp/**'
+      - 'shaders/**'
+      - 'assets/ui/resource_icons/**'
+      - 'third_party/GodotOceanWaves/**'
+      - '.github/workflows/visual-overhaul-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch only changed files and create reproducible ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request, urllib.parse, zipfile
+          repo=os.environ["GITHUB_REPOSITORY"]
+          sha=os.environ["GITHUB_SHA"]
+          url=f"https://api.github.com/repos/{repo}/compare/main...{sha}"
+          headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+os.environ["GH_TOKEN"],"User-Agent":"PredatorIsle-ChangedFiles"}
+          def fetch(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=40) as response:
+                  return response.read()
+          comparison=json.loads(fetch(url))
+          if comparison.get("too_large") or len(comparison.get("files",[]))>=300:
+              raise RuntimeError("GitHub compare truncated; refusing an incomplete ZIP")
+          changes=[f for f in comparison["files"] if f["status"]!="removed"]
+          if not changes:
+              raise RuntimeError("No changed source files to package")
+          output="predator-isle-visual-overhaul-changed-files.zip"
+          with zipfile.ZipFile(output,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=8) as archive:
+              manifest=[f"Repository: {repo}",f"Base: main",f"Revision: {sha}",f"Changed files: {len(changes)}",""]
+              for item in changes:
+                  name=item["filename"]
+                  rel=pathlib.PurePosixPath(name)
+                  if rel.is_absolute() or ".." in rel.parts:
+                      raise RuntimeError("Invalid repository path: "+name)
+                  raw=f"https://raw.githubusercontent.com/{repo}/{sha}/{urllib.parse.quote(name)}"
+                  data=fetch(raw)
+                  archive.writestr(name,data)
+                  manifest.append(f'{item["status"]:9} {name} ({len(data)} bytes)')
+              for item in comparison["files"]:
+                  if item["status"]=="removed":manifest.append("removed   "+item["filename"])
+              archive.writestr("CHANGED_FILES_MANIFEST.txt","\n".join(manifest)+"\n")
+          print("\n".join(manifest))
+          print(f"Created {output} ({os.path.getsize(output)} bytes)")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: predator-isle-visual-overhaul-changed-files
+          path: predator-isle-visual-overhaul-changed-files.zip
+          retention-days: 30
+          if-no-files-found: error
