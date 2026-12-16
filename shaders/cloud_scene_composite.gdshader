@@ -54,6 +54,8 @@ void fragment(){
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
+    // Cirrus must respect the same opaque-scene depth cutoff as the low deck.
+    // Its sample is in world distance, not a camera-altitude render tier.
     if(high_interval.y>high_interval.x&&mix(high_interval.x,high_interval.y,.35)<limit)
         high=cirrus_cloud(origin,dir,weather,sun_dir,day);
     if(interval.y>interval.x){
@@ -66,7 +68,12 @@ void fragment(){
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
             day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
     }
-    vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
+    // Both shells are ordered by intersection distance with this ray, not by
+    // camera altitude. Premultiplied colors and alpha use the same order.
+    // In particular, flying through the cirrus deck must not flip it in front
+    // of lower clouds at a fixed altitude threshold.
+    bool high_near=high_interval.x<interval.x || interval.y<=interval.x;
+    vec4 clouds=high_near?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
     if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));
