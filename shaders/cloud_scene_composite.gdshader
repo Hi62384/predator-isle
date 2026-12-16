@@ -54,7 +54,10 @@ void fragment(){
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
-    if(high_interval.y>high_interval.x&&mix(high_interval.x,high_interval.y,.35)<limit)
+    // Both shells must stop at opaque geometry. A center-point check lets
+    // cirrus remain visible through closer mountains or water.
+    high_interval.y=min(high_interval.y,limit);
+    if(high_interval.y>high_interval.x)
         high=cirrus_cloud(origin,dir,weather,sun_dir,day);
     if(interval.y>interval.x){
         vec3 moon_dir=normalize(predator_sky_moon);
@@ -66,7 +69,11 @@ void fragment(){
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
             day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
     }
-    vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
+    // Composite in camera-ray order, not by a camera-altitude threshold.
+    // No threshold must flip a cloud layer over an otherwise unchanged scene.
+    bool high_in_front=high_interval.y>high_interval.x &&
+        (interval.y<=interval.x || high_interval.x<interval.x);
+    vec4 clouds=high_in_front?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
     if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));
