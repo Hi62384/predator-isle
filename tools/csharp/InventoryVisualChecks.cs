@@ -65,11 +65,12 @@ public partial class InventoryVisualChecks : Node
         await WaitDraw();
         Save(viewport, $"{directory}/HUD-{suffix}.png");
         hud.SetOpen(true);
-        for(int i=0;i<120&&!hud.ResourceIconsReady;i++)await WaitDraw();
-        Require(hud.ResourceIconsReady,"Textured resource icon studio failed.");
         foreach(var definition in InventoryResources.All)
         {
-            using var image=hud.ResourceIcon(definition.Kind)!.GetImage();
+            var texture = hud.ResourceIcon(definition.Kind);
+            Require(texture is not null && texture.ResourcePath.StartsWith("res://assets/items/icons/", StringComparison.Ordinal),
+                $"{definition.Kind} is missing dedicated inventory artwork.");
+            using var image=texture!.GetImage();
             int visible=0,clear=0;
             var colors=new System.Collections.Generic.HashSet<int>();
             for(int y=0;y<image.GetHeight();y+=2)for(int x=0;x<image.GetWidth();x+=2)

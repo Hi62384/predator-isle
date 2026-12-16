@@ -15,7 +15,6 @@ public partial class PlayerInventoryHud : CanvasLayer
     private readonly List<SlotView> backpack = new();
     private readonly List<SlotView> quick = new();
     private readonly List<Button> equipment = new();
-    private readonly Dictionary<ResourceKind, Texture2D?> icons = new();
     private readonly Dictionary<ResourceKind, ResourceRow> resourceRows = new();
     private InventoryDropSurface overlay = null!;
     private Control layout = null!, hotbar = null!;
@@ -34,8 +33,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     private InventoryAddress? selectedAddress = InventoryAddress.Hotbar(0);
     private ResourceKind selectedResource;
     private int selectedEquipment = -1;
-    private bool resourceMode, refreshQueued, dropPending, iconBakeStarted;
-    internal bool ResourceIconsReady {get;private set;}
+    private bool resourceMode, refreshQueued, dropPending;
     internal Texture2D? ResourceIcon(ResourceKind kind)=>Art(kind);
     private InventoryDropRequest? drag;
     public bool IsOpen { get; private set; }
@@ -79,8 +77,6 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
-        icons.Clear();
     }
 
     private static StyleBoxFlat Surface(Color fill, Color border, int radius = 7, int margin = 0, int width = 1)
@@ -149,12 +145,8 @@ public partial class PlayerInventoryHud : CanvasLayer
     private static Button ButtonFor(string name, string text, Vector2 size, bool toggle = false) =>
         StyleButton(new Button(), name, text, size, toggle);
 
-    private Texture2D? Art(ResourceKind kind)
-    {
-        if (kind == ResourceKind.None) return null;
-        if (!icons.TryGetValue(kind, out var icon)) { icon = ResourceInventoryIcons.Create(kind); icons[kind] = icon; }
-        return icon;
-    }
+    private static Texture2D? Art(ResourceKind kind) =>
+        kind == ResourceKind.None ? null : ResourceInventoryIcons.Load(kind);
 
     private static TextureRect Picture(Vector2 size) => new()
     {
@@ -492,27 +484,7 @@ public partial class PlayerInventoryHud : CanvasLayer
             drag = null; GetViewport().GuiGetFocusOwner()?.ReleaseFocus();
             SelectQuickSlot(SelectedQuickSlot);
         }
-        else
-        {
-            Refresh();
-            BeginResourceIcons();
-        }
-    }
-
-    private async void BeginResourceIcons()
-    {
-        if(iconBakeStarted)return;
-        iconBakeStarted=true;
-        try
-        {
-            foreach(var definition in InventoryResources.All)Art(definition.Kind);
-            bool ready=await ResourceInventoryIcons.Bake(this,icons);
-            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())ResourceIconsReady=ready;
-        }
-        catch(Exception error)
-        {
-            if(GodotObject.IsInstanceValid(this)&&IsInsideTree())GD.PushError("Resource thumbnails: "+error);
-        }
+        else Refresh();
     }
 
     internal void SelectQuickSlot(int index)
