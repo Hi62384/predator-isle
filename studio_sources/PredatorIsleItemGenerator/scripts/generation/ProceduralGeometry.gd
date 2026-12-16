@@ -1,5 +1,7 @@
 extends RefCounted
 
+static var sweep_geometry = preload("res://scripts/csharp/items/ItemSweepGeometry.cs").new()
+static var profile_geometry = preload("res://scripts/csharp/items/ItemProfileGeometry.cs").new()
 static var surface_builder = preload("res://scripts/csharp/items/ItemSurfaceBuilder.cs").new()
 ## Shared metre-scale profile modelling. Triangulated caps, UVs and tangent frames.
 
@@ -81,147 +83,25 @@ static func metric_face_uv(mesh:Mesh,grain_axis:int=-1,offset:Vector2=Vector2.ZE
 
 ## Rings are Vector3(y, radius_x, radius_z); curve adds x drift. Smooth oval cross-section.
 static func loft(rings: Array, sides: int=16, curve: float=0.0, irregularity: float=0.0, seed_value: int=0, cross_power: float=2.0) -> ArrayMesh:
-	var v: Array=[]; var uv: Array=[]
-	var height: float = maxf(float(rings[-1].x)-float(rings[0].x),0.001)
-	var pts: Array=[]
-	for j in range(rings.size()):
-		var ring: Vector3=rings[j]
-		var t: float=(ring.x-float(rings[0].x))/height
-		var row: Array=[]
-		for i in range(sides+1):
-			var a: float=TAU*float(i)/sides
-			var uneven: float=1.0+irregularity*(sin(a*3.0+t*5.0+seed_value*0.13)*0.6+cos(a*5.0-t*3.0)*0.4)
-			var cx: float=signf(cos(a))*pow(absf(cos(a)),2.0/cross_power)
-			var cz: float=signf(sin(a))*pow(absf(sin(a)),2.0/cross_power)
-			row.append(Vector3(cx*ring.y*uneven+curve*sin(t*PI)*t,ring.x,cz*ring.z*uneven))
-		pts.append(row)
-	for j in range(rings.size()-1):
-		for i in range(sides):
-			var u0: float=float(i)/sides; var u1: float=float(i+1)/sides
-			var y0: float=(rings[j].x-rings[0].x)/height; var y1: float=(rings[j+1].x-rings[0].x)/height
-			_quad(v,uv,pts[j][i],pts[j+1][i],pts[j+1][i+1],pts[j][i+1],Vector2(u0,y0),Vector2(u0,y1),Vector2(u1,y1),Vector2(u1,y0))
-	for cap in [0,rings.size()-1]:
-		var center:=Vector3.ZERO
-		for i in range(sides): center+=pts[cap][i]
-		center/=sides
-		for i in range(sides):
-			var a: Vector3=pts[cap][i]; var b: Vector3=pts[cap][i+1]
-			if cap==0: _tri(v,uv,center,a,b,Vector2(.5,.5),Vector2(.5+cos(TAU*i/sides)*.5,.5+sin(TAU*i/sides)*.5),Vector2(.5+cos(TAU*(i+1)/sides)*.5,.5+sin(TAU*(i+1)/sides)*.5))
-			else: _tri(v,uv,center,b,a,Vector2(.5,.5),Vector2(.5+cos(TAU*(i+1)/sides)*.5,.5+sin(TAU*(i+1)/sides)*.5),Vector2(.5+cos(TAU*i/sides)*.5,.5+sin(TAU*i/sides)*.5))
-	return _mesh_reversed(v,uv,true)
+	return profile_geometry.Loft(rings, sides, curve, irregularity, seed_value, cross_power)
 
 ## XY polygon, shaped thickness in Z. Small bevel has separate face normals.
 static func profile(points: PackedVector2Array, depth: float, bevel: float=0.0) -> ArrayMesh:
-	var p:=points
-	if Geometry2D.is_polygon_clockwise(p): p.reverse()
-	var v: Array=[]; var uv: Array=[]
-	var minp:=p[0]; var maxp:=p[0]; var center:=Vector2.ZERO
-	for q in p: minp=minp.min(q); maxp=maxp.max(q); center+=q
-	center/=p.size()
-	var sz: Vector2=(maxp-minp).max(Vector2(.001,.001))
-	var inset:=PackedVector2Array()
-	for q in p: inset.append(q+(center-q).normalized()*minf(bevel,(center-q).length()*.18))
-	var dz: float=maxf(depth*.5-minf(bevel,depth*.35),depth*.15)
-	var ids:=Geometry2D.triangulate_polygon(inset)
-	for sign_value in [-1.0,1.0]:
-		for t in range(0,ids.size(),3):
-			var a: Vector2=inset[ids[t]]; var b: Vector2=inset[ids[t+1]]; var c: Vector2=inset[ids[t+2]]
-			if sign_value>0: _tri(v,uv,Vector3(a.x,a.y,depth*.5),Vector3(c.x,c.y,depth*.5),Vector3(b.x,b.y,depth*.5),(a-minp)/sz,(c-minp)/sz,(b-minp)/sz)
-			else: _tri(v,uv,Vector3(a.x,a.y,-depth*.5),Vector3(b.x,b.y,-depth*.5),Vector3(c.x,c.y,-depth*.5),(a-minp)/sz,(b-minp)/sz,(c-minp)/sz)
-	var cap_count:=v.size()
-	for i in range(p.size()):
-		var j: int=(i+1)%p.size(); var a: Vector2=p[i]; var b: Vector2=p[j]; var ai: Vector2=inset[i]; var bi: Vector2=inset[j]
-		_quad(v,uv,Vector3(a.x,a.y,-dz),Vector3(b.x,b.y,-dz),Vector3(b.x,b.y,dz),Vector3(a.x,a.y,dz),Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1))
-		if bevel>0:
-			_quad(v,uv,Vector3(ai.x,ai.y,depth*.5),Vector3(a.x,a.y,dz),Vector3(b.x,b.y,dz),Vector3(bi.x,bi.y,depth*.5),(ai-minp)/sz,(a-minp)/sz,(b-minp)/sz,(bi-minp)/sz)
-			_quad(v,uv,Vector3(a.x,a.y,-dz),Vector3(ai.x,ai.y,-depth*.5),Vector3(bi.x,bi.y,-depth*.5),Vector3(b.x,b.y,-dz),(a-minp)/sz,(ai-minp)/sz,(bi-minp)/sz,(b-minp)/sz)
-	for i in range(cap_count,v.size(),3):
-		var temp=v[i+1];v[i+1]=v[i+2];v[i+2]=temp
-		var ut=uv[i+1];uv[i+1]=uv[i+2];uv[i+2]=ut
-	return _mesh(v,uv,false)
+	return profile_geometry.Profile(points, depth, bevel)
 
 static func rounded_box(size: Vector3, radius: float=0.01) -> ArrayMesh:
-	var x:=size.x*.5; var y:=size.y*.5; var r:=clampf(radius,0,minf(x,y)*.35)
-	if r<.00001:return profile(PackedVector2Array([Vector2(-x,-y),Vector2(x,-y),Vector2(x,y),Vector2(-x,y)]),size.z,0)
-	# Real circular corners instead of one coarse diagonal cut per corner.
-	var outline:=PackedVector2Array()
-	var centers: Array[Vector2]=[Vector2(x-r,-y+r),Vector2(x-r,y-r),Vector2(-x+r,y-r),Vector2(-x+r,-y+r)]
-	for corner in range(4):
-		for sample in range(5):
-			var angle:float=-PI*.5+corner*PI*.5+sample*PI*.125
-			outline.append(centers[corner]+Vector2(cos(angle),sin(angle))*r)
-	return profile(outline,size.z,r*.45)
+	return profile_geometry.RoundedBox(size, radius)
 
-## Rotation-minimizing sweep frames. Closed loops share the exact closing ring;
-## their residual twist is distributed instead of leaving a seam or overlapping caps.
-static func _sweep_data(path: Array)->Dictionary:
-	var pts:Array=[]
-	for point:Vector3 in path:
-		if pts.is_empty() or point.distance_squared_to(pts[-1])>1e-16:pts.append(point)
-	if pts.size()<2:return {}
-	var closed:bool=pts.size()>3 and pts[0].distance_squared_to(pts[-1])<1e-14
-	if closed:pts[-1]=pts[0]
-	var count:=pts.size()-1 if closed else pts.size()
-	var tangents:Array=[];var axes:Array=[];var across:Array=[];var lengths:Array=[0.0]
-	for j in range(pts.size()):
-		var previous:int=(j-1+count)%count if closed else maxi(j-1,0)
-		var following:int=(j+1)%count if closed else mini(j+1,count-1)
-		var tangent:Vector3=(pts[following]-pts[previous]).normalized()
-		if tangent.length_squared()<.1:
-			tangent=(pts[following]-pts[j]).normalized()
-		if tangent.length_squared()<.1:tangent=tangents[-1] if not tangents.is_empty() else Vector3.UP
-		tangents.append(tangent)
-		if j>0:lengths.append(lengths[-1]+pts[j].distance_to(pts[j-1]))
-		var axis:Vector3
-		if j==0:
-			var reference:=Vector3.RIGHT if absf(tangent.x)<.8 else Vector3.UP
-			axis=(reference-tangent*reference.dot(tangent)).normalized()
-		else:
-			axis=axes[-1];var previous_tangent:Vector3=tangents[j-1]
-			var rotation_axis:=previous_tangent.cross(tangent);var sine:=rotation_axis.length()
-			if sine>1e-7:axis=Basis(rotation_axis/sine,atan2(sine,clampf(previous_tangent.dot(tangent),-1,1)))*axis
-			axis=(axis-tangent*axis.dot(tangent)).normalized()
-		axes.append(axis)
-	if closed:
-		var correction:float=axes[-1].signed_angle_to(axes[0],tangents[0])
-		for j in range(1,axes.size()):axes[j]=Basis(tangents[j],correction*float(lengths[j])/maxf(float(lengths[-1]),.00001))*axes[j]
-		axes[-1]=axes[0];tangents[-1]=tangents[0]
-	for j in range(pts.size()):across.append(tangents[j].cross(axes[j]).normalized())
-	return {"points":pts,"axes":axes,"across":across,"lengths":lengths,"closed":closed}
+static func _sweep_data(path: Array) -> Dictionary:
+	return sweep_geometry.Frames(path)
 
-## Sweep ring handedness already creates Godot clockwise/outward triangles.
-## Do not pass these faces through _mesh_reversed (unlike Y-axis loft rings).
+## Sweep ring handedness produces Godot clockwise/outward triangles.
 static func tube(path: Array, radius: float, sides: int=8) -> ArrayMesh:
-	var sweep:=_sweep_data(path)
-	if sweep.is_empty():return ArrayMesh.new()
-	var v:Array=[];var uv:Array=[];var rings:Array=[];var pts:Array=sweep.points;var lengths:Array=sweep.lengths
-	for j in range(pts.size()):
-		var row:Array=[]
-		for i in range(sides+1):row.append(pts[j]+radius*(sweep.axes[j]*cos(TAU*i/sides)+sweep.across[j]*sin(TAU*i/sides)))
-		rings.append(row)
-	if sweep.closed:rings[-1]=rings[0]
-	for j in range(pts.size()-1):
-		for i in range(sides):
-			_quad(v,uv,rings[j][i],rings[j+1][i],rings[j+1][i+1],rings[j][i+1],Vector2(float(i)/sides,lengths[j]),Vector2(float(i)/sides,lengths[j+1]),Vector2(float(i+1)/sides,lengths[j+1]),Vector2(float(i+1)/sides,lengths[j]))
-	if not sweep.closed:
-		for cap in [0,pts.size()-1]:
-			for i in range(sides):
-				if cap==0:_tri(v,uv,pts[cap],rings[cap][i],rings[cap][i+1],Vector2(.5,.5),Vector2(0,0),Vector2(1,0))
-				else:_tri(v,uv,pts[cap],rings[cap][i+1],rings[cap][i],Vector2(.5,.5),Vector2(1,0),Vector2(0,0))
-	var mesh:=_mesh(v,uv,true)
-	if sweep.closed:mesh.set_meta("uv_loop_m",float(lengths[-1]))
-	return mesh
+	return sweep_geometry.Tube(path, radius, sides)
 
 ## Lathed cross-section in radius/Y, may include interior wall and rim.
 static func lathe(section: Array, sides: int=40) -> ArrayMesh:
-	var v: Array=[]; var uv: Array=[]; var length:=0.0
-	for j in range(section.size()-1):
-		var a: Vector2=section[j]; var b: Vector2=section[j+1]; var next_length:=length+a.distance_to(b)
-		for i in range(sides):
-			var a0: float=TAU*i/sides; var a1: float=TAU*(i+1)/sides
-			_quad(v,uv,Vector3(a.x*cos(a0),a.y,a.x*sin(a0)),Vector3(b.x*cos(a0),b.y,b.x*sin(a0)),Vector3(b.x*cos(a1),b.y,b.x*sin(a1)),Vector3(a.x*cos(a1),a.y,a.x*sin(a1)),Vector2(float(i)/sides,length),Vector2(float(i)/sides,next_length),Vector2(float(i+1)/sides,next_length),Vector2(float(i+1)/sides,length))
-		length=next_length
-	return _mesh_reversed(v,uv,true)
+	return profile_geometry.Lathe(section, sides)
 
 static func finish(root: Node3D, warnings: Array=[]) -> Node3D:
 	var ids: Array=[]
@@ -252,28 +132,7 @@ static func assemblies(root: Node3D, specification: Dictionary) -> void:
 
 ## Closed wall volume around an open channel; end rings bridge inner/outer surfaces.
 static func pipe(path: Array, radius: float, wall: float, sides: int=16) -> ArrayMesh:
-	var sweep:=_sweep_data(path)
-	if sweep.is_empty():return ArrayMesh.new()
-	var vertices:Array=[];var uvs:Array=[];var outer:Array=[];var inner:Array=[];var distances:Array=sweep.lengths;var pts:Array=sweep.points
-	var inside_radius:=maxf(radius-wall,radius*.2)
-	for j in range(pts.size()):
-		var outside:Array=[];var inside:Array=[]
-		for i in range(sides+1):
-			var direction:Vector3=sweep.axes[j]*cos(TAU*i/sides)+sweep.across[j]*sin(TAU*i/sides)
-			outside.append(pts[j]+radius*direction);inside.append(pts[j]+inside_radius*direction)
-		outer.append(outside);inner.append(inside)
-	if sweep.closed:outer[-1]=outer[0];inner[-1]=inner[0]
-	for j in range(pts.size()-1):
-		for i in range(sides):
-			var a:=Vector2(float(i)/sides,distances[j]);var b:=Vector2(float(i)/sides,distances[j+1]);var c:=Vector2(float(i+1)/sides,distances[j+1]);var d:=Vector2(float(i+1)/sides,distances[j])
-			_quad(vertices,uvs,outer[j][i],outer[j+1][i],outer[j+1][i+1],outer[j][i+1],a,b,c,d)
-			_quad(vertices,uvs,inner[j][i+1],inner[j+1][i+1],inner[j+1][i],inner[j][i],d,c,b,a)
-	if not sweep.closed:
-		for cap in [0,pts.size()-1]:
-			for i in range(sides):
-				if cap==0:_quad(vertices,uvs,outer[cap][i],outer[cap][i+1],inner[cap][i+1],inner[cap][i],Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1))
-				else:_quad(vertices,uvs,outer[cap][i],inner[cap][i],inner[cap][i+1],outer[cap][i+1],Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(1,0))
-	return _mesh(vertices,uvs,true)
+	return sweep_geometry.Pipe(path, radius, wall, sides)
 
 ## Combine static draw surfaces without changing any transformed triangle or UV.
 ## Real combined nodes retain source-part vertex/index ranges and semantic assemblies.
@@ -364,13 +223,7 @@ static func _estimated_volume(node: MeshInstance3D)->float:
 
 ## Bounded smooth meridian sampling; preserves heights and nonnegative radii.
 static func smooth_rings(rings:Array, subdivisions:int=4)->Array:
-	var out:Array=[]
-	for j in range(rings.size()-1):
-		for k in range(subdivisions):
-			var t:=float(k)/subdivisions
-			var q:Vector3=rings[j].cubic_interpolate(rings[j+1],rings[maxi(0,j-1)],rings[mini(rings.size()-1,j+2)],t)
-			q.x=lerpf(rings[j].x,rings[j+1].x,t);q.y=maxf(q.y,.001);q.z=maxf(q.z,.001);out.append(q)
-	out.append(rings[-1]);return out
+	return profile_geometry.SmoothRings(rings, subdivisions)
 
 ## Thick open leather pocket: outer shell, inner liner, rolled rim and closed base.
 static func pocket_shell(rings:Array,wall:float=.003,sides:int=32)->ArrayMesh:
