@@ -75,6 +75,9 @@ internal sealed class OceanSpectrumSolver
         private readonly Complex[] roots;
         private readonly int[] reverse;
         private readonly float[] pixels;
+        // Crest curvature is measured against the *actual* energy-weighted
+        // spectral wavenumber, not an unrelated nominal band center.
+        private readonly double foamReferenceK;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
         internal Band(Specification specification)
@@ -148,7 +151,14 @@ internal sealed class OceanSpectrumSolver
             if(variance<=0)throw new InvalidOperationException("Empty wave spectrum.");
             double rms=Math.Sqrt(variance);
             modes=values.ToArray();
-            for(int i=0;i<modes.Length;i++)modes[i]=modes[i] with{Amplitude=modes[i].Amplitude/rms};
+            double weightedK2=0,modeEnergy=0;
+            for(int i=0;i<modes.Length;i++)
+            {
+                modes[i]=modes[i] with{Amplitude=modes[i].Amplitude/rms};
+                double energy=modes[i].Amplitude*modes[i].Amplitude;
+                weightedK2+=energy*modes[i].K2;modeEnergy+=energy;
+            }
+            foamReferenceK=Math.Sqrt(weightedK2/Math.Max(modeEnergy,1e-12));
         }
 
         private void Transform(double time)
@@ -202,7 +212,7 @@ internal sealed class OceanSpectrumSolver
         {
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
             Transform(time);
-            double referenceK=Math.Tau*spec.Peak/spec.Period;
+            double referenceK=foamReferenceK;
             for(int i=0;i<n*n;i++)
             {
                 double h=heightCurvature[i].Real,compression=heightCurvature[i].Imaginary;
