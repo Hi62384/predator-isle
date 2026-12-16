@@ -545,7 +545,19 @@ void fragment() {
  vec3 forest_dx=dFdx(forest_local_position),forest_dy=dFdy(forest_local_position);
  vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);
  if(!FRONT_FACING)n=-n; // Undo the engine's two-sided normal flip, matching the original world-space varying.
- vec3 projection=pow(abs(n),vec3(6.0)); projection/=dot(projection,vec3(1.0));
+ // Terrain rings may use filtered lighting normals even though their
+ // material controls represent the canonical world surface. Sampling triplanar
+ // rock/soil with the ring-dependent geometry normal changes the material
+ // mixture across LOD, creating rectangular and triangular tone patches.
+ // Keep the lateral direction but use the encoded canonical inclination.
+ float canonical_projection_up=terrain_material_up(n);
+ float normal_xz=length(n.xz);
+ float canonical_lateral=sqrt(max(0.0,1.0-canonical_projection_up*canonical_projection_up));
+ vec3 material_projection_normal=normal_xz>.0001
+     ?vec3(n.x*canonical_lateral/normal_xz,canonical_projection_up,n.z*canonical_lateral/normal_xz)
+     :vec3(0.0,1.0,0.0);
+ vec3 projection=pow(abs(material_projection_normal),vec3(6.0));
+ projection/=max(dot(projection,vec3(1.0)),0.00001);
  float fine=1.0-smoothstep(detail_distance*0.35,detail_distance,view_distance);
  if(debug_view==7 || debug_view==18 || diagnostic_surface==2) fine=0.0;
 
