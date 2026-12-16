@@ -498,7 +498,7 @@ public partial class PlayerInventoryHud : CanvasLayer
         }
     }
 
-    private async void BeginResourceIcons()
+    private void BeginResourceIcons()
     {
         if(iconBakeStarted)return;
         iconBakeStarted=true;
