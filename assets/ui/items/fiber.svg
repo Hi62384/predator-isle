@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><defs>
+<linearGradient id="wood" x1="0" y1="0" x2=".95" y2="1"><stop stop-color="#caa078"/><stop offset=".27" stop-color="#9b6842"/><stop offset=".62" stop-color="#72472f"/><stop offset="1" stop-color="#3b2b23"/></linearGradient>
+<linearGradient id="bark" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#4c3e30"/><stop offset=".4" stop-color="#805b3e"/><stop offset="1" stop-color="#302b25"/></linearGradient>
+<linearGradient id="stone" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#cbd0c9"/><stop offset=".27" stop-color="#9da49e"/><stop offset=".65" stop-color="#666d70"/><stop offset="1" stop-color="#414b52"/></linearGradient>
+<linearGradient id="ore" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#8c7971"/><stop offset=".30" stop-color="#4f4f51"/><stop offset=".72" stop-color="#34373a"/><stop offset="1" stop-color="#171e24"/></linearGradient>
+<linearGradient id="rust" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#e3a06a"/><stop offset=".45" stop-color="#a75133"/><stop offset="1" stop-color="#64392d"/></linearGradient>
+<linearGradient id="iron" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#f7f8ef"/><stop offset=".18" stop-color="#bbc6c8"/><stop offset=".55" stop-color="#889ba5"/><stop offset=".82" stop-color="#4c6672"/><stop offset="1" stop-color="#354850"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d2d49a"/><stop offset=".35" stop-color="#a4a773"/><stop offset="1" stop-color="#596f4e"/></linearGradient>
+<linearGradient id="rope" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#e4d5a6"/><stop offset=".4" stop-color="#c3a878"/><stop offset="1" stop-color="#74664f"/></linearGradient>
+<linearGradient id="leather" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#d99d70"/><stop offset=".24" stop-color="#b77751"/><stop offset=".7" stop-color="#814f39"/><stop offset="1" stop-color="#543827"/></linearGradient>
+<radialGradient id="gleam"><stop stop-color="#fffef0" stop-opacity=".42"/><stop offset="1" stop-color="#fffef0" stop-opacity="0"/></radialGradient></defs><ellipse cx="95" cy="160" rx="64" ry="11" fill="#09141b" opacity=".16"/><path d="M80 143 Q62 118 44 68 M82 141 Q80 94 78 39 M86 143 Q112 103 119 47 M87 143 Q110 121 150 82 M82 143 Q50 116 30 103" fill="none" stroke="#746c42" stroke-width="6" stroke-linecap="round"/>
+<path d="M77 146 Q61 116 51 66 M85 141 Q84 89 89 35 M91 143 Q115 94 128 58 M89 144 Q111 126 152 98 M78 143 Q55 125 36 88" fill="none" stroke="#c9bb86" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M75 93 Q39 90 33 60 Q65 67 75 93 Z M82 83 Q55 52 75 27 Q94 49 82 83 Z M95 102 Q112 68 150 59 Q145 86 95 102 Z M94 112 Q141 99 160 119 Q130 131 94 112 Z M68 116 Q37 100 25 122 Q54 138 68 116 Z" fill="url(#leaf)" stroke="#7c8559" stroke-width="2"/>
+<path d="M75 93 L42 70 M82 83 L76 42 M95 102 L139 65 M94 112 L149 119 M68 116 L33 122" stroke="#ebdba7" opacity=".7" stroke-width="2"/>
+<path d="M76 130 L92 127 L111 151 L100 158 L73 154 L66 140 Z" fill="#88744e"/>
+<path d="M69 139 Q88 133 110 149 M71 146 Q91 142 105 155" fill="none" stroke="#e3c58a" stroke-width="4"/>
+<path d="M81 144 Q65 101 54 43 M91 145 Q118 89 138 50 M87 142 Q85 90 101 29" fill="none" stroke="#ead7aa" stroke-width="1.6" opacity=".8"/></svg>

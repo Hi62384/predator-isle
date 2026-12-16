@@ -5,82 +5,48 @@ using System.Threading.Tasks;
 
 namespace PredatorIsle.Player;
 
-/// <summary>One small offscreen studio generates transparent inventory icons
-/// from the actual textured world models. Bake on first inventory open;
-/// cache static images and release the viewport after the seven draws.</summary>
+/// <summary>
+/// Authored, transparent inventory illustrations are imported once as 2D
+/// textures and shared by all slots. Dropped resource meshes are deliberately
+/// not referenced: no SubViewport, camera, physics mesh or runtime icon render.
+/// Future kinds add an SVG or PNG and one entry to <see cref="Paths"/>.
+/// </summary>
 internal static class ResourceInventoryIcons
 {
-    internal const int Size=192;
+    internal const int Size = 192;
+    private static readonly IReadOnlyDictionary<ResourceKind, string> Paths =
+        new Dictionary<ResourceKind, string>
+        {
+            [ResourceKind.Wood] = "res://assets/ui/items/wood.svg",
+            [ResourceKind.Stone] = "res://assets/ui/items/stone.svg",
+            [ResourceKind.IronOre] = "res://assets/ui/items/iron_ore.svg",
+            [ResourceKind.Iron] = "res://assets/ui/items/iron.svg",
+            [ResourceKind.Fiber] = "res://assets/ui/items/fiber.svg",
+            [ResourceKind.Rope] = "res://assets/ui/items/rope.svg",
+            [ResourceKind.Leather] = "res://assets/ui/items/leather.svg"
+        };
+
     internal static Texture2D? Create(ResourceKind kind)
     {
-        if(DisplayServer.GetName()=="headless")return null;
-        using var blank=Image.CreateEmpty(Size,Size,false,Image.Format.Rgba8);
-        blank.Fill(Colors.Transparent);
-        return ImageTexture.CreateFromImage(blank);
+        if (DisplayServer.GetName() == "headless") return null;
+        if (!Paths.TryGetValue(kind, out string? path))
+            throw new ArgumentOutOfRangeException(nameof(kind), kind, "Missing dedicated item icon.");
+        return GD.Load<Texture2D>(path) ??
+            throw new InvalidOperationException("Icon not imported: " + path);
     }
-    internal static async Task<bool> Bake(Node host,IReadOnlyDictionary<ResourceKind,Texture2D?> icons)
+
+    // Compatibility with the HUD's first-open readiness API. Imported textures
+    // are already baked, so this cannot allocate a rendering viewport or delay
+    // the first visual frame. Godot's resource cache owns the shared assets.
+    internal static Task<bool> Bake(Node host, IReadOnlyDictionary<ResourceKind, Texture2D?> icons)
     {
-        if(DisplayServer.GetName()=="headless")return true;
-        var viewport=new SubViewport{Name="ResourceIconStudio",Size=new Vector2I(Size,Size),OwnWorld3D=true,
-            TransparentBg=true,UseDebanding=false,Msaa3D=Viewport.Msaa.Disabled,
-            RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled};
-        host.AddChild(viewport);
-        // Give the steel surfaces a broad reflection in the isolated icon world.
-        using var skyMaterial = new ProceduralSkyMaterial
+        if (DisplayServer.GetName() == "headless") return Task.FromResult(true);
+        foreach (ResourceDefinition item in InventoryResources.All)
         {
-            SkyTopColor = new Color(.48f, .53f, .60f),
-            SkyHorizonColor = new Color(.82f, .85f, .90f),
-            GroundHorizonColor = new Color(.52f, .49f, .45f),
-            GroundBottomColor = new Color(.24f, .23f, .22f)
-        };
-        using var sky = new Sky { SkyMaterial = skyMaterial };
-        using var environment=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Color,
-            BackgroundColor=Colors.Black,AmbientLightSource=Godot.Environment.AmbientSource.Color,
-            AmbientLightColor=new Color(.94f,.96f,1),AmbientLightEnergy=.63f,
-            Sky=sky,ReflectedLightSource=Godot.Environment.ReflectionSource.Sky,
-            TonemapMode=Godot.Environment.ToneMapper.Filmic};
-        bool Alive()=>GodotObject.IsInstanceValid(host)&&host.IsInsideTree()&&GodotObject.IsInstanceValid(viewport);
-        try
-        {
-            viewport.AddChild(new WorldEnvironment{Environment=environment});
-            viewport.AddChild(new DirectionalLight3D{RotationDegrees=new Vector3(-48,-40,0),
-                LightColor=new Color(1,.94f,.85f),LightEnergy=1.6f,ShadowEnabled=false});
-            viewport.AddChild(new DirectionalLight3D{RotationDegrees=new Vector3(-28,130,0),
-                LightColor=new Color(.80f,.90f,1),LightEnergy=.70f,ShadowEnabled=false});
-            var model=new MeshInstance3D{CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
-            viewport.AddChild(model);
-            var camera=new Camera3D{Current=true,Projection=Camera3D.ProjectionType.Orthogonal,Near=.05f,Far=10};
-            viewport.AddChild(camera);
-            foreach(var definition in InventoryResources.All)
-            {
-                if(!Alive())return false;
-                if(!icons.TryGetValue(definition.Kind,out var icon)||icon is not ImageTexture target)
-                    throw new InvalidOperationException("Missing resource icon target: "+definition.Kind);
-                using var mesh=ResourcePileMeshes.Build(definition.Kind);
-                model.Mesh=mesh;
-                var aabb=mesh.GetAabb();var center=aabb.GetCenter();
-                camera.Position=center+new Vector3(1.05f,.82f,1.30f);
-                camera.LookAt(center,Vector3.Up);
-                camera.Size=Math.Max(aabb.Size.Length()*1.18f,.28f);
-                viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Always;
-                for(int frame=0;frame<3;frame++)
-                {
-                    await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                    if(!Alive())return false;
-                }
-                using var image=viewport.GetTexture().GetImage();
-                if(image is null||image.IsEmpty()||image.GetWidth()!=Size||image.GetHeight()!=Size)
-                    throw new InvalidOperationException("Resource thumbnail render was empty: "+definition.Kind);
-                image.Convert(Image.Format.Rgba8);target.Update(image);
-                model.Mesh=null;
-                viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled;
-            }
-            return true;
+            if (!icons.TryGetValue(item.Kind, out Texture2D? icon) ||
+                icon is null || icon.GetWidth() <= 0 || icon.GetHeight() <= 0)
+                throw new InvalidOperationException("Dedicated inventory icon unavailable: " + item.Kind);
         }
-        finally
-        {
-            if(GodotObject.IsInstanceValid(viewport))
-            {viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled;viewport.QueueFree();}
-        }
+        return Task.FromResult(true);
     }
 }
