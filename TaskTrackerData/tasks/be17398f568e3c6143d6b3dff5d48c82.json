@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Main already contains the C# model bounds and configuration validation checkpoint, with prior parity recorded for 220 profiles. Published C# procedural surface assembly and triangle counting on a branch based on current main. Godot C# build and validation launcher compile passed in Actions run 49700888588. Embedded Studio run 49700888669 is in progress. Remaining item family migrations and catalog visual review are open.",
+  "notes": "Main already contains the C# model bounds and configuration validation checkpoint, with prior parity recorded for 220 profiles. Published C# procedural surface assembly and triangle counting on a branch based on current main. Godot C# build and validation launcher compile passed in Actions run 49700888588. Embedded Studio run 49700888669 is in progress. Remaining item family migrations and catalog visual review are open. Resumed migration of shared procedural mesh generators on the tracked branch.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T02:25:18.906Z",
+  "updated_at": "2026-12-16T02:27:29.231Z",
   "branch": "codex/item-studio-generator-migration",
   "latest_commit": "b5667b211dca5b7660de920e5d8762b233eec695"
 }
