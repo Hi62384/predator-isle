@@ -680,7 +680,9 @@ public partial class CaveNetwork
                 previous=next;spine.Add(next);
             }
         }
-        int branches=Math.Min(spine.Count,(layout==0?2:1)+(int)Math.Round(BranchDensity*2));
+        // Make smaller side networks the common case, but cap additional
+        // support-solved routes to protect streaming and collision budgets.
+        int branches=Math.Min(Math.Min(spine.Count,6),(layout==0?3:2)+(int)Math.Round(BranchDensity*2));
         var sideRooms=new List<D>();
         for(int i=0;i<branches;i++)
         {
@@ -693,7 +695,8 @@ public partial class CaveNetwork
                 sideRooms.Add(child);
                 // A branched region sometimes grows another reach off a
                 // side gallery rather than always ending in a single room.
-                if(layout==0&&i<2&&R(85200+i)<.70)
+                if((layout==0&&i<2&&R(85200+i)<.70) ||
+                    (layout!=0&&i==0&&R(85200+i)<.36))
                 {
                     yield return "walkable-secondary-branch";
                     var fork=Extend(child,direction+(R(85300+i)<.5?-1:1)*1.15,
@@ -718,6 +721,38 @@ public partial class CaveNetwork
                 if(link.Count==0)link=Solve(a,b,new[]{p,q},false);
                 if(link.Count==0)continue;
                 link["tunnel_role"]="loop";edges.Add(link);break;
+            }
+        }
+
+        // Adjacent side galleries may also intersect each other directly,
+        // forming smaller underground meshes instead of every loop returning
+        // through a large spine chamber. Every connection uses exactly the
+        // existing slope/roof/floor/support admission path. Failed links are
+        // discarded; no traversal geometry is published speculatively.
+        for(int i=0;i<sideRooms.Count;i++)
+        {
+            yield return "walkable-cross-link";
+            var a=sideRooms[i];var p=Xz(a["point"].AsVector3());
+            foreach(var b in sideRooms.Skip(i+1)
+                .OrderBy(n=>Xz(n["point"].AsVector3()).DistanceSquaredTo(p)).Take(2))
+            {
+                var q=Xz(b["point"].AsVector3());
+                double distance=p.DistanceTo(q);
+                if(distance<85||distance>285)continue;
+                bool existing=edges.Any(raw=>
+                {
+                    var e=raw.AsGodotDictionary();
+                    return (e["from"].AsString()==a["id"].AsString()&&
+                            e["to"].AsString()==b["id"].AsString())||
+                           (e["to"].AsString()==a["id"].AsString()&&
+                            e["from"].AsString()==b["id"].AsString());
+                });
+                if(existing)continue;
+                var link=Solve(a,b,new[]{p,q},false,true);
+                if(link.Count==0)link=Solve(a,b,new[]{p,q},false);
+                if(link.Count==0)continue;
+                link["tunnel_role"]="cross_link";
+                edges.Add(link);break;
             }
         }
 
