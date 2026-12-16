@@ -227,24 +227,4 @@ static func smooth_rings(rings:Array, subdivisions:int=4)->Array:
 
 ## Thick open leather pocket: outer shell, inner liner, rolled rim and closed base.
 static func pocket_shell(rings:Array,wall:float=.003,sides:int=32)->ArrayMesh:
-	var v:Array=[];var uv:Array=[];var grids:Array=[]
-	for layer in range(2):
-		var grid:Array=[]
-		for j in range(rings.size()):
-			var r:Vector3=rings[j];var row:Array=[]
-			for i in range(sides+1):
-				var a:=TAU*i/sides;var rx:=maxf(.001,r.y-layer*wall);var rz:=maxf(.001,r.z-layer*wall)
-				row.append(Vector3(signf(cos(a))*sqrt(absf(cos(a)))*rx,r.x+(wall if layer==1 and j==0 else 0),signf(sin(a))*sqrt(absf(sin(a)))*rz))
-			grid.append(row)
-		for j in range(rings.size()-1):
-			for i in range(sides):
-				var a:Vector3=grid[j][i];var b:Vector3=grid[j+1][i];var c:Vector3=grid[j+1][i+1];var d:Vector3=grid[j][i+1]
-				if layer==0:_quad(v,uv,a,b,c,d,Vector2(float(i)/sides,rings[j].x),Vector2(float(i)/sides,rings[j+1].x),Vector2(float(i+1)/sides,rings[j+1].x),Vector2(float(i+1)/sides,rings[j].x))
-				else:_quad(v,uv,d,c,b,a,Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(1,0))
-		var center:=Vector3(0,rings[0].x+layer*wall,0)
-		for i in range(sides):
-			if layer==0:_tri(v,uv,center,grid[0][i],grid[0][i+1],Vector2(.5,.5),Vector2(0,0),Vector2(1,0))
-			else:_tri(v,uv,center,grid[0][i+1],grid[0][i],Vector2(.5,.5),Vector2(0,0),Vector2(1,0))
-		grids.append(grid)
-	for i in range(sides):_quad(v,uv,grids[0][-1][i],grids[1][-1][i],grids[1][-1][i+1],grids[0][-1][i+1],Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1))
-	return _mesh_reversed(v,uv,true)
+	return profile_geometry.PocketShell(rings, wall, sides)

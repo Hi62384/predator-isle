@@ -196,6 +196,84 @@ public partial class ItemProfileGeometry : RefCounted
         return surface.Commit();
     }
 
+    public ArrayMesh PocketShell(VariantArray rings, double wall, int sides)
+    {
+        if (rings.Count == 0 || sides < 1)
+            return new ArrayMesh();
+
+        var outside = new Vector3[rings.Count, sides + 1];
+        var inside = new Vector3[rings.Count, sides + 1];
+        var heights = new float[rings.Count];
+        for (int row = 0; row < rings.Count; row++)
+        {
+            Vector3 ring = rings[row].AsVector3();
+            heights[row] = ring.X;
+            double outsideX = Math.Max(0.001, ring.Y);
+            double outsideZ = Math.Max(0.001, ring.Z);
+            double insideX = Math.Max(0.001, ring.Y - wall);
+            double insideZ = Math.Max(0.001, ring.Z - wall);
+            float insideHeight = (float)(ring.X + (row == 0 ? wall : 0));
+            for (int side = 0; side <= sides; side++)
+            {
+                double angle = Math.Tau * side / sides;
+                double cosine = Math.Cos(angle);
+                double sine = Math.Sin(angle);
+                double x = Math.CopySign(Math.Sqrt(Math.Abs(cosine)), cosine);
+                double z = Math.CopySign(Math.Sqrt(Math.Abs(sine)), sine);
+                outside[row, side] = new Vector3((float)(x * outsideX), ring.X, (float)(z * outsideZ));
+                inside[row, side] = new Vector3((float)(x * insideX), insideHeight, (float)(z * insideZ));
+            }
+        }
+
+        using var surface = new TriangleSurface(smooth: true);
+        var topLeft = new Vector2(0, 1);
+        var centerUv = new Vector2(0.5f, 0.5f);
+        AddLayer(outside, lined: false);
+        AddLayer(inside, lined: true);
+        int last = rings.Count - 1;
+        for (int side = 0; side < sides; side++)
+        {
+            surface.Quad(outside[last, side], inside[last, side], inside[last, side + 1], outside[last, side + 1],
+                Vector2.Zero, Vector2.Right, Vector2.One, topLeft, reverse: true);
+        }
+
+        return surface.Commit();
+
+        void AddLayer(Vector3[,] grid, bool lined)
+        {
+            for (int row = 0; row + 1 < rings.Count; row++)
+            {
+                for (int side = 0; side < sides; side++)
+                {
+                    Vector3 a = grid[row, side];
+                    Vector3 b = grid[row + 1, side];
+                    Vector3 c = grid[row + 1, side + 1];
+                    Vector3 d = grid[row, side + 1];
+                    if (lined)
+                    {
+                        surface.Quad(d, c, b, a, Vector2.Zero, topLeft, Vector2.One, Vector2.Right, reverse: true);
+                    }
+                    else
+                    {
+                        double u0 = (double)side / sides;
+                        double u1 = (double)(side + 1) / sides;
+                        surface.Quad(a, b, c, d, Point(u0, heights[row]), Point(u0, heights[row + 1]),
+                            Point(u1, heights[row + 1]), Point(u1, heights[row]), reverse: true);
+                    }
+                }
+            }
+
+            var center = new Vector3(0, (float)(heights[0] + (lined ? wall : 0)), 0);
+            for (int side = 0; side < sides; side++)
+            {
+                if (lined)
+                    surface.Triangle(center, grid[0, side + 1], grid[0, side], centerUv, Vector2.Zero, Vector2.Right, reverse: true);
+                else
+                    surface.Triangle(center, grid[0, side], grid[0, side + 1], centerUv, Vector2.Zero, Vector2.Right, reverse: true);
+            }
+        }
+    }
+
     public VariantArray SmoothRings(VariantArray rings, int subdivisions)
     {
         var output = new VariantArray();
