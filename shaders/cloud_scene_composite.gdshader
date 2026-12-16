@@ -51,6 +51,9 @@ void fragment(){
     vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
     interval.y=min(interval.y,limit);
     vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
+    // Both layers are depth-clipped against opaque geometry. The thin
+    // cirrus evaluation otherwise samples past the first terrain hit.
+    high_interval.y=min(high_interval.y,limit);
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
