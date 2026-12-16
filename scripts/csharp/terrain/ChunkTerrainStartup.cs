@@ -185,6 +185,7 @@ public partial class ChunkTerrain
     [Export] public bool ocean_spray { get; set; } = true;
     private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial;
     private OceanSpectrumPlayback? dynamicOceanSpectrum;
+    private float oceanProjectionFar;
     internal int DynamicOceanPublishedFrames=>dynamicOceanSpectrum?.PublishedFrames??0;
     internal double DynamicOceanLastSolveMilliseconds=>dynamicOceanSpectrum?.LastSolveMilliseconds??0;
     [Export] public bool ocean_dynamic_spectrum { get; set; } = true;
@@ -341,6 +342,7 @@ public partial class ChunkTerrain
         ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
         BindOceanDetail(material);
         oceanBaseMaterial=material;
+        oceanProjectionFar=0f;
         if(ocean_shore_detail&&DisplayServer.GetName()!="headless")
         {
             oceanFarMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean.gdshader")};
@@ -401,6 +403,12 @@ public partial class ChunkTerrain
                 material.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?span:0f);
         }
         SelectOceanMaterial(plane,center);
+        if(ocean_shore_detail&&camera is not null&&oceanProjectionFar!=camera.Far)
+        {
+            oceanProjectionFar=camera.Far;
+            oceanBaseMaterial?.SetShaderParameter("ocean_camera_far",oceanProjectionFar);
+            oceanRefractedMaterial?.SetShaderParameter("ocean_camera_far",oceanProjectionFar);
+        }
         // Both one- and two-metre near grids remain world-aligned when
         // snapping on the two-metre lattice. Phase is always world anchored.
         float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;

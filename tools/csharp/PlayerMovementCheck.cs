@@ -827,13 +827,18 @@ public partial class PlayerMovementCheck : Node3D
                     for(int i=0;i<6;i++)await Draw();
                     var cpu=new Godot.Collections.Array<double>();
                     var gpu=new Godot.Collections.Array<double>();
+                    var frameIntervals=new Godot.Collections.Array<double>();
+                    ulong previous=Time.GetTicksUsec();
                     for(int i=0;i<6;i++)
                     {
                         await Draw();
+                        ulong now=Time.GetTicksUsec();
+                        frameIntervals.Add((now-previous)/1000.0);
+                        previous=now;
                         cpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid));
                         gpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
                     }
-                    receipt["cpu_ms"]=cpu;receipt["gpu_ms"]=gpu;
+                    receipt["cpu_ms"]=cpu;receipt["gpu_ms"]=gpu;receipt["frame_intervals_ms"]=frameIntervals;
                 }
                 finally{RenderingServer.ViewportSetMeasureRenderTime(rid,false);}
             }
@@ -930,7 +935,10 @@ public partial class PlayerMovementCheck : Node3D
             }
         }
         Require(terrain.DynamicOceanPublishedFrames>=3,"Live spectral publication stopped.");
-        return new D{["renderer"]=renderer,["frames"]=records,["actual_saved_world"]=true,
-            ["scope"]="Actual gameplay screenshots and software renderer timings; manual reference review and hardware profiling still required."};
+        using var process=Process.GetCurrentProcess();
+        return new D{["renderer"]=renderer,["adapter"]=RenderingServer.GetVideoAdapterName(),
+            ["frames"]=records,["actual_saved_world"]=true,
+            ["peak_working_set_mib"]=process.PeakWorkingSet64/(1024.0*1024),
+            ["scope"]="Saved-world viewport timings and presentation intervals during the recorded route."};
     }
 }

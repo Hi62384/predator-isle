@@ -205,7 +205,7 @@ float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footp
         // The baked fallback combines independently filtered legacy wakes.
         // Reduce their integrated brightness, retaining the physically evolved
         // FFT's gain and linear prefiltered coverage at every distance.
-        float coverage_gain=ocean_spectrum_dynamic?.44:.20;
+        float coverage_gain=ocean_spectrum_dynamic?.31:.20;
         energy=clamp(max(surface.w/amp,0.0)*coverage_gain,0.0,coverage_gain);
     }else{
         energy=.44*smoothstep(.032,.094,surface.w/amp)*smoothstep(.16,.34,surface.x/amp)*

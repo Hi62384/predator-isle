@@ -3,6 +3,7 @@
 #include "res://shaders/cave_ocean_mask.gdshaderinc"
 
 uniform sampler2D coast_depth : hint_depth_texture,repeat_disable,filter_nearest;
+uniform float ocean_camera_far = 0.0;
 uniform float coast_foam_strength = .9;
 uniform bool coast_foam_debug = false;
 #ifdef OCEAN_REFRACTION
@@ -114,7 +115,10 @@ void fragment(){
     vec2 slope=surface.yz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);
-    float edge_coverage=smoothstep(0.0,.055,max(bottom.x,0.0));
+    // The shoreline is a depth contour. Widen only its coverage transition
+    // by the local pixel footprint to soften steps without bleeding over land.
+    float edge_width=clamp(.055+depth_span*.65,.055,.20);
+    float edge_coverage=smoothstep(0.0,edge_width,max(bottom.x,0.0));
     float shore_foam=0.0;
     if(coast_detail>0.0 && depth<5.3 && coast_foam_strength>0.0){
         // In grazing views the opaque hit may be many metres beyond the
@@ -150,7 +154,16 @@ void fragment(){
     float opacity=mix(1.0,mix(.035,.98,extinction),coast_detail);
     opacity=mix(opacity,1.0,fresnel);
     ALPHA=mix(opacity,1.0,smoothstep(.0,.85,foam));
-    ALPHA*=edge_coverage;
+    float horizon_coverage=1.0;
+    if(ocean_camera_far>0.0){
+        // Begin handing off to the atmospheric background before the flat
+        // sea meets the camera's hard far clip. Eye depth is axial here.
+        float axial_fraction=max(-VERTEX.z,0.0)/ocean_camera_far;
+        float depression=max(dot(normalize(VIEW),mat3(VIEW_MATRIX)*vec3(0.0,1.0,0.0)),0.0);
+        float angular_clearance=(1.0-axial_fraction)*depression;
+        horizon_coverage=smoothstep(0.0,.006,angular_clearance);
+    }
+    ALPHA*=edge_coverage*horizon_coverage;
 #ifdef OCEAN_REFRACTION
     // One bounded screen-color sample and one additional depth lookup,
     // only for nearby shallow water with a real opaque seabed. Apply
