@@ -245,8 +245,9 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
-    vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+// The scene-depth pass supplies a clipped shell segment; a cirrus sample
+// behind opaque geometry must not contribute to foreground alpha.
+vec4 cirrus_cloud_interval(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day,vec2 hit) {
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
@@ -260,6 +261,10 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     vec3 solar_t=atmosphere_transmission(8.0,sun_dir.y);
     vec3 color=mix(vec3(0.014,0.023,0.045),vec3(0.26,0.33,0.43)+solar_t*0.37,day);
     return vec4(color*alpha*weather.w,alpha);
+}
+
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+    return cirrus_cloud_interval(origin,dir,weather,sun_dir,day,cloud_shell(origin,dir,7.2,9.0));
 }
 
 // Direct optical depth along the exact full-resolution solar ray. Only the
