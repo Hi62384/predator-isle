@@ -37,6 +37,24 @@ bool ocean_shore_blocked(vec2 p){
     // actual opaque depth already rejects above-sea ground in coastal water.
     return nearest.a>.99&&nearest.r>.025&&nearest.g>=63.5;
 }
+float ocean_shore_blocked_weight(ivec2 cell){
+    vec4 value=ocean_shore_texel(cell);
+    return value.a>.99&&value.r>.025&&value.g>=63.5?1.0:0.0;
+}
+float ocean_shore_water_coverage(vec2 p){
+    vec2 grid;
+    if(!ocean_shore_grid(p,grid))return 1.0;
+    // Preserve the interior exclusion. In connected water, integrate the
+    // neighboring classified cells across the subcell footprint so a
+    // partition edge doesn't paint a hard two-metre stair on the water.
+    ivec2 c=ivec2(floor(grid));
+    if(ocean_shore_blocked_weight(ivec2(floor(grid+.5)))>0.0)return 0.0;
+    vec2 f=fract(grid);
+    float blocked=mix(mix(ocean_shore_blocked_weight(c),ocean_shore_blocked_weight(c+ivec2(1,0)),f.x),
+        mix(ocean_shore_blocked_weight(c+ivec2(0,1)),ocean_shore_blocked_weight(c+ivec2(1,1)),f.x),f.y);
+    return 1.0-smoothstep(.05,.5,blocked);
+}
+
 vec4 ocean_shore_filtered_texel(ivec2 cell){
     vec4 v=ocean_shore_texel(cell);
     // Limit the influence of an unreachable dry cell on the adjacent

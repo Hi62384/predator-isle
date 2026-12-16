@@ -11,6 +11,8 @@ public partial class ChunkTerrain
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data> middleSources=new();
     private MeshInstance3D? previewSeams;
     private Vector3[] uploadedSeamVertices=Array.Empty<Vector3>();
+    private Vector3[] uploadedSeamNormals=Array.Empty<Vector3>();
+    private readonly List<Vector3> previewSeamNormals=new();
     // Private main-thread scratch only. Published mesh arrays never alias it.
     private readonly HashSet<Vector2I> previewSeamCells=new();
     private readonly Dictionary<Vector2I,DrawSurface?> previewSeamSamples=new();
@@ -71,7 +73,7 @@ public partial class ChunkTerrain
 
     private void UpdatePreviewSeams()
     {
-        var cells=previewSeamCells;var sampled=previewSeamSamples;var vertices=previewSeamVertices;
+        var cells=previewSeamCells;var sampled=previewSeamSamples;var vertices=previewSeamVertices;var surfaceNormals=previewSeamNormals;
         try
         {
         if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} cellDiagnostic)cellDiagnostic.VisibleMiddleCount=VisibleMiddle.Count;
@@ -121,7 +123,7 @@ public partial class ChunkTerrain
                 bool alongZ=side.X!=0;
                 double line=alongZ?Math.Max(cell.X,neighbor.X)*size:Math.Max(cell.Y,neighbor.Y)*size;
                 double start=(alongZ?cell.Y:cell.X)*size;
-                AddSeam(vertices,a,b,alongZ,line,start,start+size,previewSeamKnots);
+                AddSeam(vertices,surfaceNormals,a,b,alongZ,line,start,start+size,previewSeamKnots);
             }
         }
         if(ringMeasureThreadCpu)
@@ -130,6 +132,7 @@ public partial class ChunkTerrain
             CapturePreviewSeamDiagnosticPhase("ordinary_geometry");
         }
         AddCaveTerrainSeams(vertices);
+        while(surfaceNormals.Count<vertices.Count)surfaceNormals.Add(Vector3.Up);
         if(ringMeasureThreadCpu)
         {
             if(previewDiagnosticFrame?.Seams is {} caveDiagnostic)
@@ -142,7 +145,8 @@ public partial class ChunkTerrain
             previewSeams?.Hide();return;
         }
         if(previewSeams is not null &&
-            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(vertices).SequenceEqual(uploadedSeamVertices))
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(vertices).SequenceEqual(uploadedSeamVertices) &&
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(surfaceNormals).SequenceEqual(uploadedSeamNormals))
         {
             if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} reuseDiagnostic)reuseDiagnostic.SeamMeshReused=true;
             previewSeams.Show();
@@ -157,10 +161,10 @@ public partial class ChunkTerrain
         using var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
         var packedVertices=vertices.ToArray();
         arrays[(int)Mesh.ArrayType.Vertex]=packedVertices;
-        var normals=new Vector3[vertices.Count];Array.Fill(normals,Vector3.Up);
+        var normals=surfaceNormals.ToArray();
         arrays[(int)Mesh.ArrayType.Normal]=normals;
         var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-        previewSeams.Mesh=mesh;uploadedSeamVertices=packedVertices;previewSeams.Show();
+        previewSeams.Mesh=mesh;uploadedSeamVertices=packedVertices;uploadedSeamNormals=normals;previewSeams.Show();
         if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} uploadDiagnostic)uploadDiagnostic.SeamMeshUploaded=true;
         }
         finally
@@ -168,10 +172,11 @@ public partial class ChunkTerrain
             if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("mesh_upload");
             // Release references even when a publication is rejected. Keep
             // only bounded backing storage and never retain an old surface.
-            cells.Clear();sampled.Clear();vertices.Clear();previewSeamKnots.Clear();
+            cells.Clear();sampled.Clear();vertices.Clear();surfaceNormals.Clear();previewSeamKnots.Clear();
             if(cells.EnsureCapacity(0)>32768)cells.TrimExcess();
             if(sampled.EnsureCapacity(0)>65536)sampled.TrimExcess();
             if(vertices.Capacity>262144)vertices.Capacity=0;
+            if(surfaceNormals.Capacity>262144)surfaceNormals.Capacity=0;
             if(previewSeamKnots.Capacity>4096)previewSeamKnots.Capacity=128;
         }
     }
@@ -854,19 +859,44 @@ public partial class ChunkTerrain
             if(count==0||knots[i].CompareTo(knots[count-1])!=0)knots[count++]=knots[i];
         if(count<knots.Count)knots.RemoveRange(count,knots.Count-count);
     }
-    private static void AddSeam(List<Vector3> output,DrawSurface a,DrawSurface b,bool alongZ,double line,double start,double end,List<double> knots)
+    private static Vector3 SurfaceNormal(DrawSurface surface,Vector3[] normals,Vector3 at)
+    {
+        var data=surface.Data;
+        var axis=data.Topology.Axis.Span;
+        double scale=data.Topology.Denominator/data.Patch.Size;
+        double u=Math.Clamp((at.X-data.Patch.OriginX)*scale,axis[0],axis[^1]);
+        double v=Math.Clamp((at.Z-data.Patch.OriginZ)*scale,axis[0],axis[^1]);
+        int i=Segment(axis,u),j=Segment(axis,v),n=axis.Length,k=j*n+i;
+        float x=(float)((u-axis[i])/(axis[i+1]-axis[i]));
+        float z=(float)((v-axis[j])/(axis[j+1]-axis[j]));
+        return (x+z<=1
+            ? normals[k]*(1-x-z)+normals[k+1]*x+normals[k+n]*z
+            : normals[k+n+1]*(x+z-1)+normals[k+1]*(1-z)+normals[k+n]*(1-x)).Normalized();
+    }
+
+    private static void AddSeam(List<Vector3> output,List<Vector3> normals,DrawSurface a,DrawSurface b,bool alongZ,double line,double start,double end,List<double> knots)
     {
         knots.Clear();knots.Add(start);knots.Add(end);
         AddKnots(knots,a,alongZ,line,start,end);AddKnots(knots,b,alongZ,line,start,end);
         SortPreviewKnots(knots);
         Vector3 At(DrawSurface surface,double t)=>SurfacePoint(surface,alongZ,line,t);
         Vector3 prevA=At(a,start),prevB=At(b,start);
+        var aNormals=a.Data.Products?.Normals??a.Data.Arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var bNormals=b.Data.Products?.Normals??b.Data.Arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        Vector3 normalA=SurfaceNormal(a,aNormals,prevA),normalB=SurfaceNormal(b,bNormals,prevB);
         foreach(double t in knots)
         {
             if(t==start)continue;
             Vector3 nextA=At(a,t),nextB=At(b,t);
+            int first=output.Count;
             AppendSeam(output,prevA,prevB,nextA,nextB);
-            prevA=nextA;prevB=nextB;
+            Vector3 nextNormalA=SurfaceNormal(a,aNormals,nextA),nextNormalB=SurfaceNormal(b,bNormals,nextB);
+            if(output.Count>first)
+            {
+                normals.Add(normalA);normals.Add(normalB);normals.Add(nextNormalA);
+                normals.Add(nextNormalA);normals.Add(normalB);normals.Add(nextNormalB);
+            }
+            prevA=nextA;prevB=nextB;normalA=nextNormalA;normalB=nextNormalB;
         }
     }
 }

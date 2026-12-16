@@ -50,12 +50,10 @@ void fragment(){
     if(weather.x<=.001||limit<=.001)discard;
     origin.y=max(origin.y,.01);
     vec2 interval=cloud_volume_shell(origin,dir,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
-    vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
-    vec4 high=vec4(0.0),low=vec4(0.0);
+    vec4 low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
-    if(high_interval.y>high_interval.x&&mix(high_interval.x,high_interval.y,.35)<limit)
-        high=cirrus_cloud(origin,dir,weather,sun_dir,day);
+    vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day,limit);
     if(min(interval.y,limit)>interval.x){
         vec3 moon_dir=normalize(predator_sky_moon);
         float moon=smoothstep(.02,.3,moon_dir.y)*(.5-.5*dot(sun_dir,moon_dir));

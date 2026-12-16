@@ -897,6 +897,17 @@ public partial class PlayerMovementCheck : Node3D
         }
         camera.LookAt(coast+seaDirection*60+Vector3.Down*8,Vector3.Up);
         await Capture("02-reported-coast",true);
+        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"visual-overhaul-route")>=0)
+        {
+            Vector3 along=seaDirection.Cross(Vector3.Up);
+            for(int step=1;step<=16;step++)
+            {
+                camera.GlobalPosition=coast+along*(step*.32f)+seaDirection*(step*.22f);
+                camera.LookAt(camera.GlobalPosition+seaDirection.Rotated(Vector3.Up,step*.018f)*55+Vector3.Down*10);
+                await Draw();
+                if(step%4==0)await Capture($"water-coast-move-{step:D2}");
+            }
+        }
         // Keep XZ fixed while changing altitude. This tests the actual
         // water material/grid switches and cloud foreground pass.
         foreach(var height in new[]{84f,316f,2809f})
@@ -925,6 +936,12 @@ public partial class PlayerMovementCheck : Node3D
                 var direction = label == "terrain-report" ? new Vector3(0,-.75f,-1) : new Vector3(-1,-.14f,0);
                 camera.LookAt(position + direction, Vector3.Up);
                 await Capture(label + "-start", true);
+                if(label=="terrain-report" && terrain.GetNodeOrNull<Node3D>("InfiniteWater") is {} water)
+                {
+                    water.Hide();
+                    try { await Capture("terrain-report-without-ocean"); }
+                    finally { water.Show(); }
+                }
                 for (int step = 1; step <= 16; step++)
                 {
                     camera.GlobalPosition = position + new Vector3(step * .65f, step * .45f, 0);

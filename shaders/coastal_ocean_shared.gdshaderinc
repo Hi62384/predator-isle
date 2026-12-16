@@ -101,7 +101,8 @@ void fragment(){
     // testing depth first exposed thin disconnected water crescents there.
     // Distances through the six-metre runup band remain admissible, while
     // the sentinel for an unreachable basin is always excluded.
-    if(shore_field.g>5.0&&ocean_shore_blocked(p))discard;
+    float connectivity=shore_field.g>5.0?ocean_shore_water_coverage(p):1.0;
+    if(connectivity<=.001)discard;
     // Keep the observed seabed depth where the atlas is uncertain.
     float depth=max(0.0,mix(bottom.x,shore_field.r,shore_field.a*smoothstep(.3,2.0,bottom.z)*.85));
     float atlas_weight=shore_field.a*(1.0-smoothstep(43.0,60.0,abs(shore_field.g)));
@@ -117,7 +118,8 @@ void fragment(){
     float fresnel=ocean_fresnel(NORMAL,VIEW);
     // The shoreline is a depth contour. Widen only its coverage transition
     // by the local pixel footprint to soften steps without bleeding over land.
-    float edge_width=clamp(.055+depth_span*.65,.055,.20);
+    float edge_limit=mix(.20,1.15,smoothstep(100.0,800.0,distance_to_eye));
+    float edge_width=clamp(.055+depth_span*.65,.055,edge_limit);
     float edge_coverage=smoothstep(0.0,edge_width,max(bottom.x,0.0));
     float shore_foam=0.0;
     if(coast_detail>0.0 && depth<5.3 && coast_foam_strength>0.0){
@@ -168,7 +170,7 @@ void fragment(){
         float angular_clearance=(1.0-axial_fraction)*depression;
         horizon_coverage=smoothstep(0.0,.006,angular_clearance);
     }
-    ALPHA*=edge_coverage*horizon_coverage;
+    ALPHA*=edge_coverage*horizon_coverage*connectivity;
 #ifdef OCEAN_REFRACTION
     // One bounded screen-color sample and one additional depth lookup,
     // only for nearby shallow water with a real opaque seabed. Apply

@@ -228,7 +228,13 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float u=float(i+1)/float(max_steps);
         float finish=min(depth_limit,interval.x+span*(exp(u*curve)-1.0)*inverse_curve);
         float ds=finish-start;
-        float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
+        vec3 midpoint=origin+dir*((start+finish)*.5);
+        // Decorrelate successive strata in world space. A translating or
+        // turning camera should not drag a screen-pixel noise field across
+        // the same cloud. Retain a small dither for quantization and ties.
+        float phase=dot(midpoint,vec3(2.31,1.73,1.19))+float(i)*3.883222;
+        float screen_dither=fract(jitter+float(i)*.618033989)-.5;
+        float sample_jitter=.42*sin(phase)+.12*screen_dither;
         float pair_weight=smoothstep(.09,.24,ds);
         float sample_offset=mix(.5,.24,pair_weight)+mix(.68,.34,pair_weight)*sample_jitter;
         float t=mix(start,finish,sample_offset);
@@ -255,7 +261,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
             float second_density=cloud_density_interval(second,weather,lod,detail,footprint,
                 start_altitude,midpoint_altitude,end_altitude);
             density=mix(density,(density+second_density)*.5,pair_weight);
-            p=mix(p,origin+dir*((start+finish)*.5),pair_weight);
+            p=mix(p,midpoint,pair_weight);
         }
         start=finish;
         start_altitude=end_altitude;
@@ -277,8 +283,9 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day,float depth_limit) {
     vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+    hit.y=min(hit.y,depth_limit);
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
@@ -289,6 +296,7 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     float mass=smoothstep(0.49,0.80,ice*0.77+filaments*0.23);
     float cirrus_weight=mix(0.25,0.62,1.0-smoothstep(0.20,0.68,weather.z));
     float alpha=mass*(1.0-weather.z*0.62)*min(weather.x*2.4,1.0)*exp(-t*0.024)*cirrus_weight;
+    alpha*=smoothstep(0.0,1.8,hit.y-hit.x);
     vec3 solar_t=atmosphere_transmission(8.0,sun_dir.y);
     vec3 color=mix(vec3(0.014,0.023,0.045),vec3(0.26,0.33,0.43)+solar_t*0.37,day);
     return vec4(color*alpha*weather.w,alpha);
@@ -397,7 +405,7 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     vec3 light=sun_dir.y>=0.0?sun_dir:moon_dir;
     vec3 solar_t=atmosphere_transmission(2.0,sun_dir.y);
     vec2 interval=cloud_volume_shell(origin,dir,mix(3.9,6.15,smoothstep(0.65,0.98,weather.x)));
-    vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day);
+    vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day,110.0);
     vec4 low=vec4(0.0);
     if(interval.y>interval.x) {
         // Native pixel coordinates keep the stable blue-noise pattern at
