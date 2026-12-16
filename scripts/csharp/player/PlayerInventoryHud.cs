@@ -79,7 +79,6 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
         icons.Clear();
     }
 
@@ -506,7 +505,7 @@ public partial class PlayerInventoryHud : CanvasLayer
         try
         {
             foreach(var definition in InventoryResources.All)Art(definition.Kind);
-            bool ready=await ResourceInventoryIcons.Bake(this,icons);
+            bool ready=ResourceInventoryIcons.AreAllAvailable();
             if(GodotObject.IsInstanceValid(this)&&IsInsideTree())ResourceIconsReady=ready;
         }
         catch(Exception error)
