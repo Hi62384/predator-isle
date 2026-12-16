@@ -31,6 +31,7 @@ void fragment(){
     // Derivatives above are evaluated before divergent control flow.
     float raw=textureLod(cloud_scene_depth,SCREEN_UV,0.0).r;
     float limit=110.0;
+    float background_share=1.0;
     if(raw>.0000001){
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
         float z=raw*2.0-1.0;
@@ -41,32 +42,31 @@ void fragment(){
         if(abs(v.w)<.0000001)discard;
         vec3 hit=(INV_VIEW_MATRIX*vec4(v.xyz/v.w,1.0)).xyz*.001;
         limit=min(limit,max(dot(hit-origin,dir),0.0));
-    }else if(dir.y>=0.0){
-        // Clear upward sky pixels were already integrated by the sky shader.
-        discard;
+    }else{
+        background_share=cloud_scene_background_share(dir.y);
+        if(background_share<=0.0)discard;
     }
     vec4 weather=predator_sky_weather;
     if(weather.x<=.001||limit<=.001)discard;
     origin.y=max(origin.y,.01);
     vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
-    interval.y=min(interval.y,limit);
     vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
     if(high_interval.y>high_interval.x&&mix(high_interval.x,high_interval.y,.35)<limit)
         high=cirrus_cloud(origin,dir,weather,sun_dir,day);
-    if(interval.y>interval.x){
+    if(min(interval.y,limit)>interval.x){
         vec3 moon_dir=normalize(predator_sky_moon);
         float moon=smoothstep(.02,.3,moon_dir.y)*(.5-.5*dot(sun_dir,moon_dir));
         vec3 light=sun_dir.y>=0.0?sun_dir:moon_dir;
         float jitter=textureLod(cloud_jitter_map,(floor(FRAGCOORD.xy)+.5)/64.0,0.0).r;
-        // Bounded full-resolution flight pass: at most the balanced budget.
         // The ray ends at foreground geometry rather than behind it.
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
-            day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
+            day,moon,predator_sky_quality,jitter,pixel_cone,limit);
     }
     vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
+    clouds=cloud_optical_share(clouds,background_share);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
     if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));

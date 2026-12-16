@@ -158,10 +158,8 @@ public partial class WorldWeather : Node
         var camera = GetViewport().GetCamera3D();
         viewPosition = camera?.GlobalPosition ?? Vector3.Zero;
         RenderingServer.GlobalShaderParameterSet("predator_sky_camera", viewPosition);
-        // Activate before entering the cloud deck, with hysteresis so a
-        // hovering aircraft does not rebuild/toggle the pass every frame.
-        float altitude=CloudOpticalField.AltitudeKm(viewPosition);
-        SetDepthCloudsVisible(camera is not null && altitude > (depthCloudsVisible ? .78f : .90f));
+        // Opaque scene depth determines visibility at every camera altitude.
+        SetDepthCloudsVisible(camera is not null);
     }
 
     internal void SetDepthCloudsVisible(bool visible)

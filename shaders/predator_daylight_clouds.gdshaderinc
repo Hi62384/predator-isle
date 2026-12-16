@@ -190,7 +190,7 @@ int cloud_step_budget(float quality) {
 }
 
 vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
-                   vec3 solar_t,float day,float moon,float quality,float jitter,float pixel_cone) {
+                   vec3 solar_t,float day,float moon,float quality,float jitter,float pixel_cone,float depth_limit) {
     float span=interval.y-interval.x;
     if(span<=0.0)return vec4(0.0);
     float camera_altitude=cloud_altitude(origin);
@@ -207,16 +207,22 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     float start=interval.x;
     float start_altitude=cloud_altitude(origin+dir*start);
     for(int i=0;i<128;i++) {
-        if(i>=max_steps || transmission<.008)break;
+        if(i>=max_steps || transmission<.008 || start>=depth_limit)break;
         float u=float(i+1)/float(max_steps);
-        float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
+        float finish=min(depth_limit,interval.x+span*(exp(u*curve)-1.0)*inverse_curve);
         float ds=finish-start;
         float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
-        float sample_offset=.5+.76*sample_jitter;
+        float pair_weight=smoothstep(.09,.24,ds);
+        float sample_offset=mix(.5,.24,pair_weight)+mix(.68,.34,pair_weight)*sample_jitter;
         float t=mix(start,finish,sample_offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
         float footprint=max(ds*mix(.82,1.06,flight),pixel_span*1.15);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+        // Grazing rays through the low deck cross long intervals. Filter to
+        // the interval's support before evaluating the nonlinear density.
+        footprint=max(footprint,ds*mix(1.0,1.55,flight*(1.0-smoothstep(.18,.55,abs(dir.y)))));
+#endif
         float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),.06);
         float weather_footprint=max(ds*length(dir.xz),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
@@ -225,6 +231,15 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float midpoint_altitude=cloud_altitude(origin+dir*((start+finish)*.5));
         float density=cloud_density_interval(p,weather,lod,detail,footprint,
             start_altitude,midpoint_altitude,end_altitude);
+        if(pair_weight>.001){
+            // Paired strata remove repeated far ridges without trading them
+            // for strong screen-space grain. Lighting still evaluates once.
+            vec3 second=origin+dir*mix(start,finish,1.0-sample_offset);
+            float second_density=cloud_density_interval(second,weather,lod,detail,footprint,
+                start_altitude,midpoint_altitude,end_altitude);
+            density=mix(density,(density+second_density)*.5,pair_weight);
+            p=mix(p,origin+dir*((start+finish)*.5),pair_weight);
+        }
         start=finish;
         start_altitude=end_altitude;
         if(density<.00015)continue;
@@ -337,12 +352,26 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
     return vec4(scattering*alpha,alpha);
 }
 
-vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv,bool depth_owns_downward) {
+// Both passes sample the horizon band. Split optical depth so a ray
+// without opaque geometry keeps the same total attenuation across the handoff.
+float cloud_scene_background_share(float elevation) {
+    return 1.0-smoothstep(-.04,.055,elevation);
+}
+
+vec4 cloud_optical_share(vec4 layer,float share) {
+    if(share>=1.0)return layer;
+    if(share<=0.0||layer.a<=0.0)return vec4(0.0);
+    float alpha=1.0-pow(max(1.0-layer.a,.00001),share);
+    return vec4(layer.rgb*(alpha/layer.a),alpha);
+}
+
+vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 pixel_uv,bool depth_composite_active) {
     // Derivatives must precede the varying early-out. Do not integrate
     // downward sky rays a second time when the depth-aware pass owns them.
     float pixel_cone=max(length(dFdx(dir)),length(dFdy(dir)));
     vec2 pixel=pixel_uv/max(fwidth(pixel_uv),vec2(0.000001));
-    if(weather.x<=0.001||(depth_owns_downward&&dir.y<0.0))return vec4(0.0);
+    float sky_share=depth_composite_active?1.0-cloud_scene_background_share(dir.y):1.0;
+    if(weather.x<=.001||sky_share<=0.0)return vec4(0.0);
     vec3 origin=predator_sky_camera*0.001;
     origin.y=max(origin.y,0.01);
     float day=smoothstep(-0.19,0.16,sun_dir.y);
@@ -357,7 +386,7 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
         // Native pixel coordinates keep the stable blue-noise pattern at
         // one sample per pixel at every viewport size and quality tier.
         float jitter=textureLod(cloud_jitter_map,(floor(pixel)+0.5)/64.0,0.0).r;
-        low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone);
+        low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone,interval.y);
     }
     vec4 result=low+high*(1.0-low.a);
     // When flying above the low deck, the nearer cirrus layer must be
@@ -365,7 +394,8 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     if(cloud_altitude(origin)>9.0 && dir.y<0.0)result=high+low*(1.0-high.a);
     vec4 shafts=atmospheric_shafts(origin,dir,weather,sun_dir,quality,day);
     // Scattered light is additive and cannot change cloud optical alpha.
-    return vec4(result.rgb+shafts.rgb*mix(1.0,.18,result.a),result.a);
+    result=cloud_optical_share(result,sky_share);
+    return vec4(result.rgb+shafts.rgb*mix(1.0,.18,result.a)*sky_share,result.a);
 }
 
 vec3 composite_predator_clouds(vec3 air,vec3 dir,vec4 weather,vec3 sun_dir,vec4 clouds) {

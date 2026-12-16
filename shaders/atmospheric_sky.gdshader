@@ -275,7 +275,7 @@ void sky() {
 #endif
         }
 #endif
-        if(sky_depth_clouds&&EYEDIR.y<0.0)clouds=vec4(0.0);
+
         COLOR=sky_debug_cloud_alpha?sky_output(vec3(clamp(clouds.a,0.0,1.0))):
             sky_output(sky_deband(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds),SCREEN_UV));
     }

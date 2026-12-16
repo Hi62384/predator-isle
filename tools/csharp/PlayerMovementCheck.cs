@@ -903,6 +903,32 @@ public partial class PlayerMovementCheck : Node3D
             if(height==2809f)Require(weather.DepthCloudsVisible,"Actual flight camera did not activate foreground clouds.");
             await Capture(height==2809f?"05-above-clouds":height==316f?"04-aerial-ocean":"03-aerial-coast",height==2809f);
         }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "visual-overhaul-route") >= 0)
+        {
+            // Present each move through the actual camera and terrain update path.
+            var viewpoints = new (string Label, Vector3 Position)[]
+            {
+                ("terrain-report", new(-3193,339,934)),
+                ("coast-cloud-low", new(-2956,1402,698)),
+                ("coast-cloud-high", new(-2956,1969,698)),
+                ("inland-cloud-low", new(-4220,718,-1064)),
+                ("inland-cloud-high", new(-4220,1093,-1064))
+            };
+            foreach (var (label, position) in viewpoints)
+            {
+                await TeleportAndRequire(position, 90, label);
+                var direction = label == "terrain-report" ? new Vector3(0,-.75f,-1) : new Vector3(-1,-.14f,0);
+                camera.LookAt(position + direction, Vector3.Up);
+                await Capture(label + "-start", true);
+                for (int step = 1; step <= 16; step++)
+                {
+                    camera.GlobalPosition = position + new Vector3(step * .65f, step * .45f, 0);
+                    camera.LookAt(camera.GlobalPosition + direction.Rotated(Vector3.Up, step * .025f), Vector3.Up);
+                    await Draw();
+                    if (step % 4 == 0) await Capture($"{label}-move-{step:D2}");
+                }
+            }
+        }
         Require(terrain.DynamicOceanPublishedFrames>=3,"Live spectral publication stopped.");
         return new D{["renderer"]=renderer,["frames"]=records,["actual_saved_world"]=true,
             ["scope"]="Actual gameplay screenshots and software renderer timings; manual reference review and hardware profiling still required."};
