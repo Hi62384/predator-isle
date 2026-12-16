@@ -1,5 +1,6 @@
 extends RefCounted
 const Materials = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/MaterialLibrary.gd")
+static var geometry_metrics = preload("res://scripts/csharp/items/ItemGeometryMetrics.cs").new()
 ## Simplified balancing model, not physical certification or firearm engineering.
 static func calculate(bp: Dictionary, cfg: Dictionary, root: Node3D) -> Dictionary:
 	var materials: Dictionary = cfg.get("materials", {})
@@ -181,15 +182,4 @@ static func _component_volumes(node: Node, fallback_density: float, parent_scale
 	return {"mass":mass,"moment":moment,"explicit":explicit,"triangle":triangle,"shell":shell}
 
 static func bounds_of(root: Node3D) -> AABB:
-	var state = {"found":false,"bounds":AABB()}
-	_bounds(root,Transform3D.IDENTITY,state)
-	return state.bounds
-
-static func _bounds(node: Node, transform: Transform3D, state: Dictionary) -> void:
-	if bool(node.get_meta("preview_only",false)): return
-	if node is Node3D: transform = transform*node.transform
-	if node is MeshInstance3D and node.mesh:
-		var box: AABB = transform*node.mesh.get_aabb()
-		state.bounds = state.bounds.merge(box) if state.found else box
-		state.found = true
-	for child in node.get_children(): _bounds(child,transform,state)
+	return geometry_metrics.BoundsOf(root)

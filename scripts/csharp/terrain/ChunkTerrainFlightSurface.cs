@@ -68,7 +68,8 @@ public partial class ChunkTerrain
         if(_cave_streamer is not {} stream || ringLayout is null)return false;
         // Ordinary flight with no published cave or requested rim cannot
         // need this fallback. Avoid all owner and native dictionary probes.
-        if(stream._surface_transaction is not {committed:true}&&stream.PendingRimColumns.Count==0)return false;
+        var prepared=stream.PreparedEntranceRimColumns??stream._detail_columns;
+        if(stream._surface_transaction is not {committed:true}&&stream.PendingRimColumns.Count==0&&prepared.Count==0)return false;
         if(CaveOwnsTerrainCell(cell))return false;
         // A coarse committed owner is coverage, but it is not equivalent to
         // the fine preview at a portal edge. Retire that preview only after a
@@ -76,19 +77,19 @@ public partial class ChunkTerrain
         // fitted to an 800 m surface while the player crosses the opening.
         var owner=CommittedSurface(cell);
         if(owner is not null&&owner.Patch.Key.Z==0)return false;
-        if(stream.NeedsLocalRimCell(cell))return true;
-        bool PendingOwns(Vector2I candidate)
+        if(stream.NeedsLocalRimCell(cell)||foregroundEntranceRimPreviews.Contains(cell))return true;
+        bool BordersColumns(Godot.Collections.Dictionary columns)
         {
             double size=ringLayout.BaseSize;
-            if(size>64||64%size!=0)return false;
-            var column=new Vector2I((int)Math.Floor((candidate.X+.5)*size/64),
+            if(columns.Count==0||size>64||64%size!=0)return false;
+            Vector2I Column(Vector2I candidate)=>new((int)Math.Floor((candidate.X+.5)*size/64),
                 (int)Math.Floor((candidate.Y+.5)*size/64));
-            return stream.PendingRimColumns.ContainsKey(column);
+            if(columns.ContainsKey(Column(cell)))return false;
+            foreach(var side in FlightSides)if(columns.ContainsKey(Column(cell+side)))return true;
+            return false;
         }
         foreach(var side in FlightSides)if(CaveOwnsTerrainCell(cell+side))return true;
-        if(stream.PendingRimColumns.Count==0||PendingOwns(cell))return false;
-        foreach(var side in FlightSides)if(PendingOwns(cell+side))return true;
-        return false;
+        return BordersColumns(prepared)||BordersColumns(stream.PendingRimColumns);
     }
     private bool CaveRimNeedsMiddleFallback(Vector3I key,int span)
     {
@@ -191,6 +192,8 @@ public partial class ChunkTerrain
             // Upload the tile under the camera and one ahead before side
             // tiles, so ready detail is visible before the next crossing.
             var candidates=new List<Vector2I>{center,ahead};
+            candidates.AddRange(foregroundEntranceRimPreviews.OrderBy(cell=>cell.DistanceSquaredTo(center))
+                .ThenBy(cell=>cell.Y).ThenBy(cell=>cell.X));
             // A coarse owner can differ sharply from an already-visible cave
             // border. Publish its ready fine rim before unrelated side tiles;
             // the immediate player footprint above remains first.

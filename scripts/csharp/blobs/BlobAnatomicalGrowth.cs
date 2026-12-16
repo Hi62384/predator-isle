@@ -136,19 +136,19 @@ internal sealed partial class BlobAnatomicalGrowth
             foreach(var value in g.features.Duplicate())
             {
                 var host=value.AsGodotDictionary();if(S(host,"feature_type")!="primary_mass"||!B(host,"load_bearing"))continue;
-                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.22f;
+                var mass=V(host,"radii");var frame=host["inverse_basis"].AsBasis().Transposed();float height=r.Y*.20f;
                 var p=V(host,"center")-frame.Y*mass.Y*.78f+frame.X*mass.X*(host["id"].AsInt32()%2==0?.16f:-.11f);
                 // Weight spreads outward at the base, not into the reserved
                 // central opening. Orient the pad to the ground rather than
                 // copying the tilted host (which left a corner as the foot).
                 var outward=V(host,"center");outward.Y=0;outward=outward.Normalized();
-                p+=outward*(Math.Min(r.X,r.Z)*.07f);
+                p+=outward*(Math.Min(r.X,r.Z)*.095f);
                 // Bring unequal load paths toward a common low datum, but
                 // never drag a foot far enough to detach from its parent.
                 p.Y=Math.Clamp(-r.Y*.94f+height,p.Y-r.Y*.12f,p.Y+r.Y*.12f);
                 var yaw=V(host,"direction");yaw.Y=0;yaw=yaw.Normalized();
                 if(yaw.LengthSquared()<.5f)yaw=outward.LengthSquared()>.5f?outward:Vector3.Forward;
-                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*1.03,height,mass.Z*1.16),"belly");
+                int pad=Feature("belly_contact",host["id"].AsInt32(),2,p,Vec(mass.X*1.10,height,mass.Z*1.23),"belly");
                 F(pad)["fold_strength"]=.50;F(pad)["load_bearing"]=true;
                 F(pad)["face_roll"]=0f;F(pad)["direction"]=yaw;g._orient(pad,yaw);
             }
@@ -160,7 +160,7 @@ internal sealed partial class BlobAnatomicalGrowth
             for(int i=0;i<pads;i++)
             {
                 float angle=azimuth+i*2.399963f+form.RandfRange(-.14f,.14f);
-                float width=form.RandfRange(.37f,.55f),depth=form.RandfRange(.35f,.52f),height=form.RandfRange(.28f,.39f);
+                float width=form.RandfRange(.41f,.59f),depth=form.RandfRange(.39f,.56f),height=form.RandfRange(.25f,.36f);
                 var p=Vec(Math.Cos(angle)*r.X*form.RandfRange(.26f,.43f),-r.Y*(.94f-height),Math.Sin(angle)*r.Z*form.RandfRange(.25f,.43f));
                 int pad=Feature("belly_contact",0,2,p,Vec(r.X*width,r.Y*height,r.Z*depth),i%2==0?"flesh":"belly");
                 F(pad)["fold_strength"]=.60;F(pad)["load_bearing"]=true;

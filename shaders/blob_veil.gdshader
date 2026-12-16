@@ -19,7 +19,7 @@ varying vec4 regional_fields;
 void vertex(){
 	tissue_position=VERTEX;tissue_rest_normal=NORMAL;regional_fields=CUSTOM3;
 	VERTEX=deform_vertex(VERTEX,CUSTOM1,CUSTOM2,CUSTOM0);
-	NORMAL=deform_normal(tissue_position,NORMAL,CUSTOM1,CUSTOM2,CUSTOM0);
+	NORMAL=deform_normal(tissue_position,VERTEX,NORMAL,CUSTOM1,CUSTOM2,CUSTOM0);
 }
 void fragment(){
 	vec3 w=tissue_weights(tissue_rest_normal);

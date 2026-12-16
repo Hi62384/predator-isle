@@ -209,7 +209,7 @@ public partial class BlobOrganismPipeline
                 .91f+.06f*NetworkSheetNoise(seed,32+hole*7):.86f+.10f*NetworkSheetNoise(seed,32+hole*7);
             // Elliptical, irregular tension rims rather than superellipse
             // rectangles. Merged chambers retain their elongated axes.
-            float exponent=1.85f+.45f*NetworkSheetNoise(seed,33+hole*7);
+            float exponent=1.70f+.35f*NetworkSheetNoise(seed,33+hole*7);
             float porePhase=NetworkSheetNoise(seed,34+hole*7)*MathF.Tau;
             int first=surface.Count;var ring=new Vector3[apertureSides];
             float edgeLength=float.PositiveInfinity;
@@ -238,7 +238,13 @@ public partial class BlobOrganismPipeline
                     if(!float.IsFinite(hit))return null;
                     float uneven=attempt==0?.96f+.035f*MathF.Sin(angle*3+porePhase)+.025f*MathF.Cos(angle*2-porePhase):.90f;
                     float fraction=Math.Clamp(poreScale*uneven,.45f,.975f);
-                    var uv=center2+direction*(Math.Min(hit,rounded)*fraction);var point=Sample(uv);
+                    // Blend into the cell boundary before it clips the ellipse.
+                    // A hard minimum leaves straight runs where several points
+                    // land against the same cell edge.
+                    const float transition=.18f;
+                    float blend=Math.Max(0,transition-Math.Abs(hit-rounded))/transition;
+                    float radius=Math.Min(hit,rounded)-transition*.25f*blend*blend;
+                    var uv=center2+direction*(radius*fraction);var point=Sample(uv);
                     point=point with {Position=point.Position+point.Normal*size*.001f,
                         Thickness=Math.Clamp(point.Thickness*.42f+.46f+.065f*MathF.Sin(angle*2+porePhase),.65f,.94f),
                         Rim=rim*(.82f+.18f*MathF.Cos(angle*3+porePhase))};
@@ -297,13 +303,13 @@ public partial class BlobOrganismPipeline
             int faceIndex=-1,from=0,to=0,opposite=0;
             for(int i=0;i<faces.Count&&faceIndex<0;i++)
             {
-                var face=faces[i];int[] corners={face.A,face.B,face.C};
-                for(int k=0;k<3;k++)
-                {
-                    int x=corners[k],y=corners[(k+1)%3];
-                    if((x!=a||y!=b)&&(x!=b||y!=a))continue;
-                    faceIndex=i;from=x;to=y;opposite=corners[(k+2)%3];break;
-                }
+                var face=faces[i];
+                bool Matches(int x,int y)=>(x==a&&y==b)||(x==b&&y==a);
+                if(Matches(face.A,face.B))(from,to,opposite)=face;
+                else if(Matches(face.B,face.C))(from,to,opposite)=(face.B,face.C,face.A);
+                else if(Matches(face.C,face.A))(from,to,opposite)=(face.C,face.A,face.B);
+                else continue;
+                faceIndex=i;
             }
             if(faceIndex<0)return;
             var p=surface[from];var q=surface[to];var r=surface[opposite].Position;
@@ -319,7 +325,12 @@ public partial class BlobOrganismPipeline
                     firstNormal.Dot(originalNormal)>minimum&&secondNormal.Dot(originalNormal)>minimum;
             }
             float radius=Math.Min(size*.020f,p.Position.DistanceTo(q.Position)*.18f);
-            var curved=chord+(sample.Position-chord).LimitLength(radius);
+            var naturalCurve=chord+(sample.Position-chord).LimitLength(radius);
+            // Retract the unsupported hem under tension while leaving the
+            // seated endpoints and the physical aperture rings in place.
+            float contraction=.12f+.08f*NetworkSheetNoise(seed,700+a);
+            var curved=chord+(naturalCurve.Lerp(r,contraction)-chord).LimitLength(radius);
+            if(!Valid(curved))curved=naturalCurve;
             if(!Valid(curved))curved=chord;
             if(!Valid(curved))return;
             int middle=surface.Count;

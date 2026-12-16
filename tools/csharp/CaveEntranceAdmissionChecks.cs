@@ -205,7 +205,7 @@ internal static class CaveEntranceAdmissionChecks
         var map=GD.BytesToVar(saved.GetMeta("map").AsByteArray()).AsGodotDictionary();
         map["baked_signature"]=saved.GetMeta("signature");map[CaveCompiledFields.BundleId]=41L;
         var mouth=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
-            .Single(value=>CaveWorkload.EntrancePath(value["point"].AsVector3())=="res://data/caves/entrance_-131_198.res");
+            .Single(value=>System.IO.Path.GetFileName(CaveWorkload.EntrancePath(value["point"].AsVector3()))=="entrance_-131_198.res");
         var columns=CaveWorkload.FootprintColumns(mouth,map["regions"].AsGodotArray());
         var expectedColumns=new[]{new Vector2I(-3,2),new Vector2I(-2,2),new Vector2I(-3,3),new Vector2I(-2,3)};
         require(columns.Keys.Select(value=>value.AsVector2I()).ToHashSet().SetEquals(expectedColumns)&&

@@ -1,0 +1,50 @@
+{
+  "appendage_floor_clearance": -0.281533241271973,
+  "body_floor_clearance": 0.00999999046325684,
+  "body_near_floor_vertices": 18,
+  "body_transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.2067414522171,
+    0.0
+  ],
+  "camera_projection": "Orthogonal",
+  "camera_size": 5.07602214813232,
+  "camera_transform": [
+    0.858839809894562,
+    0.0,
+    -0.51224422454834,
+    -0.214994564652443,
+    0.907657742500305,
+    -0.360464572906494,
+    0.464942455291748,
+    0.419711053371429,
+    0.779532670974731,
+    3.8865761756897,
+    4.77688026428223,
+    6.63327026367188
+  ],
+  "floor_normal": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "floor_origin": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "leg_support": false,
+  "near_floor_distance": 0.0297481212764978,
+  "rest_pose": true,
+  "viewport_height": 600,
+  "viewport_width": 800
+}

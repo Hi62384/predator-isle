@@ -5,6 +5,7 @@ const Premade = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/
 const Stats = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/ItemStatCalculator.gd")
 const SeedStructure = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/SeedStructure.gd")
 const MeshRepair = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/StaticVisualMeshRepair.gd")
+static var config_values = preload("res://scripts/csharp/items/ItemConfigurationValues.cs").new()
 const VERSION = 1
 
 static func normalize(input: Dictionary) -> Dictionary:
@@ -185,20 +186,7 @@ static func triangle_count(node: Node) -> int:
 	return count
 
 static func _finite(value: Variant, depth: int=0) -> bool:
-	if depth > 12: return false
-	if value is float: return is_finite(value)
-	if value is int or value is String or value is bool or value == null: return true
-	if value is Dictionary:
-		if value.size()>256: return false
-		for key in value:
-			if not (key is String or key is StringName) or not _finite(value[key], depth+1): return false
-		return true
-	if value is Array:
-		if value.size()>256: return false
-		for item in value:
-			if not _finite(item, depth+1): return false
-		return true
-	return false
+	return config_values.IsFinite(value, depth)
 
 static func _migrate_legacy(original:Dictionary)->Dictionary:
 	var cfg:Dictionary=original.duplicate(true);var notes:Array=[]

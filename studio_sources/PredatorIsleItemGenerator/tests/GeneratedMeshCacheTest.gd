@@ -27,6 +27,6 @@ func run():
  for seed in range(6):
   cfg.seed=seed;var result=G.generate(cfg)
   if result.root:result.root.free()
- if C.entries.size()>4 or C._total_triangles()>100000:errors.append("Cache budget exceeded")
- var report={"passed":errors.is_empty(),"errors":errors,"entries":C.entries.size(),"triangle_budget":C._total_triangles()}
+ if C.entry_count()>4 or C._total_triangles()>100000:errors.append("Cache budget exceeded")
+ var report={"passed":errors.is_empty(),"errors":errors,"entries":C.entry_count(),"triangle_budget":C._total_triangles()}
  G.clear_cache();FileAccess.open("res://studio_sources/PredatorIsleItemGenerator/reports/revision/generated_mesh_cache_test.json",FileAccess.WRITE).store_string(JSON.stringify(report,"\t"));print(report);quit(0 if errors.is_empty() else 1)

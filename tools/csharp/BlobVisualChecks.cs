@@ -1175,6 +1175,52 @@ public partial class BlobVisualChecks : Node
         }
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
     }
+    private async Task MeasureLiveRender(SubViewport viewport, BlobOrganism actor, BlobLabCamera camera, long seed)
+    {
+        const int warmupFrames = 120;
+        const int measuredFrames = 360;
+        var frameTimes = new double[measuredFrames];
+        var gpuTimes = new double[measuredFrames];
+        var viewportRid = viewport.GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(viewportRid, true);
+        try
+        {
+            actor.rest_pose_enabled = false;
+            actor.simulation_enabled = true;
+            actor.travel_enabled = true;
+            actor.effects_enabled = true;
+            actor.biological_audio_enabled = false;
+            actor.direction = Vector3.Forward;
+            actor.speed = .65;
+            var cameraOffset = camera.GlobalPosition - actor.GlobalPosition;
+            ulong previousFrame = Time.GetTicksUsec();
+            for (int i = 0; i < warmupFrames + measuredFrames; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                camera.GlobalPosition = actor.GlobalPosition + cameraOffset;
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                ulong frame = Time.GetTicksUsec();
+                if (i >= warmupFrames)
+                {
+                    frameTimes[i - warmupFrames] = (frame - previousFrame) / 1000.0;
+                    gpuTimes[i - warmupFrames] = RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewportRid);
+                }
+                previousFrame = frame;
+            }
+
+            Array.Sort(frameTimes);
+            Array.Sort(gpuTimes);
+            int p95 = (int)Math.Ceiling(measuredFrames * .95) - 1;
+            GD.Print($"BLOB_DESKTOP_RENDER seed={seed} renderer={RenderingServer.GetCurrentRenderingMethod()} " +
+                $"frames={measuredFrames} resolution={viewport.Size.X}x{viewport.Size.Y} fps={1000 / frameTimes.Average():F1} " +
+                $"frame_p95_ms={frameTimes[p95]:F2} gpu_p50_ms={gpuTimes[measuredFrames / 2]:F2} gpu_p95_ms={gpuTimes[p95]:F2}");
+        }
+        finally
+        {
+            RenderingServer.ViewportSetMeasureRenderTime(viewportRid, false);
+        }
+    }
+
     private async Task CheckRendered()
     {
         Require(DisplayServer.GetName()!="headless","Rendered test requires a graphics device");
@@ -1188,6 +1234,9 @@ public partial class BlobVisualChecks : Node
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
         bool review=OS.GetCmdlineUserArgs().Contains("review-render");
+        bool measure=OS.GetCmdlineUserArgs().Contains("benchmark-render");
+        Require(!measure || review && !wide, "benchmark-render requires review-render without reference-gallery");
+        if(measure)DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         var reviewSeeds=new long[]{22,23,28,31};
         var selectedSeed=OS.GetCmdlineUserArgs().FirstOrDefault(value=>value.StartsWith("review-seed=",StringComparison.Ordinal)||value.StartsWith("review-seeds=",StringComparison.Ordinal));
         if(selectedSeed is not null)
@@ -1250,6 +1299,11 @@ public partial class BlobVisualChecks : Node
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                     var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;
+                    if(measure)
+                    {
+                        await MeasureLiveRender(viewport, actor, camera, item.Item1);
+                        continue;
+                    }
                     float wholeBodySize=camera.Size;
                     actor.Visible=false;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
@@ -1346,7 +1400,7 @@ public partial class BlobVisualChecks : Node
             }
             Require(ordinarySpecimens==0||fringeSpecimens>0,"The wet population omitted all permanent liquid fringes");
             GD.Print($"BLOB_LIQUID_POPULATION {fringeSpecimens}/{ordinarySpecimens}");
-            if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":review?"res://data/blob-visual-validation/review-neutral-and-studio.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
+            if(!smoke&&!measure)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":review?"res://data/blob-visual-validation/review-neutral-and-studio.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.
             using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");

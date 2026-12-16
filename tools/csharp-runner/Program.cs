@@ -67,6 +67,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-integration"]=(migrationScene,"cave-integration",new[]{"cave-integration-only"},false,false,360),
     ["cave-authority"]=(migrationScene,"cave-authority",new[]{"cave-authority-only"},false,false,360),
     ["live-cave-from-deep"]=(migrationScene,"live-cave-from-deep",new[]{"live-cave-from-deep"},false,true,360),
+    ["cave-player-walk"]=(migrationScene,"cave-player-walk",new[]{"cave-player-walk"},false,true,360),
     ["live-procedural-cave"]=(migrationScene,"live-procedural-cave",new[]{"live-procedural-cave"},false,true,360),
     ["player-movement"]=("res://tools/csharp/player_movement_check.tscn","player-movement",Array.Empty<string>(),false,true,90),
     ["player-world-startup"]=("res://tools/csharp/player_movement_check.tscn","player-world-startup",new[]{"player-world-startup"},false,true,210),

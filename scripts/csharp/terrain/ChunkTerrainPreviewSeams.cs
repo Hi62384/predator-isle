@@ -209,15 +209,22 @@ public partial class ChunkTerrain
     // in the current request; neither the interior nor already-drawn rim
     // requires an additional urgent terrain product.
     internal void CollectMissingEntranceRimOwners(Godot.Collections.Dictionary columns,
-        TerrainRingLayout.Plan requested,HashSet<Vector3I> owners)
+        TerrainRingLayout.Plan requested,HashSet<Vector3I> owners,
+        Vector2I previewCenter=default,HashSet<Vector2I>? previews=null)
     {
         double size=requested.BaseSize;
         if(size<=0||size>64||64%size!=0)return;
         foreach(var cell in CaveRimCells(columns,(int)(64/size)))
         {
             if(SurfaceAt(cell) is not null)continue;
-            if(requested.Owner((cell.X+.5)*size,(cell.Y+.5)*size) is {} owner)
-                owners.Add(owner.Key);
+            if(requested.Owner((cell.X+.5)*size,(cell.Y+.5)*size) is not {} owner)continue;
+            owners.Add(owner.Key);
+            // Cover this exact 32 m rim cell while its much larger owner is
+            // still assembling. The normal preview owns visual and physical
+            // ground until terrain can replace it without exposing a gap.
+            if(previews is not null&&owner.Key.Z>0&&
+                Math.Max(Math.Abs(cell.X-previewCenter.X),Math.Abs(cell.Y-previewCenter.Y))<=FineRimRadius)
+                previews.Add(cell);
         }
     }
 

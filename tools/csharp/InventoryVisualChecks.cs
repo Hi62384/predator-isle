@@ -78,10 +78,11 @@ public partial class InventoryVisualChecks : Node
                 if(pixel.A>.65f){visible++;colors.Add((pixel.R8/8<<10)|(pixel.G8/8<<5)|pixel.B8/8);}
                 if(pixel.A<.05f)clear++;
             }
-            Require(visible>250&&clear>250&&colors.Count>12,
-                "Resource thumbnail has no textured model or transparent background: "+definition.Kind);
             Require(image.SavePng($"{directory}/Resource-{definition.Kind}-{suffix}.png")==Error.Ok,
                 "Could not retain resource icon evidence.");
+            Require(visible>250&&clear>250&&colors.Count>12,
+                $"{definition.Kind} thumbnail at {suffix}: {visible} opaque samples, " +
+                $"{clear} transparent samples, {colors.Count} distinct color bins.");
         }
         await WaitDraw();
         var bounds = new Rect2(Vector2.Zero, new Vector2(size.X, size.Y));
