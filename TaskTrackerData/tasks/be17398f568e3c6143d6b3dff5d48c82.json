@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated shared geometry, arrow and bolt models, powered lights and devices, tent/tarp/bedroll geometry, and triangle-based attachment clearance checks to C#. Project and launcher build plus both studio launches passed on projectile/device commit 48dfae1d54ef. Run 49702811122 exposed a null callable crossing from GDScript to C# in ProjectileProfilesTest. Replaced closure marshaling with named methods on retained bridge objects for projectile, device and camp generation. Moved camp material calls into the named bridge and made projectile regression failures terminate promptly. Verification of the fix and catalog capture are pending. Terrain run 49702811073 reproduced the baked cave graph mismatch at (1, -1). Remaining family ports and catalog visual review are open.",
+  "notes": "Migrated shared geometry, arrow and bolt models, powered lights and devices, tent/tarp/bedroll geometry, and triangle-based attachment clearance checks to C#. Project and launcher build plus both studio launches passed on projectile/device commit 48dfae1d54ef. Run 49702811122 exposed a null callable crossing from GDScript to C# in ProjectileProfilesTest. Replaced closure marshaling with named methods on retained bridge objects for projectile, device and camp generation. Moved camp material calls into the named bridge and made projectile regression failures terminate promptly. C# build and validation launcher passed on the latest checkpoint in run 49705109754. Runtime regression and render verification are waiting on texture acquisition in Embedded Studio run 49705109772. Terrain run 49705109743 reproduced the baked cave graph mismatch at (1, -1). Remaining family ports and catalog visual review are open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T02:51:41.914Z",
+  "updated_at": "2026-12-16T02:59:02.878Z",
   "branch": "codex/item-studio-generator-migration",
   "latest_commit": "ae79996058c81557a0f312ccf3fb60ca6074f6cc"
 }
