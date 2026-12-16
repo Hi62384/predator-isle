@@ -51,14 +51,15 @@ void fragment(){
     vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(.65,.98,weather.x)));
     interval.y=min(interval.y,limit);
     vec2 high_interval=cloud_shell(origin,dir,7.2,9.0);
-    // Foreground depth clips both optical layers. Cirrus previously used
-    // only a midpoint test, letting it render over opaque foreground.
+    // Clip BOTH layers to the same opaque scene intersection. An
+    // unbounded cirrus query can otherwise appear through foreground
+    // geometry near the top of the lower deck.
     high_interval.y=min(high_interval.y,limit);
     vec4 high=vec4(0.0),low=vec4(0.0);
     vec3 sun_dir=normalize(predator_sky_sun);
     float day=smoothstep(-.19,.16,sun_dir.y);
     if(high_interval.y>high_interval.x)
-        high=cirrus_cloud(origin,dir,weather,sun_dir,day);
+        high=cirrus_cloud_interval(origin,dir,weather,sun_dir,day,high_interval);
     if(interval.y>interval.x){
         vec3 moon_dir=normalize(predator_sky_moon);
         float moon=smoothstep(.02,.3,moon_dir.y)*(.5-.5*dot(sun_dir,moon_dir));
@@ -69,14 +70,11 @@ void fragment(){
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
             day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
     }
-    // Order by the actual entry distance along the view ray. Camera
-    // altitude is not an occlusion boundary: a descending ray above the
-    // cirrus can meet high cloud before low cloud, while an ascending ray
-    // from below the decks meets the low deck first. Mixed order must not
-    // cause an abrupt altitude-dependent compositing switch.
-    bool low_visible=interval.y>interval.x;
-    bool high_visible=high_interval.y>high_interval.x;
-    bool high_first=high_visible&&(!low_visible||high_interval.x<interval.x);
+    // Order by ray entry distance, NOT the camera's height. As the
+    // camera crosses a cloud layer this ordering changes continuously
+    // at the geometrical intersection, without a hard altitude switch.
+    bool high_first=high_interval.y>high_interval.x &&
+        (interval.y<=interval.x || high_interval.x<interval.x);
     vec4 clouds=high_first?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));

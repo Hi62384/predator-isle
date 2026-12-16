@@ -211,12 +211,16 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float u=float(i+1)/float(max_steps);
         float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
         float ds=finish-start;
+        // Derive the pixel footprint from a fixed stratum midpoint before
+        // jittering. Distant rays must converge to the same integrated
+        // density when adjacent screen pixels or camera angles change.
+        float pixel_span=((start+finish)*.5)*pixel_cone;
+        float footprint=max(ds*mix(.82,1.06,flight),pixel_span*1.15);
         float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
-        float sample_offset=.5+.76*sample_jitter;
+        float jitter_strength=1.0-smoothstep(.055,.30,footprint);
+        float sample_offset=.5+.76*sample_jitter*jitter_strength;
         float t=mix(start,finish,sample_offset);
         vec3 p=origin+dir*t;
-        float pixel_span=t*pixel_cone;
-        float footprint=max(ds*mix(.82,1.06,flight),pixel_span*1.15);
         float shell_slope=max(abs(dir.y+(dot(origin,dir)+t)/CLOUD_PLANET_RADIUS),.06);
         float weather_footprint=max(ds*length(dir.xz),pixel_span/shell_slope);
         float lod=clamp(log2(max(weather_footprint*16.0,1.0)),0.0,8.0);
@@ -245,8 +249,10 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     return vec4(accum,1.0-transmission);
 }
 
-vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
-    vec2 hit=cloud_shell(origin,dir,7.2,9.0);
+// The depth-compositing pass supplies its own foreground-clipped
+// interval. Reconstructing the unbounded shell here made cirrus draw
+// through closer terrain even when the caller had a valid depth limit.
+vec4 cirrus_cloud_interval(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day,vec2 hit) {
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
@@ -260,6 +266,10 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     vec3 solar_t=atmosphere_transmission(8.0,sun_dir.y);
     vec3 color=mix(vec3(0.014,0.023,0.045),vec3(0.26,0.33,0.43)+solar_t*0.37,day);
     return vec4(color*alpha*weather.w,alpha);
+}
+
+vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
+    return cirrus_cloud_interval(origin,dir,weather,sun_dir,day,cloud_shell(origin,dir,7.2,9.0));
 }
 
 // Direct optical depth along the exact full-resolution solar ray. Only the
