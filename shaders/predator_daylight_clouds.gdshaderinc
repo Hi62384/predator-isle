@@ -2,7 +2,7 @@
 // volume, separate erosion and curl-distorted weather/type map.
 uniform sampler2D cloud_volume_atlas : repeat_disable, filter_linear;
 uniform sampler3D cloud_volume_filtered : repeat_enable, filter_linear_mipmap;
-uniform sampler2D cloud_jitter_map : repeat_enable, filter_nearest;
+uniform sampler2D cloud_jitter_map : repeat_enable, filter_linear;
 #include "res://shaders/predator_cloud_optics.gdshaderinc"
 
 vec2 cloud_shell(vec3 o,vec3 d,float bottom,float top) {
@@ -17,6 +17,16 @@ vec2 cloud_shell(vec3 o,vec3 d,float bottom,float top) {
     vec2 ground=cloud_sphere(o,d,0.0);
     if(ground.y>0.0&&ground.x>0.0)far=min(far,ground.x);
     return vec2(near,far);
+}
+
+// A continuous world-anchored integration phase. Screen-space nearest-noise
+// jitter stayed fixed to a pixel while the terrain and cloud volume moved
+// underneath it during camera rotations, producing apparent cloud grain.
+// The stratified phase now follows the shell intersection in world space.
+float cloud_ray_jitter(vec3 origin,vec3 dir,vec2 interval) {
+    vec3 sample=origin+dir*(interval.x+.21);
+    vec2 uv=sample.xz*2.713+vec2(sample.y*.31,-sample.y*.53);
+    return textureLod(cloud_jitter_map,uv,0.0).r;
 }
 
 vec3 volume_noise(vec3 uvw,float footprint) {
@@ -197,7 +207,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     // The stratosphere cannot resolve the close voxel erosion scale.
     // Keep the analytic density envelope but reduce its integration budget.
     float far_deck=smoothstep(8.5,14.0,camera_altitude);
-    int max_steps=int(mix(float(cloud_step_budget(quality)),12.0,far_deck));
+    int max_steps=int(mix(float(cloud_step_budget(quality)),22.0,far_deck));
     float flight=smoothstep(.85,1.55,camera_altitude);
     float curve=clamp(log2(max(span/(float(max_steps)*.065),1.0))*mix(.62,.46,flight),.001,2.8);
     float inverse_curve=1.0/(exp(curve)-1.0);
@@ -212,7 +222,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         float finish=interval.x+span*(exp(u*curve)-1.0)*inverse_curve;
         float ds=finish-start;
         float sample_jitter=fract(jitter+float(i)*.618033989)-.5;
-        float sample_offset=.5+.76*sample_jitter;
+        float sample_offset=.5+.48*sample_jitter;
         float t=mix(start,finish,sample_offset);
         vec3 p=origin+dir*t;
         float pixel_span=t*pixel_cone;
@@ -354,15 +364,15 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day);
     vec4 low=vec4(0.0);
     if(interval.y>interval.x) {
-        // Native pixel coordinates keep the stable blue-noise pattern at
-        // one sample per pixel at every viewport size and quality tier.
-        float jitter=textureLod(cloud_jitter_map,(floor(pixel)+0.5)/64.0,0.0).r;
+        float jitter=cloud_ray_jitter(origin,dir,interval);
         low=raymarch_cloud(origin,dir,interval,weather,light,solar_t,day,moon,quality,jitter,pixel_cone);
     }
-    vec4 result=low+high*(1.0-low.a);
-    // When flying above the low deck, the nearer cirrus layer must be
-    // composited first for downward views.
-    if(cloud_altitude(origin)>9.0 && dir.y<0.0)result=high+low*(1.0-high.a);
+    // Order premultiplied layers by the ray's real shell intersections,
+    // not by an altitude switch that reverses when crossing one plane.
+    vec2 cirrus=cloud_shell(origin,dir,7.2,9.0);
+    bool high_near=cirrus.y>cirrus.x &&
+        (interval.y<=interval.x || cirrus.x<interval.x);
+    vec4 result=high_near?high+low*(1.0-high.a):low+high*(1.0-low.a);
     vec4 shafts=atmospheric_shafts(origin,dir,weather,sun_dir,quality,day);
     // Scattered light is additive and cannot change cloud optical alpha.
     return vec4(result.rgb+shafts.rgb*mix(1.0,.18,result.a),result.a);

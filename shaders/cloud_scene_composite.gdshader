@@ -62,7 +62,7 @@ void fragment(){
         vec3 moon_dir=normalize(predator_sky_moon);
         float moon=smoothstep(.02,.3,moon_dir.y)*(.5-.5*dot(sun_dir,moon_dir));
         vec3 light=sun_dir.y>=0.0?sun_dir:moon_dir;
-        float jitter=textureLod(cloud_jitter_map,(floor(FRAGCOORD.xy)+.5)/64.0,0.0).r;
+        float jitter=cloud_ray_jitter(origin,dir,interval);
         // Bounded full-resolution flight pass: at most the balanced budget.
         // The ray ends at foreground geometry rather than behind it.
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
@@ -72,7 +72,8 @@ void fragment(){
     // camera altitude. Premultiplied colors and alpha use the same order.
     // In particular, flying through the cirrus deck must not flip it in front
     // of lower clouds at a fixed altitude threshold.
-    bool high_near=high_interval.x<interval.x || interval.y<=interval.x;
+    bool high_near=high_interval.y>high_interval.x &&
+        (interval.y<=interval.x || high_interval.x<interval.x);
     vec4 clouds=high_near?high+low*(1.0-high.a):low+high*(1.0-low.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
