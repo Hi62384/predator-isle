@@ -2,7 +2,7 @@ name: Godot Vulkan terrain shader validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev/visual-systems-overhaul-20261216]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
       - '.github/workflows/cave-cache-preflight.yml'

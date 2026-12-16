@@ -2,7 +2,7 @@ name: Atmospheric sky validation
 
 on:
   push:
-    branches: [main, dev/atmospheric-sky, dev/sky-inventory-visual-overhaul, dev/day-night-graphics, dev/physical-atmosphere-volumetric-sky]
+    branches: [main, dev/atmospheric-sky, dev/sky-inventory-visual-overhaul, dev/day-night-graphics, dev/physical-atmosphere-volumetric-sky, dev/visual-systems-overhaul-20261216]
     paths:
       - 'shaders/atmospheric_sky.gdshader'
       - 'shaders/predator_atmosphere.gdshaderinc'
@@ -14,6 +14,7 @@ on:
       - 'assets/sky/**'
       - 'tools/rendering/**'
       - 'shaders/predator_daylight_clouds.gdshaderinc'
+      - 'shaders/cloud_scene_composite.gdshader'
       - 'config/world/atmospheric_sky.tres'
       - 'config/world/atmospheric_sky_material.tres'
       - 'scripts/csharp/rendering/*Weather*.cs'
@@ -39,6 +40,7 @@ on:
       - 'assets/sky/**'
       - 'tools/rendering/**'
       - 'shaders/predator_daylight_clouds.gdshaderinc'
+      - 'shaders/cloud_scene_composite.gdshader'
       - 'config/world/atmospheric_sky.tres'
       - 'config/world/atmospheric_sky_material.tres'
       - 'scripts/csharp/rendering/*Weather*.cs'
