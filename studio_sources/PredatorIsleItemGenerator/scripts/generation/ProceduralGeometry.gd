@@ -1,4 +1,5 @@
 extends RefCounted
+const NativeMetrics = preload("res://studio_sources/PredatorIsleItemGenerator/scripts/core/NativeItemMetrics.gd")
 ## Shared metre-scale profile modelling. Triangulated caps, UVs and tangent frames.
 
 static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Material, material_id: String="", volume: float=0.0) -> MeshInstance3D:
@@ -15,6 +16,7 @@ static func mesh_node(parent: Node3D, mesh: Mesh, label: String, material: Mater
 	return node
 
 static func _mesh(vertices: Array, uvs: Array, smooth: bool=false) -> ArrayMesh:
+	if NativeMetrics.instance != null: return NativeMetrics.instance.BuildSurface(vertices, uvs, smooth)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0 if smooth else -1)
