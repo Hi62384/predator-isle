@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Published shared C# loft, extrusion, rounded-box, lathe, ring interpolation, tube and pipe generators. Prior checkpoint passed the C# build and both embedded studio launch checks. Current checkpoint build and catalog checks are pending. Item family migration and visual review remain open.",
+  "notes": "Migrated common profile, loft, lathe, ring interpolation, tube, pipe and pocket-shell geometry plus arrow, bolt, powered-light and electronic-device item families to C#. Shared-geometry checkpoint passed the C# build. Existing projectile and device regressions are now included in Embedded Studio CI. New checkpoint checks, remaining families and catalog visual review are open. Prior terrain CI found a baked cave graph mismatch at (1, -1).",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-16T02:30:57.658Z",
+  "updated_at": "2026-12-16T02:35:17.511Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "38c7a703d75ef69a5c86c51c852443181d1596e3"
+  "latest_commit": "48dfae1d54ef820aebf5d6459aaad71c8eba9966"
 }
