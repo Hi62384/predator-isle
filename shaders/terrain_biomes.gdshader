@@ -237,6 +237,10 @@ void vertex() {
   mountain_geology=unpack_control24(grid_control0.z);
   vec3 legacy_ridge=unpack_control24(UV2.x);
   vec3 erosion_wet=unpack_control24(UV2.y);
+  // Mountain's packed legacy payload is independent of the canonical
+  // material-slope sentinel. A negative UV2.y must not decode simultaneously
+  // as erosion controls and a packed near-surface normal.
+  terrain_material_normal_y=-1.0;
   terrain_surface=legacy_ridge.xy;
   terrain_savanna_geology_values.w=legacy_ridge.z;terrain_savanna_water_values.w=erosion_wet.x;terrain_savanna_surface_values.w=erosion_wet.y;
   mountain_wet=erosion_wet.z;
