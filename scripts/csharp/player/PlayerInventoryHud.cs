@@ -79,7 +79,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
+        // Imported item textures belong to the shared resource cache, not this HUD.
         icons.Clear();
     }
 
