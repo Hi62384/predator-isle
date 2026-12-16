@@ -1,11 +1,11 @@
 {
-  "id": "a821d0370ea5c5c350d2d0a2ae1714d0",
   "category_id": "a6ac3ad327cc3681ec14f6d816daff48",
-  "name": "first person hands",
-  "description": "",
-  "order": "1797217022227106633",
-  "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106633Z",
-  "updated_at": "2026-12-14T03:20:36.630Z",
-  "notes": "Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test idle framing and smooth hand stow and return while walking and running in F5. Visual realism and desktop FPS need human review."
+  "description": "",
+  "id": "a821d0370ea5c5c350d2d0a2ae1714d0",
+  "name": "first person hands",
+  "notes": "Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test idle framing and smooth hand stow and return while walking and running in F5. Visual realism and desktop FPS need human review.",
+  "order": "1797217022227106633",
+  "status": "completed",
+  "updated_at": "2026-12-16T01:17:57.704904200Z"
 }

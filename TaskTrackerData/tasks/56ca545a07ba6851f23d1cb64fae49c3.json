@@ -1,11 +1,11 @@
 {
-  "id": "56ca545a07ba6851f23d1cb64fae49c3",
   "category_id": "a6ac3ad327cc3681ec14f6d816daff48",
-  "name": "basic resources",
-  "description": "",
-  "order": "1797217022227106634",
-  "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106634Z",
-  "updated_at": "2026-12-14T03:21:07.886Z",
-  "notes": "Seven basic resources have textured meshes, matching icons and drop/pickup stacks. Eight automated checks passed, including player, native and visual regression checks. Test inventory, resource piles and stack split/drop. Harvesting and crafting are separate tasks."
+  "description": "",
+  "id": "56ca545a07ba6851f23d1cb64fae49c3",
+  "name": "basic resources",
+  "notes": "Seven basic resources have textured meshes, matching icons and drop/pickup stacks. Eight automated checks passed, including player, native and visual regression checks. Test inventory, resource piles and stack split/drop. Harvesting and crafting are separate tasks.",
+  "order": "1797217022227106634",
+  "status": "completed",
+  "updated_at": "2026-12-16T01:17:50.804259100Z"
 }

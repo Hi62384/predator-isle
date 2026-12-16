@@ -1,11 +1,11 @@
 {
-  "id": "bb31283ac418dbaede08a905431d2de7",
   "category_id": "ee4cbc3f27d37d0966e6b76e6c3cc9aa",
-  "name": "world environment with settings and daynight cycle",
-  "description": "",
-  "order": "1797217022227106623",
-  "status": "needs_testing",
   "created_at": "2026-12-14T02:57:02.227106623Z",
-  "updated_at": "2026-12-14T03:20:36.630Z",
-  "notes": "Day/night, independent weather and ESC graphics presets and settings are integrated. Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test the full day/night transition, settings persistence and different quality levels."
+  "description": "",
+  "id": "bb31283ac418dbaede08a905431d2de7",
+  "name": "world environment with settings and daynight cycle",
+  "notes": "Day/night, independent weather and ESC graphics presets and settings are integrated. Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test the full day/night transition, settings persistence and different quality levels.",
+  "order": "1797217022227106623",
+  "status": "completed",
+  "updated_at": "2026-12-16T01:18:09.772244300Z"
 }
