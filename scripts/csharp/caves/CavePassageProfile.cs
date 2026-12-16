@@ -81,7 +81,7 @@ internal static class CavePassageProfile
         low=Math.Max(-y,Math.Max(radius-wide,y-size.Y-MaximumHeightExpansion*heightScale+
             0.0))-.002;
         high=Math.Max(FloorLimit(size,room)*FloorMask(radius,size,room)-y,
-            Math.Max(radius-narrow,y-size.Y-.12*heightScale+size.Y*.55*far*far)+.17)+.002;
+            Math.Max(radius-narrow,y-size.Y-.12*heightScale+size.Y*.55*Math.Pow(far,1.45))+.17)+.002;
     }
 
     // Local volumetric distortion is proportional to the smaller aperture.
