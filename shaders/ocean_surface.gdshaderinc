@@ -15,6 +15,9 @@ uniform float ocean_grid_intervals = 256.0;
 uniform sampler2D ocean_detail_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool ocean_detail_enabled = false;
 varying vec3 world_position;
+// Wave shading uses the original Fourier parameterization even when the
+// rendered vertex receives physical horizontal choppy displacement.
+varying vec2 ocean_reference_xz;
 // x = actual vertical displacement, yz = world-space slope. Interpolated
 // only in the dense part of the grid; both height and slope fade to zero
 // before the large outer triangles. No high-frequency vertex aliasing.
@@ -61,6 +64,7 @@ void vertex(){
         VERTEX.z=ocean_grid_axis(VERTEX.z,altitude);
     }
     world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+    ocean_reference_xz=world_position.xz;
     ocean_geometry=vec4(0.0);
     ocean_geometry_weight=0.0;
     ocean_chop_weight=0.0;
@@ -112,6 +116,16 @@ void vertex(){
             // Camera-dependent grid/slope offsets previously shifted the
             // foam itself at every grid snap. Keep foam attached to world XZ.
             VERTEX.y+=ocean_geometry.x;
+            // Horizontal orbital wave motion sharpens leading crests and
+            // compresses surface foam without stretching normal-map UVs.
+            // Fade with the same geometry and seabed clearance as height,
+            // and omit unresolved large outer grid intervals.
+            if(ocean_orbit_enabled&&mesh_footprint<1.75){
+                float lateral=1.0-smoothstep(24.0,57.0,edge);
+                if(lateral>.001)
+                    VERTEX.xz+=ocean_spectral_orbit(p,mesh_footprint)*
+                        amp*fade*attenuation*lateral;
+            }
         }
     }
     // The fragment compares scene depth to the displaced water surface.
@@ -170,7 +184,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
     float safe_depth=mix(depth,shore_field.r,shore_field.a);
     float attenuation=min(smoothstep(.08,1.65,safe_depth),max(safe_depth,0.0)*.68/max(amp*1.2,.001));
     attenuation=clamp(attenuation,0.0,1.0);
-    vec2 p=world_position.xz;
+    vec2 p=ocean_reference_xz;
     float t=ocean_time();
     vec4 surface=vec4(0.0);
     if(amp>0.0){

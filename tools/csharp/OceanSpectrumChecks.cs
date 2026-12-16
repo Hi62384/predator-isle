@@ -15,6 +15,28 @@ internal static class OceanSpectrumChecks
             double error=solver.VerifyAgainstDirect(time);
             require(error<1e-8,$"Ocean inverse FFT differs from direct Fourier evaluation at {time}: {error:G5}");
         }
+        // Third Fourier transform must produce real, coherent particle-orbit
+        // data in addition to the preexisting height/slope/whitecap texture.
+        byte[][] orbital=OceanSpectrumSolver.AllocateFrame();
+        var orbitField=OceanSpectrumSolver.AllocateFrame();
+        new OceanSpectrumSolver().Compute(1.4,orbitField,orbital);
+        for(int band=0;band<OceanSpectrumSolver.BandCount;band++)
+        {
+            int n=OceanSpectrumSolver.Spec(band).Size;
+            float[] field=new float[orbital[band].Length/sizeof(float)];
+            Buffer.BlockCopy(orbital[band],0,field,0,orbital[band].Length);
+            double mean=0,variance=0;
+            for(int i=0;i<n*n;i++)
+            {
+                double x=field[i*4],z=field[i*4+1];
+                require(double.IsFinite(x)&&double.IsFinite(z)&&x>=0&&x<=1&&z>=0&&z<=1,
+                    "Fourier horizontal orbital texture has out-of-range displacement.");
+                mean+=x+z;
+                variance+=(x-.5)*(x-.5)+(z-.5)*(z-.5);
+            }
+            require(Math.Abs(mean/(2*n*n)-.5)<.025&&variance/(2*n*n)>.0025,
+                "Fourier horizontal displacement lost its mean or expected energy.");
+        }
         byte[][] a=OceanSpectrumSolver.AllocateFrame(),b=OceanSpectrumSolver.AllocateFrame(),c=OceanSpectrumSolver.AllocateFrame();
         solver.Compute(1.4,a);solver.Compute(1.4,b);solver.Compute(2.15,c);
         byte[][] continuous=OceanSpectrumSolver.AllocateFrame(),fresh=OceanSpectrumSolver.AllocateFrame(),

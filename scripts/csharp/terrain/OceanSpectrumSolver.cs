@@ -7,7 +7,7 @@ namespace PredatorIsle.Terrain;
 /// <summary>
 /// Portable, deterministic spectral gravity/capillary waves. A bounded CPU
 /// worker evaluates Hermitian Fourier coefficients at their own dispersion
-/// frequencies and performs two packed inverse FFTs per cascade. No Godot
+/// frequencies and performs three packed inverse FFTs per cascade. No Godot
 /// or rendering API is used by the numerical solver.
 /// </summary>
 internal sealed class OceanSpectrumSolver
@@ -48,11 +48,14 @@ internal sealed class OceanSpectrumSolver
         return frame;
     }
 
-    internal void Compute(double time,byte[][] destination)
+    internal void Compute(double time,byte[][] destination,byte[][]? orbitDestination=null)
     {
         if(!double.IsFinite(time))throw new ArgumentOutOfRangeException(nameof(time));
         if(destination.Length!=BandCount)throw new ArgumentException("Invalid spectrum destination.");
-        for(int i=0;i<bands.Length;i++)bands[i].Compute(time,destination[i]);
+        if(orbitDestination is not null&&orbitDestination.Length!=BandCount)
+            throw new ArgumentException("Invalid orbital destination.",nameof(orbitDestination));
+        for(int i=0;i<bands.Length;i++)
+            bands[i].Compute(time,destination[i],orbitDestination?[i]);
     }
 
     // An independent direct-mode sum at selected lattice points catches
@@ -81,14 +84,14 @@ internal sealed class OceanSpectrumSolver
         // thresholded procedural-noise image on every frame.
         private readonly float[] foamHistory, foamNext;
         private double previousTime=double.NaN;
-        private readonly float[] pixels;
+        private readonly float[] pixels,orbitPixels;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
         internal Band(Specification specification)
         {
             spec=specification;n=spec.Size;
             heightCurvature=new Complex[n*n];slopes=new Complex[n*n];horizontal=new Complex[n*n];
-            roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
+            roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];orbitPixels=new float[MipFloatCount(n)];
             foamHistory=new float[n*n];foamNext=new float[n*n];
             int bits=0;
             for(int width=n;width>1;width/=2)bits++;
@@ -186,9 +189,11 @@ internal sealed class OceanSpectrumSolver
             double t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);
         }
 
-        internal void Compute(double time,byte[] destination)
+        internal void Compute(double time,byte[] destination,byte[]? orbitDestination)
         {
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
+            if(orbitDestination is not null&&orbitDestination.Length!=orbitPixels.Length*sizeof(float))
+                throw new ArgumentException("Invalid horizontal spectrum buffer size.",nameof(orbitDestination));
             Transform(time);
             double referenceK=Math.Tau*spec.Peak/spec.Period;
             double delta=double.IsFinite(previousTime)?time-previousTime:0;
@@ -251,6 +256,17 @@ internal sealed class OceanSpectrumSolver
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
                 pixels[p+3]=foamNext[i];
+                if(orbitDestination is not null)
+                {
+                    // A second RGBA float cascade carries the actual Fourier
+                    // particle orbit in metres, preserving complete normal and
+                    // whitecap channels in the original spectrum. The same
+                    // world-space UV and mip phase are used for both textures.
+                    orbitPixels[p]=(float)Math.Clamp(.5+.5*horizontal[i].Real*.43/1.16,0,1);
+                    orbitPixels[p+1]=(float)Math.Clamp(.5+.5*horizontal[i].Imaginary*.43/1.16,0,1);
+                    orbitPixels[p+2]=.5f;
+                    orbitPixels[p+3]=1f;
+                }
             }
             Array.Copy(foamNext,foamHistory,foamHistory.Length);
             previousTime=time;
@@ -267,10 +283,15 @@ internal sealed class OceanSpectrumSolver
                     int a=offset+4*(2*x+2*z*size)+c;
                     pixels[nextOffset+4*(x+z*next)+c]=(pixels[a]+pixels[a+4]+
                         pixels[a+4*size]+pixels[a+4*size+4])*.25f;
+                    if(orbitDestination is not null)
+                        orbitPixels[nextOffset+4*(x+z*next)+c]=(orbitPixels[a]+orbitPixels[a+4]+
+                            orbitPixels[a+4*size]+orbitPixels[a+4*size+4])*.25f;
                 }
                 size=next;offset=nextOffset;
             }
             Buffer.BlockCopy(pixels,0,destination,0,destination.Length);
+            if(orbitDestination is not null)
+                Buffer.BlockCopy(orbitPixels,0,orbitDestination,0,orbitDestination.Length);
         }
 
         internal double VerifyAgainstDirect(double time)
