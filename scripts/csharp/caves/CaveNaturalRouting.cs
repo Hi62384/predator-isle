@@ -25,7 +25,13 @@ internal static class CaveNaturalRouting
         bool tight=form<.32&&Math.Abs(a.Y-b.Y)<.015;
         double w=tight?1.30+variation*.35:form<.75?2.9+variation*.65:
             form<.91?4.0+variation*1.4:3.0+variation*.6;
-        double h=tight?2.70+variation*.35:form<.91?3.65+variation*.55:5.0+variation*1.0;
+        // Preserve the clearance proof's 2.7m tight minimum while making
+        // low passages the dominant case. Broad junctions remain uncommon
+        // and the already-varied chamber generator is unaffected.
+        double h=tight?2.70+variation*.35:
+            form<.75?3.15+variation*.62:
+            form<.91?3.65+variation*.72:
+            4.45+variation*.95;
         return new Vector2((float)Math.Min(width,w),(float)Math.Min(height,h));
     }
 
