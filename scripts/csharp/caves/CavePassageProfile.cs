@@ -41,6 +41,9 @@ internal static class CavePassageProfile
     }
     private static double WidthScale(Vector2 size,bool room)=>Math.Clamp(size.X/3.15,.35,room?1.5:1);
     private static double HeightScale(Vector2 size,bool room)=>Math.Clamp(size.Y/3.8,.50,room?1.5:1);
+    // Preserve differences between scallops and recesses while reducing the
+    // ordinary passage ceiling envelope. The retained floor core is unchanged.
+    private static double RoofRise(double rise,bool room)=>room?rise:Math.Max(.10,rise-.33);
     private static double FloorLimit(Vector2 size,bool room)=>room?Math.Clamp(size.Y*.12,.55,2.6):MaximumFloorRelief;
     private static double FloorMask(double radius,Vector2 size,bool room)
     {
@@ -62,7 +65,7 @@ internal static class CavePassageProfile
         // Low roof edges and irregular peaked/scalloped centers change the
         // cross section along and around the entire passage.
         double drop=size.Y*(.26+.40*n.Joint)*radial*radial;
-        double roof=y-size.Y-(.20+1.25*n.Roof*n.Roof+.45*n.Detail+.40*n.Joint*n.Joint)*HeightScale(size,room)+drop;
+        double roof=y-size.Y-RoofRise(.20+1.25*n.Roof*n.Roof+.45*n.Detail+.40*n.Joint*n.Joint,room)*HeightScale(size,room)+drop;
         double bevel=.18+.50*n.Joint;
         double blend=Math.Max(bevel-Math.Abs(side-roof),0);
         double surface=Math.Max(side,roof)+blend*blend/(4*bevel);
@@ -76,10 +79,10 @@ internal static class CavePassageProfile
         double baseWidth=size.X*Taper(y,size.Y);
         double narrow=baseWidth+.10*widthScale,wide=baseWidth+MaximumWidthExpansion*widthScale;
         double near=Math.Min(1,radius/Math.Max(.1,wide)),far=Math.Min(1,radius/Math.Max(.1,narrow));
-        low=Math.Max(-y,Math.Max(radius-wide,y-size.Y-MaximumHeightExpansion*heightScale+
+        low=Math.Max(-y,Math.Max(radius-wide,y-size.Y-RoofRise(MaximumHeightExpansion,room)*heightScale+
             size.Y*.26*near*near))-.002;
         high=Math.Max(FloorLimit(size,room)*FloorMask(radius,size,room)-y,
-            Math.Max(radius-narrow,y-size.Y-.20*heightScale+size.Y*.66*far*far)+.17)+.002;
+            Math.Max(radius-narrow,y-size.Y-RoofRise(.20,room)*heightScale+size.Y*.66*far*far)+.17)+.002;
     }
 
     // Local volumetric distortion is proportional to the smaller aperture.
