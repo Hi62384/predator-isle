@@ -51,7 +51,11 @@ internal static class CaveWalkingMorphology
             var grain=(tangent*MathF.Cos(turn)+side*MathF.Sin(turn)).Normalized();
             // Choose morphology independently rather than cycle through the
             // same repeating fissure/gallery/vault sequence on every reach.
-            int form=Math.Min(2,(int)(R(9)*3));
+            // Preserve occasional tall fracture halls and vaults while making
+            // low, irregular passages the dominant ordinary silhouette.
+            // Geological form is sampled per reach, not alternated by index.
+            double formDraw=R(9);
+            int form=formDraw<.50?0:formDraw<.82?1:2;
             // Skip occasional bands entirely; they are the narrow connections
             // between larger voids, not another decorative displacement.
             int next=Math.Min(points.Length-1,end+5+(int)(R(8)*10));
@@ -60,7 +64,10 @@ internal static class CaveWalkingMorphology
             float radius=form==0?Math.Max(width+1,6+(float)R(4)*3):
                 form==1?Math.Max(width+4,12+(float)R(4)*8):Math.Max(width+5,15+(float)R(4)*9);
             radius=Math.Min(MaximumRadius,radius);
-            float requested=form==0?18+(float)R(5)*14:
+            // Fractures should not all become narrow 20–35 m shafts.
+            // The vault tail retains the tall silhouettes; modest fissures
+            // and oblique galleries now occupy most of the network.
+            float requested=form==0?Math.Max(room+1,6+(float)R(5)*7):
                 form==1?Math.Max(room+1,8+(float)R(5)*6):22+(float)R(5)*14;
             // A gallery crosses the path at an oblique angle and spreads into
             // one side. A fissure rises along a slanted joint. A vault has a
