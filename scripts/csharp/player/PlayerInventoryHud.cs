@@ -152,6 +152,8 @@ public partial class PlayerInventoryHud : CanvasLayer
     private Texture2D? Art(ResourceKind kind)
     {
         if (kind == ResourceKind.None) return null;
+        var authored=ResourceInventoryIcons.Dedicated(kind);
+        if(authored is not null)return authored;
         if (!icons.TryGetValue(kind, out var icon)) { icon = ResourceInventoryIcons.Create(kind); icons[kind] = icon; }
         return icon;
     }
