@@ -79,7 +79,7 @@ public partial class PlayerInventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         Inventory.Changed -= ScheduleRefresh;
-        foreach (var texture in icons.Values) texture?.Dispose();
+        // Shared imported textures are owned by Godot ResourceLoader, not this HUD.
         icons.Clear();
     }
 

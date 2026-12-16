@@ -9,7 +9,7 @@ namespace PredatorIsle.Player;
 /// Dedicated authored transparent icon textures. Inventory visuals never
 /// instantiate world resources, 3D viewports or dropped-item meshes.
 /// Godot caches the imported textures by path across the hotbar and inventory.
-/// Add future resource art as assets/inventory/icons/{kind}.png.
+/// Add future resource art as assets/inventory/icons/{kind}.svg.
 /// </summary>
 internal static class ResourceInventoryIcons
 {
@@ -21,7 +21,7 @@ internal static class ResourceInventoryIcons
         if(kind==ResourceKind.None||DisplayServer.GetName()=="headless")return null;
         if(Cache.TryGetValue(kind,out var cached)&&GodotObject.IsInstanceValid(cached))
             return cached;
-        string path=Directory+kind.ToString().ToLowerInvariant()+".png";
+        string path=Directory+kind.ToString().ToLowerInvariant()+".svg";
         if(!ResourceLoader.Exists(path))
         {
             GD.PushWarning("Missing dedicated resource icon: "+path);
