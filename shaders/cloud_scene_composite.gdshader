@@ -66,7 +66,13 @@ void fragment(){
         low=raymarch_cloud(origin,dir,interval,weather,light,atmosphere_transmission(2.0,sun_dir.y),
             day,moon,min(predator_sky_quality,1.0),jitter,pixel_cone);
     }
-    vec4 clouds=cloud_altitude(origin)>9.0&&dir.y<0.0?high+low*(1.0-high.a):low+high*(1.0-low.a);
+    // Composite the two cloud shells in ray-distance order, not in an
+    // altitude-dependent branch. A camera crossing 9 km must not suddenly
+    // reverse the order of the same two physical cloud layers.
+    bool high_first=high_interval.x<interval.x;
+    vec4 near_cloud=high_first?high:low;
+    vec4 far_cloud=high_first?low:high;
+    vec4 clouds=near_cloud+far_cloud*(1.0-near_cloud.a);
     if(clouds.a<.001)discard;
     vec3 color=diffuse_sky_shoulder(clouds.rgb/max(clouds.a,.001));
     if(OUTPUT_IS_SRGB)color=max(vec3(1.055)*pow(max(color,vec3(0.0)),vec3(.416666667))-.055,vec3(0));
