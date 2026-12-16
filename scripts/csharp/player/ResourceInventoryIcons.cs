@@ -1,37 +1,32 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace PredatorIsle.Player;
 
 /// <summary>
-/// Dedicated authored item artwork shared by every inventory surface.
-/// Godot's resource cache owns the imported texture; do not duplicate
-/// ImageTexture allocations per HUD instance or render dropped meshes.
+/// Dedicated transparent resource artwork. The Godot resource cache owns the
+/// imported textures, so HUD/hotbar/crafting can all reference the same image
+/// without downloading it from the GPU and allocating a duplicate texture.
+/// Future resource types need a matching lowercase SVG in this directory.
 /// </summary>
 internal static class ResourceInventoryIcons
 {
     internal const int Size = 192;
     private const string Directory = "res://assets/ui/resource_icons/";
-    private static readonly Dictionary<ResourceKind, Texture2D> Cache = new();
-    private static readonly HashSet<ResourceKind> Missing = new();
 
     internal static Texture2D? Create(ResourceKind kind)
     {
         if (!InventoryResources.IsValid(kind)) return null;
-        if (Cache.TryGetValue(kind, out var cached)) return cached;
-        if (Missing.Contains(kind)) return null;
-
-        string path = Directory + kind.ToString().ToLowerInvariant() + ".svg";
-        var texture = ResourceLoader.Load<Texture2D>(path, cacheMode: ResourceLoader.CacheMode.Reuse);
-        if (texture is null)
-        {
-            Missing.Add(kind);
+        var path = Directory + kind.ToString().ToLowerInvariant() + ".svg";
+        // Imported resources are cached by Godot across HUD instances.
+        // Do not call GetImage or ImageTexture.CreateFromImage: those force a
+        // costly GPU readback and allocate another GPU texture per HUD.
+        var icon = ResourceLoader.Load<Texture2D>(path);
+        if (icon is null)
             GD.PushWarning("Missing authored inventory icon: " + path);
-            return null;
-        }
-        Cache[kind] = texture;
-        return texture;
+        return icon;
     }
 
     internal static Task<bool> Bake(Node host, IReadOnlyDictionary<ResourceKind, Texture2D?> icons)
