@@ -75,6 +75,9 @@ internal sealed class OceanSpectrumSolver
         private readonly Complex[] roots;
         private readonly int[] reverse;
         private readonly float[] pixels;
+        // Whitewater persists in the moving spectral lattice between FFT updates.
+        private readonly float[] foam, foamNext;
+        private double previousTime=double.NaN;
         private readonly int n;
         private const double Gravity=9.81,Capillary=.000074;
         internal Band(Specification specification)
@@ -82,6 +85,7 @@ internal sealed class OceanSpectrumSolver
             spec=specification;n=spec.Size;
             heightCurvature=new Complex[n*n];slopes=new Complex[n*n];
             roots=new Complex[n];reverse=new int[n];pixels=new float[MipFloatCount(n)];
+            foam=new float[n*n];foamNext=new float[n*n];
             int bits=0;
             for(int width=n;width>1;width/=2)bits++;
             for(int i=0;i<n;i++)
@@ -104,10 +108,24 @@ internal sealed class OceanSpectrumSolver
                 double radial=Math.Sqrt(ix*ix+iz*iz);
                 if(radial<spec.Low||radial>spec.High||Math.Abs(Math.Atan2(iz,ix))>spec.DirectionSpread)continue;
                 double theta=Math.Atan2(iz,ix);
-                double envelope=Math.Exp(-.5*Math.Pow(Math.Log(radial/spec.Peak)/.43,2));
-                double primary=Math.Pow(Math.Max(0,Math.Cos(theta)),2.1);
-                double crossing=.24*Math.Pow(Math.Max(0,Math.Cos(theta+.86)),4);
-                double weight=envelope*(.08+primary+crossing)/Math.Max(radial,1);
+                // JONSWAP peaked gravity spectrum with a frequency-dependent
+                // Hasselmann/Longuet-Higgins-style directional lobe. Adapted
+                // from 2Retr0/GodotOceanWaves (MIT; see third_party notice).
+                // The final RMS normalization preserves the game's amplitude bound.
+                double kWave=radial*Math.Tau/spec.Period;
+                double omegaWave=Math.Sqrt(Gravity*kWave+Capillary*kWave*kWave*kWave);
+                double peakOmega=Math.Sqrt(Gravity*Math.Tau*spec.Peak/spec.Period);
+                double sigma=omegaWave<=peakOmega?.07:.09;
+                double peakEnhancement=Math.Exp(-Math.Pow(omegaWave-peakOmega,2)/
+                    (2*sigma*sigma*peakOmega*peakOmega));
+                double jonswap=Math.Pow(omegaWave,-5)*
+                    Math.Exp(-1.25*Math.Pow(peakOmega/omegaWave,4))*Math.Pow(3.3,peakEnhancement);
+                double ratio=omegaWave/peakOmega;
+                double directionalPower=2*Math.Clamp(omegaWave<=peakOmega?
+                    6.97*Math.Pow(ratio,4.06):9.77*Math.Pow(ratio,-2.33),.6,16);
+                double primary=Math.Pow(Math.Abs(Math.Cos(theta*.5)),directionalPower);
+                double crossing=.18*Math.Pow(Math.Abs(Math.Cos((theta+.86)*.5)),directionalPower*.75);
+                double weight=jonswap*(.035+primary+crossing)*omegaWave/Math.Max(kWave,.0001);
                 double amplitude=Math.Sqrt(weight)*Math.Sqrt(-2*Math.Log(Math.Max(1e-9,random.NextDouble())));
                 double phase=random.NextDouble()*Math.Tau;
                 double kx=ix*Math.Tau/spec.Period,kz=iz*Math.Tau/spec.Period;
@@ -171,11 +189,27 @@ internal sealed class OceanSpectrumSolver
             double t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);
         }
 
+        private float PreviousFoam(float x,float z)
+        {
+            int x0=(int)MathF.Floor(x),z0=(int)MathF.Floor(z);
+            float fx=x-x0,fz=z-z0;
+            int xa=((x0%n)+n)%n,xb=(xa+1)%n;
+            int za=((z0%n)+n)%n,zb=(za+1)%n;
+            float a=foam[xa+za*n]+(foam[xb+za*n]-foam[xa+za*n])*fx;
+            float b=foam[xa+zb*n]+(foam[xb+zb*n]-foam[xa+zb*n])*fx;
+            return a+(b-a)*fz;
+        }
+
         internal void Compute(double time,byte[] destination)
         {
             if(destination.Length!=pixels.Length*sizeof(float))throw new ArgumentException("Invalid spectrum buffer size.");
+            // Reset temporal storage for seeks, discontinuous time, or first solve.
+            double dt=double.IsFinite(previousTime)&&time>previousTime&&time-previousTime<=2.0?
+                time-previousTime:0.0;
             Transform(time);
             double referenceK=Math.Tau*spec.Peak/spec.Period;
+            float drift=(float)(Math.Min(7.0,0.5*Math.Sqrt(Gravity/referenceK))*dt*n/spec.Period);
+            float decay=(float)Math.Exp(-dt*.60),growth=(float)(1-Math.Exp(-dt*4.0));
             for(int i=0;i<n*n;i++)
             {
                 double h=heightCurvature[i].Real,compression=heightCurvature[i].Imaginary;
@@ -196,8 +230,26 @@ internal sealed class OceanSpectrumSolver
                 pixels[p]=(float)Math.Clamp(.5+.5*height/(spec.Cap*1.16),0,1);
                 pixels[p+1]=(float)Math.Clamp(.5+.5*first*gx/spec.SlopeRange,0,1);
                 pixels[p+2]=(float)Math.Clamp(.5+.5*first*gz/spec.SlopeRange,0,1);
-                pixels[p+3]=(float)ResolveWhitecapCoverage(coverage);
+                float breaker=(float)ResolveWhitecapCoverage(coverage);
+                // Backtrace existing foam along dominant group velocity; retain
+                // breaking crests, spread gently and recede at a bounded rate.
+                float whiteness=breaker;
+                if(dt>0.0){
+                    float x=i%n,z=i/n;
+                    float old=PreviousFoam(x-drift,z-drift*.22f);
+                    float neighbors=(PreviousFoam(x-drift-1,z-drift*.22f)+
+                        PreviousFoam(x-drift+1,z-drift*.22f)+
+                        PreviousFoam(x-drift,z-drift*.22f-1)+
+                        PreviousFoam(x-drift,z-drift*.22f+1))*.25f;
+                    float spreading=(float)(1-Math.Exp(-dt*1.7))*.13f;
+                    float retained=MathF.Lerp(old,neighbors,spreading)*decay;
+                    whiteness=Math.Clamp(Math.Max(breaker*.58f,retained+(breaker-retained)*growth),0,1);
+                }
+                foamNext[i]=whiteness;
+                pixels[p+3]=whiteness;
             }
+            Array.Copy(foamNext,foam,foam.Length);
+            previousTime=time;
             // Prefilter positive coverage, not a threshold applied to an
             // averaged normal. Every mip is a true area average and the
             // coarsest foam texel preserves mean coverage exactly.
