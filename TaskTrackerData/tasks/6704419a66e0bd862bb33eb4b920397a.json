@@ -4,8 +4,10 @@
   "name": "water shaders",
   "description": "",
   "order": "1797217022227106627",
-  "status": "needs_testing",
+  "status": "working_on",
   "created_at": "2026-12-14T02:57:02.227106627Z",
-  "updated_at": "2026-12-14T03:20:36.630Z",
-  "notes": "Dynamic FFT ocean, shoreline foam and runup, and wet sand are integrated. Eight initial and five integrated checks passed, including native sky, shore and hands, Vulkan, C# and player checks. Test shore movement, close and distant waves, and flight views. Reference fidelity and hardware FPS still need approval."
+  "updated_at": "2026-12-16T02:40:26.011994Z",
+  "notes": "GodotOceanWaves-inspired FFT whitecaps advect, spread and decay. Native Compatibility and Mobile ocean suites and foam conservation passed. Captures still show distant shore steps and a horizon band. Visual acceptance remains open.",
+  "branch": "codex/visual-overhaul",
+  "latest_commit": "601862678dc12e665dab3bd87bafce7247b6a2ba"
 }
