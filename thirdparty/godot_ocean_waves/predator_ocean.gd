@@ -40,8 +40,8 @@ func advance(delta: float) -> bool:
 
 func bind_water(material: ShaderMaterial) -> void:
 	if material.shader.resource_path.ends_with("/godot_ocean_waves/water.gdshader"):
-		material.set_shader_parameter(&"water_color", Color(0.1, 0.15, 0.18))
-		material.set_shader_parameter(&"foam_color", Color(0.73, 0.67, 0.62))
+		material.set_shader_parameter(&"water_color", Color(0.025, 0.30, 0.405))
+		material.set_shader_parameter(&"foam_color", Color(0.68, 0.73, 0.75))
 		material.set_shader_parameter(&"displacements", displacement)
 		material.set_shader_parameter(&"normals", normals)
 		return
