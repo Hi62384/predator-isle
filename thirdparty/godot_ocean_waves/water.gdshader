@@ -22,6 +22,9 @@ uniform sampler2DArray normals : hint_normal; // Each layer represents one wave 
 
 #include "res://shaders/cave_ocean_mask.gdshaderinc"
 #include "res://shaders/ocean_shore_field.gdshaderinc"
+#include "res://shaders/ocean_shore_wave.gdshaderinc"
+varying vec4 surf; // slope, crest compression and shoreward blend
+varying vec3 sea_packet; // smooth world-space phase offset and amplitude
 uniform sampler2D wave_depth : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 depth_origin;
 varying vec3 ocean_position;
@@ -29,19 +32,29 @@ varying float wave_height;
 varying float foam_factor;
 varying float fresnel;
 
+vec3 wave_packet(vec2 p,float t) {
+	vec2 bend = sin(vec2(dot(p,vec2(.009,.016)),dot(p,vec2(-.013,.008)))) * 9.0
+		+ sin(vec2(dot(p,vec2(.031,-.021)),dot(p,vec2(.018,.027)))) * 2.3;
+	return vec3(bend, mix(.62,1.13,ocean_shore_group(p,t)));
+}
+
 void vertex() {
 	// Stretch only the outermost ring to cover the game camera's far plane.
 	vec2 local = VERTEX.xz - MODEL_MATRIX[3].xz;
 	VERTEX.xz += step(vec2(255.5), abs(local)) * sign(local) * 65536.0;
 	UV = VERTEX.xz;
+	float t = ocean_shore_time();
+	sea_packet = wave_packet(UV,t);
 	float distance_factor = min(exp(-(length(VERTEX.xz - CAMERA_POSITION_WORLD.xz) - 150.0)*0.007), 1.0); // Displacement amonut falls off after 150m.
 
 	// Read displacements from displacement maps.
 	vec3 displacement = vec3(0);
 	for (uint i = 0U; i < num_cascades; ++i) {
 		vec4 scales = map_scales[i];
-		displacement += texture(displacements, vec3(UV*scales.xy, float(i))).xyz * scales.z;
+		vec2 point = UV + sea_packet.xy * (1.0 - float(i)*.73);
+		displacement += texture(displacements, vec3(point*scales.xy, float(i))).xyz * scales.z;
 	}
+	displacement *= sea_packet.z;
 	vec4 shore = ocean_shore_sample(UV);
 	// Blend published seafloor depths, never wave amplitudes from two grids.
 	vec2 grid = (UV - depth_origin) / 5.0;
@@ -54,6 +67,26 @@ void vertex() {
 	float radius = length(UV - CAMERA_POSITION_WORLD.xz);
 	float fade = smoothstep(0.25, 5.0, depth) * (1.0 - smoothstep(150.0, 245.0, radius));
 	if (ocean_shore_required) displacement *= fade;
+	surf = vec4(0.0);
+	float offshore = max(-shore.g,0.0);
+	if (shore.a > .01 && offshore < 52.0 && shore.r > .03 && shore.g <= 0.0) {
+		// Signed distance decreases as a crest approaches the local beach.
+		vec2 step_x = vec2(2.0,0.0);
+		vec2 outward = .25 * vec2(
+			ocean_shore_sample(UV-step_x).g - ocean_shore_sample(UV+step_x).g,
+			ocean_shore_sample(UV-step_x.yx).g - ocean_shore_sample(UV+step_x.yx).g);
+		float weight = shore.a * ocean_coast_blend(offshore,min(shore.r,3.0),outward);
+		if (weight > 0.0) {
+			// Limit oblique phase drift and vary individual wave arrivals.
+			float arrival = t - 4.6*ocean_shore_phase_offset(UV)
+				+ .62*sin(dot(UV,vec2(.087,-.052)) + .32*t)
+				+ .31*sin(dot(UV,vec2(-.14,.093)) - .51*t);
+			vec4 wave = ocean_coast_wave(UV,arrival,offshore,shore.r,outward);
+			float height = wave.x * min(1.0,shore.r*.58);
+			displacement = mix(displacement,vec3(0.0,height,0.0),weight*.92);
+			surf = vec4(wave.yzw,weight);
+		}
+	}
 	VERTEX += displacement * distance_factor;
 	wave_height = displacement.y;
 	ocean_position = VERTEX;
@@ -93,22 +126,37 @@ vec4 texture_bicubic(in sampler2DArray sampler, in vec3 uvw) {
 void fragment() {
 	if (dry_cave_ground(ocean_position) || ocean_shore_blocked(ocean_position.xz)) discard;
 	float map_size = float(textureSize(normals, 0).x);
-	float dist = length(VERTEX.xz);
+	float dist = length(VERTEX);
+	float footprint = max(length(dFdx(UV)),length(dFdy(UV)));
+	// The horizon ring has very long triangles. Evaluate packets in world
+	// space here so interpolation cannot stretch them across kilometres.
+	vec3 packet = wave_packet(UV,ocean_shore_time());
 	// Read foam and normal information from normal maps.
 	vec3 gradient = vec3(0);
 	for (uint i = 0U; i < num_cascades; ++i) {
 		vec4 scales = map_scales[i];
-		vec3 coords = vec3(UV*scales.xy, float(i));
+		vec2 point = UV + packet.xy * (1.0 - float(i)*.73);
+		vec3 coords = vec3(point*scales.xy, float(i));
 		float ppm = map_size * min(scales.x, scales.y); // Pixels per meter
 		// Mix between bicubic and bilinear filtering depending on the world space pixels per meter.
 		// This is dependent on the tile size as well as displacement/normal map resolution.
-		gradient += mix(texture_bicubic(normals, coords), texture(normals, coords), min(1.0, ppm*0.1)).xyw * vec3(scales.ww, 1.0);
+		float resolved = 1.0 / (1.0 + footprint * (.19 + .65*float(i)));
+		gradient += mix(texture_bicubic(normals, coords), texture(normals, coords), min(1.0, ppm*0.1)).xyw * vec3(scales.ww, 1.0) * resolved;
 	}
 
-	foam_factor = smoothstep(0.0, 1.0, gradient.z*0.75) * exp(-dist*0.0075);
+	gradient *= packet.z;
+	float breaker = 0.0;
+	if (surf.w > .001) {
+		float time = ocean_shore_time();
+		float patches = ocean_foam_noise(UV*.19+vec2(.09,-.06)*time);
+		float crest = smoothstep(.08,.58,surf.z+.24*(patches-.5)+.09*gradient.z);
+		breaker = crest * ocean_foam_web(UV,time,footprint,patches) * smoothstep(.12,.76,patches);
+	}
+	gradient.xy = mix(gradient.xy, surf.xy + .43*gradient.xy, surf.w);
+	foam_factor = mix(smoothstep(0.0, 1.0, gradient.z*0.75), breaker, surf.w) / (1.0 + dist*.0018);
 	ALBEDO = mix(water_color.rgb, foam_color.rgb, foam_factor);
 
-	gradient *= mix(0.015, normal_strength, exp(-dist*0.0175)); // Blend normal with terrain normal as distance increases.
+	gradient *= normal_strength * mix(.36, 1.0, exp(-dist*.002));
 	NORMAL = (VIEW_MATRIX * vec4(normalize(vec3(-gradient.x, 1.0, -gradient.y)), 0.0)).xyz;
 
 	fresnel = mix(pow(1.0 - dot(VIEW, NORMAL), 5.0*exp(-2.69*roughness)) / (1.0 + 22.7*pow(roughness, 1.5)), 1.0, REFLECTANCE);
@@ -139,6 +187,13 @@ void light() {
 	float microfacet_distribution = ggx_distribution(dot(NORMAL, halfway), roughness);
 	float geometric_attenuation = 1.0 / (1.0 + light_mask + view_mask);
 	SPECULAR_LIGHT += fresnel * microfacet_distribution * geometric_attenuation / (4.0 * dot_nv + 0.1) * ATTENUATION;
+	// A narrow solar reflection rides the moving wave normals.
+	if (LIGHT_IS_DIRECTIONAL) {
+		float alignment = clamp(dot(NORMAL,halfway),0.0,1.0);
+		float glitter = .23*pow(alignment,128.0) + 3.5*pow(alignment,1500.0);
+		SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * glitter * (1.0-foam_factor)
+			* smoothstep(0.0,.12,dot_nl) * geometric_attenuation;
+	}
 
 	// --- DIFFUSE ---
 	const vec3 sss_modifier = vec3(0.55,1.28,1.15); // Cyan light through wave crests.

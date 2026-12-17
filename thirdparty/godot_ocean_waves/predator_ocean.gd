@@ -10,8 +10,9 @@ var elapsed := 0.0
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1234
-	# main.tscn: period, wind speed/direction, fetch, spread, whitecap, foam
-	for spec in [[88,10,20,150,0.2,0.5,8], [57,5,15,150,0.4,0.5,0], [16,20,20,550,0.4,0.25,3]]:
+	# Long swell, crossing wind sea and short ripples. Keep the seed stable
+	# across terrain publications so the wave field never restarts.
+	for spec in [[173,11,19,175,0.36,0.43,6], [61,7,-34,95,0.57,0.39,4], [19,5,67,40,0.72,0.23,1]]:
 		var cascade := WaveCascadeParameters.new()
 		cascade.tile_length = Vector2.ONE * spec[0]
 		cascade.wind_speed = spec[1]
@@ -40,6 +41,11 @@ func advance(delta: float) -> bool:
 
 func bind_water(material: ShaderMaterial) -> void:
 	if material.shader.resource_path.ends_with("/godot_ocean_waves/water.gdshader"):
+		var scales := PackedVector4Array()
+		for i in cascades.size():
+			var uv := Vector2.ONE / cascades[i].tile_length
+			scales.append(Vector4(uv.x, uv.y, [0.88, 0.68, 0.10][i], [1.0, 0.85, 0.32][i]))
+		material.set_shader_parameter(&"map_scales", scales)
 		material.set_shader_parameter(&"water_color", Color(0.025, 0.30, 0.405))
 		material.set_shader_parameter(&"foam_color", Color(0.68, 0.73, 0.75))
 		material.set_shader_parameter(&"displacements", displacement)

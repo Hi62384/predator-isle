@@ -897,6 +897,17 @@ public partial class PlayerMovementCheck : Node3D
         }
         camera.LookAt(coast+seaDirection*60+Vector3.Down*8,Vector3.Up);
         await Capture("02-reported-coast",true);
+        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"shore-wave-route")>=0)
+        {
+            camera.GlobalPosition = coast + seaDirection*9 + Vector3.Up*16;
+            camera.LookAt(camera.GlobalPosition + seaDirection*.35f + Vector3.Down,Vector3.Up);
+            for(int step=0;step<=48;step++)
+            {
+                await Draw();
+                if(step%12==0)await Capture($"shore-wave-{step:D2}");
+            }
+            camera.GlobalPosition=coast;
+        }
         if(Array.IndexOf(OS.GetCmdlineUserArgs(),"visual-overhaul-route")>=0 ||
            Array.IndexOf(OS.GetCmdlineUserArgs(),"ocean-repair-route")>=0)
         {
@@ -989,6 +1000,25 @@ public partial class PlayerMovementCheck : Node3D
                     if (step%6==0) await Capture($"ocean-land-{coastEye.Y}-{step:D2}");
                 }
             }
+        }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-sun-route") >= 0)
+        {
+            var eye=new Vector3(-256,226,-3151);
+            await TeleportAndRequire(eye,90,"Ocean solar reflection");
+            foreach(int hour in new[]{14,17})
+            {
+                weather.PreviewTime(hour);
+                await Draw();
+                var sun=weather.GetNode<DirectionalLight3D>("../Sun").GlobalBasis.Z;
+                for(int step=0;step<16;step++)
+                {
+                    camera.GlobalPosition=eye+Vector3.Right*step;
+                    camera.LookAt(camera.GlobalPosition+new Vector3(sun.X,-Math.Max(.22f,sun.Y),sun.Z),Vector3.Up);
+                    await Draw();
+                    if(step%8==0)await Capture($"ocean-sun-{hour}-{step}");
+                }
+            }
+            weather.PreviewTime(14);
         }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-stream-route") >= 0)
         {
