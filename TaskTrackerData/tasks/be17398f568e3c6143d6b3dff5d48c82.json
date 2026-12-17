@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "C# curve-normal port failed the compound seam regression in Actions 49977149675; restored the previous smoothing implementation and retained the regression. Migrated signed-triangle volume, surface area and centroid measurement to C#. Current build and runtime checks are pending. Remaining family ports and catalog image review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
+  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. The curve seam regression reported zero split side vertices with both the C# and original GDScript smoothers on indexed meshes. Updated the regression to also count shared indexed side vertices, preserving its normal and hard-edge checks. New CI is pending. Remaining family ports and catalog image review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T04:53:10.771Z",
+  "updated_at": "2026-12-17T05:08:38.830Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "df036324c0b51e46904791ed7878ea3c36744e28"
+  "latest_commit": "2f1cdd1daf2ba493911be63241d8a9567f35cb4b"
 }
