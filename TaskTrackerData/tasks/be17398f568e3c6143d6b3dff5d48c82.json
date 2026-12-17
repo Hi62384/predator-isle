@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Ported compound archery selective curve normal smoothing to C# and added the existing compound curve normals and GLB reimport regression to CI. Earlier shared geometry, projectile, device, camp and contact migrations passed Item Studio CI. This checkpoint's checks, remaining item-family ports and visual review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
+  "notes": "C# curve-normal port failed the compound seam regression in Actions 49977149675; restored the previous smoothing implementation and retained the regression. Migrated signed-triangle volume, surface area and centroid measurement to C#. Current build and runtime checks are pending. Remaining family ports and catalog image review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T04:37:41.505Z",
+  "updated_at": "2026-12-17T04:53:10.771Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "23308b6fb6b725f2c333b50beefcfeec47c9496f"
+  "latest_commit": "df036324c0b51e46904791ed7878ea3c36744e28"
 }
