@@ -18,6 +18,7 @@ internal sealed class OceanSpectrumPlayback : IDisposable
     private readonly ImageTexture?[][] textures={new ImageTexture?[3],new ImageTexture?[3]};
     private readonly List<ShaderMaterial> consumers=new(5);
     private Task<double>? pending;
+    private Node? upstream;
     private double requested,fromTime,toTime,playbackTime;
     private int currentSlot;
     private bool initialized,disposed,faulted;
@@ -26,12 +27,22 @@ internal sealed class OceanSpectrumPlayback : IDisposable
     internal int PublishedFrames{get;private set;}
     internal double Time=>playbackTime;
 
+    internal void StartUpstream(Node owner)
+    {
+        if (RenderingServer.GetRenderingDevice() is null) return;
+        var script = GD.Load<GDScript>("res://thirdparty/godot_ocean_waves/predator_ocean.gd");
+        if (script?.New().AsGodotObject() is not Node node) return;
+        owner.AddChild(node);
+        upstream = node;
+    }
+
     internal void Attach(ShaderMaterial material)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         if(consumers.Contains(material))return;
         consumers.Add(material);
-        if(initialized)Bind(material,Fraction());
+        if (upstream is not null && PublishedFrames >= 2) upstream.Call("bind_water", material);
+        else if(initialized)Bind(material,Fraction());
     }
     private void Request(double time)
     {
@@ -94,6 +105,17 @@ internal sealed class OceanSpectrumPlayback : IDisposable
     internal void Advance(double delta,double startTime=0)
     {
         if(disposed||faulted||!double.IsFinite(delta)||delta<=0)return;
+        if (upstream is not null)
+        {
+            if (upstream.Call("advance", delta).AsBool() && ++PublishedFrames == 2)
+            {
+                initialized = true;
+                GD.Print("GodotOceanWaves GPU ocean active");
+                foreach (var material in consumers)
+                    if (GodotObject.IsInstanceValid(material)) upstream.Call("bind_water", material);
+            }
+            return;
+        }
         try
         {
             if(!initialized)
@@ -141,6 +163,8 @@ internal sealed class OceanSpectrumPlayback : IDisposable
         // Retire it before releasing any owning scene resources.
         try{pending?.GetAwaiter().GetResult();}catch(Exception){/* Already reported by Advance, if observed. */}
         pending=null;
+        if (GodotObject.IsInstanceValid(upstream)) upstream!.QueueFree();
+        upstream = null;
         consumers.Clear();
         foreach(var slot in textures)foreach(var texture in slot)texture?.Dispose();
     }

@@ -362,6 +362,7 @@ public partial class ChunkTerrain
             ocean_wave_geometry&&(float)P("wave_height")>0)
         {
             dynamicOceanSpectrum=new OceanSpectrumPlayback();
+            dynamicOceanSpectrum.StartUpstream(this);
             foreach(var consumer in new[]{oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial})
                 if(consumer is not null)dynamicOceanSpectrum.Attach(consumer);
         }

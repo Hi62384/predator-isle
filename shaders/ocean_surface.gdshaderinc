@@ -111,6 +111,15 @@ void vertex(){
             // Camera-dependent grid/slope offsets previously shifted the
             // foam itself at every grid snap. Keep foam attached to world XZ.
             VERTEX.y+=ocean_geometry.x;
+            if (upstream_ocean_enabled) {
+                vec2 lateral = vec2(0.0);
+                lateral += textureLod(upstream_ocean_displacements, vec3(p / 307.0, 0.0), 0.0).xz * .62;
+                lateral += textureLod(upstream_ocean_displacements, vec3(p / 137.0, 1.0), 0.0).xz * .36;
+                lateral += textureLod(upstream_ocean_displacements, vec3(p / 53.0, 2.0), 0.0).xz * .21;
+                // Keep the terrain-defined intersection stable in the shallows.
+                VERTEX.xz += lateral * amp * fade * attenuation * smoothstep(5.0, 14.0, swell_depth)
+                    * (1.0 - smoothstep(.4, 2.0, mesh_footprint));
+            }
         }
     }
 }
