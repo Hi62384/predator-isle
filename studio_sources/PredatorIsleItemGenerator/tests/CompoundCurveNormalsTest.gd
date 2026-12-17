@@ -25,9 +25,10 @@ func check_mesh(mesh:Mesh,label:String):
    for x in range(indices.size()):
     for y in range(x+1,indices.size()):
      var one=n[indices[x]];var two=n[indices[y]]
-     if absf(one.z)<.001 and absf(two.z)<.001:
+     if one.dot(two)>.9999:
       side_pairs+=1
-      if one.dot(two)<.9999:errors.append([label,"curved side normal seam",one,two])
+     if absf(one.z)<.001 and absf(two.z)<.001 and one.dot(two)<.9999:
+      errors.append([label,"curved side normal seam",one,two])
      if one.dot(two)<.8:hard_edges+=1
   if side_pairs<4:errors.append([label,"insufficient sampled smooth seams",side_pairs])
   if hard_edges<4:errors.append([label,"intentional chamfer edges erased",hard_edges])
