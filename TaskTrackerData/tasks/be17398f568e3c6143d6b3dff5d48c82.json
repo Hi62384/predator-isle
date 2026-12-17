@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. C# build, both studio launches, 220 catalog generations and 472 native captures passed on 2f1cdd1daf2b. Compound curve regression failed because shared vertices have rotated normals; updated its indexed-vertex sampling while retaining finite-normal and hard-edge checks. Rerun pending. Remaining item-family ports and visual review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
+  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. Actions 49982826986 passed studio launches, 220 catalog generations and 472 captures, but failed two reimported GLB curve seam samples. Updated the test to count matching normals at split vertices independent of orientation. Rerun pending. Remaining item-family ports and rendered-image review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T05:20:15.368Z",
+  "updated_at": "2026-12-17T05:40:01.779Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "f6996c5c6a0ae2df3ca93c5b7b843bf51eaee955"
+  "latest_commit": "2fbf094a20c7ab3322784d33e99313cf3d6031e3"
 }
