@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. Actions 49985487772 passed C# build and run 49985487794 passed both studio launches and all Item Studio regressions, including compound GLB normals. Native catalog capture is running. Prior checkpoint passed 220 catalog generations and 472 captures. Remaining item-family ports and rendered-image review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
+  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. On 2fbf094a20c7, C# build and embedded studio Actions passed, including 30 compound curve/GLB normal checks, 220 catalog cases and 472 native captures. Terrain Actions failed while verifying canonical cave assets. Remaining item-family ports and review of rendered images remain open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T05:53:38.087Z",
+  "updated_at": "2026-12-17T05:59:04.977Z",
   "branch": "codex/item-studio-generator-migration",
   "latest_commit": "2fbf094a20c7ab3322784d33e99313cf3d6031e3"
 }
