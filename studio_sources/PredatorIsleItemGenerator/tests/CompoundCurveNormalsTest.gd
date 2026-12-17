@@ -12,6 +12,15 @@ func check_mesh(mesh:Mesh,label:String):
    var key="%d,%d,%d"%[roundi(v[j].x*1000000),roundi(v[j].y*1000000),roundi(v[j].z*1000000)]
    if not groups.has(key):groups[key]=[]
    groups[key].append(j)
+  # Indexed meshes share one vertex across adjacent faces after SurfaceTool indexing.
+  # Count those shared side vertices as smooth seams alongside split UV vertices.
+  var references={}
+  var mesh_indices:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+  for vertex_index in mesh_indices:
+   references[vertex_index]=int(references.get(vertex_index,0))+1
+  for vertex_index in references:
+   if references[vertex_index]>1 and absf(n[vertex_index].z)<.001:
+    side_pairs+=1
   for indices in groups.values():
    for x in range(indices.size()):
     for y in range(x+1,indices.size()):
