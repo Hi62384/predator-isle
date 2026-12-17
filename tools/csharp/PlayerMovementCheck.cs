@@ -952,6 +952,63 @@ public partial class PlayerMovementCheck : Node3D
                 }
             }
         }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-visibility-route") >= 0)
+        {
+            var eye = new Vector3(-11215,885,5440);
+            await TeleportAndRequire(eye,90,"Ocean visibility location");
+            var ocean = terrain.GetNode<MeshInstance3D>("InfiniteWater");
+            var bounds = ocean.CustomAabb;
+            for (int step = 0; step <= 48; step++)
+            {
+                var direction = new Vector3(0,-.32f,-1).Rotated(Vector3.Up,Mathf.Tau*step/48);
+                camera.LookAt(eye+direction,Vector3.Up);
+                terrain._update_water_position();
+                Require(bounds.HasPoint(eye + direction * 2800 - ocean.GlobalPosition),
+                    "Ocean bounds miss visible sea at heading step "+step);
+                if (step == 0)
+                {
+                    try
+                    {
+                        ocean.CustomAabb = default;
+                        await Capture("ocean-original-bounds");
+                    }
+                    finally { ocean.CustomAabb = bounds; }
+                }
+                await Draw();
+                if (step % 6 == 0) await Capture($"ocean-turn-{step:D2}");
+            }
+            foreach (var coastEye in new[]{new Vector3(-11473,401,6276),new Vector3(-11441,185,6714),new Vector3(-2615,8,-2645)})
+            {
+                await TeleportAndRequire(coastEye,90,"Ocean terrain intersection");
+                for (int step=0; step<24; step++)
+                {
+                    camera.GlobalPosition = coastEye + Vector3.Right * step;
+                    camera.LookAt(camera.GlobalPosition + new Vector3(0,coastEye.Y<10?-.15f:-1,-1).Rotated(Vector3.Up,Mathf.Tau*step/24),Vector3.Up);
+                    terrain._update_water_position();
+                    await Draw();
+                    if (step%6==0) await Capture($"ocean-land-{coastEye.Y}-{step:D2}");
+                }
+            }
+        }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-stream-route") >= 0)
+        {
+            var start = new Vector3(-1774,21,-8301);
+            await TeleportAndRequire(start,90,"Fast ocean flight");
+            var revision=terrain.committed_revision;
+            for(int step=0;step<96;step++)
+            {
+                camera.GlobalPosition=start+new Vector3(step*4,0,-step*7);
+                camera.LookAt(camera.GlobalPosition+new Vector3(.4f,-.45f,-1),Vector3.Up);
+                await Draw();
+                if(step%8==0)await Capture($"ocean-stream-{step:D2}");
+            }
+            // Local patches publish while moving. The full revision catches up
+            // only once the last requested ring has finished streaming.
+            deadline.Restart();
+            while(terrain.committed_revision==revision && deadline.Elapsed.TotalSeconds<60)await Draw();
+            Require(terrain.committed_revision!=revision,"Terrain did not finish streaming after fast ocean flight.");
+            await Capture("ocean-stream-settled");
+        }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-repair-route") >= 0)
         {
             var reports = new Vector3[] { new(-940,163,-1878), new(-2615,80,-2645),

@@ -79,6 +79,7 @@ public partial class ChunkTerrain
         oceanBaseMaterial=oceanRefractedMaterial=oceanFarMaterial=null;
         oceanShoreRenderer=null;oceanShorePlan=null;oceanShoreNextScan=0;oceanShoreLastFocus=Vector2.Inf;
         oceanShoreField=null;oceanShoreImage=null;oceanShoreTexture=null;
+        waveDepthTexture=null;
         oceanShoreFieldNextScan=oceanShoreFieldLastScan=0;oceanShoreFieldBound=oceanShoreConstraintBound=false;
         if(oceanPresentationTime>0&&DisplayServer.GetName()!="headless"&&!authority_only)
             RenderingServer.GlobalShaderParameterSet("predator_ocean_time",-1f);

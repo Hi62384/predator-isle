@@ -112,10 +112,10 @@ internal sealed class OceanShorePlan
 
     // Sample exactly the triangles used by the published fine ring grid.
     // No conversion of Godot packed arrays, no additional canonical query.
-    internal static bool TryHeight(TerrainRingMeshGeometry.Data data,Vector2 point,out float height)
+    internal static bool TryHeight(TerrainRingMeshGeometry.Data data,Vector2 point,out float height,bool allowCoarse=false)
     {
         height=0;
-        if(data.Patch.Key.Z!=0||data.Products is not {} products||
+        if((!allowCoarse&&data.Patch.Key.Z!=0)||data.Products is not {} products||
             !data.Patch.Contains(point.X,point.Y))return false;
         var axis=data.Topology.Axis.Span;
         int row=axis.Length;

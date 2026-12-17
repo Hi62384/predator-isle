@@ -381,6 +381,11 @@ public partial class ChunkTerrain
             const string assets = "res://thirdparty/godot_ocean_waves/";
             var surface = (ShaderMaterial)GD.Load<ShaderMaterial>(assets+"mat_water.tres").Duplicate();
             _water.Mesh = GD.Load<ArrayMesh>(assets+"clipmap_high.obj");
+            // Match water.gdshader's expanded outer ring. At altitude the
+            // camera can see the horizon while missing the entire source mesh.
+            const float extent = 256f + 65536f;
+            _water.CustomAabb = new Aabb(new Vector3(-extent, -32, -extent),
+                new Vector3(2 * extent, 64, 2 * extent));
             surface.SetShaderParameter("ocean_shore_required", nested_rings);
             _water.MaterialOverride = surface;
             _water.SortingOffset = 999f;

@@ -11,6 +11,44 @@ public partial class ChunkTerrain
     private OceanShoreField? oceanShoreField;
     private Image? oceanShoreImage;
     private ImageTexture? oceanShoreTexture;
+    private ImageTexture? waveDepthTexture;
+    private const int DepthSide=129;
+    private readonly float[] waveDepths=new float[DepthSide*DepthSide];
+    private void PublishWaveDepth(Vector3 eye)
+    {
+        if(ringLayout is null || _water?.MaterialOverride is not ShaderMaterial surface)return;
+        // Cover the full clipmap plus a movement margin between scans.
+        const float spacing=5f;
+        var origin=(new Vector2(eye.X,eye.Z)/spacing).Floor()*spacing-Vector2.One*320;
+        double size=ringLayout.BaseSize;
+        for(int z=0;z<DepthSide;z++)
+        for(int x=0;x<DepthSide;x++)
+        {
+            var p=origin+new Vector2(x,z)*spacing;
+            var owner=CommittedSurface(new Vector2I((int)Math.Floor(p.X/size),(int)Math.Floor(p.Y/size)));
+            waveDepths[z*DepthSide+x]=owner is not null && OceanShorePlan.TryHeight(owner,p,out float h,true)
+                ?Math.Clamp((float)water_level-h,0,12):0;
+        }
+        // A missing or dry tile must not create a vertical wall in the
+        // displaced surface. Limit recovery to one metre per grid step,
+        // propagating shallower depths only, so dry samples remain dry.
+        for(int i=0;i<waveDepths.Length;i++)
+        {
+            if(i%DepthSide!=0)waveDepths[i]=Math.Min(waveDepths[i],waveDepths[i-1]+1);
+            if(i>=DepthSide)waveDepths[i]=Math.Min(waveDepths[i],waveDepths[i-DepthSide]+1);
+        }
+        for(int i=waveDepths.Length-1;i>=0;i--)
+        {
+            if(i%DepthSide!=DepthSide-1)waveDepths[i]=Math.Min(waveDepths[i],waveDepths[i+1]+1);
+            if(i+DepthSide<waveDepths.Length)waveDepths[i]=Math.Min(waveDepths[i],waveDepths[i+DepthSide]+1);
+        }
+        var bytes=System.Runtime.InteropServices.MemoryMarshal.AsBytes(waveDepths.AsSpan()).ToArray();
+        using var image=Image.CreateFromData(DepthSide,DepthSide,false,Image.Format.Rf,bytes);
+        if(waveDepthTexture is null)waveDepthTexture=ImageTexture.CreateFromImage(image);
+        else waveDepthTexture.Update(image);
+        surface.SetShaderParameter("wave_depth",waveDepthTexture);
+        surface.SetShaderParameter("depth_origin",origin);
+    }
     private ulong oceanShoreFieldNextScan,oceanShoreFieldLastScan;
     private bool oceanShoreFieldBound,oceanShoreConstraintBound;
     internal double LastOceanShoreFieldMilliseconds{get;private set;}
@@ -132,6 +170,7 @@ public partial class ChunkTerrain
         float elapsed=(float)Math.Max(0,oceanPresentationTime-oceanShoreFieldPreviousTime);
         oceanShoreFieldPreviousTime=oceanPresentationTime;
         oceanShoreFieldLastScan=now;oceanShoreFieldNextScan=now+500000;
+        PublishWaveDepth(eye);
         oceanShoreField??=new OceanShoreField();
         float time=(float)oceanPresentationTime*Math.Clamp((float)P("wave_speed"),0,5);
         oceanShoreField.Rebuild(new Vector2(eye.X,eye.Z),(float)water_level,time,elapsed,

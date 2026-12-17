@@ -22,6 +22,8 @@ uniform sampler2DArray normals : hint_normal; // Each layer represents one wave 
 
 #include "res://shaders/cave_ocean_mask.gdshaderinc"
 #include "res://shaders/ocean_shore_field.gdshaderinc"
+uniform sampler2D wave_depth : filter_linear, repeat_disable, hint_default_black;
+uniform vec2 depth_origin;
 varying vec3 ocean_position;
 varying float wave_height;
 varying float foam_factor;
@@ -41,10 +43,17 @@ void vertex() {
 		displacement += texture(displacements, vec3(UV*scales.xy, float(i))).xyz * scales.z;
 	}
 	vec4 shore = ocean_shore_sample(UV);
-	// At the beach, keep troughs above the seabed while the shore atlas streams.
-	float near_field = 1.0 - smoothstep(46.0, 78.0, length(UV - CAMERA_POSITION_WORLD.xz));
-	float depth_fade = ocean_shore_vertex_fade(shore, max(2.0, abs(displacement.y)));
-	displacement *= mix(1.0, depth_fade, near_field);
+	// Blend published seafloor depths, never wave amplitudes from two grids.
+	vec2 grid = (UV - depth_origin) / 5.0;
+	float edge = max(abs(grid.x - 64.0), abs(grid.y - 64.0));
+	float depth = textureLod(wave_depth, (grid + 0.5) / 129.0, 0.0).r;
+	depth *= 1.0 - smoothstep(58.0, 64.0, edge);
+	// Fine coverage changes abruptly at chunk boundaries. It can constrain
+	// shallow water but must never switch a crest straight to full height.
+	depth = mix(depth, min(depth, max(shore.r, 0.0)), shore.a);
+	float radius = length(UV - CAMERA_POSITION_WORLD.xz);
+	float fade = smoothstep(0.25, 5.0, depth) * (1.0 - smoothstep(150.0, 245.0, radius));
+	if (ocean_shore_required) displacement *= fade;
 	VERTEX += displacement * distance_factor;
 	wave_height = displacement.y;
 	ocean_position = VERTEX;
