@@ -897,7 +897,8 @@ public partial class PlayerMovementCheck : Node3D
         }
         camera.LookAt(coast+seaDirection*60+Vector3.Down*8,Vector3.Up);
         await Capture("02-reported-coast",true);
-        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"visual-overhaul-route")>=0)
+        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"visual-overhaul-route")>=0 ||
+           Array.IndexOf(OS.GetCmdlineUserArgs(),"ocean-repair-route")>=0)
         {
             Vector3 along=seaDirection.Cross(Vector3.Up);
             for(int step=1;step<=16;step++)
@@ -954,7 +955,7 @@ public partial class PlayerMovementCheck : Node3D
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-repair-route") >= 0)
         {
             var reports = new Vector3[] { new(-940,163,-1878), new(-2615,80,-2645),
-                new(-1101,280,-1846), new(-329,57,-1448), new(-418,48,-264) };
+                new(-1101,280,-1846), new(-329,57,-1448), new(-418,48,-264), new(-2,31,-243) };
             for (int index = 0; index < reports.Length; index++)
             {
                 var reportPosition = reports[index];
@@ -966,6 +967,13 @@ public partial class PlayerMovementCheck : Node3D
                     terrain._update_water_position();
                     await Draw();
                     if (step % 8 == 0) await Capture($"ocean-report-{index + 1}-step-{step:D2}");
+                }
+                if (index == 1)
+                {
+                    camera.GlobalPosition = new Vector3(reportPosition.X, (float)terrain.water_level + 10, reportPosition.Z);
+                    camera.LookAt(camera.GlobalPosition + new Vector3(.086f,-.174f,.981f), Vector3.Up);
+                    terrain._update_water_position();
+                    await Capture("ocean-demo-angle",true);
                 }
             }
         }

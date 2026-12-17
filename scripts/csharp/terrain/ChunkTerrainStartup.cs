@@ -376,14 +376,30 @@ public partial class ChunkTerrain
             ExtraCullMargin=5f,
             Mesh=CreateOceanPlane(material,geometry)
         };
+        if(dynamicOceanSpectrum?.HasUpstream == true)
+        {
+            const string assets = "res://thirdparty/godot_ocean_waves/";
+            var surface = (ShaderMaterial)GD.Load<ShaderMaterial>(assets+"mat_water.tres").Duplicate();
+            _water.Mesh = GD.Load<ArrayMesh>(assets+"clipmap_high.obj");
+            surface.SetShaderParameter("ocean_shore_required", nested_rings);
+            _water.MaterialOverride = surface;
+            _water.SortingOffset = 999f;
+            dynamicOceanSpectrum.Attach(surface);
+        }
         AddChild(_water);
         _update_water_position();
     }
     public void _update_water_position()
     {
-        if (_water?.Mesh is not PlaneMesh plane) return;
+        if (_water is null) return;
         var camera = GetViewport().GetCamera3D();
         var center = camera?.GlobalPosition ?? target?.GlobalPosition ?? GlobalPosition;
+        if (_water.Mesh is not PlaneMesh plane)
+        {
+            _water.GlobalPosition = new Vector3(Mathf.Ceil(center.X),(float)water_level,Mathf.Ceil(center.Z));
+            UpdateOceanShoreEffects(center);
+            return;
+        }
         float radius = (float)(TileSpan(maximum_lod) * 2.5);
         if (camera is not null)
         {

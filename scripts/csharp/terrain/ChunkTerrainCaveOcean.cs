@@ -153,7 +153,7 @@ public partial class ChunkTerrain
 
     private bool PrepareCaveOceanMask(D requested,bool allowSampling)
     {
-        if(authority_only || _water?.Mesh is not PlaneMesh plane || plane.Material is not ShaderMaterial material)
+        if(authority_only || (_water?.MaterialOverride ?? (_water?.Mesh as PlaneMesh)?.Material) is not ShaderMaterial material)
             return true;
         using var requestedKeys=(Godot.Collections.Array)requested.Keys;
         var cells=new HashSet<Vector2I>(requestedKeys.Select(key=>key.AsVector2I()));
@@ -268,7 +268,7 @@ public partial class ChunkTerrain
 
     internal void UpdateCaveOceanMask()
     {
-        if(_cave_streamer is null||authority_only||_water?.Mesh is not PlaneMesh plane||plane.Material is not ShaderMaterial material)return;
+        if(_cave_streamer is null||authority_only||(_water?.MaterialOverride ?? (_water?.Mesh as PlaneMesh)?.Material) is not ShaderMaterial material)return;
         // The previous ready flag only described the last requested mask.
         // It did not detect cells retired while other mouths stayed resident,
         // or masks replaced by an interleaved interior publication.

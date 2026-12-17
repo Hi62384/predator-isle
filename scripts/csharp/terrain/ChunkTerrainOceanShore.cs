@@ -92,7 +92,7 @@ public partial class ChunkTerrain
             material.SetShaderParameter("ocean_shore_map",oceanShoreTexture!);
             material.SetShaderParameter("ocean_shore_speed",(float)P("wave_speed"));
         }
-        Bind(oceanBaseMaterial);Bind(oceanRefractedMaterial);Bind(oceanFarMaterial);
+        Bind(_water?.MaterialOverride as ShaderMaterial);Bind(oceanBaseMaterial);Bind(oceanRefractedMaterial);Bind(oceanFarMaterial);
         Bind(_terrain_material);
         foreach(var entry in _lod_materials)
         {

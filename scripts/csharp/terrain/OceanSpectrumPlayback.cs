@@ -27,9 +27,14 @@ internal sealed class OceanSpectrumPlayback : IDisposable
     internal int PublishedFrames{get;private set;}
     internal double Time=>playbackTime;
 
+    internal bool HasUpstream => upstream is not null;
     internal void StartUpstream(Node owner)
     {
-        if (RenderingServer.GetRenderingDevice() is null) return;
+        var device = RenderingServer.GetRenderingDevice();
+        // A complete 1024-sample FFT row must fit in a single workgroup.
+        if (device is null ||
+            device.LimitGet(RenderingDevice.Limit.MaxComputeWorkgroupInvocations) < 1024 ||
+            device.LimitGet(RenderingDevice.Limit.MaxComputeWorkgroupSizeX) < 1024) return;
         var script = GD.Load<GDScript>("res://thirdparty/godot_ocean_waves/predator_ocean.gd");
         if (script?.New().AsGodotObject() is not Node node) return;
         owner.AddChild(node);
