@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. The curve seam regression reported zero split side vertices with both the C# and original GDScript smoothers on indexed meshes. Updated the regression to also count shared indexed side vertices, preserving its normal and hard-edge checks. New CI is pending. Remaining family ports and catalog image review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
+  "notes": "Migrated compound curve smoothing and mesh volume, area and centroid measurement to C#. C# build, both studio launches, 220 catalog generations and 472 native captures passed on 2f1cdd1daf2b. Compound curve regression failed because shared vertices have rotated normals; updated its indexed-vertex sampling while retaining finite-normal and hard-edge checks. Rerun pending. Remaining item-family ports and visual review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T05:08:38.830Z",
+  "updated_at": "2026-12-17T05:20:15.368Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "2f1cdd1daf2ba493911be63241d8a9567f35cb4b"
+  "latest_commit": "f6996c5c6a0ae2df3ca93c5b7b843bf51eaee955"
 }
