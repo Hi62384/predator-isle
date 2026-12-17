@@ -274,6 +274,7 @@ public partial class MigrationChecks : Node
                         if(resource is null||resource.GetMeta("signature","").AsString()!=signature){obsolete=true;continue;}
                         Require(worker.ReadStartupMap(cell) is not null,"Current startup cache has corrupt canonical bytes at "+cell);
                     }
+                    GD.Print("STARTUP_CAVE_RUNTIME_TARGET "+CaveWorkload.RuntimeStartupCacheDirectory);
                     GD.Print("STARTUP_CAVE_IDENTITY "+(obsolete?"STALE":"CURRENT")+" "+signature);
                     GetTree().Quit(obsolete?3:0);return;
                 }
