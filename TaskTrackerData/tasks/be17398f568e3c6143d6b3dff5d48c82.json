@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Migrated shared geometry, projectile and authored device families, camp geometry, and attachment contact checks to C#. Restored decorative-form StringName key compatibility. On 4adb4d1a614b, Actions runs 49710301621 and 49710301615 passed the C# build, both studio launches, all Item Studio regressions, 220 catalog generation cases and 472 native capture records with zero failures. Render ZIP artifact 16960031850 is available. Terrain run 49710301618 failed on the baked cave graph at (1, -1). Remaining item-family ports and review of the rendered images are open. Resumed remaining C# generator migration.",
+  "notes": "Ported compound archery selective curve normal smoothing to C# and added the existing compound curve normals and GLB reimport regression to CI. Earlier shared geometry, projectile, device, camp and contact migrations passed Item Studio CI. This checkpoint's checks, remaining item-family ports and visual review remain open. Terrain CI previously reported a baked cave graph mismatch at (1, -1).",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T04:36:15.201Z",
+  "updated_at": "2026-12-17T04:37:41.505Z",
   "branch": "codex/item-studio-generator-migration",
-  "latest_commit": "4adb4d1a614b34b0a7a3ff19ba521fb531d3e4b8"
+  "latest_commit": "23308b6fb6b725f2c333b50beefcfeec47c9496f"
 }
