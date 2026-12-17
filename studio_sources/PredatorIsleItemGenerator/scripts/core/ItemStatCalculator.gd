@@ -152,28 +152,11 @@ static func _component_volumes(node: Node, fallback_density: float, parent_scale
 		var volume = float(node.get_meta("volume_m3",0.0))
 		if volume>0:explicit+=1
 		if volume <= 0.0:
-			# Local closed triangle soup signed volume. Thin sheets fall back to shell area estimate.
-			var signed_volume = 0.0
-			var centroid_sum:=Vector3.ZERO
-			var area = 0.0
-			for s in node.mesh.get_surface_count():
-				var a = node.mesh.surface_get_arrays(s)
-				var vertices: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-				var indices = a[Mesh.ARRAY_INDEX]
-				var count = indices.size() if indices != null and indices.size()>0 else vertices.size()
-				for i in range(0,count-2,3):
-					var p: Vector3 = vertices[indices[i] if indices != null and indices.size()>0 else i]
-					var q: Vector3 = vertices[indices[i+1] if indices != null and indices.size()>0 else i+1]
-					var r: Vector3 = vertices[indices[i+2] if indices != null and indices.size()>0 else i+2]
-					var tetra_volume:float=p.dot(q.cross(r))/6.0
-					signed_volume += tetra_volume
-					centroid_sum += (p+q+r)*(.25*tetra_volume)
-					area += (q-p).cross(r-p).length()*0.5
-			volume = absf(signed_volume)
-			if volume < area*0.0002: volume = area*0.001;shell+=1
-			else:
-				triangle+=1
-				if absf(signed_volume)>1e-12:centroid=centroid_sum/signed_volume
+			var measurement:Dictionary=geometry_metrics.MeasureMeshVolume(node.mesh)
+			volume=measurement.volume
+			centroid=measurement.centroid
+			if measurement.shell:shell+=1
+			else:triangle+=1
 		if not node.mesh.get_aabb().grow(.0001).has_point(centroid):centroid=node.mesh.get_aabb().get_center()
 		mass = volume*density*scale_factor
 		moment=(transform*centroid)*mass

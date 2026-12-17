@@ -44,17 +44,30 @@ jobs:
           set -e
           cat "$RUNNER_TEMP/cave-identity.log"
           if [ "$status" = 3 ] && grep -q 'STARTUP_CAVE_IDENTITY STALE' "$RUNNER_TEMP/cave-identity.log"; then
-            find data/caves -maxdepth 1 -type f -name '*.res' -delete
-            "$ENGINE" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves
+            stale=1
           else
             test "$status" = 0
             grep -q 'STARTUP_CAVE_IDENTITY CURRENT' "$RUNNER_TEMP/cave-identity.log"
+            stale=0
           fi
-          # An error in a current cache must never be papered over by a
-          # rebuild. This is the same independent byte and collision proof
-          # used by the publication workflow, not a relaxed test mode.
+          target="$(sed -n 's/^STARTUP_CAVE_RUNTIME_TARGET res:\/\/data\/caves\///p' "$RUNNER_TEMP/cave-identity.log")"
+          test -n "$target"
+          case "$target" in
+            linux-*) ;;
+            *) echo "Unexpected runtime cave cache target: $target" >&2; exit 1 ;;
+          esac
+          runtime_cache="data/caves/$target"
+          if [ ! -d "$runtime_cache" ] || [ "$stale" = 1 ]; then
+            # A shared cohort can have valid bytes from another numerical host.
+            # Bake into staging and verify this host's complete cohort below.
+            "$ENGINE" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves stage-runtime-cave-cache
+            test "$(find .godot/startup-cave-bake -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9
+            mkdir -p "$runtime_cache"
+            cp .godot/startup-cave-bake/*.res "$runtime_cache/"
+          fi
+          # A current runtime cohort must pass independent byte and collision checks.
           "$ENGINE" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
-          cp data/caves/*.res "$RUNNER_TEMP/verified-cave-startup/"
+          cp "$runtime_cache/"*.res "$RUNNER_TEMP/verified-cave-startup/"
           (cd "$RUNNER_TEMP/verified-cave-startup" && sha256sum *.res > SHA256SUMS)
       - name: Validate exact asset set
         run: |
