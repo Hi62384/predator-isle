@@ -951,6 +951,24 @@ public partial class PlayerMovementCheck : Node3D
                 }
             }
         }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-repair-route") >= 0)
+        {
+            var reports = new Vector3[] { new(-940,163,-1878), new(-2615,80,-2645),
+                new(-1101,280,-1846), new(-329,57,-1448), new(-418,48,-264) };
+            for (int index = 0; index < reports.Length; index++)
+            {
+                var reportPosition = reports[index];
+                await TeleportAndRequire(reportPosition, 90, $"Ocean report {index + 1}");
+                for (int step = 0; step < 32; step++)
+                {
+                    camera.GlobalPosition = reportPosition + new Vector3(step * .7f, -step * .6f, 0);
+                    camera.LookAt(camera.GlobalPosition + new Vector3(-.3f,-.8f,-1).Rotated(Vector3.Up, step * .025f), Vector3.Up);
+                    terrain._update_water_position();
+                    await Draw();
+                    if (step % 8 == 0) await Capture($"ocean-report-{index + 1}-step-{step:D2}");
+                }
+            }
+        }
         Require(terrain.DynamicOceanPublishedFrames>=3,"Live spectral publication stopped.");
         using var process=Process.GetCurrentProcess();
         return new D{["renderer"]=renderer,["adapter"]=RenderingServer.GetVideoAdapterName(),

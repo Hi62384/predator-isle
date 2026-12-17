@@ -10,13 +10,15 @@ var elapsed := 0.0
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1234
-	for period: float in [307.0, 137.0, 53.0]:
+	for period: float in [311.0, 149.0, 47.0]:
 		var cascade := WaveCascadeParameters.new()
 		cascade.tile_length = Vector2(period, period)
+		cascade.detail = 0.85
+		cascade.whitecap = 0.38
 		cascade.spectrum_seed = Vector2i(rng.randi_range(-10000, 10000), rng.randi_range(-10000, 10000))
 		cascade.time = 120.0 + PI * cascades.size()
 		cascades.append(cascade)
-	generator.map_size = 128
+	generator.map_size = 256
 	generator.init_gpu(cascades.size())
 	add_child(generator)
 	displacement.texture_rd_rid = generator.descriptors[&"displacement_map"].rid

@@ -6,7 +6,7 @@
  */
 
 #define PI           (3.141592653589793)
-#define MAX_MAP_SIZE (1024U)
+#define MAX_MAP_SIZE (256U)
 #define NUM_SPECTRA  (4U)
 
 layout(local_size_x = MAX_MAP_SIZE, local_size_y = 1, local_size_z = 1) in;
@@ -41,8 +41,6 @@ void main() {
 	const uint col = id.x;
 	const uint spectrum = gl_GlobalInvocationID.z; // The spectrum in the buffer to perform FFT on.
 	
-	if (gl_LocalInvocationID.x >= map_size) return;
-
 	ROW_SHARED(col, 0) = DATA_IN(id, spectrum);
 	for (uint stage = 0U; stage < num_stages; ++stage) {
 		barrier();

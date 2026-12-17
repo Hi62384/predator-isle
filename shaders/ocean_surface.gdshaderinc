@@ -111,15 +111,7 @@ void vertex(){
             // Camera-dependent grid/slope offsets previously shifted the
             // foam itself at every grid snap. Keep foam attached to world XZ.
             VERTEX.y+=ocean_geometry.x;
-            if (upstream_ocean_enabled) {
-                vec2 lateral = vec2(0.0);
-                lateral += textureLod(upstream_ocean_displacements, vec3(p / 307.0, 0.0), 0.0).xz * .62;
-                lateral += textureLod(upstream_ocean_displacements, vec3(p / 137.0, 1.0), 0.0).xz * .36;
-                lateral += textureLod(upstream_ocean_displacements, vec3(p / 53.0, 2.0), 0.0).xz * .21;
-                // Keep the terrain-defined intersection stable in the shallows.
-                VERTEX.xz += lateral * amp * fade * attenuation * smoothstep(5.0, 14.0, swell_depth)
-                    * (1.0 - smoothstep(.4, 2.0, mesh_footprint));
-            }
+
         }
     }
 }
@@ -147,7 +139,7 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
     const float cross_scale=1.0/37.7;
     vec4 cross_wave=textureGrad(ocean_detail_map,cross_rotation*warped*cross_scale+vec2(-.011,.006)*time+vec2(.31,.73),
         cross_rotation*warp_dx*cross_scale,cross_rotation*warp_dy*cross_scale);
-    float spectral_detail=ocean_spectrum_enabled?.28:1.0;
+    float spectral_detail=(ocean_spectrum_enabled || upstream_ocean_enabled)?.28:1.0;
     vec2 slope=((wide.rg*2.0-1.0)*.115+
         transpose(cross_rotation)*(cross_wave.rg*2.0-1.0)*.075)*broad_fade*spectral_detail;
     float macro=.5+.25*sin(dot(p,vec2(.0073,.0091))-time*.019)+.25*sin(dot(p,vec2(-.012,.0057))+time*.013);
@@ -188,7 +180,7 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
             swell=mix(swell*attenuation,coast*safe,blend*.83);
         }else swell*=attenuation;
         surface=swell*amp;
-        if(ocean_spectrum_enabled)surface.w=whitewater*amp;
+        if(ocean_spectrum_enabled || upstream_ocean_enabled)surface.w=whitewater*amp;
         // Actual resolved crest geometry supplies height near the player;
         // its shading follows the same spectral field at pixel resolution.
         float geometry_resolved=ocean_geometry_weight*(1.0-smoothstep(1.5,6.0,footprint));
@@ -207,7 +199,11 @@ vec4 ocean_surface_state(vec4 detail,float footprint,vec4 shore_field,float offs
 float ocean_whitecaps(vec4 detail,vec4 surface,float distance_to_eye,float footprint){
     if(wave_height<=0.0||!ocean_whitecaps_enabled)return 0.0;
     float amp=max(wave_height,.001),energy;
-    if(ocean_spectrum_enabled){
+    if(upstream_ocean_enabled){
+        // Use the simulated crest coverage without the legacy foam threshold.
+        energy = clamp(surface.w / amp, 0.0, 1.0)
+            * (1.0 - smoothstep(140.0, 760.0, distance_to_eye));
+    }else if(ocean_spectrum_enabled){
         // Coverage has already been evaluated before mip filtering. Treat
         // it linearly (Dupuy/Bruneton prefiltered whitecap principle):
         // thresholding averaged height/curvature causes apparent popping.
@@ -233,6 +229,7 @@ vec3 ocean_body_color(vec3 color,vec4 detail,float fresnel,float height){
     // No bright turquoise albedo boost at the horizon.
     float variation=mix(.88,1.08,detail.w);
     float crest_tint=smoothstep(.21,.67,height/max(wave_height,.001))*.12;
+    if (upstream_ocean_enabled) crest_tint *= 2.0;
     return mix(color*variation,shallow_color,crest_tint)*(1.0-.28*fresnel);
 }
 float ocean_surface_roughness(float foam,float footprint,float distance_to_eye){

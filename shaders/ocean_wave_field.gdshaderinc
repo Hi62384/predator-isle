@@ -8,12 +8,13 @@ uniform bool upstream_ocean_enabled = false;
 uniform sampler2DArray upstream_ocean_displacements : repeat_enable, filter_linear;
 uniform sampler2DArray upstream_ocean_normals : repeat_enable, filter_linear;
 
-vec4 upstream_ocean_band(vec2 p, float footprint, float period, float layer, float gain) {
-    vec3 uv = vec3(p / period, layer);
-    float fade = 1.0 - smoothstep(period / 128.0, period / 32.0, footprint);
+vec4 upstream_ocean_band(vec2 p, float footprint, float period, float layer, float gain, float angle) {
+    mat2 rotation = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
+    vec3 uv = vec3(rotation * p / period, layer);
+    float fade = 1.0 - smoothstep(period / 512.0, period / 84.0, footprint);
     float height = textureLod(upstream_ocean_displacements, uv, 0.0).y;
     vec4 normal_foam = textureLod(upstream_ocean_normals, uv, 0.0);
-    return vec4(height, normal_foam.xy, normal_foam.a) * (gain * fade);
+    return vec4(clamp(height, -2.0, 2.0), transpose(rotation) * clamp(normal_foam.xy, vec2(-1.5), vec2(1.5)), normal_foam.a * .55) * (gain * fade);
 }
 uniform sampler2D ocean_spectral_swell : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ocean_spectral_wind : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -132,9 +133,9 @@ vec4 ocean_evolving_band(sampler2D map,sampler2D next_map,vec2 p,float footprint
 }
 vec4 ocean_swell_low(vec2 p,float t,float footprint){
     if (upstream_ocean_enabled) {
-        return upstream_ocean_band(p, footprint, 307.0, 0.0, .62)
-             + upstream_ocean_band(p, footprint, 137.0, 1.0, .36)
-             + upstream_ocean_band(p, footprint, 53.0, 2.0, .21);
+        return upstream_ocean_band(p, footprint, 311.0, 0.0, .46, -.28)
+             + upstream_ocean_band(p, footprint, 149.0, 1.0, .31, .22)
+             + upstream_ocean_band(p, footprint, 47.0, 2.0, .16, .67);
     }
     if(!ocean_spectrum_enabled)return ocean_swell_legacy(p,t,footprint);
     if(ocean_spectrum_dynamic){
