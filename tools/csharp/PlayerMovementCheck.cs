@@ -1001,6 +1001,31 @@ public partial class PlayerMovementCheck : Node3D
                 }
             }
         }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "fft-beach-route") >= 0)
+        {
+            var beach=new Vector3(-1328,11,-724);
+            await TeleportAndRequire(beach,90,"FFT beach");
+            var outward=Vector3.Forward;
+            double bottom=double.PositiveInfinity;
+            for(int i=0;i<24;i++)
+            {
+                var d=Vector3.Forward.Rotated(Vector3.Up,i*Mathf.Tau/24);
+                double h=terrain._get_height(beach.X+50*d.X,beach.Z+50*d.Z);
+                if(h<bottom){bottom=h;outward=d;}
+            }
+            camera.LookAt(beach+outward*26+Vector3.Down*8,Vector3.Up);
+            await Capture("fft-beach");
+            camera.GlobalPosition=beach+outward*10+Vector3.Up*24;
+            camera.LookAt(camera.GlobalPosition+outward*.18f+Vector3.Down,Vector3.Up);
+            for(int i=0;i<=36;i++)
+            {
+                await Draw();
+                if(i%9==0)await Capture($"fft-beach-{i:D2}");
+            }
+            camera.GlobalPosition=beach+outward*550+Vector3.Up*690;
+            camera.LookAt(camera.GlobalPosition+outward*.6f+Vector3.Down,Vector3.Up);
+            await Capture("fft-altitude");
+        }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-sun-route") >= 0)
         {
             var eye=new Vector3(-256,226,-3151);

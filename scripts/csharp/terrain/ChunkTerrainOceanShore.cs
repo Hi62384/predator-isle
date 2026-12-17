@@ -203,6 +203,8 @@ public partial class ChunkTerrain
     private void UpdateOceanShoreEffects(Vector3 eye)
     {
         UpdateOceanShoreField(eye);
+        // The FFT surface generates its own breaking crests.
+        if(dynamicOceanSpectrum?.HasUpstream==true)return;
         if(DisplayServer.GetName()=="headless"||!nested_rings||!ocean_shore_detail||!ocean_wave_geometry||
             !ocean_breaking_waves||authority_only||_teleport_pending||_water is not {Visible:true}||
             !eye.IsFinite()||eye.Y<water_level-.5||eye.Y>water_level+22||

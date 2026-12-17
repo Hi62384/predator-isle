@@ -22,9 +22,9 @@ uniform sampler2DArray normals : hint_normal; // Each layer represents one wave 
 
 #include "res://shaders/cave_ocean_mask.gdshaderinc"
 #include "res://shaders/ocean_shore_field.gdshaderinc"
-#include "res://shaders/ocean_shore_wave.gdshaderinc"
-varying vec4 surf; // slope, crest compression and shoreward blend
-varying vec3 sea_packet; // smooth world-space phase offset and amplitude
+// Offshore distance, outward normal and refraction weight.
+varying vec4 coast;
+uniform vec2 spectrum_axis[MAX_CASCADES];
 uniform sampler2D wave_depth : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 depth_origin;
 varying vec3 ocean_position;
@@ -32,10 +32,73 @@ varying float wave_height;
 varying float foam_factor;
 varying float fresnel;
 
-vec3 wave_packet(vec2 p,float t) {
-	vec2 bend = sin(vec2(dot(p,vec2(.009,.016)),dot(p,vec2(-.013,.008)))) * 9.0
-		+ sin(vec2(dot(p,vec2(.031,-.021)),dot(p,vec2(.018,.027)))) * 2.3;
-	return vec3(bend, mix(.62,1.13,ocean_shore_group(p,t)));
+
+// Adjacent triangles share two randomized samples. Fade the third to zero
+// at the edge, so neither a tile boundary nor a camera move resets phase.
+vec3 lattice(vec2 p, out vec2 a, out vec2 b, out vec2 c) {
+	vec2 q = vec2(p.x - .57735027*p.y, 1.15470054*p.y) / 104.0;
+	vec2 cell = floor(q);
+	vec2 f = fract(q);
+	bool upper = f.x + f.y > 1.0;
+	a = cell + (upper ? vec2(1.0) : vec2(0.0));
+	b = cell + vec2(1,0);
+	c = cell + vec2(0,1);
+	vec3 w = upper ? vec3(f.x+f.y-1.0,1.0-f.y,1.0-f.x) : vec3(1.0-f.x-f.y,f);
+	return normalize(w*w*(3.0-2.0*w));
+}
+
+mat2 basis2(vec2 axis) {
+	return mat2(axis, vec2(-axis.y,axis.x));
+}
+
+// xy stores the rotated sampling axis, zw a random phase in texture space.
+vec4 tile_frame(vec2 cell) {
+	vec2 axis = normalize(vec2(1.0,1.65*(ocean_foam_hash(cell)-.5)));
+	return vec4(axis, ocean_foam_hash(cell+31.2), ocean_foam_hash(cell-13.7));
+}
+
+vec3 read_fft(sampler2DArray maps, vec2 uv, uint layer, bool slopes) {
+	vec4 v = textureLod(maps,vec3(uv,float(layer)),0.0);
+	return slopes ? v.xyw : v.xzy;
+}
+
+vec3 open_sample(sampler2DArray maps, vec2 p, vec4 frame, uint layer, bool slopes) {
+	mat2 rotation = basis2(frame.xy);
+	vec3 v = read_fft(maps, rotation*p + frame.zw, layer, slopes);
+	return vec3(transpose(rotation)*v.xy,v.z);
+}
+
+vec3 spectrum(sampler2DArray maps, vec2 p, vec4 beach, bool slopes, float footprint) {
+	vec2 a,b,c;
+	vec3 w = lattice(p,a,b,c);
+	vec4 fa=tile_frame(a), fb=tile_frame(b), fc=tile_frame(c);
+	vec3 total=vec3(0.0);
+	for(uint i=0u;i<num_cascades;i++) {
+		vec4 scale=map_scales[i];
+		vec2 uv=p*scale.xy;
+		vec3 v = w.x*open_sample(maps,uv,fa,i,slopes)
+			+ w.y*open_sample(maps,uv,fb,i,slopes)
+			+ w.z*open_sample(maps,uv,fc,i,slopes);
+		if (beach.w > .001 && dot(beach.yz,beach.yz) > .0001) {
+			// Positive IFFT phase travels toward decreasing distance. Rotate
+			// each wind axis into that coordinate, then rotate vectors back.
+			// Two tangent projections avoid discontinuities at curved coasts.
+			vec2 n=normalize(beach.yz);
+			mat2 wind=basis2(spectrum_axis[i]);
+			vec3 x=read_fft(maps,wind*vec2(beach.x,p.y)*scale.xy,i,slopes);
+			vec3 z=read_fft(maps,wind*vec2(beach.x,p.x)*scale.xy,i,slopes);
+			x.xy=transpose(wind)*x.xy;
+			z.xy=transpose(wind)*z.xy;
+			x.xy=n*x.x+vec2(0,x.y);
+			z.xy=n*z.x+vec2(z.y,0);
+			vec2 weights=normalize(n*n);
+			vec3 incoming=weights.x*x+weights.y*z;
+			v=mix(v,incoming,beach.w);
+		}
+		float resolved=1.0/(1.0+footprint*(.19+.65*float(i)));
+		total+=v*(slopes ? vec3(scale.ww,1.0)*resolved : vec3(scale.z));
+	}
+	return total;
 }
 
 void vertex() {
@@ -43,19 +106,16 @@ void vertex() {
 	vec2 local = VERTEX.xz - MODEL_MATRIX[3].xz;
 	VERTEX.xz += step(vec2(255.5), abs(local)) * sign(local) * 65536.0;
 	UV = VERTEX.xz;
-	float t = ocean_shore_time();
-	sea_packet = wave_packet(UV,t);
-	float distance_factor = min(exp(-(length(VERTEX.xz - CAMERA_POSITION_WORLD.xz) - 150.0)*0.007), 1.0); // Displacement amonut falls off after 150m.
-
-	// Read displacements from displacement maps.
-	vec3 displacement = vec3(0);
-	for (uint i = 0U; i < num_cascades; ++i) {
-		vec4 scales = map_scales[i];
-		vec2 point = UV + sea_packet.xy * (1.0 - float(i)*.73);
-		displacement += texture(displacements, vec3(point*scales.xy, float(i))).xyz * scales.z;
-	}
-	displacement *= sea_packet.z;
 	vec4 shore = ocean_shore_sample(UV);
+	coast=vec4(0.0);
+	if(shore.a>.001 && shore.g<0.0 && shore.g> -58.0) {
+		vec2 dx=vec2(2,0);
+		vec2 n=.25*vec2(ocean_shore_sample(UV-dx).g-ocean_shore_sample(UV+dx).g,
+			ocean_shore_sample(UV-dx.yx).g-ocean_shore_sample(UV+dx.yx).g);
+		float confidence=smoothstep(.1,.6,length(n))*(1.0-smoothstep(1.4,2.5,length(n)));
+		coast=vec4(-shore.g,n,shore.a*confidence*(1.0-smoothstep(18.0,58.0,-shore.g)));
+	}
+	vec3 displacement=spectrum(displacements,UV,coast,false,0.0).xzy;
 	// Blend published seafloor depths, never wave amplitudes from two grids.
 	vec2 grid = (UV - depth_origin) / 5.0;
 	float edge = max(abs(grid.x - 64.0), abs(grid.y - 64.0));
@@ -66,94 +126,26 @@ void vertex() {
 	depth = mix(depth, min(depth, max(shore.r, 0.0)), shore.a);
 	float radius = length(UV - CAMERA_POSITION_WORLD.xz);
 	float fade = smoothstep(0.25, 5.0, depth) * (1.0 - smoothstep(150.0, 245.0, radius));
-	if (ocean_shore_required) displacement *= fade;
-	surf = vec4(0.0);
-	float offshore = max(-shore.g,0.0);
-	if (shore.a > .01 && offshore < 52.0 && shore.r > .03 && shore.g <= 0.0) {
-		// Signed distance decreases as a crest approaches the local beach.
-		vec2 step_x = vec2(2.0,0.0);
-		vec2 outward = .25 * vec2(
-			ocean_shore_sample(UV-step_x).g - ocean_shore_sample(UV+step_x).g,
-			ocean_shore_sample(UV-step_x.yx).g - ocean_shore_sample(UV+step_x.yx).g);
-		float weight = shore.a * ocean_coast_blend(offshore,min(shore.r,3.0),outward);
-		if (weight > 0.0) {
-			// Limit oblique phase drift and vary individual wave arrivals.
-			float arrival = t - 4.6*ocean_shore_phase_offset(UV)
-				+ .62*sin(dot(UV,vec2(.087,-.052)) + .32*t)
-				+ .31*sin(dot(UV,vec2(-.14,.093)) - .51*t);
-			vec4 wave = ocean_coast_wave(UV,arrival,offshore,shore.r,outward);
-			float height = wave.x * min(1.0,shore.r*.58);
-			displacement = mix(displacement,vec3(0.0,height,0.0),weight*.92);
-			surf = vec4(wave.yzw,weight);
-		}
+	if (ocean_shore_required) {
+		displacement *= fade;
+		// Bound troughs smoothly without clipping the tops of breaking waves.
+		float limit = max(.01, .65*depth);
+		float ratio = min(displacement.y,0.0)/limit;
+		displacement.y *= inversesqrt(1.0 + ratio*ratio);
 	}
-	VERTEX += displacement * distance_factor;
+	// Reduce horizontal chop as the wave shoals to prevent folded faces.
+	displacement.xz *= 1.0-.65*coast.w;
+	VERTEX += displacement;
 	wave_height = displacement.y;
 	ocean_position = VERTEX;
 }
 
-/** Filter weights for a cubic B-spline. */
-vec4 cubic_weights(float a) {
-	float a2 = a*a;
-	float a3 = a2*a;
-
-	float w0 =-a3     + a2*3.0 - a*3.0 + 1.0;
-	float w1 = a3*3.0 - a2*6.0         + 4.0;
-	float w2 =-a3*3.0 + a2*3.0 + a*3.0 + 1.0;
-	float w3 = a3;
-	return vec4(w0, w1, w2, w3) / 6.0;
-}
-
-/** Performs bicubic B-spline filtering on the provided sampler. */
-// Source: https://developer.nvidia.com/gpugems/gpugems2/part-iii-high-quality-rendering/chapter-20-fast-third-order-texture-filtering
-vec4 texture_bicubic(in sampler2DArray sampler, in vec3 uvw) {
-	vec2 dims = vec2(textureSize(sampler, 0).xy);
-	vec2 dims_inv = 1.0 / dims;
-	uvw.xy = uvw.xy*dims + 0.5;
-
-	vec2 fuv = fract(uvw.xy);
-	vec4 wx = cubic_weights(fuv.x);
-	vec4 wy = cubic_weights(fuv.y);
-
-	vec4 g = vec4(wx.xz + wx.yw, wy.xz + wy.yw);
-	vec4 h = (vec4(wx.yw, wy.yw) / g + vec2(-1.5, 0.5).xyxy + floor(uvw.xy).xxyy)*dims_inv.xxyy;
-	vec2 w = g.xz / (g.xz + g.yw);
-    return mix(
-		mix(texture(sampler, vec3(h.yw, uvw.z)), texture(sampler, vec3(h.xw, uvw.z)), w.x),
-		mix(texture(sampler, vec3(h.yz, uvw.z)), texture(sampler, vec3(h.xz, uvw.z)), w.x), w.y);
-}
-
 void fragment() {
 	if (dry_cave_ground(ocean_position) || ocean_shore_blocked(ocean_position.xz)) discard;
-	float map_size = float(textureSize(normals, 0).x);
-	float dist = length(VERTEX);
-	float footprint = max(length(dFdx(UV)),length(dFdy(UV)));
-	// The horizon ring has very long triangles. Evaluate packets in world
-	// space here so interpolation cannot stretch them across kilometres.
-	vec3 packet = wave_packet(UV,ocean_shore_time());
-	// Read foam and normal information from normal maps.
-	vec3 gradient = vec3(0);
-	for (uint i = 0U; i < num_cascades; ++i) {
-		vec4 scales = map_scales[i];
-		vec2 point = UV + packet.xy * (1.0 - float(i)*.73);
-		vec3 coords = vec3(point*scales.xy, float(i));
-		float ppm = map_size * min(scales.x, scales.y); // Pixels per meter
-		// Mix between bicubic and bilinear filtering depending on the world space pixels per meter.
-		// This is dependent on the tile size as well as displacement/normal map resolution.
-		float resolved = 1.0 / (1.0 + footprint * (.19 + .65*float(i)));
-		gradient += mix(texture_bicubic(normals, coords), texture(normals, coords), min(1.0, ppm*0.1)).xyw * vec3(scales.ww, 1.0) * resolved;
-	}
-
-	gradient *= packet.z;
-	float breaker = 0.0;
-	if (surf.w > .001) {
-		float time = ocean_shore_time();
-		float patches = ocean_foam_noise(UV*.19+vec2(.09,-.06)*time);
-		float crest = smoothstep(.08,.58,surf.z+.24*(patches-.5)+.09*gradient.z);
-		breaker = crest * ocean_foam_web(UV,time,footprint,patches) * smoothstep(.12,.76,patches);
-	}
-	gradient.xy = mix(gradient.xy, surf.xy + .43*gradient.xy, surf.w);
-	foam_factor = mix(smoothstep(0.0, 1.0, gradient.z*0.75), breaker, surf.w) / (1.0 + dist*.0018);
+	float dist=length(VERTEX);
+	float footprint=max(length(dFdx(UV)),length(dFdy(UV)));
+	vec3 gradient=spectrum(normals,UV,coast,true,footprint);
+	foam_factor=smoothstep(.08,1.0,gradient.z*(.68+.28*coast.w))/(1.0+dist*.0018);
 	ALBEDO = mix(water_color.rgb, foam_color.rgb, foam_factor);
 
 	gradient *= normal_strength * mix(.36, 1.0, exp(-dist*.002));
