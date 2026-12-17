@@ -4,10 +4,10 @@
   "description": "",
   "id": "be17398f568e3c6143d6b3dff5d48c82",
   "name": "procedural item maker",
-  "notes": "Archery attachment C# migration passed 2,780 attachment checks, parameter contracts and 220 catalog cases. The runtime-specific cave cohort passed 490 independent checks and Windows native restart passed. Item Studio visual capture failed because ambientCG texture and HDR downloads timed out; failed job rerun requested. Other terrain jobs, additional item-family ports and visual image review remain open.",
+  "notes": "Migrated archery attachment assembly to C# and made cave preflight generate a verified runtime-specific cohort. On 525af7788042, C# build, terrain native, cave survey, terrain pacing, Vulkan and retried Item Studio workflows passed. Item Studio reported 2,780 attachment checks, 220 catalog cases and 472 native captures with zero failures. Additional item-family ports and visual review of captured images remain open.",
   "order": "1797217022227106635",
   "status": "working_on",
-  "updated_at": "2026-12-17T06:37:42.560Z",
+  "updated_at": "2026-12-17T06:54:53.987Z",
   "branch": "codex/item-studio-generator-migration",
   "latest_commit": "525af778804285c4fe9f56c735c6d5aba087f1a2"
 }
